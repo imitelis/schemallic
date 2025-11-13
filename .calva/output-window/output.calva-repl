@@ -2093,3 +2093,222 @@ true
 clj꞉schemallic.core-test꞉> 
 true
 clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sProduct
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mProduct
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:sku [:eq "PROD-001"]]
+ [:name :string]
+ [:category [:enum :books :home :clothing :electronics]]
+ [:price :float]
+ [:availability [:or [:map [:in_stock :int] [:warehouse [:enum :central :west :east]]] [:eq :out_of_stock]]]
+ [:tags [:set :keyword]]
+ [:metadata
+  [:map
+   [:created :time/instant]
+   [:updated [:maybe :time/instant]]
+   [:validation_fn [:eq #function[clojure.core/pos?]]]
+   [:image_pattern [:re #"^https://.*\.(jpg|png)$"]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sAPIConfig
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mAPIConfig
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:service_name [:eq "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:eq #function[clojure.core/string?--5475]] [:eq nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:eq 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:eq 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:eq :production]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sPost
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mPost
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :uuid]
+ [:author
+  [:map [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]] [:display_name :string] [:verified :boolean] [:follower_count :int]]]
+ [:content
+  [:map
+   [:text :string]
+   [:mentions [:any]]
+   [:hashtags [:set :keyword]]
+   [:media
+    [:maybe
+     [:vector
+      [:or
+       [:map
+        [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
+        [:alt_text [:maybe :string]]
+        [:dimensions [:map [:width :int] [:height :int]]]]
+       [:map [:url [:re #"^https://.*\.(mp4|webm)$"]] [:duration :float] [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
+ [:engagement [:map [:likes :int] [:shares :int] [:comments_enabled :boolean]]]
+ [:visibility [:enum :private :public :followers]]
+ [:created_at :time/instant]
+ [:expires_at [:maybe :time/instant]]]
+clj꞉schemallic.core-test꞉> 
+;      Vector mismatch: [:vector [:re #"^@[a-zA-Z0-9_]+$"]] [:any]
+;    Mismatch at key: :mentions
+;  Mismatch at key: :content
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sLeaderboard
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mLeaderboard
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:game_id [:eq "BATTLE_ROYALE_2024"]]
+ [:season :int]
+ [:entries
+  [:vector
+   [:map
+    [:player
+     [:map
+      [:id :uuid]
+      [:username [:re #"^[A-Za-z0-9_-]{3,16}$"]]
+      [:rank_tier [:enum :platinum :bronze :gold :diamond :silver]]]]
+    [:stats
+     [:map
+      [:matches_played :int]
+      [:wins :int]
+      [:kills :int]
+      [:score_breakdown [:map-of [:enum :survival_time :placement :eliminations] :int]]]]
+    [:achievements [:set [:enum :hundred_kills :first_win :champion :survivor]]]
+    [:rating [:or [:map [:value :int] [:confidence :float] [:tier [:eq :master]]] :int]]
+    [:last_active :time/instant]]]]
+ [:metadata
+  [:map
+   [:updated_at :time/instant]
+   [:version [:re #"^\d+\.\d+$"]]
+   [:region [:enum :asia :oce :na :eu]]
+   [:mode [:enum :squad :solo :duo]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sIoTDevice
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mIoTDevice
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:device_id :uuid]
+ [:model [:eq "SENSOR_PRO_V3"]]
+ [:firmware [:re #"^\d+\.\d+\.\d+$"]]
+ [:location
+  [:map
+   [:building :string]
+   [:floor :int]
+   [:coordinates [:map [:lat :float] [:lng :float]]]
+   [:zone [:enum :warehouse :office :parking :lobby]]]]
+ [:sensors
+  [:map-of
+   :keyword
+   [:or
+    [:map [:unit [:eq :celsius]] [:range [:map [:min [:eq -40]] [:max [:eq 85]]]] [:precision :float]]
+    [:map [:unit [:eq :percent]] [:calibration_date :time/instant]]
+    [:map [:sensitivity [:enum :medium :high :low]] [:detection_range :int]]]]]
+ [:network
+  [:map
+   [:protocol [:enum :wifi :lora :ethernet]]
+   [:security [:map [:encryption [:eq :aes256]] [:certificate [:re #"^-----BEGIN CERTIFICATE-----.*"]]]]]]
+ [:status
+  [:or
+   [:map [:uptime :int] [:last_heartbeat :time/instant]]
+   [:map [:reason :string] [:scheduled_return :time/instant]]
+   [:eq :connection_lost]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+;      Vector mismatch: [:vector [:re #"^@[a-zA-Z0-9_]+$"]] [:any]
+;    Mismatch at key: :mentions
+;  Mismatch at key: :content
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sPost
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :uuid]
+ [:author
+  [:map [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]] [:display_name :string] [:verified :boolean] [:follower_count :int]]]
+ [:content
+  [:map
+   [:text :string]
+   [:mentions [:any]]
+   [:hashtags [:set :keyword]]
+   [:media
+    [:maybe
+     [:vector
+      [:or
+       [:map
+        [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
+        [:alt_text [:maybe :string]]
+        [:dimensions [:map [:width :int] [:height :int]]]]
+       [:map [:url [:re #"^https://.*\.(mp4|webm)$"]] [:duration :float] [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
+ [:engagement [:map [:likes :int] [:shares :int] [:comments_enabled :boolean]]]
+ [:visibility [:enum :private :public :followers]]
+ [:created_at :time/instant]
+ [:expires_at [:maybe :time/instant]]]
+clj꞉schemallic.core-test꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :uuid]
+ [:author
+  [:map [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]] [:display_name :string] [:verified :boolean] [:follower_count :int]]]
+ [:content
+  [:map
+   [:text :string]
+   [:mentions [:vector [:re #"^@[a-zA-Z0-9_]+$"]]]
+   [:hashtags [:set :keyword]]
+   [:media
+    [:maybe
+     [:vector
+      [:or
+       [:map
+        [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
+        [:alt_text [:maybe :string]]
+        [:dimensions [:map [:width :int] [:height :int]]]]
+       [:map [:url [:re #"^https://.*\.(mp4|webm)$"]] [:duration :float] [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
+ [:engagement [:map [:likes :int] [:shares :int] [:comments_enabled :boolean]]]
+ [:visibility [:enum :private :public :followers]]
+ [:created_at :time/instant]
+ [:expires_at [:maybe :time/instant]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sPost
+clj꞉schemallic.core-test꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+true
+clj꞉schemallic.core-test꞉> 

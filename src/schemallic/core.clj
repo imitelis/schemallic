@@ -63,7 +63,16 @@
 
      ;; Vector literal of specs -> tuple or vector
      (and (vector? schema)
-          (every? #(or (keyword? %) (vector? %) (map? %) (= % s/Str) (= % s/Int) (= % s/Num) (= % s/Bool) (= % s/Uuid) (= % s/Keyword)) schema))
+          (every? #(or (keyword? %) 
+                       (vector? %) 
+                       (map? %)
+                       (instance? Pattern %)
+                       (= % s/Str) 
+                       (= % s/Int) 
+                       (= % s/Num) 
+                       (= % s/Bool) 
+                       (= % s/Uuid) 
+                       (= % s/Keyword)) schema))
      (if (= 1 (count schema))
        [:vector (schema->malli* (first schema))]   ;; single element → vector
        (into [:tuple] (map schema->malli* schema))) ;; multiple elements → tuple

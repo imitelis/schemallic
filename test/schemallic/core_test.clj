@@ -246,7 +246,264 @@
 (schema->malli sStudent)
 (malli= mStudent (schema->malli sStudent))
 
+;; Medium complexity examples with diverse schema types
+
+;; E-commerce product catalog with mixed schema types
+(def sProduct
+  {:sku (s/eq "PROD-001")
+   :name s/Str
+   :category (s/enum :electronics :clothing :books :home)
+   :price s/Num
+   :availability (s/conditional
+                  #(> % 0) {:in_stock s/Int
+                           :warehouse (s/enum :east :west :central)}
+                  #(= % 0) (s/eq :out_of_stock))
+   :tags #{s/Keyword}
+   :metadata {:created s/Inst
+             :updated (s/maybe s/Inst)
+             :validation_fn (s/eq pos?)
+             :image_pattern #"^https://.*\.(jpg|png)$"}})
+
+(def mProduct
+  [:map
+   [:sku [:eq "PROD-001"]]
+   [:name :string]
+   [:category [:enum :electronics :clothing :books :home]]
+   [:price :float]
+   [:availability [:or
+                   [:map [:in_stock :int]
+                    [:warehouse [:enum :east :west :central]]]
+                   [:eq :out_of_stock]]]
+   [:tags [:set :keyword]]
+   [:metadata [:map
+               [:created :time/instant]
+               [:updated [:maybe :time/instant]]
+               [:validation_fn [:eq pos?]]
+               [:image_pattern [:re #"^https://.*\.(jpg|png)$"]]]]])
+
+(schema->malli sProduct)
+(malli= mProduct (schema->malli sProduct))
+
+;; API configuration with function validators and regex patterns
+(def sAPIConfig
+  {:service_name (s/eq "user-service")
+   :version #"v\d+\.\d+\.\d+"
+   :endpoints {s/Keyword {:method (s/enum :GET :POST :PUT :DELETE)
+                         :path s/Str
+                         :auth_required s/Bool
+                         :rate_limit (s/maybe s/Int)
+                         :validator_fn (s/conditional
+                                       fn? (s/eq string?)
+                                       nil? (s/eq nil))}}
+   :databases [(s/conditional
+               #(= (:type %) :postgres) {:host s/Str
+                                        :port (s/eq 5432)
+                                        :ssl_mode (s/enum :require :prefer :disable)}
+               #(= (:type %) :redis) {:host s/Str
+                                     :port (s/eq 6379)
+                                     :cluster s/Bool})]
+   :features #{(s/enum :logging :metrics :tracing :caching)}
+   :environment (s/eq :production)})
+
+(def mAPIConfig
+  [:map
+   [:service_name [:eq "user-service"]]
+   [:version [:re #"v\d+\.\d+\.\d+"]]
+   [:endpoints [:map-of :keyword
+                [:map
+                 [:method [:enum :GET :POST :PUT :DELETE]]
+                 [:path :string]
+                 [:auth_required :boolean]
+                 [:rate_limit [:maybe :int]]
+                 [:validator_fn [:or
+                                [:eq string?]
+                                [:eq nil]]]]]]
+   [:databases [:vector
+                [:or
+                 [:map [:host :string]
+                  [:port [:eq 5432]]
+                  [:ssl_mode [:enum :require :prefer :disable]]]
+                 [:map [:host :string]
+                  [:port [:eq 6379]]
+                  [:cluster :boolean]]]]]
+   [:features [:set [:enum :logging :metrics :tracing :caching]]]
+   [:environment [:eq :production]]])
+
+(schema->malli sAPIConfig)
+(malli= mAPIConfig (schema->malli sAPIConfig))
+
+;; Social media post with rich validation
+(def sPost
+  {:id s/Uuid
+   :author {:username #"^[a-zA-Z0-9_]{3,20}$"
+           :display_name s/Str
+           :verified s/Bool
+           :follower_count (s/conditional pos? s/Int)}
+   :content {:text s/Str
+            :mentions [#"^@[a-zA-Z0-9_]+$"]
+            :hashtags #{s/Keyword}
+            :media (s/maybe [(s/conditional
+                             #(= (:type %) :image) {:url #"^https://.*\.(jpg|png|gif)$"
+                                                   :alt_text (s/maybe s/Str)
+                                                   :dimensions {:width s/Int :height s/Int}}
+                             #(= (:type %) :video) {:url #"^https://.*\.(mp4|webm)$"
+                                                   :duration s/Num
+                                                   :thumbnail #"^https://.*\.jpg$"})])}
+   :engagement {:likes s/Int
+               :shares s/Int
+               :comments_enabled s/Bool}
+   :visibility (s/enum :public :followers :private)
+   :created_at s/Inst
+   :expires_at (s/maybe s/Inst)})
+
+(def mPost
+  [:map
+   [:id :uuid]
+   [:author [:map
+            [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]]
+            [:display_name :string]
+            [:verified :boolean]
+            [:follower_count :int]]]
+   [:content [:map
+             [:text :string]
+             [:mentions [:vector [:re #"^@[a-zA-Z0-9_]+$"]]]
+             [:hashtags [:set :keyword]]
+             [:media [:maybe [:vector
+                             [:or
+                              [:map [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
+                               [:alt_text [:maybe :string]]
+                               [:dimensions [:map [:width :int] [:height :int]]]]
+                              [:map [:url [:re #"^https://.*\.(mp4|webm)$"]]
+                               [:duration :float]
+                               [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
+   [:engagement [:map
+                [:likes :int]
+                [:shares :int]
+                [:comments_enabled :boolean]]]
+   [:visibility [:enum :public :followers :private]]
+   [:created_at :time/instant]
+   [:expires_at [:maybe :time/instant]]])
+
+(schema->malli sPost)
+(malli= mPost (schema->malli sPost))
+
+;; Gaming leaderboard with complex scoring
+(def sLeaderboard
+  {:game_id (s/eq "BATTLE_ROYALE_2024")
+   :season s/Int
+   :entries [{:player {:id s/Uuid
+                      :username #"^[A-Za-z0-9_-]{3,16}$"
+                      :rank_tier (s/enum :bronze :silver :gold :platinum :diamond)}
+             :stats {:matches_played s/Int
+                    :wins s/Int
+                    :kills s/Int
+                    :score_breakdown {(s/enum :placement :eliminations :survival_time) s/Int}}
+             :achievements #{(s/enum :first_win :hundred_kills :survivor :champion)}
+             :rating (s/conditional
+                     #(>= % 2000) {:value s/Int
+                                  :confidence s/Num
+                                  :tier (s/eq :master)}
+                     #(< % 2000) s/Int)
+             :last_active s/Inst}]
+   :metadata {:updated_at s/Inst
+             :version #"^\d+\.\d+$"
+             :region (s/enum :na :eu :asia :oce)
+             :mode (s/enum :solo :duo :squad)}})
+
+(def mLeaderboard
+  [:map
+   [:game_id [:eq "BATTLE_ROYALE_2024"]]
+   [:season :int]
+   [:entries [:vector
+             [:map
+              [:player [:map
+                       [:id :uuid]
+                       [:username [:re #"^[A-Za-z0-9_-]{3,16}$"]]
+                       [:rank_tier [:enum :bronze :silver :gold :platinum :diamond]]]]
+              [:stats [:map
+                      [:matches_played :int]
+                      [:wins :int]
+                      [:kills :int]
+                      [:score_breakdown [:map-of [:enum :placement :eliminations :survival_time] :int]]]]
+              [:achievements [:set [:enum :first_win :hundred_kills :survivor :champion]]]
+              [:rating [:or
+                       [:map [:value :int]
+                        [:confidence :float]
+                        [:tier [:eq :master]]]
+                       :int]]
+              [:last_active :time/instant]]]]
+   [:metadata [:map
+              [:updated_at :time/instant]
+              [:version [:re #"^\d+\.\d+$"]]
+              [:region [:enum :na :eu :asia :oce]]
+              [:mode [:enum :solo :duo :squad]]]]])
+
+(schema->malli sLeaderboard)
+(malli= mLeaderboard (schema->malli sLeaderboard))
+
+;; IoT device configuration with sensor data
+(def sIoTDevice
+  {:device_id s/Uuid
+   :model (s/eq "SENSOR_PRO_V3")
+   :firmware #"^\d+\.\d+\.\d+$"
+   :location {:building s/Str
+             :floor s/Int
+             :coordinates {:lat s/Num :lng s/Num}
+             :zone (s/enum :office :warehouse :lobby :parking)}
+   :sensors {s/Keyword (s/conditional
+                       #(= % :temperature) {:unit (s/eq :celsius)
+                                           :range {:min (s/eq -40) :max (s/eq 85)}
+                                           :precision s/Num}
+                       #(= % :humidity) {:unit (s/eq :percent)
+                                        :calibration_date s/Inst}
+                       #(= % :motion) {:sensitivity (s/enum :low :medium :high)
+                                      :detection_range s/Int})}
+   :network {:protocol (s/enum :wifi :ethernet :lora)
+            :security {:encryption (s/eq :aes256)
+                      :certificate #"^-----BEGIN CERTIFICATE-----.*"}}
+   :status (s/conditional
+           #(= % :active) {:uptime s/Int
+                          :last_heartbeat s/Inst}
+           #(= % :maintenance) {:reason s/Str
+                               :scheduled_return s/Inst}
+           #(= % :offline) (s/eq :connection_lost))})
+
+(def mIoTDevice
+  [:map
+   [:device_id :uuid]
+   [:model [:eq "SENSOR_PRO_V3"]]
+   [:firmware [:re #"^\d+\.\d+\.\d+$"]]
+   [:location [:map
+              [:building :string]
+              [:floor :int]
+              [:coordinates [:map [:lat :float] [:lng :float]]]
+              [:zone [:enum :office :warehouse :lobby :parking]]]]
+   [:sensors [:map-of :keyword
+             [:or
+              [:map [:unit [:eq :celsius]]
+               [:range [:map [:min [:eq -40]] [:max [:eq 85]]]]
+               [:precision :float]]
+              [:map [:unit [:eq :percent]]
+               [:calibration_date :time/instant]]
+              [:map [:sensitivity [:enum :low :medium :high]]
+               [:detection_range :int]]]]]
+   [:network [:map
+             [:protocol [:enum :wifi :ethernet :lora]]
+             [:security [:map
+                        [:encryption [:eq :aes256]]
+                        [:certificate [:re #"^-----BEGIN CERTIFICATE-----.*"]]]]]]
+   [:status [:or
+            [:map [:uptime :int]
+             [:last_heartbeat :time/instant]]
+            [:map [:reason :string]
+             [:scheduled_return :time/instant]]
+            [:eq :connection_lost]]]])
+
+(schema->malli sIoTDevice)
+(malli= mIoTDevice (schema->malli sIoTDevice))
+
 ;; Ultra complex nested scenarios
+
 ;; Gaming system with extreme nesting
 (def sGameCharacter
   {:id s/Uuid
