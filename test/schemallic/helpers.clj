@@ -1,17 +1,69 @@
 (ns schemallic.helpers)
 
-(defn malli= [a b]
-  (cond
-    ;; Both are regex patterns - compare their string representations
-    (and (instance? java.util.regex.Pattern a)
-         (instance? java.util.regex.Pattern b))
-    (= (str a) (str b))
+(defn malli=
+  ([a b] (malli= a b 0))
+  ([a b depth]
+   (let [indent (apply str (repeat depth "  "))
+         print-debug (fn [& args]
+                       (apply println indent args))]
+     (cond
+       ;; regexes
+       (and (instance? java.util.regex.Pattern a)
+            (instance? java.util.regex.Pattern b))
+       (let [res (= (str a) (str b))]
+         (when-not res (print-debug "Regex mismatch:" a b))
+         res)
 
-    ;; Both are collections - recursively compare elements
-    (and (coll? a) (coll? b))
-    (and (= (count a) (count b))
-         (every? true? (map malli= a b)))
+       ;; :re vector
+       (and (vector? a) (vector? b)
+            (= :re (first a)) (= :re (first b)))
+       (malli= (second a) (second b) (inc depth))
 
-    ;; Otherwise use regular equality
-    :else
-    (= a b)))
+       ;; :enum vector
+       (and (vector? a) (vector? b)
+            (= :enum (first a)) (= :enum (first b)))
+       (let [res (= (set (rest a)) (set (rest b)))]
+         (when-not res (print-debug "Enum mismatch:" a b))
+         res)
+
+       ;; :map vector
+       (and (vector? a) (vector? b)
+            (= :map (first a)) (= :map (first b)))
+       (let [fields-a (rest a)
+             fields-b (rest b)
+             keys-a (map first fields-a)
+             keys-b (map first fields-b)]
+         (cond
+           (not= (set keys-a) (set keys-b))
+           (do (print-debug "Different map keys:" (set keys-a) (set keys-b))
+               false)
+       
+           :else
+           (every? (fn [k]
+                     (let [fa (second (first (filter #(= (first %) k) fields-a)))
+                           fb (second (first (filter #(= (first %) k) fields-b)))]
+                       (if (malli= fa fb (inc depth))
+                         true
+                         (do (print-debug "Mismatch at key:" k)
+                             false))))
+                   keys-a)))
+
+       ;; generic vector
+       (and (vector? a) (vector? b))
+       (let [res (and (= (count a) (count b))
+                      (every? true? (map #(malli= %1 %2 (inc depth)) a b)))]
+         (when-not res (print-debug "Vector mismatch:" a b))
+         res)
+
+       ;; generic collection
+       (and (coll? a) (coll? b))
+       (let [res (and (= (count a) (count b))
+                      (every? true? (map #(malli= %1 %2 (inc depth)) a b)))]
+         (when-not res (print-debug "Coll mismatch:" a b))
+         res)
+
+       ;; fallback
+       :else
+       (let [res (= a b)]
+         (when-not res (print-debug "Value mismatch:" a b))
+         res)))))

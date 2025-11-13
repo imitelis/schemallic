@@ -68,6 +68,14 @@
        [:vector (schema->malli* (first schema))]   ;; single element → vector
        (into [:tuple] (map schema->malli* schema))) ;; multiple elements → tuple
 
+      ;; Map with schema keys -> map-of
+     (and (map? schema) 
+          (= 1 (count schema))
+          (let [[k _] (first schema)]
+            (not (keyword? k))))
+     (let [[k v] (first schema)]
+       [:map-of (schema->malli* k) (schema->malli* v)])
+
      ;; Map -> recursively convert values (inner values are atoms or schemas)
      (map? schema)
      (into
@@ -87,20 +95,6 @@
             (vector-malli-types malli))
       [malli]
       malli)))
-
-(schema->malli {:age (s/eq 12)})
-
-(def aged (s/enum :child :teen :adult :senior))
-(schema->malli aged)
-
-;; s/pred literally deprecated in favor of direct fn usage
-;; focus on codiditonals
-
-(def AgedSchema {:age string?})
-(schema->malli AgedSchema)
-(= [:map [:age [:fn string?]]] (schema->malli AgedSchema))
-
-;; s/conditional
 
 (def ExampleConditional
   (s/conditional

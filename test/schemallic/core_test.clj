@@ -107,3 +107,141 @@
 (schema->malli sRegex)
 (malli= mRegex (schema->malli sRegex))
 
+;; Complex nested structures
+
+;; Nested conditional with maybe
+(def sPersonAge (s/conditional 
+                 #(< % 18) (s/enum :child :teen)
+                 #(>= % 18) (s/enum :adult :senior)))
+(def mPersonAge [:or [:enum :child :teen] [:enum :adult :senior]])
+(schema->malli sPersonAge)
+(malli= mPersonAge (schema->malli sPersonAge))
+
+;; Animal with nested conditionals and maybes
+(def sAnimal {:type (s/enum :dog :cat :bird)
+              :name s/Str
+              :age (s/maybe s/Int)
+              :owner (s/maybe {:name s/Str :phone s/Str})})
+(def mAnimal [:map 
+              [:type [:enum :dog :cat :bird]]
+              [:name :string]
+              [:age [:maybe :int]]
+              [:owner [:maybe [:map [:name :string] [:phone :string]]]]])
+(schema->malli sAnimal)
+(malli= mAnimal (schema->malli sAnimal))
+
+;; Employee with complex nesting
+(def sEmployee
+  {:id s/Uuid
+   :personal {:name s/Str
+              :email s/Str
+              :address {:street s/Str
+                        :city s/Str
+                        :zipcode #"\d{5}"}}
+   :role (s/enum :manager :developer :designer)
+   :skills #{s/Keyword}
+   :salary (s/conditional pos? s/Num)})
+(def mEmployee
+  [:map
+   [:id :uuid]
+   [:personal [:map
+               [:name :string]
+               [:email :string]
+               [:address [:map
+                          [:street :string]
+                          [:city :string]
+                          [:zipcode [:re #"\d{5}"]]]]]]
+   [:role [:enum :manager :developer :designer]]
+   [:skills [:set :keyword]]
+   [:salary :float]])
+(schema->malli sEmployee)
+(malli= mEmployee (schema->malli sEmployee))
+
+;; Order system with tuples and nested structures
+(def sOrderItem [s/Str s/Int s/Num]) ; [product-name quantity price]
+(def mOrderItem [:tuple :string :int :float])
+(schema->malli sOrderItem)
+(malli= mOrderItem (schema->malli sOrderItem))
+
+(def sOrder {:id s/Str
+             :customer {:name s/Str :tier (s/enum :bronze :silver :gold)}
+             :items [sOrderItem]
+             :shipping (s/maybe {:method (s/enum :standard :express)
+                                :address s/Str})
+             :total s/Num})
+(def mOrder [:map
+             [:id :string]
+             [:customer [:map [:name :string] [:tier [:enum :bronze :silver :gold]]]]
+             [:items [:vector [:tuple :string :int :float]]]
+             [:shipping [:maybe [:map 
+                                [:method [:enum :standard :express]]
+                                [:address :string]]]]
+             [:total :float]])
+(schema->malli sOrder)
+(malli= mOrder (schema->malli sOrder))
+
+;; Project with deeply nested conditionals
+(def sProject {:name s/Str
+               :type (s/conditional 
+                     #(= % :web) {:framework (s/enum :react :vue :angular)
+                                  :backend (s/maybe (s/enum :node :python :java))}
+                     #(= % :mobile) {:platform (s/enum :ios :android :crossplatform)
+                                     :language (s/enum :swift :kotlin :dart)})
+               :team #{s/Str}
+               :deadline (s/maybe s/Inst)})
+(def mProject [:map
+               [:name :string]
+               [:type [:or 
+                      [:map [:framework [:enum :react :vue :angular]]
+                            [:backend [:maybe [:enum :node :python :java]]]]
+                      [:map [:platform [:enum :ios :android :crossplatform]]
+                            [:language [:enum :swift :kotlin :dart]]]]]
+               [:team [:set :string]]
+               [:deadline [:maybe :time/instant]]])
+(schema->malli sProject)
+(malli= mProject (schema->malli sProject))
+
+;; University system with multiple nesting levels
+(def sGrade (s/conditional 
+             number? (s/conditional #(and (>= % 0) (<= % 100)) s/Num)
+             string? (s/enum "A" "B" "C" "D" "F")))
+(def mGrade [:or :float [:enum "A" "B" "C" "D" "F"]])
+(schema->malli sGrade)
+(malli= mGrade (schema->malli sGrade))
+
+(def sCourse {:code s/Str
+              :title s/Str  
+              :credits s/Int
+              :instructor (s/maybe s/Str)})
+(def mCourse [:map
+              [:code :string]
+              [:title :string]
+              [:credits :int]
+              [:instructor [:maybe :string]]])
+(schema->malli sCourse)
+(malli= mCourse (schema->malli sCourse))
+
+(def sStudent {:id s/Int
+               :info {:name s/Str
+                     :email #".*@.*\..*"
+                     :year (s/enum 1 2 3 4)}
+               :courses {s/Str sCourse}
+               :grades {s/Str sGrade}
+               :gpa (s/maybe s/Num)})
+(def mStudent
+  [:map
+   [:id :int]
+   [:info [:map
+           [:name :string]
+           [:email [:re #".*@.*\..*"]]
+           [:year [:enum 1 2 3 4]]]]
+   [:courses [:map-of :string
+              [:map
+               [:code :string]
+               [:title :string]
+               [:credits :int]
+               [:instructor [:maybe :string]]]]]
+   [:grades [:map-of :string mGrade]]
+   [:gpa [:maybe :float]]])
+(schema->malli sStudent)
+(malli= mStudent (schema->malli sStudent))
