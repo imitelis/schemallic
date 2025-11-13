@@ -88,8 +88,6 @@
       [malli]
       malli)))
 
-(def age s/eq)
-(schema->malli age)
 (schema->malli {:age (s/eq 12)})
 
 (def aged (s/enum :child :teen :adult :senior))
@@ -118,3 +116,4 @@
 ;; (s/validate User {:id 1 :name "Alice" :email ""})
 ;; (schema->malli User)
 (schema->malli {:age s/Str})
+

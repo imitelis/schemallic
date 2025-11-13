@@ -37,21 +37,7 @@ You can configure this with the setting:
 ; 
 
 ; Starting Jack-in: (cd /home/cogito/Desktop/schemallic; lein update-in :dependencies conj '[nrepl,"1.5.1"]' -- update-in :plugins conj '[cider/cider-nrepl,"0.58.0"]' -- update-in '[:repl-options,:nrepl-middleware]' conj '["cider.nrepl/cider-middleware"]' -- repl :headless)
-; Jacking in...
-; Connecting using "Leiningen" project type.
-; You can make Calva auto-select this.
-;   - See https://calva.io/connect-sequences/
-; 
-
-; Starting Jack-in: (cd /home/cogito/Desktop/schemallic; lein update-in :dependencies conj '[nrepl,"1.5.1"]' -- update-in :plugins conj '[cider/cider-nrepl,"0.58.0"]' -- update-in '[:repl-options,:nrepl-middleware]' conj '["cider.nrepl/cider-middleware"]' -- repl :headless)
-; Jacking in...
-; Connecting using "Leiningen" project type.
-; You can make Calva auto-select this.
-;   - See https://calva.io/connect-sequences/
-; 
-
-; Starting Jack-in: (cd /home/cogito/Desktop/schemallic; lein update-in :dependencies conj '[nrepl,"1.5.1"]' -- update-in :plugins conj '[cider/cider-nrepl,"0.58.0"]' -- update-in '[:repl-options,:nrepl-middleware]' conj '["cider.nrepl/cider-middleware"]' -- repl :headless)
-; Using host:port 127.0.0.1:35121 ...
+; Using host:port 127.0.0.1:37499 ...
 ; Hooking up nREPL sessions ...
 ; Connected session: clj
 ; Evaluating code from settings: 'calva.autoEvaluateCode.onConnect.clj'
@@ -62,1423 +48,28 @@ about why stdout printed to this file is prepended with `;` to be line comments.
 clj꞉schemallic.core꞉> 
 ; Jack-in done.
 clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli*
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli
-clj꞉schemallic.core꞉> 
-#'schemallic.interop.play/User
-clj꞉schemallic.interop.play꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:phone missing-required-key}
-clj꞉schemallic.interop.play꞉> 
-#'schemallic.interop.play/User
-clj꞉schemallic.interop.play꞉> 
-{:id 1}
-clj꞉schemallic.interop.play꞉> 
-{:id 1, :email "a@b.com"}
-clj꞉schemallic.interop.play꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:email (not (instance? java.lang.String nil))}
-clj꞉schemallic.interop.play꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:phone disallowed-key}
-clj꞉schemallic.interop.play꞉> 
-[:map [:name :string] [:role [:enum :admin :user :guest]] [:age [:fn nil]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-[:map
- [:id :int]
- [:email {:optional true} :string]
- [:phone [:map [:schema :string]]]
- [:profile [:map [:nickname {:optional true} :string] [:age [:map [:schema :int]]]]]]
-clj꞉schemallic.core꞉> 
-[:map
- [:id :int]
- [:email {:optional true} :string]
- [:phone [:maybe :string]]
- [:profile [:map [:nickname {:optional true} :string] [:age [:maybe :int]]]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-[:number]
-clj꞉schemallic.core꞉> 
-[:string]
-clj꞉schemallic.core꞉> 
-[:map [:age :int]]
-clj꞉schemallic.core꞉> 
-[:keyword]
-clj꞉schemallic.core꞉> 
-[:symbol]
-clj꞉schemallic.core꞉> 
-[:vector :symbol]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User-malli
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User-malli
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User-malli
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User-malli
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User-malli
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User-malli
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-[:map
- [:id :int]
- [:email {:optional true} :string]
- [:phone [:maybe :string]]
- [:profile [:map [:nickname {:optional true} :string] [:age [:maybe :int]]]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-[:map
- [:id :int]
- [:email {:optional true} :string]
- [:phone [:maybe :string]]
- [:status [:enum :inactive :banned :active]]
- [:profile
-  [:map
-   [:nickname {:optional true} :string]
-   [:age [:maybe :int]]
-   [:address
-    [:map
-     [:street {:optional true} :string]
-     [:city [:maybe :string]]
-     [:meta [:map [:verified? {:optional true} :boolean] [:tags [:maybe [:vector [:enum :staff :newbie :vip]]]]]]]]]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/fn (core.cljc:868).
-; Set schema must have exactly one element
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/fn (core.cljc:868).
-; Set schema must have exactly one element
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/fn (core.cljc:868).
-; Set schema must have exactly one element
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/fn (core.cljc:868).
-; Set schema must have exactly one element
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-{:age #{21 18}}
-clj꞉schemallic.core꞉> 
-{:age #{21 18}}
-clj꞉schemallic.core꞉> 
-{:age #{18}}
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (integer? :nope))}}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/fn (core.cljc:868).
-; Set schema must have exactly one element
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/fn (core.cljc:868).
-; Set schema must have exactly one element
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/fn (core.cljc:868).
-; Set schema must have exactly one element
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.Keyword
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.Keyword
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.Keyword
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: java.lang.Long
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli*
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-[:map
- [:id :int]
- [:email {:optional true} :string]
- [:phone [:maybe :string]]
- [:status [:enum :inactive :banned :active]]
- [:profile
-  [:map
-   [:nickname {:optional true} :string]
-   [:age [:maybe :int]]
-   [:address
-    [:map
-     [:street {:optional true} :string]
-     [:city [:maybe :string]]
-     [:meta [:map [:verified? {:optional true} :boolean] [:tags [:maybe [:vector [:enum :staff :newbie :vip]]]]]]]]]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-{:age #{"21" "18"}}
-clj꞉schemallic.core꞉> 
-[:map [:age [:set :string]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/eqSchema
-clj꞉schemallic.core꞉> 
-[:any]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/eqSchema
-clj꞉schemallic.core꞉> 
-[:any]
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/eqSchema
-clj꞉schemallic.core꞉> 
-#'schemallic.core/Tree
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/recursive (core.cljc:674).
-; Not an IDeref: schemallic.core$fn__11712@73dcd6e0
-clj꞉schemallic.core꞉> 
-#'schemallic.core/PositiveInt
-clj꞉schemallic.core꞉> 
-5
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-clj꞉schemallic.core꞉> 
-#'schemallic.core/is-adult?
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-20
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:id missing-required-key, :phone missing-required-key, :status missing-required-key, :profile missing-required-key, :name disallowed-key, :age disallowed-key}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-{:name "Alice", :age 25}
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/UserSchema
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-20
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (schemallic.core/is-adult? 15))
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-20
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-{:name "Alice", :age 25}
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-20
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
 nil
-clj꞉schemallic.core꞉> 
-nil
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-nil
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:0:0).
-; Unable to resolve symbol: schema in this context
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-nil
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--12355]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--12434]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--12434]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--12526]]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/is-adult?
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--12526]]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:45:22).
-; Unable to resolve symbol: schema in this context
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:45).
-; No matching field found: pred for class schema.core.Predicate
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21)) (not (instance? java.lang.String 18))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-; 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:45).
-; No matching field found: pred for class schema.core.Predicate
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (is-adult? 15))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age (not (is-adult? 15))}
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:45).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:45).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:45).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (positive-int? -1))
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 18)) (not (instance? java.lang.String 21))}}
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: {:age #{(not (instance? java.lang.String 21))}}
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-20
-clj꞉schemallic.core꞉> 
-[:map [:age [:set :string]]]
-clj꞉schemallic.core꞉> 
-{:age #{"21" "18"}}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-nil
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-nil
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-20
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--13011]]
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:107:1).
-; No such var: s/form
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/eval13070 (core.clj:107).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/eval13072 (core.clj:107).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (IllegalArgumentException) at schemallic.core/eval13115 (core.clj:100).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-{:age #{"21" "18"}}
-clj꞉schemallic.core꞉> 
-[:map [:age [:set :string]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgeSchema
-clj꞉schemallic.core꞉> 
-[:map [:age [:set :string]]]
-clj꞉schemallic.core꞉> 
-{:age #{"21" "18"}}
-clj꞉schemallic.core꞉> 
-#'schemallic.core/eqSchema
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/is-adult?
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:44).
-; No matching field found: pred for class schema.core.Predicate
-; 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:44).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:44).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-nil
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:44:21).
-; Unable to resolve symbol: schema in this context
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; (pred is-adult?)
-; (pred is-adult?)
-; Execution error (NullPointerException) at schemallic.core/schema->malli* (core.clj:44).
-; null
-; 
-; Execution error (NullPointerException) at schemallic.core/schema->malli* (core.clj:44).
-; null
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (NullPointerException) at schemallic.core/schema->malli* (core.clj:44).
-; null
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-20
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli*
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-20
-clj꞉schemallic.core꞉> 
-#'schemallic.core/is-adult?
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAgeFn
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/is-adult?]]
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:103:1).
-; Unable to resolve symbol: converted-malli in this context
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-malli
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-malli
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-clj꞉schemallic.core꞉> 
-[:map [:p? :fn] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:map [:p? :fn] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli*
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
-[:fn nil]
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:40).
-; No matching field found: pred for class schema.core.Predicate
-; 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:40).
-; No matching field found: pred for class schema.core.Predicate
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-; 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:40).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; (pred is-adult?)
-; (pred is-adult?)
-; Execution error (NullPointerException) at schemallic.core/schema->malli* (core.clj:44).
-; null
-; 
-; Execution error (NullPointerException) at schemallic.core/schema->malli* (core.clj:44).
-; null
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (NullPointerException) at schemallic.core/schema->malli* (core.clj:44).
-; null
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (IllegalArgumentException) at schemallic.core/eval13824 (core.clj:107).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--13792]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (IllegalArgumentException) at schemallic.core/eval13891 (core.clj:107).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--13859]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (IllegalArgumentException) at schemallic.core/eval13957 (core.clj:107).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--13925]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (IllegalArgumentException) at schemallic.core/eval14023 (core.clj:103).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--13991]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (IllegalArgumentException) at schemallic.core/eval14086 (core.clj:100).
-; No matching field found: pred for class schema.core.Predicate
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-nil
-clj꞉schemallic.core꞉> 
-nil
-clj꞉schemallic.core꞉> 
-nil
-clj꞉schemallic.core꞉> 
-#'schemallic.core/is-adult?
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn #function[schemallic.core/is-adult?]]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/converted-adult-age
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-[:map [:p? #function[schemallic.core/is-adult?]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.core꞉> 
-[:map [:p? #function[schemallic.core/is-adult?]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-; 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/child-error
-clj꞉schemallic.core꞉> 
-[:map [:p? [:fn nil]] [:pred-name [:symbol]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/unwrap-schema-fn
-clj꞉schemallic.core꞉> 
-; Syntax error reading source at (REPL:128:55).
-; No reader function for tag function
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:130:1).
-; Unable to resolve symbol: converted in this context
-clj꞉schemallic.core꞉> 
-#'schemallic.core/unwrap-schema-fn
-clj꞉schemallic.core꞉> 
-; Syntax error reading source at (REPL:128:55).
-; No reader function for tag function
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:130:1).
-; Unable to resolve symbol: converted in this context
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-20
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/schema->malli*/fn--14335]]
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-20
-clj꞉schemallic.core꞉> 
-; (pred is-adult?)
-; Execution error (ClassCastException) at malli.core/into-schema (core.cljc:2196).
-; class schema.core.Predicate cannot be cast to class clojure.lang.IFn (schema.core.Predicate and clojure.lang.IFn are in unnamed module of loader 'app')
-; 
-; Execution error (ClassCastException) at malli.core/into-schema (core.cljc:2196).
-; class schema.core.Predicate cannot be cast to class clojure.lang.IFn (schema.core.Predicate and clojure.lang.IFn are in unnamed module of loader 'app')
-clj꞉schemallic.core꞉> 
-[:fn (pred is-adult?)]
-clj꞉schemallic.core꞉> 
-[:fn (pred is-adult?)]
-clj꞉schemallic.core꞉> 
-[:fn (pred is-adult?)]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/is-adult?]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AdultAge2
-clj꞉schemallic.core꞉> 
-[:map [:age [:fn #function[schemallic.core/is-adult?]]]]
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:113:1).
-; Unable to resolve symbol: madult in this context
-clj꞉schemallic.core꞉> 
-#'schemallic.core/madult
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-#'schemallic.core/EmailRegex
-clj꞉schemallic.core꞉> 
-#'schemallic.core/EmailSchema
-clj꞉schemallic.core꞉> 
-"foo@bar.com"
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:re #"^[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}$"]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/EmailSchema
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foo@bar.com"))
-clj꞉schemallic.core꞉> 
-[:map [:email [:re #"^[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}$"]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/ExampleConditional
-clj꞉schemallic.core꞉> 
-"hello"
-clj꞉schemallic.core꞉> 
-42
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (some-matching-condition? true))
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/conditional$iter$fn (core.cljc:518).
-; Conditional predicate class java.lang.String must be a function
-clj꞉schemallic.core꞉> 
-#'schemallic.core/ExampleConditional
-clj꞉schemallic.core꞉> 
-"hello"
-clj꞉schemallic.core꞉> 
-"hello"
-clj꞉schemallic.core꞉> 
-[:map [:preds-and-schemas [:tuple [:any] [:any]]] [:error-symbol [:any]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgedSchema
-clj꞉schemallic.core꞉> 
-[:map [:age [:fn #function[clojure.core/string?--5475]]]]
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foo@bar.com"))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (some-matching-condition? true))
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foo@bar.com"))
-; 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (some-matching-condition? true))
-clj꞉schemallic.core꞉> 
-[:map [:preds-and-schemas [:tuple [:any] [:any]]] [:error-symbol [:any]]]
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foobarcom"))
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foo@bar.com"))
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foo@bar.com"))
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foo@bar.com"))
-clj꞉schemallic.core꞉> 
-#'schemallic.core/EmailRegex
-clj꞉schemallic.core꞉> 
-#'schemallic.core/EmailSchema
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (map? "foo@bar.com"))
-clj꞉schemallic.core꞉> 
-#'schemallic.core/EmailSchema
-clj꞉schemallic.core꞉> 
-"foo@bar.com"
-clj꞉schemallic.core꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (re-find #"^[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}$" "foobarcom"))
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgedSchema
-clj꞉schemallic.core꞉> 
-[:map [:age [:fn #function[clojure.core/string?--5475]]]]
-clj꞉schemallic.core꞉> 
-; Syntax error reading source at (REPL:97:69).
-; Map literal must contain an even number of forms
-clj꞉schemallic.core꞉> 
-[:map [:age [:fn #function[clojure.core/string?--5475]]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/Person
-clj꞉schemallic.core꞉> 
-[:map [:name :string] [:age :int]]
-clj꞉schemallic.core꞉> 
-#'schemallic.interop.other/Person
-clj꞉schemallic.interop.other꞉> 
-; Syntax error compiling at (src/schemallic/interop/other.clj:8:1).
-; No such namespace: s
-clj꞉schemallic.interop.other꞉> 
-nil
-clj꞉schemallic.interop.other꞉> 
-#'schemallic.interop.other/Person
-clj꞉schemallic.interop.other꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.PersistentList
-clj꞉schemallic.interop.other꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.PersistentList
-clj꞉schemallic.interop.other꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.PersistentList
-clj꞉schemallic.interop.other꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.PersistentList
-clj꞉schemallic.interop.other꞉> 
-; Execution error (ClassCastException) at schemallic.interop.other/eval14813 (other.clj:8).
-; class java.lang.Long cannot be cast to class clojure.lang.IFn (java.lang.Long is in module java.base of loader 'bootstrap'; clojure.lang.IFn is in unnamed module of loader 'app')
-clj꞉schemallic.interop.other꞉> 
-#'schemallic.core/Person
-clj꞉schemallic.core꞉> 
-[:map [:name :string] [:age :int]]
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/interop/other.clj:10:1).
-; Unable to resolve symbol: Value in this context
-clj꞉schemallic.interop.other꞉> 
-#'schemallic.interop.other/Value
-clj꞉schemallic.interop.other꞉> 
-18
-clj꞉schemallic.interop.other꞉> 
-"hello"
-clj꞉schemallic.interop.other꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (some-matching-condition? 3.14))
-clj꞉schemallic.interop.other꞉> 
-; Execution error (ExceptionInfo) at schema.core/validator$fn (core.cljc:145).
-; Value does not match schema: (not (some-matching-condition? :keyword))
-clj꞉schemallic.interop.other꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-#'schemallic.core/ExampleConditional
-clj꞉schemallic.core꞉> 
-42
-clj꞉schemallic.core꞉> 
-[:map [:preds-and-schemas [:tuple [:any] [:any]]] [:error-symbol [:any]]]
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:map [:preds-and-schemas [:tuple [:any] [:any]]] [:error-symbol [:any]]]
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:map [:preds-and-schemas [:tuple [:any] [:any]]] [:error-symbol [:any]]]
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:or]
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:or]
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:fn #function[schemallic.core/is-adult?]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgesSchema
-clj꞉schemallic.core꞉> 
-[:map [:ages [:vector :string]]]
-clj꞉schemallic.core꞉> 
-(conditional string?--5475 Str)
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:51:45).
-; Unable to resolve symbol: schema in this context
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:or]
-clj꞉schemallic.core꞉> 
-(conditional string?--5475 Str)
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:any]
-clj꞉schemallic.core꞉> 
-; #function[schemallic.core/is-adult?]
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schemallic.core$is_adult_QMARK_
-clj꞉schemallic.core꞉> 
-[:any]
-clj꞉schemallic.core꞉> 
-(conditional string?--5475 Str)
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-[:any]
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-[:any]
-clj꞉schemallic.core꞉> 
-; ConditionalSchema detected!
-; Schema: (conditional string?--5475 Str number? Int)
-; Schema type: schema.core.ConditionalSchema
-; Schema keys: (:preds-and-schemas :error-symbol)
-; Preds: nil
-; Preds type: nil
-; All branches: ()
-; Empty branches, returning [:any]
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-[:or :string :int]
-clj꞉schemallic.core꞉> 
-#'schemallic.interop.core/schema
-clj꞉schemallic.interop.core꞉> 
-; Syntax error compiling at (src/schemallic/interop/core.clj:44:1).
-; No such namespace: m
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/schema
-clj꞉schemallic.interop.core꞉> 
-; Syntax error compiling at (src/schemallic/interop/core.clj:43:1).
-; No such namespace: m
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-[:map [:example [:or :string :int]]]
-clj꞉schemallic.core꞉> 
-; Execution error (ClassCastException) at cider.nrepl.middleware.util.eval/eval-dispatcher$fn (eval.clj:15).
-; class java.lang.Class cannot be cast to class clojure.lang.IObj (java.lang.Class is in module java.base of loader 'bootstrap'; clojure.lang.IObj is in unnamed module of loader 'app')
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/described
-clj꞉schemallic.interop.core꞉> 
-; Execution error (ClassCastException) at schemallic.interop.core/described (core.clj:55).
-; class java.lang.Class cannot be cast to class clojure.lang.IObj (java.lang.Class is in module java.base of loader 'bootstrap'; clojure.lang.IObj is in unnamed module of loader 'app')
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/User
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/field-meta
-clj꞉schemallic.interop.core꞉> 
-{:description "User ID", :info "Primary key", :warning "Do not change"}
-clj꞉schemallic.interop.core꞉> 
-{:description "Full name", :info "User's legal name"}
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/field-meta
-clj꞉schemallic.interop.core꞉> 
-nil
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/User
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/field-meta
-clj꞉schemallic.interop.core꞉> 
-{:description "User ID", :info "Primary key", :warning "Do not change"}
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/schema->malli
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/User-malli
-clj꞉schemallic.interop.core꞉> 
-nil
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/User
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/field-meta
-clj꞉schemallic.interop.core꞉> 
-{:description "User ID", :info "Primary key", :warning "Do not change"}
-clj꞉schemallic.interop.core꞉> 
-{:description "Full name", :info "User's legal name"}
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/schema->malli
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/User-malli
-clj꞉schemallic.interop.core꞉> 
-nil
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:int]
-clj꞉schemallic.core꞉> 
-[:map [:age :int]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/aged
-clj꞉schemallic.core꞉> 
-[:enum :senior :adult :child :teen]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli*
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli
-clj꞉schemallic.core꞉> 
-#'schemallic.core/aged
-clj꞉schemallic.core꞉> 
-[:enum :senior :adult :child :teen]
-clj꞉schemallic.core꞉> 
-#'schemallic.interop.core/StatusSchema
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/StatusSchema
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-false
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:int]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-[:map [:age :eq]]
-clj꞉schemallic.core꞉> 
-[:map [:age [:map [:v [:int]]]]]
-clj꞉schemallic.core꞉> 
-[:map [:age [:enum 12]]]
-clj꞉schemallic.core꞉> 
-[:map [:age [:map [:v [:int]]]]]
-clj꞉schemallic.core꞉> 
-nil
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:fn #function[schema.core/eq]]
-clj꞉schemallic.core꞉> 
-[:map [:age [:eq [:v 12]]]]
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-[:map [:age [:eq [:v 12]]]]
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:41).
-; Don't know how to create ISeq from: java.lang.Long
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:41).
-; Don't know how to create ISeq from: java.lang.Long
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli
 clj꞉schemallic.core꞉> 
 #'schemallic.core/schema->malli*
 clj꞉schemallic.core꞉> 
 #'schemallic.core/schema->malli
 clj꞉schemallic.core꞉> 
 #'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core/schema->malli* (core.clj:41).
-; Don't know how to create ISeq from: java.lang.Long
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-[:map [:age nil]]
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
 clj꞉schemallic.core꞉> 
 [:eq]
 clj꞉schemallic.core꞉> 
 [:map [:age [:eq 12]]]
 clj꞉schemallic.core꞉> 
+#'schemallic.core/aged
+clj꞉schemallic.core꞉> 
+[:enum :senior :adult :child :teen]
+clj꞉schemallic.core꞉> 
+#'schemallic.core/AgedSchema
+clj꞉schemallic.core꞉> 
+[:map [:age [:fn #function[clojure.core/string?--5475]]]]
+clj꞉schemallic.core꞉> 
+true
+clj꞉schemallic.core꞉> 
 #'schemallic.core/ExampleConditional
 clj꞉schemallic.core꞉> 
 [:or :string :int]
@@ -1489,209 +80,208 @@ clj꞉schemallic.core꞉> 
 clj꞉schemallic.core꞉> 
 [[#function[clojure.core/string?--5475] java.lang.String]]
 clj꞉schemallic.core꞉> 
-#'schemallic.core/ExampleSchema
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+; Syntax error compiling at (src/schemallic/core.clj:85:1).
+; Unable to resolve symbol: Eq in this context
+clj꞉schemallic.core꞉> 
+; Syntax error compiling at (src/schemallic/core.clj:84:1).
+; Unable to resolve symbol: Eq in this context
+clj꞉schemallic.core꞉> 
+#'schemallic.core/Eq
+clj꞉schemallic.core꞉> 
+[:eq]
+clj꞉schemallic.core꞉> 
+; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
+; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schema.core$eq
+clj꞉schemallic.core꞉> 
+#'schemallic.core/mEq
+clj꞉schemallic.core꞉> 
+#'schemallic.core/sEq
+clj꞉schemallic.core꞉> 
+[:eq]
+clj꞉schemallic.core꞉> 
+[:eq]
 clj꞉schemallic.core꞉> 
 true
+clj꞉schemallic.core꞉> 
+#'schemallic.core/sStr
+clj꞉schemallic.core꞉> 
+#'schemallic.core/mStr
+clj꞉schemallic.core꞉> 
+[:string]
+clj꞉schemallic.core꞉> 
+true
+clj꞉schemallic.core꞉> 
+#'schemallic.core/sInt
+clj꞉schemallic.core꞉> 
+#'schemallic.core/mInt
+clj꞉schemallic.core꞉> 
+[:int]
+clj꞉schemallic.core꞉> 
+true
+clj꞉schemallic.core꞉> 
+#'schemallic.core/sInt
+clj꞉schemallic.core꞉> 
+#'schemallic.core/mInt
+clj꞉schemallic.core꞉> 
+[:int]
 clj꞉schemallic.core꞉> 
 true
 clj꞉schemallic.core꞉> 
 false
 clj꞉schemallic.core꞉> 
-{Symbol :symbol,
- java.lang.Number :double,
- java.util.Date :inst,
- Keyword :keyword,
- java.util.regex.Pattern :re,
- java.lang.Boolean :boolean,
- Any :any,
- java.lang.String :string,
- Int :int,
- java.util.UUID :uuid}
-clj꞉schemallic.interop.core꞉> 
-{Symbol :symbol,
- java.lang.Number :double,
- java.util.Date :inst,
- Keyword :keyword,
- java.util.regex.Pattern :re,
- java.lang.Boolean :boolean,
- Any :any,
- java.lang.String :string,
- Int :int,
- java.util.UUID :uuid}
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/person-schema
-clj꞉schemallic.interop.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.interop.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/person-schema
-clj꞉schemallic.interop.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.interop.core꞉> 
-; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
-; :malli.core/invalid-schema
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/person-schema
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/person-schema
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-nil
-clj꞉schemallic.interop.core꞉> 
-#'schemallic.interop.core/person-schema
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-nil
-clj꞉schemallic.interop.core꞉> 
-string?
-clj꞉schemallic.interop.core꞉> 
-string?
-clj꞉schemallic.interop.core꞉> 
-true
-clj꞉schemallic.interop.core꞉> 
-; Syntax error compiling at (src/schemallic/interop/core.clj:113:1).
-; No such namespace: med
-clj꞉schemallic.interop.core꞉> 
-; Execution error (ClassCastException) at cider.nrepl.middleware.util.eval/eval-dispatcher$fn (eval.clj:15).
-; class java.lang.Class cannot be cast to class clojure.lang.IObj (java.lang.Class is in module java.base of loader 'bootstrap'; clojure.lang.IObj is in unnamed module of loader 'app')
-clj꞉schemallic.interop.core꞉> 
-nil
-clj꞉schemallic.interop.core꞉> 
-"User ID"
-clj꞉schemallic.interop.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
+#'schemallic.core/sAny
 clj꞉schemallic.core꞉> 
-#'schemallic.core/User
+#'schemallic.core/mAny
 clj꞉schemallic.core꞉> 
-[:map
- [:id [:int {:description "User ID", :info "Primary key", :warning "Do not change", :tags #{:primary-key}}]]
- [:name [:string {:description "Full name", :info "User's legal name", :tags #{:personal-info}}]]
- [:email [:string {:description "Email address", :info "Must be valid email", :tags #{:contact}}]]]
+[:any]
+clj꞉schemallic.core꞉> 
+false
 clj꞉schemallic.core꞉> 
 true
 clj꞉schemallic.core꞉> 
-; Execution error (ClassCastException) at schemallic.core/eval17446 (core.clj:137).
-; class java.lang.Class cannot be cast to class clojure.lang.IObj (java.lang.Class is in module java.base of loader 'bootstrap'; clojure.lang.IObj is in unnamed module of loader 'app')
+true
 clj꞉schemallic.core꞉> 
-; Execution error (ClassCastException) at cider.nrepl.middleware.util.eval/eval-dispatcher$fn (eval.clj:15).
-; class java.lang.Class cannot be cast to class clojure.lang.IObj (java.lang.Class is in module java.base of loader 'bootstrap'; clojure.lang.IObj is in unnamed module of loader 'app')
+#'schemallic.core/sEnum
 clj꞉schemallic.core꞉> 
-{:id {:type Int, :description "User ID", :tags #{:primary-key}},
- :name {:type java.lang.String, :description "Full name"}}
+#'schemallic.core/mEnum
 clj꞉schemallic.core꞉> 
-#'schemallic.core/User
+[:enum :c :b :a]
 clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: java.lang.String
+false
 clj꞉schemallic.core꞉> 
-#'schemallic.core/User
+#'schemallic.core/mEnum
 clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: java.lang.String
+[:enum :c :b :a]
 clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:149:3).
-; Unable to resolve symbol: inline-meta in this context
+true
 clj꞉schemallic.core꞉> 
-#'schemallic.core/inline-meta
+#'schemallic.core/sEnum
 clj꞉schemallic.core꞉> 
-#'schemallic.core/User
+#'schemallic.core/mEnum
 clj꞉schemallic.core꞉> 
-#'schemallic.core/User
+[:enum :c :b :a]
 clj꞉schemallic.core꞉> 
-#'schemallic.core/inline-meta
+true
 clj꞉schemallic.core꞉> 
-#'schemallic.core/User
+#'schemallic.core/sEqVal
 clj꞉schemallic.core꞉> 
-[:map
- [:id [:int {:description "User ID", :tags #{:primary-key}}]]
- [:name [:string {:description "Full name", :tags #{:personal-info}}]]
- [:email [:string {:description "Email address", :tags #{:contact}}]]]
+#'schemallic.core/mEqVal
 clj꞉schemallic.core꞉> 
-{:id 1, :name "Alice", :email ""}
+[:eq "hello"]
 clj꞉schemallic.core꞉> 
-#'schemallic.core/User
+true
 clj꞉schemallic.core꞉> 
-{:id 1, :name "Alice", :email ""}
+#'schemallic.core/sMaybe
 clj꞉schemallic.core꞉> 
-[:map
- [:id [:int {:description "User ID", :tags #{:primary-key}}]]
- [:name [:string {:description "Full name", :tags #{:personal-info}}]]
- [:email [:string {:description "Email address", :tags #{:contact}}]]]
+#'schemallic.core/mMaybe
 clj꞉schemallic.core꞉> 
-; Execution error (UnsupportedOperationException) at schemallic.core/inline-meta$iter$fn (core.clj:142).
-; nth not supported on this type: PersistentArrayMap
+[:maybe :string]
 clj꞉schemallic.core꞉> 
-#'schemallic.core/inline-meta
+true
 clj꞉schemallic.core꞉> 
-; Execution error (UnsupportedOperationException) at schemallic.core/inline-meta$iter$fn$iter$fn (core.clj:142).
-; nth not supported on this type: Predicate
-clj꞉schemallic.core꞉> 
-#'schemallic.core/inline-meta
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/find-extra-keys-schema (core.cljc:788).
-; More than one non-optional/required key schemata: [Int java.lang.String]
-clj꞉schemallic.core꞉> 
-[:map [Int :int] [java.lang.String :string]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/inline-meta
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/find-extra-keys-schema (core.cljc:788).
-; More than one non-optional/required key schemata: [Int java.lang.String]
-clj꞉schemallic.core꞉> 
-[:map [Int :int] [java.lang.String :string]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/inline-meta
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-; Execution error at schema.core/find-extra-keys-schema (core.cljc:788).
-; More than one non-optional/required key schemata: [Int java.lang.String]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/inline-meta
-clj꞉schemallic.core꞉> 
-#'schemallic.core/User
-clj꞉schemallic.core꞉> 
-{:id 1, :name "Alice", :email ""}
-clj꞉schemallic.core꞉> 
-[:map
- [:id [:int {:description "User ID", :tags #{:primary-key}}]]
- [:name [:string {:description "Full name", :tags #{:personal-info}}]]
- [:email [:string {:description "Email address", :tags #{:contact}}]]]
-clj꞉schemallic.core꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/interop/refactor.clj:115:16).
-; Unable to resolve symbol: schema->malli* in this context
-clj꞉schemallic.interop.refactor꞉> 
-; Syntax error compiling at (src/schemallic/interop/refactor.clj:80:9).
-; Unable to resolve symbol: schema-type in this context
-clj꞉schemallic.interop.refactor꞉> 
-; Syntax error compiling at (src/schemallic/interop/refactor.clj:117:52).
-; Unable to resolve symbol: primitive-schema? in this context
-clj꞉schemallic.interop.refactor꞉> 
-#'schemallic.interop.refactor/schema->malli
-clj꞉schemallic.interop.refactor꞉> 
-#'schemallic.interop.refactor/schema->malli
-clj꞉schemallic.interop.refactor꞉> 
-#'schemallic.interop.refactor/schema->malli*
-clj꞉schemallic.interop.refactor꞉> 
-; Execution error (IllegalAccessError) at schemallic.core/eval18012$loading (core.clj:1).
-; literal->malli does not exist
-clj꞉schemallic.core꞉> 
-#'schemallic.interop.core/schema-type
-clj꞉schemallic.interop.core꞉> 
-nil
-clj꞉schemallic.core꞉> 
-nil
-clj꞉schemallic.core꞉> 
-; nREPL Connection was closed
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:7:1).
+; sStr already refers to: #'schemallic.core/sStr in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:8:1).
+; mStr already refers to: #'schemallic.core/mStr in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:12:1).
+; sInt already refers to: #'schemallic.core/sInt in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:13:1).
+; mInt already refers to: #'schemallic.core/mInt in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:17:1).
+; sNum already refers to: #'schemallic.core/sNum in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:18:1).
+; mNum already refers to: #'schemallic.core/mNum in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:22:1).
+; sBool already refers to: #'schemallic.core/sBool in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:23:1).
+; mBool already refers to: #'schemallic.core/mBool in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:27:1).
+; sKeyword already refers to: #'schemallic.core/sKeyword in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:28:1).
+; mKeyword already refers to: #'schemallic.core/mKeyword in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:32:1).
+; sUuid already refers to: #'schemallic.core/sUuid in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:33:1).
+; mUuid already refers to: #'schemallic.core/mUuid in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:37:1).
+; sAny already refers to: #'schemallic.core/sAny in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:38:1).
+; mAny already refers to: #'schemallic.core/mAny in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:43:1).
+; sEnum already refers to: #'schemallic.core/sEnum in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:44:1).
+; mEnum already refers to: #'schemallic.core/mEnum in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:49:1).
+; sEqVal already refers to: #'schemallic.core/sEqVal in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:50:1).
+; mEqVal already refers to: #'schemallic.core/mEqVal in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:55:1).
+; sMaybe already refers to: #'schemallic.core/sMaybe in namespace: schemallic.core-test
+; 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:56:1).
+; mMaybe already refers to: #'schemallic.core/mMaybe in namespace: schemallic.core-test
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#function[schemallic.core/schema->malli]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mRegex
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sRegex
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mRegex
+clj꞉schemallic.core-test꞉> 
+[:re #"[a-z]+"]
+clj꞉schemallic.core-test꞉> 
+false
+clj꞉schemallic.core-test꞉> 
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/deep-equal?
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
