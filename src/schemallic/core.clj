@@ -69,7 +69,7 @@
        (into [:tuple] (map schema->malli* schema))) ;; multiple elements → tuple
 
       ;; Map with schema keys -> map-of
-     (and (map? schema) 
+     (and (map? schema)
           (= 1 (count schema))
           (let [[k _] (first schema)]
             (not (keyword? k))))

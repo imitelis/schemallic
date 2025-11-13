@@ -37,7 +37,7 @@
            (not= (set keys-a) (set keys-b))
            (do (print-debug "Different map keys:" (set keys-a) (set keys-b))
                false)
-       
+
            :else
            (every? (fn [k]
                      (let [fa (second (first (filter #(= (first %) k) fields-a)))

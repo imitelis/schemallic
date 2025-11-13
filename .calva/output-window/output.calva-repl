@@ -1390,3 +1390,706 @@ true
 clj꞉schemallic.core-test꞉> 
 true
 clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sGameCharacter
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mGameCharacter
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :uuid]
+ [:profile [:map [:username :string] [:level :int] [:class [:enum :mage :rogue :archer :warrior]]]]
+ [:stats
+  [:or
+   [:map [:intelligence :int] [:mana :int] [:spells [:set [:enum :heal :teleport :fireball]]]]
+   [:map [:strength :int] [:armor :int] [:weapons [:vector :string]]]]]
+ [:inventory
+  [:map-of
+   :keyword
+   [:or
+    [:map [:name :string] [:damage :int] [:enchantments [:set :keyword]]]
+    [:maybe [:map [:effect :string] [:duration :int]]]]]]
+ [:guild
+  [:maybe
+   [:map
+    [:name :string]
+    [:members [:map-of :string [:map [:role [:enum :member :leader :officer]] [:joined :time/instant]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sExperiment
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mCompany
+clj꞉schemallic.core-test꞉> 
+; Syntax error compiling at (test/schemallic/core_test.clj:381:1).
+; Unable to resolve symbol: sCompany in this context
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sCompany
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:headquarters
+  [:map
+   [:address [:map [:street :string] [:city :string] [:country [:enum "UK" "JP" "DE" "US"]]]]
+   [:contacts [:map-of [:enum :fax :email :phone] :string]]]]
+ [:departments
+  [:map-of
+   :string
+   [:map
+    [:manager [:map [:id :uuid] [:profile [:map [:name :string] [:credentials [:set :keyword]]]]]]
+    [:employees
+     [:vector
+      [:map
+       [:id :uuid]
+       [:role
+        [:or
+         [:map [:skills [:set :keyword]] [:projects [:vector [:maybe :string]]]]
+         [:map
+          [:territory [:enum :west :south :east :north]]
+          [:clients [:map-of :string [:maybe [:map [:industry :string] [:revenue :float]]]]]]]]
+       [:compensation [:or :float [:map [:base :float] [:bonus [:maybe :float]] [:equity [:set :keyword]]]]]]]]]]]
+ [:financial
+  [:map
+   [:quarters
+    [:map-of
+     :int
+     [:map
+      [:revenue :float]
+      [:expenses [:map-of :keyword :float]]
+      [:investments
+       [:vector [:or [:map [:symbol :string] [:shares :int]] [:map [:issuer :string] [:maturity :time/instant]]]]]]]]
+   [:audits [:map-of :time/instant [:maybe [:map [:firm :string] [:findings [:vector :string]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:headquarters
+  [:map
+   [:address [:map [:street :string] [:city :string] [:country [:enum "UK" "JP" "DE" "US"]]]]
+   [:contacts [:map-of [:enum :fax :email :phone] :string]]]]
+ [:departments
+  [:map-of
+   :string
+   [:map
+    [:manager [:map [:id :uuid] [:profile [:map [:name :string] [:credentials [:set :keyword]]]]]]
+    [:employees
+     [:vector
+      [:map
+       [:id :uuid]
+       [:role
+        [:or
+         [:map [:skills [:set :keyword]] [:projects [:vector [:maybe :string]]]]
+         [:map
+          [:territory [:enum :west :south :east :north]]
+          [:clients [:map-of :string [:maybe [:map [:industry :string] [:revenue :float]]]]]]]]
+       [:compensation [:or :float [:map [:base :float] [:bonus [:maybe :float]] [:equity [:set :keyword]]]]]]]]]]]
+ [:financial
+  [:map
+   [:quarters
+    [:map-of
+     :int
+     [:map
+      [:revenue :float]
+      [:expenses [:map-of :keyword :float]]
+      [:investments
+       [:vector [:or [:map [:symbol :string] [:shares :int]] [:map [:issuer :string] [:maturity :time/instant]]]]]]]]
+   [:audits [:map-of :time/instant [:maybe [:map [:firm :string] [:findings [:vector :string]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sExperiment
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+false
+clj꞉schemallic.core-test꞉> 
+;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+false
+clj꞉schemallic.core-test꞉> 
+; Execution error (IllegalArgumentException) at schemallic.core-test/eval13353 (core_test.clj:474).
+; Don't know how to create ISeq from: clojure.core$first__5449
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+false
+clj꞉schemallic.core-test꞉> 
+;    Different map keys: #{:phases} #{:controls :phases}
+;  Mismatch at key: :methodology
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sCompany
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mCompany
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:headquarters
+  [:map
+   [:address [:map [:street :string] [:city :string] [:country [:enum "UK" "JP" "DE" "US"]]]]
+   [:contacts [:map-of [:enum :fax :email :phone] :string]]]]
+ [:departments
+  [:map-of
+   :string
+   [:map
+    [:manager [:map [:id :uuid] [:profile [:map [:name :string] [:credentials [:set :keyword]]]]]]
+    [:employees
+     [:vector
+      [:map
+       [:id :uuid]
+       [:role
+        [:or
+         [:map [:skills [:set :keyword]] [:projects [:vector [:maybe :string]]]]
+         [:map
+          [:territory [:enum :west :south :east :north]]
+          [:clients [:map-of :string [:maybe [:map [:industry :string] [:revenue :float]]]]]]]]
+       [:compensation [:or :float [:map [:base :float] [:bonus [:maybe :float]] [:equity [:set :keyword]]]]]]]]]]]
+ [:financial
+  [:map
+   [:quarters
+    [:map-of
+     :int
+     [:map
+      [:revenue :float]
+      [:expenses [:map-of :keyword :float]]
+      [:investments
+       [:vector [:or [:map [:symbol :string] [:shares :int]] [:map [:issuer :string] [:maturity :time/instant]]]]]]]]
+   [:audits [:map-of :time/instant [:maybe [:map [:firm :string] [:findings [:vector :string]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sExperiment
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;    Different map keys: #{:phases} #{:controls :phases}
+;  Mismatch at key: :methodology
+false
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sExperiment
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sExperiment
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/mExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map
+          [:steps [:vector :string]]
+          [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+[:map [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;    Different map keys: #{:phases} #{:controls :phases}
+;  Mismatch at key: :methodology
+[:map [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;    Different map keys: #{:phases} #{:controls :phases}
+;  Mismatch at key: :methodology
+false
+clj꞉schemallic.core-test꞉> 
+[:map [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;    Different map keys: #{:phases} #{:controls :phases}
+;  Mismatch at key: :methodology
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/sExperiment
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+;    Different map keys: #{:phases} #{:controls :phases}
+;  Mismatch at key: :methodology
+false
+clj꞉schemallic.core-test꞉> 
+[:map
+ [:id :string]
+ [:metadata
+  [:map
+   [:title :string]
+   [:researchers
+    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
+   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
+ [:methodology
+  [:map
+   [:phases
+    [:vector
+     [:map
+      [:name :string]
+      [:duration :int]
+      [:equipment
+       [:map-of
+        :keyword
+        [:or
+         [:map [:precision :float] [:calibration :time/instant]]
+         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
+      [:procedures
+       [:vector
+        [:or
+         :string
+         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
+   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
+ [:results
+  [:map-of
+   :string
+   [:map
+    [:datasets
+     [:vector
+      [:map
+       [:format [:enum :csv :json :xml]]
+       [:size :int]
+       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
+    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
