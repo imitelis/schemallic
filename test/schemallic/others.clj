@@ -1,4 +1,4 @@
-(ns schemallic.utils)
+(ns schemallic.others)
 
 (defn malli=
   ([a b] (malli= a b 0))

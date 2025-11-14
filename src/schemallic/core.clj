@@ -12,7 +12,7 @@
    ;; [schemallic.converters :refer [convert-key-with-meta]]
    [schemallic.interop :refer [literal->malli schema-type]]
    [schemallic.types :refer [vector-malli-types]]
-   [schemallic.utils :refer [combine-branches]])
+   [schemallic.utiln :refer [combine-branches]])
   (:import
    [java.util.regex Pattern]
    [schema.core
@@ -63,15 +63,15 @@
 
      ;; Vector literal of specs -> tuple or vector
      (and (vector? schema)
-          (every? #(or (keyword? %) 
-                       (vector? %) 
+          (every? #(or (keyword? %)
+                       (vector? %)
                        (map? %)
                        (instance? Pattern %)
-                       (= % s/Str) 
-                       (= % s/Int) 
-                       (= % s/Num) 
-                       (= % s/Bool) 
-                       (= % s/Uuid) 
+                       (= % s/Str)
+                       (= % s/Int)
+                       (= % s/Num)
+                       (= % s/Bool)
+                       (= % s/Uuid)
                        (= % s/Keyword)) schema))
      (if (= 1 (count schema))
        [:vector (schema->malli* (first schema))]   ;; single element → vector

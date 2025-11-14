@@ -1,4 +1,4 @@
-(ns schemallic.utils)
+(ns schemallic.utiln)
 
 ;; Combines a sequence of Malli schema branches into a single schema.
 ;; - If empty, returns [:any].

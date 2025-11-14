@@ -37,7 +37,7 @@ You can configure this with the setting:
 ; 
 
 ; Starting Jack-in: (cd /home/cogito/Desktop/schemallic; lein update-in :dependencies conj '[nrepl,"1.5.1"]' -- update-in :plugins conj '[cider/cider-nrepl,"0.58.0"]' -- update-in '[:repl-options,:nrepl-middleware]' conj '["cider.nrepl/cider-middleware"]' -- repl :headless)
-; Using host:port 127.0.0.1:37499 ...
+; Using host:port 127.0.0.1:37523 ...
 ; Hooking up nREPL sessions ...
 ; Connected session: clj
 ; Evaluating code from settings: 'calva.autoEvaluateCode.onConnect.clj'
@@ -48,2267 +48,375 @@ about why stdout printed to this file is prepended with `;` to be line comments.
 clj꞉schemallic.core꞉> 
 ; Jack-in done.
 clj꞉schemallic.core꞉> 
-nil
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli*
-clj꞉schemallic.core꞉> 
-#'schemallic.core/schema->malli
-clj꞉schemallic.core꞉> 
-#'schemallic.core/age
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-[:map [:age [:eq 12]]]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/aged
-clj꞉schemallic.core꞉> 
-[:enum :senior :adult :child :teen]
-clj꞉schemallic.core꞉> 
-#'schemallic.core/AgedSchema
-clj꞉schemallic.core꞉> 
-[:map [:age [:fn #function[clojure.core/string?--5475]]]]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/ExampleConditional
-clj꞉schemallic.core꞉> 
-[:or :string :int]
-clj꞉schemallic.core꞉> 
-[:map [:example [:or :string :int]]]
-clj꞉schemallic.core꞉> 
-(conditional string?--5475 Str)
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:85:1).
-; Unable to resolve symbol: Eq in this context
-clj꞉schemallic.core꞉> 
-; Syntax error compiling at (src/schemallic/core.clj:84:1).
-; Unable to resolve symbol: Eq in this context
-clj꞉schemallic.core꞉> 
-#'schemallic.core/Eq
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
-; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: schema.core$eq
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mEq
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sEq
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-[:eq]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sStr
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mStr
-clj꞉schemallic.core꞉> 
-[:string]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sInt
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mInt
-clj꞉schemallic.core꞉> 
-[:int]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sInt
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mInt
-clj꞉schemallic.core꞉> 
-[:int]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sAny
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mAny
-clj꞉schemallic.core꞉> 
-[:any]
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sEnum
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mEnum
-clj꞉schemallic.core꞉> 
-[:enum :c :b :a]
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mEnum
-clj꞉schemallic.core꞉> 
-[:enum :c :b :a]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sEnum
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mEnum
-clj꞉schemallic.core꞉> 
-[:enum :c :b :a]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sEqVal
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mEqVal
-clj꞉schemallic.core꞉> 
-[:eq "hello"]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-#'schemallic.core/sMaybe
-clj꞉schemallic.core꞉> 
-#'schemallic.core/mMaybe
-clj꞉schemallic.core꞉> 
-[:maybe :string]
-clj꞉schemallic.core꞉> 
-true
-clj꞉schemallic.core꞉> 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:7:1).
-; sStr already refers to: #'schemallic.core/sStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:8:1).
-; mStr already refers to: #'schemallic.core/mStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:12:1).
-; sInt already refers to: #'schemallic.core/sInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:13:1).
-; mInt already refers to: #'schemallic.core/mInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:17:1).
-; sNum already refers to: #'schemallic.core/sNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:18:1).
-; mNum already refers to: #'schemallic.core/mNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:22:1).
-; sBool already refers to: #'schemallic.core/sBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:23:1).
-; mBool already refers to: #'schemallic.core/mBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:27:1).
-; sKeyword already refers to: #'schemallic.core/sKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:28:1).
-; mKeyword already refers to: #'schemallic.core/mKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:32:1).
-; sUuid already refers to: #'schemallic.core/sUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:33:1).
-; mUuid already refers to: #'schemallic.core/mUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:37:1).
-; sAny already refers to: #'schemallic.core/sAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:38:1).
-; mAny already refers to: #'schemallic.core/mAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:43:1).
-; sEnum already refers to: #'schemallic.core/sEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:44:1).
-; mEnum already refers to: #'schemallic.core/mEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:49:1).
-; sEqVal already refers to: #'schemallic.core/sEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:50:1).
-; mEqVal already refers to: #'schemallic.core/mEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:55:1).
-; sMaybe already refers to: #'schemallic.core/sMaybe in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:56:1).
-; mMaybe already refers to: #'schemallic.core/mMaybe in namespace: schemallic.core-test
+; Syntax error compiling at (test/schemallic/core_test.clj:22:1).
+; No such namespace: malli
 clj꞉schemallic.core-test꞉> 
+; Syntax error compiling at (test/schemallic/core_test.clj:1:1).
+; namespace 'schemallic.helpers.models.schema' not found
+clj꞉schemallic.core-test꞉> 
+; Syntax error compiling def at (test/schemallic/helpers/models/schema.clj:15:1).
+; Expecting var, but Enum is mapped to class java.lang.Enum
+clj꞉schemallic.helpers.models.schema꞉> 
+; Syntax error compiling def at (test/schemallic/helpers/models/schema.clj:15:1).
+; Expecting var, but Enum is mapped to class java.lang.Enum
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
 true
 clj꞉schemallic.core-test꞉> 
-true
+; Syntax error compiling at (test/schemallic/core_test.clj:69:1).
+; No such var: malli/CustomFn
 clj꞉schemallic.core-test꞉> 
-true
+; Syntax error compiling at (test/schemallic/core_test.clj:68:1).
+; No such var: schema/CustomFn
+; 
+; Syntax error compiling at (test/schemallic/core_test.clj:69:1).
+; No such var: malli/CustomFn
+; 
+; Syntax error compiling at (test/schemallic/core_test.clj:71:1).
+; No such var: schema/NumberFn
+; 
+; Syntax error compiling at (test/schemallic/core_test.clj:72:1).
+; No such var: malli/NumberFn
+; 
+; Syntax error compiling at (test/schemallic/core_test.clj:74:1).
+; No such var: schema/CollectionFn
+; 
+; Syntax error compiling at (test/schemallic/core_test.clj:75:1).
+; No such var: malli/CollectionFn
 clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#function[schemallic.core/schema->malli]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+;    Value mismatch: #function[schemallic.helpers.models.malli/fn--12172] #function[schemallic.helpers.models.schema/CustomFn]
+;  Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12172]] [:fn #function[schemallic.helpers.models.schema/CustomFn]]
 false
 clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mRegex
+true
 clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sRegex
+true
 clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mRegex
+; Execution error (IllegalAccessError) at schemallic.helpers.models.schema/eval12225$loading (schema.clj:1).
+; custom-string-fn does not exist
+; 
+; Syntax error compiling at (test/schemallic/helpers/models/schema.clj:30:1).
+; Unable to resolve symbol: custom-string-fn in this context
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.core/custom-string-fn
+clj꞉schemallic.helpers.core꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.core/custom-string-fn
+clj꞉schemallic.helpers.core꞉> 
+true
 clj꞉schemallic.core-test꞉> 
-[:re #"[a-z]+"]
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/deep-equal?
+true
 clj꞉schemallic.core-test꞉> 
 true
 clj꞉schemallic.core-test꞉> 
 true
 clj꞉schemallic.core-test꞉> 
-; Execution error (IllegalAccessError) at schemallic.core-test/eval11711$loading (core_test.clj:1).
-; malli= does not exist
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:8:1).
-; sStr already refers to: #'schemallic.core/sStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:9:1).
-; mStr already refers to: #'schemallic.core/mStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:13:1).
-; sInt already refers to: #'schemallic.core/sInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:14:1).
-; mInt already refers to: #'schemallic.core/mInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:18:1).
-; sNum already refers to: #'schemallic.core/sNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:19:1).
-; mNum already refers to: #'schemallic.core/mNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:23:1).
-; sBool already refers to: #'schemallic.core/sBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:24:1).
-; mBool already refers to: #'schemallic.core/mBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:28:1).
-; sKeyword already refers to: #'schemallic.core/sKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:29:1).
-; mKeyword already refers to: #'schemallic.core/mKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:33:1).
-; sUuid already refers to: #'schemallic.core/sUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:34:1).
-; mUuid already refers to: #'schemallic.core/mUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:38:1).
-; sAny already refers to: #'schemallic.core/sAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:39:1).
-; mAny already refers to: #'schemallic.core/mAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:44:1).
-; sEnum already refers to: #'schemallic.core/sEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:45:1).
-; mEnum already refers to: #'schemallic.core/mEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:50:1).
-; sEqVal already refers to: #'schemallic.core/sEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:51:1).
-; mEqVal already refers to: #'schemallic.core/mEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:56:1).
-; sMaybe already refers to: #'schemallic.core/sMaybe in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:57:1).
-; mMaybe already refers to: #'schemallic.core/mMaybe in namespace: schemallic.core-test
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:106:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:108:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:118:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:131:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:156:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:162:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:179:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:200:1).
-; Unable to resolve symbol: malli= in this context
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:239:1).
-; Unable to resolve symbol: malli= in this context
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+;        Value mismatch: #function[schemallic.helpers.models.malli/fn--12697] #function[schemallic.helpers.models.schema/fn--12766]
+;      Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12697]] [:fn #function[schemallic.helpers.models.schema/fn--12766]]
+;    Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12697]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]
+;  Mismatch at key: :auth_fn
+;      Value mismatch: #function[schemallic.helpers.models.malli/fn--12702] #function[schemallic.helpers.models.schema/fn--12771]
+;    Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12702]] [:fn #function[schemallic.helpers.models.schema/fn--12771]]
+;  Mismatch at key: :username
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12708] #function[schemallic.helpers.models.schema/fn--12777]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12708]] [:fn #function[schemallic.helpers.models.schema/fn--12777]]
+;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12708]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12777]]]
+;    Mismatch at key: :response_validator
+;  Mismatch at key: :validation
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12714] #function[schemallic.helpers.models.schema/fn--12783]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.schema/fn--12783]]
+;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
+;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
+;  Mismatch at key: :properties
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--12724] #function[schemallic.helpers.models.schema/fn--12793]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:fn #function[schemallic.helpers.models.schema/fn--12793]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
+true
+clj꞉schemallic.core-test꞉> 
+;        Value mismatch: #function[schemallic.helpers.models.malli/fn--12697] #function[schemallic.helpers.models.schema/fn--12766]
+;      Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12697]] [:fn #function[schemallic.helpers.models.schema/fn--12766]]
+;    Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12697]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]
+;  Mismatch at key: :auth_fn
+false
+clj꞉schemallic.core-test꞉> 
+;      Value mismatch: #function[schemallic.helpers.models.malli/fn--12702] #function[schemallic.helpers.models.schema/fn--12771]
+;    Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12702]] [:fn #function[schemallic.helpers.models.schema/fn--12771]]
+;  Mismatch at key: :username
+false
+clj꞉schemallic.core-test꞉> 
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12708] #function[schemallic.helpers.models.schema/fn--12777]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12708]] [:fn #function[schemallic.helpers.models.schema/fn--12777]]
+;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12708]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12777]]]
+;    Mismatch at key: :response_validator
+;  Mismatch at key: :validation
+false
+clj꞉schemallic.core-test꞉> 
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12714] #function[schemallic.helpers.models.schema/fn--12783]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.schema/fn--12783]]
+;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
+;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
+;  Mismatch at key: :properties
+false
+clj꞉schemallic.core-test꞉> 
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--12724] #function[schemallic.helpers.models.schema/fn--12793]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:fn #function[schemallic.helpers.models.schema/fn--12793]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
+false
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
 clj꞉schemallic.core-test꞉> 
 [:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.core-test꞉> 
-; Syntax error compiling at (test/schemallic/core_test.clj:156:1).
-; Unable to resolve symbol: malli= in this context
-clj꞉schemallic.core-test꞉> 
-; Execution error (IllegalAccessError) at schemallic.core-test/eval11829$loading (core_test.clj:1).
-; malli= does not exist
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-nil
-clj꞉schemallic.core-test꞉> 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:8:1).
-; sStr already refers to: #'schemallic.core/sStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:9:1).
-; mStr already refers to: #'schemallic.core/mStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:13:1).
-; sInt already refers to: #'schemallic.core/sInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:14:1).
-; mInt already refers to: #'schemallic.core/mInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:18:1).
-; sNum already refers to: #'schemallic.core/sNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:19:1).
-; mNum already refers to: #'schemallic.core/mNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:23:1).
-; sBool already refers to: #'schemallic.core/sBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:24:1).
-; mBool already refers to: #'schemallic.core/mBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:28:1).
-; sKeyword already refers to: #'schemallic.core/sKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:29:1).
-; mKeyword already refers to: #'schemallic.core/mKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:33:1).
-; sUuid already refers to: #'schemallic.core/sUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:34:1).
-; mUuid already refers to: #'schemallic.core/mUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:38:1).
-; sAny already refers to: #'schemallic.core/sAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:39:1).
-; mAny already refers to: #'schemallic.core/mAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:44:1).
-; sEnum already refers to: #'schemallic.core/sEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:45:1).
-; mEnum already refers to: #'schemallic.core/mEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:50:1).
-; sEqVal already refers to: #'schemallic.core/sEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:51:1).
-; mEqVal already refers to: #'schemallic.core/mEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:56:1).
-; sMaybe already refers to: #'schemallic.core/sMaybe in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:57:1).
-; mMaybe already refers to: #'schemallic.core/mMaybe in namespace: schemallic.core-test
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:or [:enum :child :teen] [:enum :senior :adult]]
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:type [:enum :cat :bird :dog]]
- [:name :string]
- [:age [:maybe :int]]
- [:owner [:maybe [:map [:name :string] [:phone :string]]]]]
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-nil
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mEmployee
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sEmployee
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:8:1).
-; sStr already refers to: #'schemallic.core/sStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:9:1).
-; mStr already refers to: #'schemallic.core/mStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:13:1).
-; sInt already refers to: #'schemallic.core/sInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:14:1).
-; mInt already refers to: #'schemallic.core/mInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:18:1).
-; sNum already refers to: #'schemallic.core/sNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:19:1).
-; mNum already refers to: #'schemallic.core/mNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:23:1).
-; sBool already refers to: #'schemallic.core/sBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:24:1).
-; mBool already refers to: #'schemallic.core/mBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:28:1).
-; sKeyword already refers to: #'schemallic.core/sKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:29:1).
-; mKeyword already refers to: #'schemallic.core/mKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:33:1).
-; sUuid already refers to: #'schemallic.core/sUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:34:1).
-; mUuid already refers to: #'schemallic.core/mUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:38:1).
-; sAny already refers to: #'schemallic.core/sAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:39:1).
-; mAny already refers to: #'schemallic.core/mAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:44:1).
-; sEnum already refers to: #'schemallic.core/sEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:45:1).
-; mEnum already refers to: #'schemallic.core/mEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:50:1).
-; sEqVal already refers to: #'schemallic.core/sEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:51:1).
-; mEqVal already refers to: #'schemallic.core/mEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:56:1).
-; sMaybe already refers to: #'schemallic.core/sMaybe in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:57:1).
-; mMaybe already refers to: #'schemallic.core/mMaybe in namespace: schemallic.core-test
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-nil
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-nil
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:type [:enum :cat :bird :dog]]
- [:name :string]
- [:age [:maybe :int]]
- [:owner [:maybe [:map [:name :string] [:phone :string]]]]]
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:type [:enum :cat :bird :dog]]
- [:name :string]
- [:age [:maybe :int]]
- [:owner [:maybe [:map [:name :string] [:phone :string]]]]]
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:8:1).
-; sStr already refers to: #'schemallic.core/sStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:9:1).
-; mStr already refers to: #'schemallic.core/mStr in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:13:1).
-; sInt already refers to: #'schemallic.core/sInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:14:1).
-; mInt already refers to: #'schemallic.core/mInt in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:18:1).
-; sNum already refers to: #'schemallic.core/sNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:19:1).
-; mNum already refers to: #'schemallic.core/mNum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:23:1).
-; sBool already refers to: #'schemallic.core/sBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:24:1).
-; mBool already refers to: #'schemallic.core/mBool in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:28:1).
-; sKeyword already refers to: #'schemallic.core/sKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:29:1).
-; mKeyword already refers to: #'schemallic.core/mKeyword in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:33:1).
-; sUuid already refers to: #'schemallic.core/sUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:34:1).
-; mUuid already refers to: #'schemallic.core/mUuid in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:38:1).
-; sAny already refers to: #'schemallic.core/sAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:39:1).
-; mAny already refers to: #'schemallic.core/mAny in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:44:1).
-; sEnum already refers to: #'schemallic.core/sEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:45:1).
-; mEnum already refers to: #'schemallic.core/mEnum in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:50:1).
-; sEqVal already refers to: #'schemallic.core/sEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:51:1).
-; mEqVal already refers to: #'schemallic.core/mEqVal in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:56:1).
-; sMaybe already refers to: #'schemallic.core/sMaybe in namespace: schemallic.core-test
-; 
-; Syntax error (IllegalStateException) compiling def at (test/schemallic/core_test.clj:57:1).
-; mMaybe already refers to: #'schemallic.core/mMaybe in namespace: schemallic.core-test
-clj꞉schemallic.core-test꞉> 
-[:map
- [:type [:enum :cat :bird :dog]]
- [:name :string]
- [:age [:maybe :int]]
- [:owner [:maybe [:map [:name :string] [:phone :string]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set [:keyword]]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.core-test꞉> 
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers/sEmployee
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/mEmployee
-clj꞉schemallic.helpers꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-; nREPL Connection was closed
-; Jacking in...
-; Connecting using "Leiningen" project type.
-; You can make Calva auto-select this.
-;   - See https://calva.io/connect-sequences/
-; 
-
-; Starting Jack-in: (cd /home/cogito/Desktop/schemallic; lein update-in :dependencies conj '[nrepl,"1.5.1"]' -- update-in :plugins conj '[cider/cider-nrepl,"0.58.0"]' -- update-in '[:repl-options,:nrepl-middleware]' conj '["cider.nrepl/cider-middleware"]' -- repl :headless)
-; Using host:port 127.0.0.1:36803 ...
-; Hooking up nREPL sessions ...
-; Connected session: clj
-; Evaluating code from settings: 'calva.autoEvaluateCode.onConnect.clj'
-nil
-clj꞉schemallic.core꞉> 
-; Jack-in done.
-clj꞉schemallic.core꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.helpers꞉> 
-false
-clj꞉schemallic.helpers꞉> 
-; 
-; === Converted schema ===
-; [:map [:id :uuid] [:personal [:map [:name :string] [:email :string] [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]] [:role [:enum :manager :developer :designer]] [:skills [:set :keyword]] [:salary :float]]
-; 
-; === Comparison result ===
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-; true
-nil
-clj꞉schemallic.helpers꞉> 
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-true
-clj꞉schemallic.helpers꞉> 
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-true
-clj꞉schemallic.helpers꞉> 
-; 
-; === Converted schema ===
-; [:map [:id :uuid] [:personal [:map [:name :string] [:email :string] [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]] [:role [:enum :manager :developer :designer]] [:skills [:set :keyword]] [:salary :float]]
-; 
-; === Comparison result ===
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-true
-clj꞉schemallic.helpers꞉> 
-; 
-; === Converted schema ===
-; [:map [:id :uuid] [:personal [:map [:name :string] [:email :string] [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]] [:role [:enum :manager :developer :designer]] [:skills [:set :keyword]] [:salary :float]]
-; 
-; === Comparison result ===
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-true
-clj꞉schemallic.helpers꞉> 
-; Syntax error compiling at (test/schemallic/core_test.clj:117:1).
-; Unable to resolve symbol: sPersonAge in this context
-clj꞉schemallic.core-test꞉> 
-;    ❌ Value mismatch: :name :type
-;    ❌ Value mismatch: :age :type
-;    ❌ Value mismatch: :age :name
-;    ❌ Value mismatch: :owner :type
-;    ❌ Value mismatch: :owner :name
-;    ❌ Value mismatch: :owner :age
-;        ❌ Value mismatch: :phone :name
-;  ❌ Different field count: 2 5
-;    ❌ Value mismatch: :customer :id
-;      ❌ Value mismatch: :tier :name
-;    ❌ Value mismatch: :items :id
-;    ❌ Value mismatch: :items :customer
-;    ❌ Value mismatch: :shipping :id
-;    ❌ Value mismatch: :shipping :customer
-;    ❌ Value mismatch: :shipping :items
-;        ❌ Value mismatch: :address :method
-;    ❌ Value mismatch: :total :id
-;    ❌ Value mismatch: :total :customer
-;    ❌ Value mismatch: :total :items
-;    ❌ Value mismatch: :total :shipping
-;    ❌ Value mismatch: :type :name
-;        ❌ Value mismatch: :backend :framework
-;        ❌ Value mismatch: :language :platform
-;    ❌ Value mismatch: :team :name
-;    ❌ Value mismatch: :team :type
-;      ❌ Vector mismatch: [:fn :string] [:keyword]
-;    ❌ Vector mismatch: [:set [:fn :string]] [:set [:keyword]]
-;    ❌ Value mismatch: :info :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :year :name
-;      ❌ Value mismatch: :year :email
-;    ❌ Value mismatch: :courses :id
-;    ❌ Value mismatch: :courses :info
-;      ❌ Value mismatch: :string java.lang.String
-;    ❌ Field not found in other map: [:string [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]
-false
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-;    ❌ Value mismatch: :name :type
-;    ❌ Value mismatch: :age :type
-;    ❌ Value mismatch: :age :name
-;    ❌ Value mismatch: :owner :type
-;    ❌ Value mismatch: :owner :name
-;    ❌ Value mismatch: :owner :age
-;        ❌ Value mismatch: :phone :name
-true
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mEmployee
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sEmployee
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-;  ❌ Different field count: 2 5
-false
-clj꞉schemallic.core-test꞉> 
-; 
-; === Converted schema ===
-; [:map [:id :uuid] [:personal [:map [:name :string] [:email :string] [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]] [:role [:enum :manager :developer :designer]] [:skills [:set :keyword]] [:salary :float]]
-; 
-; === Comparison result ===
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-true
-clj꞉schemallic.helpers꞉> 
-#'schemallic.core-test/sEmployee
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mEmployee
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:personal
-  [:map
-   [:name :string]
-   [:email :string]
-   [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]]
- [:role [:enum :manager :developer :designer]]
- [:skills [:set :keyword]]
- [:salary :float]]
-clj꞉schemallic.core-test꞉> 
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-true
-clj꞉schemallic.core-test꞉> 
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-true
-clj꞉schemallic.core-test꞉> 
-;    ❌ Value mismatch: :customer :id
-;      ❌ Value mismatch: :tier :name
-;    ❌ Value mismatch: :items :id
-;    ❌ Value mismatch: :items :customer
-;    ❌ Value mismatch: :shipping :id
-;    ❌ Value mismatch: :shipping :customer
-;    ❌ Value mismatch: :shipping :items
-;        ❌ Value mismatch: :address :method
-;    ❌ Value mismatch: :total :id
-;    ❌ Value mismatch: :total :customer
-;    ❌ Value mismatch: :total :items
-;    ❌ Value mismatch: :total :shipping
-true
-clj꞉schemallic.core-test꞉> 
-;    ❌ Value mismatch: :type :name
-;        ❌ Value mismatch: :backend :framework
-;        ❌ Value mismatch: :language :platform
-;    ❌ Value mismatch: :team :name
-;    ❌ Value mismatch: :team :type
-;      ❌ Vector mismatch: [:fn :string] [:keyword]
-;    ❌ Vector mismatch: [:set [:fn :string]] [:set [:keyword]]
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set [:keyword]]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.core-test꞉> 
-;    ❌ Value mismatch: :name :type
-;    ❌ Value mismatch: :age :type
-;    ❌ Value mismatch: :age :name
-;    ❌ Value mismatch: :owner :type
-;    ❌ Value mismatch: :owner :name
-;    ❌ Value mismatch: :owner :age
-;        ❌ Value mismatch: :phone :name
-;    ❌ Value mismatch: :personal :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :address :name
-;      ❌ Value mismatch: :address :email
-;        ❌ Value mismatch: :city :street
-;        ❌ Value mismatch: :zipcode :street
-;        ❌ Value mismatch: :zipcode :city
-;    ❌ Value mismatch: :role :id
-;    ❌ Value mismatch: :role :personal
-;    ❌ Value mismatch: :skills :id
-;    ❌ Value mismatch: :skills :personal
-;    ❌ Value mismatch: :skills :role
-;    ❌ Value mismatch: :salary :id
-;    ❌ Value mismatch: :salary :personal
-;    ❌ Value mismatch: :salary :role
-;    ❌ Value mismatch: :salary :skills
-;    ❌ Value mismatch: :customer :id
-;      ❌ Value mismatch: :tier :name
-;    ❌ Value mismatch: :items :id
-;    ❌ Value mismatch: :items :customer
-;    ❌ Value mismatch: :shipping :id
-;    ❌ Value mismatch: :shipping :customer
-;    ❌ Value mismatch: :shipping :items
-;        ❌ Value mismatch: :address :method
-;    ❌ Value mismatch: :total :id
-;    ❌ Value mismatch: :total :customer
-;    ❌ Value mismatch: :total :items
-;    ❌ Value mismatch: :total :shipping
-;    ❌ Value mismatch: :type :name
-;        ❌ Value mismatch: :backend :framework
-;        ❌ Value mismatch: :language :platform
-;    ❌ Value mismatch: :team :name
-;    ❌ Value mismatch: :team :type
-;      ❌ Vector mismatch: [:fn :string] [:keyword]
-;    ❌ Vector mismatch: [:set [:fn :string]] [:set [:keyword]]
-;    ❌ Value mismatch: :info :id
-;      ❌ Value mismatch: :email :name
-;      ❌ Value mismatch: :year :name
-;      ❌ Value mismatch: :year :email
-;    ❌ Value mismatch: :courses :id
-;    ❌ Value mismatch: :courses :info
-;      ❌ Value mismatch: :string java.lang.String
-;    ❌ Field not found in other map: [:string [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]
-false
-clj꞉schemallic.core-test꞉> 
-; 
-; === Converted schema ===
-; [:map [:id :uuid] [:personal [:map [:name :string] [:email :string] [:address [:map [:street :string] [:city :string] [:zipcode [:re #"\d{5}"]]]]]] [:role [:enum :manager :developer :designer]] [:skills [:set :keyword]] [:salary :float]]
-; 
-; === Comparison result ===
-true
-clj꞉schemallic.helpers꞉> 
-;      ❌ Vector mismatch: [:fn :string] [:keyword]
-;    ❌ Vector mismatch: [:set [:fn :string]] [:set [:keyword]]
-;  ❌ Mismatch at key: :team
-;    ❌ Different map keys: #{:string} #{java.lang.String}
-;  ❌ Mismatch at key: :courses
-false
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-;      ❌ Vector mismatch: [:fn :string] [:keyword]
-;    ❌ Vector mismatch: [:set [:fn :string]] [:set [:keyword]]
-;  ❌ Mismatch at key: :team
-false
-clj꞉schemallic.core-test꞉> 
-;      ❌ Vector mismatch: [:fn :string] [:keyword]
-;    ❌ Vector mismatch: [:set [:fn :string]] [:set [:keyword]]
-;  ❌ Mismatch at key: :team
-false
-clj꞉schemallic.helpers꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set [:keyword]]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/sProject
-clj꞉schemallic.helpers꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set :string]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.helpers꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set :string]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/mProject
-clj꞉schemallic.helpers꞉> 
-true
-clj꞉schemallic.helpers꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set [:keyword]]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.core-test꞉> 
-;      ❌ Vector mismatch: [:fn :string] [:keyword]
-;    ❌ Vector mismatch: [:set [:fn :string]] [:set [:keyword]]
-;  ❌ Mismatch at key: :team
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mProject
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sProject
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-;    ❌ Different map keys: #{:string} #{java.lang.String}
-;  ❌ Mismatch at key: :courses
-false
-clj꞉schemallic.core-test꞉> 
-;    ❌ Different map keys: #{:string} #{java.lang.String}
-;  ❌ Mismatch at key: :courses
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sGrade
-clj꞉schemallic.core-test꞉> 
-[:or :float [:enum "C" "F" "B" "A" "D"]]
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mGrade
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-[:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sStudent
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mStudent
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :int]
- [:info [:map [:name :string] [:email [:re #".*@.*\..*"]] [:year [:enum 1 4 3 2]]]]
- [:courses
-  [:map [java.lang.String [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]]]
- [:grades [:map [java.lang.String [:or :float [:enum "C" "F" "B" "A" "D"]]]]]
- [:gpa [:maybe :float]]]
-clj꞉schemallic.core-test꞉> 
-;        ❌ Regex mismatch: #".*@.*\\..*" #".*@.*\..*"
-;    ❌ Mismatch at key: :email
-;  ❌ Mismatch at key: :info
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers/malli=
-clj꞉schemallic.helpers꞉> 
-true
-clj꞉schemallic.helpers꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set :string]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/mProject
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/sProject
-clj꞉schemallic.helpers꞉> 
-#'schemallic.helpers/mProject
-clj꞉schemallic.helpers꞉> 
-[:map
- [:name :string]
- [:type
-  [:or
-   [:map [:framework [:enum :react :angular :vue]] [:backend [:maybe [:enum :node :java :python]]]]
-   [:map [:platform [:enum :ios :crossplatform :android]] [:language [:enum :swift :kotlin :dart]]]]]
- [:team [:set :string]]
- [:deadline [:maybe :time/instant]]]
-clj꞉schemallic.helpers꞉> 
-#'schemallic.core-test/mStudent
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :int]
- [:info [:map [:name :string] [:email [:re #".*@.*\..*"]] [:year [:enum 1 4 3 2]]]]
- [:courses
-  [:map [java.lang.String [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]]]
- [:grades [:map [java.lang.String [:or :float [:enum "C" "F" "B" "A" "D"]]]]]
- [:gpa [:maybe :float]]]
-clj꞉schemallic.core-test꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
-[:or :string :int]
-clj꞉schemallic.core꞉> 
-[:map [:example [:or :string :int]]]
-clj꞉schemallic.core꞉> 
-(conditional string?--5475 Str)
-clj꞉schemallic.core꞉> 
-[[#function[clojure.core/string?--5475] java.lang.String]]
-clj꞉schemallic.core꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
-;        Regex mismatch: #".*@.*\\..*" #".*@.*\..*"
-;    Mismatch at key: :email
-;  Mismatch at key: :info
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :int]
- [:info [:map [:name :string] [:email [:re #".*@.*\..*"]] [:year [:enum 1 4 3 2]]]]
- [:courses
-  [:map [java.lang.String [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]]]
- [:grades [:map [java.lang.String [:or :float [:enum "C" "F" "B" "A" "D"]]]]]
- [:gpa [:maybe :float]]]
-clj꞉schemallic.core-test꞉> 
-;        Regex mismatch: #".*@.*\\..*" #".*@.*\..*"
-;    Mismatch at key: :email
-;  Mismatch at key: :info
-false
-clj꞉schemallic.core-test꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
-;        Regex mismatch: #".*@.*\\..*" #".*@.*\..*"
-;    Mismatch at key: :email
-;  Mismatch at key: :info
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :int]
- [:info [:map [:name :string] [:email [:re #".*@.*\..*"]] [:year [:enum 1 4 3 2]]]]
- [:courses [:map-of :string [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]]
- [:grades [:map-of :string [:or :float [:enum "C" "F" "B" "A" "D"]]]]
- [:gpa [:maybe :float]]]
-clj꞉schemallic.core-test꞉> 
-[:or :float [:enum "C" "F" "B" "A" "D"]]
-clj꞉schemallic.core-test꞉> 
-[:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :int]
- [:info [:map [:name :string] [:email [:re #".*@.*\..*"]] [:year [:enum 1 4 3 2]]]]
- [:courses [:map-of :string [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]]
- [:grades [:map-of :string [:or :float [:enum "C" "F" "B" "A" "D"]]]]
- [:gpa [:maybe :float]]]
-clj꞉schemallic.core-test꞉> 
-;        Regex mismatch: #".*@.*\\..*" #".*@.*\..*"
-;    Mismatch at key: :email
-;  Mismatch at key: :info
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sStudent
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mStudent
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :int]
- [:courses [:map-of :string [:map [:code :string] [:title :string] [:credits :int] [:instructor [:maybe :string]]]]]
- [:grades [:map-of :string [:or :float [:enum "C" "F" "B" "A" "D"]]]]
- [:gpa [:maybe :float]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sGameCharacter
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mGameCharacter
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:profile [:map [:username :string] [:level :int] [:class [:enum :mage :rogue :archer :warrior]]]]
- [:stats
-  [:or
-   [:map [:intelligence :int] [:mana :int] [:spells [:set [:enum :heal :teleport :fireball]]]]
-   [:map [:strength :int] [:armor :int] [:weapons [:vector :string]]]]]
- [:inventory
-  [:map-of
-   :keyword
-   [:or
-    [:map [:name :string] [:damage :int] [:enchantments [:set :keyword]]]
-    [:maybe [:map [:effect :string] [:duration :int]]]]]]
- [:guild
+ [:service_name [:eq user-service]]
+ [:port [:fn #function[clojure.core/pos-int?]]]
+ [:db_config
   [:maybe
    [:map
-    [:name :string]
-    [:members [:map-of :string [:map [:role [:enum :member :leader :officer]] [:joined :time/instant]]]]]]]]
+    [:host [:fn #function[clojure.core/string?--5475]]]
+    [:port [:eq 5432]]
+    [:ssl [:or [:eq :required] [:eq :disabled]]]]]]
+ [:auth_fn [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]]
+ [:log_level [:enum :warn :debug :info :error]]]
 clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sExperiment
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+;        Value mismatch: #function[schemallic.helpers.models.malli/fn--12697] #function[schemallic.helpers.models.schema/fn--12766]
+;      Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12697]] [:fn #function[schemallic.helpers.models.schema/fn--12766]]
+;    Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12697]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]
+;  Mismatch at key: :auth_fn
 false
 clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mCompany
-clj꞉schemallic.core-test꞉> 
-; Syntax error compiling at (test/schemallic/core_test.clj:381:1).
-; Unable to resolve symbol: sCompany in this context
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sCompany
-clj꞉schemallic.core-test꞉> 
-[:map
- [:headquarters
-  [:map
-   [:address [:map [:street :string] [:city :string] [:country [:enum "UK" "JP" "DE" "US"]]]]
-   [:contacts [:map-of [:enum :fax :email :phone] :string]]]]
- [:departments
-  [:map-of
-   :string
-   [:map
-    [:manager [:map [:id :uuid] [:profile [:map [:name :string] [:credentials [:set :keyword]]]]]]
-    [:employees
-     [:vector
-      [:map
-       [:id :uuid]
-       [:role
-        [:or
-         [:map [:skills [:set :keyword]] [:projects [:vector [:maybe :string]]]]
-         [:map
-          [:territory [:enum :west :south :east :north]]
-          [:clients [:map-of :string [:maybe [:map [:industry :string] [:revenue :float]]]]]]]]
-       [:compensation [:or :float [:map [:base :float] [:bonus [:maybe :float]] [:equity [:set :keyword]]]]]]]]]]]
- [:financial
-  [:map
-   [:quarters
-    [:map-of
-     :int
-     [:map
-      [:revenue :float]
-      [:expenses [:map-of :keyword :float]]
-      [:investments
-       [:vector [:or [:map [:symbol :string] [:shares :int]] [:map [:issuer :string] [:maturity :time/instant]]]]]]]]
-   [:audits [:map-of :time/instant [:maybe [:map [:firm :string] [:findings [:vector :string]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
+; Execution error (IllegalAccessError) at schemallic.helpers.models.schema/eval13154$loading (schema.clj:1).
+; valid-auth-fn? does not exist
+; 
+; Syntax error compiling at (test/schemallic/helpers/models/schema.clj:97:13).
+; Unable to resolve symbol: valid-auth-fn? in this context
+clj꞉schemallic.helpers.models.schema꞉> 
+; Execution error (IllegalAccessError) at schemallic.helpers.models.malli/eval13283$loading (malli.clj:1).
+; valid-auth-fn? does not exist
+; 
+; Syntax error compiling at (test/schemallic/helpers/models/malli.clj:100:1).
+; Unable to resolve symbol: valid-auth-fn? in this context
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.core/valid-auth-fn?
+clj꞉schemallic.helpers.core꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
 true
 clj꞉schemallic.core-test꞉> 
-[:map
- [:headquarters
-  [:map
-   [:address [:map [:street :string] [:city :string] [:country [:enum "UK" "JP" "DE" "US"]]]]
-   [:contacts [:map-of [:enum :fax :email :phone] :string]]]]
- [:departments
-  [:map-of
-   :string
-   [:map
-    [:manager [:map [:id :uuid] [:profile [:map [:name :string] [:credentials [:set :keyword]]]]]]
-    [:employees
-     [:vector
-      [:map
-       [:id :uuid]
-       [:role
-        [:or
-         [:map [:skills [:set :keyword]] [:projects [:vector [:maybe :string]]]]
-         [:map
-          [:territory [:enum :west :south :east :north]]
-          [:clients [:map-of :string [:maybe [:map [:industry :string] [:revenue :float]]]]]]]]
-       [:compensation [:or :float [:map [:base :float] [:bonus [:maybe :float]] [:equity [:set :keyword]]]]]]]]]]]
- [:financial
-  [:map
-   [:quarters
-    [:map-of
-     :int
-     [:map
-      [:revenue :float]
-      [:expenses [:map-of :keyword :float]]
-      [:investments
-       [:vector [:or [:map [:symbol :string] [:shares :int]] [:map [:issuer :string] [:maturity :time/instant]]]]]]]]
-   [:audits [:map-of :time/instant [:maybe [:map [:firm :string] [:findings [:vector :string]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sExperiment
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+;      Value mismatch: #function[schemallic.helpers.models.malli/fn--13362] #function[schemallic.helpers.models.schema/fn--13427]
+;    Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13362]] [:fn #function[schemallic.helpers.models.schema/fn--13427]]
+;  Mismatch at key: :username
 false
 clj꞉schemallic.core-test꞉> 
-;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+; Execution error (IllegalAccessError) at schemallic.helpers.models.schema/eval13594$loading (schema.clj:1).
+; username-valid? does not exist
+; 
+; Syntax error compiling at (test/schemallic/helpers/models/schema.clj:101:1).
+; Unable to resolve symbol: username-valid? in this context
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.core/username-valid?
+clj꞉schemallic.helpers.core꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+;            Value mismatch: #function[schemallic.helpers.models.malli/fn--13889] #function[schemallic.helpers.models.schema/fn--13772]
+;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[schemallic.helpers.models.schema/fn--13772]]
+;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]
+;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
+;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
+;  Mismatch at key: :metadata
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--13892] #function[schemallic.helpers.models.schema/fn--13775]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13892]] [:fn #function[schemallic.helpers.models.schema/fn--13775]]
+;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--13892]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--13775]]]
+;    Mismatch at key: :response_validator
+;  Mismatch at key: :validation
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--13898] #function[schemallic.helpers.models.schema/fn--13781]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13898]] [:fn #function[schemallic.helpers.models.schema/fn--13781]]
+;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13898]] [:fn #function[schemallic.helpers.models.malli/fn--13901]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13781]] [:fn #function[schemallic.helpers.models.schema/fn--13784]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
+;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13898]] [:fn #function[schemallic.helpers.models.malli/fn--13901]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13781]] [:fn #function[schemallic.helpers.models.schema/fn--13784]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
+;  Mismatch at key: :properties
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--13908] #function[schemallic.helpers.models.schema/fn--13791]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:fn #function[schemallic.helpers.models.schema/fn--13791]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+;            Value mismatch: #function[schemallic.helpers.models.malli/fn--13889] #function[schemallic.helpers.models.schema/fn--13772]
+;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[schemallic.helpers.models.schema/fn--13772]]
+;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]
+;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
+;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
+;  Mismatch at key: :metadata
 false
 clj꞉schemallic.core-test꞉> 
-; Execution error (IllegalArgumentException) at schemallic.core-test/eval13353 (core_test.clj:474).
-; Don't know how to create ISeq from: clojure.core$first__5449
+true
 clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;  Different map keys: #{:methodology :id :metadata} #{:methodology :id :metadata :results}
+;            Value mismatch: #function[schemallic.helpers.models.malli/fn--13889] #function[schemallic.helpers.models.schema/fn--13772]
+;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[schemallic.helpers.models.schema/fn--13772]]
+;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]
+;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
+;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
+;  Mismatch at key: :metadata
 false
 clj꞉schemallic.core-test꞉> 
-;    Different map keys: #{:phases} #{:controls :phases}
-;  Mismatch at key: :methodology
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sCompany
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mCompany
-clj꞉schemallic.core-test꞉> 
-[:map
- [:headquarters
-  [:map
-   [:address [:map [:street :string] [:city :string] [:country [:enum "UK" "JP" "DE" "US"]]]]
-   [:contacts [:map-of [:enum :fax :email :phone] :string]]]]
- [:departments
-  [:map-of
-   :string
-   [:map
-    [:manager [:map [:id :uuid] [:profile [:map [:name :string] [:credentials [:set :keyword]]]]]]
-    [:employees
-     [:vector
-      [:map
-       [:id :uuid]
-       [:role
-        [:or
-         [:map [:skills [:set :keyword]] [:projects [:vector [:maybe :string]]]]
-         [:map
-          [:territory [:enum :west :south :east :north]]
-          [:clients [:map-of :string [:maybe [:map [:industry :string] [:revenue :float]]]]]]]]
-       [:compensation [:or :float [:map [:base :float] [:bonus [:maybe :float]] [:equity [:set :keyword]]]]]]]]]]]
- [:financial
-  [:map
-   [:quarters
-    [:map-of
-     :int
-     [:map
-      [:revenue :float]
-      [:expenses [:map-of :keyword :float]]
-      [:investments
-       [:vector [:or [:map [:symbol :string] [:shares :int]] [:map [:issuer :string] [:maturity :time/instant]]]]]]]]
-   [:audits [:map-of :time/instant [:maybe [:map [:firm :string] [:findings [:vector :string]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sExperiment
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;    Different map keys: #{:phases} #{:controls :phases}
-;  Mismatch at key: :methodology
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sExperiment
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sExperiment
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map
-          [:steps [:vector :string]]
-          [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-[:map [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;    Different map keys: #{:phases} #{:controls :phases}
-;  Mismatch at key: :methodology
-[:map [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;    Different map keys: #{:phases} #{:controls :phases}
-;  Mismatch at key: :methodology
-false
-clj꞉schemallic.core-test꞉> 
-[:map [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;    Different map keys: #{:phases} #{:controls :phases}
-;  Mismatch at key: :methodology
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sExperiment
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-;    Different map keys: #{:phases} #{:controls :phases}
-;  Mismatch at key: :methodology
-false
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :string]
- [:metadata
-  [:map
-   [:title :string]
-   [:researchers
-    [:vector [:map [:name :string] [:institution :string] [:credentials [:set [:enum :postdoc :phd :masters]]]]]]
-   [:funding [:maybe [:map [:source [:enum :private :university :government]] [:amount :float]]]]]]
- [:methodology
-  [:map
-   [:phases
-    [:vector
-     [:map
-      [:name :string]
-      [:duration :int]
-      [:equipment
-       [:map-of
-        :keyword
-        [:or
-         [:map [:precision :float] [:calibration :time/instant]]
-         [:map [:specs [:map [:cpu :string] [:memory :int] [:storage :int]]]]]]]
-      [:procedures
-       [:vector
-        [:or
-         :string
-         [:map [:steps [:vector :string]] [:parameters [:map-of :keyword [:or :float :string [:vector :float]]]]]]]]]]]
-   [:controls [:maybe [:map-of :string [:map [:variables [:set :keyword]] [:baseline [:maybe :float]]]]]]]]
- [:results
-  [:map-of
-   :string
-   [:map
-    [:datasets
-     [:vector
-      [:map
-       [:format [:enum :csv :json :xml]]
-       [:size :int]
-       [:analysis [:maybe [:map [:method :string] [:confidence :float] [:p_value [:maybe :float]]]]]]]]
-    [:visualizations [:maybe [:map-of :keyword [:map [:type [:enum :heatmap :chart :graph]] [:data_points :int]]]]]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sProduct
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mProduct
-clj꞉schemallic.core-test꞉> 
-[:map
- [:sku [:eq "PROD-001"]]
- [:name :string]
- [:category [:enum :books :home :clothing :electronics]]
- [:price :float]
- [:availability [:or [:map [:in_stock :int] [:warehouse [:enum :central :west :east]]] [:eq :out_of_stock]]]
- [:tags [:set :keyword]]
- [:metadata
-  [:map
-   [:created :time/instant]
-   [:updated [:maybe :time/instant]]
-   [:validation_fn [:eq #function[clojure.core/pos?]]]
-   [:image_pattern [:re #"^https://.*\.(jpg|png)$"]]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sAPIConfig
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mAPIConfig
-clj꞉schemallic.core-test꞉> 
-[:map
- [:service_name [:eq "user-service"]]
- [:version [:re #"v\d+\.\d+\.\d+"]]
- [:endpoints
-  [:map-of
-   :keyword
-   [:map
-    [:method [:enum :DELETE :GET :POST :PUT]]
-    [:path :string]
-    [:auth_required :boolean]
-    [:rate_limit [:maybe :int]]
-    [:validator_fn [:or [:eq #function[clojure.core/string?--5475]] [:eq nil]]]]]]
- [:databases
-  [:vector
-   [:or
-    [:map [:host :string] [:port [:eq 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
-    [:map [:host :string] [:port [:eq 6379]] [:cluster :boolean]]]]]
- [:features [:set [:enum :caching :tracing :logging :metrics]]]
- [:environment [:eq :production]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sPost
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mPost
-clj꞉schemallic.core-test꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
 [:map
  [:id :uuid]
- [:author
-  [:map [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]] [:display_name :string] [:verified :boolean] [:follower_count :int]]]
- [:content
-  [:map
-   [:text :string]
-   [:mentions [:any]]
-   [:hashtags [:set :keyword]]
-   [:media
-    [:maybe
-     [:vector
-      [:or
-       [:map
-        [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
-        [:alt_text [:maybe :string]]
-        [:dimensions [:map [:width :int] [:height :int]]]]
-       [:map [:url [:re #"^https://.*\.(mp4|webm)$"]] [:duration :float] [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
- [:engagement [:map [:likes :int] [:shares :int] [:comments_enabled :boolean]]]
- [:visibility [:enum :private :public :followers]]
- [:created_at :time/instant]
- [:expires_at [:maybe :time/instant]]]
-clj꞉schemallic.core-test꞉> 
-;      Vector mismatch: [:vector [:re #"^@[a-zA-Z0-9_]+$"]] [:any]
-;    Mismatch at key: :mentions
-;  Mismatch at key: :content
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sLeaderboard
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mLeaderboard
-clj꞉schemallic.core-test꞉> 
-[:map
- [:game_id [:eq "BATTLE_ROYALE_2024"]]
- [:season :int]
- [:entries
-  [:vector
-   [:map
-    [:player
-     [:map
-      [:id :uuid]
-      [:username [:re #"^[A-Za-z0-9_-]{3,16}$"]]
-      [:rank_tier [:enum :platinum :bronze :gold :diamond :silver]]]]
-    [:stats
-     [:map
-      [:matches_played :int]
-      [:wins :int]
-      [:kills :int]
-      [:score_breakdown [:map-of [:enum :survival_time :placement :eliminations] :int]]]]
-    [:achievements [:set [:enum :hundred_kills :first_win :champion :survivor]]]
-    [:rating [:or [:map [:value :int] [:confidence :float] [:tier [:eq :master]]] :int]]
-    [:last_active :time/instant]]]]
+ [:username [:fn #function[schemallic.helpers.core/username-valid?]]]
+ [:status [:eq active]]
+ [:permissions [:set [:enum :read :write :admin]]]
  [:metadata
-  [:map
-   [:updated_at :time/instant]
-   [:version [:re #"^\d+\.\d+$"]]
-   [:region [:enum :asia :oce :na :eu]]
-   [:mode [:enum :squad :solo :duo]]]]]
+  [:maybe
+   [:map-of
+    :keyword
+    [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]]
+ [:created_at :time/instant]
+ [:validator_fn [:maybe [:fn #function[clojure.core/fn?]]]]]
 clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sIoTDevice
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/mIoTDevice
-clj꞉schemallic.core-test꞉> 
-[:map
- [:device_id :uuid]
- [:model [:eq "SENSOR_PRO_V3"]]
- [:firmware [:re #"^\d+\.\d+\.\d+$"]]
- [:location
-  [:map
-   [:building :string]
-   [:floor :int]
-   [:coordinates [:map [:lat :float] [:lng :float]]]
-   [:zone [:enum :warehouse :office :parking :lobby]]]]
- [:sensors
-  [:map-of
-   :keyword
-   [:or
-    [:map [:unit [:eq :celsius]] [:range [:map [:min [:eq -40]] [:max [:eq 85]]]] [:precision :float]]
-    [:map [:unit [:eq :percent]] [:calibration_date :time/instant]]
-    [:map [:sensitivity [:enum :medium :high :low]] [:detection_range :int]]]]]
- [:network
-  [:map
-   [:protocol [:enum :wifi :lora :ethernet]]
-   [:security [:map [:encryption [:eq :aes256]] [:certificate [:re #"^-----BEGIN CERTIFICATE-----.*"]]]]]]
- [:status
-  [:or
-   [:map [:uptime :int] [:last_heartbeat :time/instant]]
-   [:map [:reason :string] [:scheduled_return :time/instant]]
-   [:eq :connection_lost]]]]
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-;      Vector mismatch: [:vector [:re #"^@[a-zA-Z0-9_]+$"]] [:any]
-;    Mismatch at key: :mentions
-;  Mismatch at key: :content
+;            Value mismatch: #function[schemallic.helpers.models.malli/fn--14275] #function[schemallic.helpers.models.schema/fn--14158]
+;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[schemallic.helpers.models.schema/fn--14158]]
+;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14158]] [:fn #function[clojure.core/pos?]] [:eq valid]]
+;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14158]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
+;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14158]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
+;  Mismatch at key: :metadata
 false
 clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sPost
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:author
-  [:map [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]] [:display_name :string] [:verified :boolean] [:follower_count :int]]]
- [:content
-  [:map
-   [:text :string]
-   [:mentions [:any]]
-   [:hashtags [:set :keyword]]
-   [:media
-    [:maybe
-     [:vector
-      [:or
-       [:map
-        [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
-        [:alt_text [:maybe :string]]
-        [:dimensions [:map [:width :int] [:height :int]]]]
-       [:map [:url [:re #"^https://.*\.(mp4|webm)$"]] [:duration :float] [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
- [:engagement [:map [:likes :int] [:shares :int] [:comments_enabled :boolean]]]
- [:visibility [:enum :private :public :followers]]
- [:created_at :time/instant]
- [:expires_at [:maybe :time/instant]]]
-clj꞉schemallic.core-test꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
+#'schemallic.helpers.core/metadata-value-valid?
+clj꞉schemallic.helpers.core꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--14361] #function[schemallic.helpers.models.schema/fn--14419]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14361]] [:fn #function[schemallic.helpers.models.schema/fn--14419]]
+;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--14361]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--14419]]]
+;    Mismatch at key: :response_validator
+;  Mismatch at key: :validation
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--14367] #function[schemallic.helpers.models.schema/fn--14425]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14367]] [:fn #function[schemallic.helpers.models.schema/fn--14425]]
+;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14367]] [:fn #function[schemallic.helpers.models.malli/fn--14370]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14425]] [:fn #function[schemallic.helpers.models.schema/fn--14428]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
+;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14367]] [:fn #function[schemallic.helpers.models.malli/fn--14370]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14425]] [:fn #function[schemallic.helpers.models.schema/fn--14428]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
+;  Mismatch at key: :properties
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--14377] #function[schemallic.helpers.models.schema/fn--14435]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:fn #function[schemallic.helpers.models.schema/fn--14435]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
 true
-clj꞉schemallic.core-test꞉> 
-[:map
- [:id :uuid]
- [:author
-  [:map [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]] [:display_name :string] [:verified :boolean] [:follower_count :int]]]
- [:content
-  [:map
-   [:text :string]
-   [:mentions [:vector [:re #"^@[a-zA-Z0-9_]+$"]]]
-   [:hashtags [:set :keyword]]
-   [:media
-    [:maybe
-     [:vector
-      [:or
-       [:map
-        [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
-        [:alt_text [:maybe :string]]
-        [:dimensions [:map [:width :int] [:height :int]]]]
-       [:map [:url [:re #"^https://.*\.(mp4|webm)$"]] [:duration :float] [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
- [:engagement [:map [:likes :int] [:shares :int] [:comments_enabled :boolean]]]
- [:visibility [:enum :private :public :followers]]
- [:created_at :time/instant]
- [:expires_at [:maybe :time/instant]]]
 clj꞉schemallic.core-test꞉> 
 true
 clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/sPost
+#'schemallic.helpers.core/auth-schema-selector
+clj꞉schemallic.helpers.core꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+;          Value mismatch: #function[schemallic.helpers.models.malli/fn--14896] #function[schemallic.helpers.models.schema/fn--14786]
+;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14896]] [:fn #function[schemallic.helpers.models.schema/fn--14786]]
+;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14896]] [:fn #function[schemallic.helpers.models.malli/fn--14899]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14786]] [:fn #function[schemallic.helpers.models.schema/fn--14789]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
+;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14896]] [:fn #function[schemallic.helpers.models.malli/fn--14899]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14786]] [:fn #function[schemallic.helpers.models.schema/fn--14789]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
+;  Mismatch at key: :properties
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--14906] #function[schemallic.helpers.models.schema/fn--14796]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:fn #function[schemallic.helpers.models.schema/fn--14796]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
+true
 clj꞉schemallic.core-test꞉> 
-[:map [:age :string]]
-clj꞉schemallic.core꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.helpers.core/property-value-valid?
+clj꞉schemallic.helpers.core꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--15177] #function[schemallic.helpers.models.schema/fn--15220]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:fn #function[schemallic.helpers.models.schema/fn--15220]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--15565] #function[schemallic.helpers.models.schema/fn--15608]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:fn #function[schemallic.helpers.models.schema/fn--15608]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
+true
+clj꞉schemallic.core-test꞉> 
+;              Value mismatch: #function[schemallic.helpers.models.malli/fn--15565] #function[schemallic.helpers.models.schema/fn--15608]
+;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:fn #function[schemallic.helpers.models.schema/fn--15608]]
+;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]
+;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
+;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
+;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
+;  Mismatch at key: :inputs
+false
+clj꞉schemallic.core-test꞉> 
+#'schemallic.helpers.core/arity-1-fn?
+clj꞉schemallic.helpers.core꞉> 
+#'schemallic.helpers.models.malli/Experiment
+clj꞉schemallic.helpers.models.malli꞉> 
+#'schemallic.helpers.models.schema/Experiment
+clj꞉schemallic.helpers.models.schema꞉> 
+true
+clj꞉schemallic.core-test꞉> 
 true
 clj꞉schemallic.core-test꞉> 

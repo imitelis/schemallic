@@ -1,17 +1,26 @@
 (ns schemallic.helpers.models.schema
-  (:require [schema.core :as s]))
+  (:require
+   [schema.core :as s]
+   [schemallic.helpers.core :refer [arity-1-fn? auth-schema-selector
+                                    behavior-state-valid? custom-string-fn
+                                    function-valid? input-value-valid?
+                                    metadata-value-valid? params-value-valid?
+                                    property-value-valid? response-validator?
+                                    username-valid? valid-auth-fn?
+                                    version-string?]]))
 
 ;; Primitive types
 (def Str s/Str)
 (def Int s/Int)
 (def Num s/Num)
 (def Bool s/Bool)
+(def Symbol s/Symbol)
 (def Keyword s/Keyword)
 (def Uuid s/Uuid)
 (def Any s/Any)
 
 ;; Basic schemas
-(def Enum (s/enum :a :b :c))
+(def EnumVal (s/enum :a :b :c))
 (def EqVal (s/eq "hello"))
 (def Maybe (s/maybe s/Str))
 (def Conditional (s/conditional string? s/Str number? s/Int))
@@ -23,7 +32,12 @@
 (def Fn string?)
 (def Regex #"[a-z]+")
 
-;; Complex nested structures
+;; Function predicates
+(def CustomFn custom-string-fn)
+(def NumberFn pos?)
+(def CollectionFn coll?)
+
+;; Nested complex
 (def PersonAge (s/conditional
                 #(< % 18) (s/enum :child :teen)
                 #(>= % 18) (s/enum :adult :senior)))
@@ -78,7 +92,59 @@
               :grades {s/Str Grade}
               :gpa (s/maybe s/Num)})
 
-;; Medium complexity examples
+;; Function complex
+(def ConfigValidator
+  {:service_name (s/eq 'user-service)
+   :port pos-int?
+   :db_config (s/maybe {:host string?
+                        :port (s/eq 5432)
+                        :ssl (s/conditional true? (s/eq :required)
+                                            false? (s/eq :disabled))})
+   :auth_fn (s/maybe valid-auth-fn?)
+   :log_level (s/enum :debug :info :warn :error)})
+
+(def UserProfile
+  {:id s/Uuid
+   :username username-valid?
+   :status (s/eq 'active)
+   :permissions #{(s/enum :read :write :admin)}
+   :metadata (s/maybe {s/Keyword metadata-value-valid?})
+   :created_at s/Inst
+   :validator_fn (s/maybe fn?)})
+
+(def APIEndpoint
+  {:path s/Str
+   :method (s/eq 'POST)
+   :handler fn?
+   :middleware [(s/maybe fn?)]
+   :validation
+   {:params (s/maybe {s/Keyword params-value-valid?})
+    :response_validator (s/maybe response-validator?)}
+   :auth auth-schema-selector})
+
+(def GameEntity
+  {:entity_type (s/enum 'player 'npc 'item 'terrain)
+   :id s/Uuid
+   :position {:x number?
+              :y number?
+              :z (s/maybe number?)}
+   :properties {s/Keyword property-value-valid?}
+   :behavior (s/maybe {:ai_fn (s/maybe fn?)
+                       :trigger_condition (s/eq 'on_interaction)
+                       :state behavior-state-valid?})
+   :metadata (s/maybe {:creator (s/eq 'system)
+                       :version version-string?
+                       :tags #{s/Symbol}})})
+
+(def WorkflowStep
+  {:step_id s/Symbol
+   :type (s/enum 'transform 'validate 'aggregate)
+   :function function-valid?
+   :inputs [(s/maybe {s/Keyword input-value-valid?})]
+   :output_validator (s/maybe arity-1-fn?)
+   :error_handler (s/eq 'default)})
+
+;; Medium complex
 (def Product {:sku (s/eq "PROD-001")
               :name s/Str
               :category (s/enum :electronics :clothing :books :home)
@@ -180,7 +246,7 @@
                                               :scheduled_return s/Inst}
                          #(= % :offline) (s/eq :connection_lost))})
 
-;; Ultra complex examples
+;; Ultra complex
 (def GameCharacter {:id s/Uuid
                     :profile {:username s/Str
                               :level s/Int
