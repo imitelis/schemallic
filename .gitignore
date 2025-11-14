@@ -12,3 +12,6 @@ pom.xml.asc
 .hgignore
 .hg/
 .env
+.clj-kondo/.cache
+.lsp/
+.calva/

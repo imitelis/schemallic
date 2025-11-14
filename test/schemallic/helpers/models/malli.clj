@@ -1,6 +1,6 @@
 (ns schemallic.helpers.models.malli
   (:require
-   [schemallic.helpers.core :refer [arity-1-fn? auth-schema-selector
+   [schemallic.helpers.utils :refer [arity-1-fn? auth-schema-selector
                                     behavior-state-valid? custom-string-fn
                                     function-valid? input-value-valid?
                                     metadata-value-valid? params-value-valid?

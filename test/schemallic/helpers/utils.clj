@@ -1,4 +1,4 @@
-(ns schemallic.helpers.core
+(ns schemallic.helpers.utils
   (:require
    [schema.core :as s]))
 

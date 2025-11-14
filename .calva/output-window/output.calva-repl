@@ -420,3 +420,464 @@ true
 clj꞉schemallic.core-test꞉> 
 true
 clj꞉schemallic.core-test꞉> 
+; Execution error (IllegalAccessError) at schemallic.core-test/eval16533$loading (core_test.clj:1).
+; test-models does not exist
+; 
+; Syntax error compiling at (test/schemallic/core_test.clj:10:32).
+; Unable to resolve symbol: run-test in this context
+clj꞉schemallic.core-test꞉> 
+#'schemallic.helpers.tests/run-test
+clj꞉schemallic.helpers.tests꞉> 
+; Execution error (IllegalAccessError) at schemallic.core-test/eval16576$loading (core_test.clj:1).
+; test-models does not exist
+clj꞉schemallic.core-test꞉> 
+#'schemallic.helpers.models.core/test-models
+clj꞉schemallic.helpers.models.core꞉> 
+#'schemallic.helpers.utils/arity-1-fn?
+clj꞉schemallic.helpers.utils꞉> 
+#'schemallic.helpers.tests/run-test
+clj꞉schemallic.helpers.tests꞉> 
+#'schemallic.helpers.models.core/test-models
+clj꞉schemallic.helpers.models.core꞉> 
+#'schemallic.core-test/run-all-tests
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/run-all-tests
+clj꞉schemallic.core-test꞉> 
+; Running schema->malli conversion tests...
+; 
+; Testing Str...
+;   Result: PASS
+; 
+; Testing Int...
+;   Result: PASS
+; 
+; Testing Num...
+;   Result: PASS
+; 
+; Testing Bool...
+;   Result: PASS
+; 
+; Testing Symbol...
+;   Result: PASS
+; 
+; Testing Keyword...
+;   Result: PASS
+; 
+; Testing Uuid...
+;   Result: PASS
+; 
+; Testing Any...
+;   Result: PASS
+; 
+; Testing EnumVal...
+;   Result: PASS
+; 
+; Testing EqVal...
+;   Result: PASS
+; 
+; Testing Maybe...
+;   Result: PASS
+; 
+; Testing Conditional...
+;   Result: PASS
+; 
+; Testing Set...
+;   Result: PASS
+; 
+; Testing Vector...
+;   Result: PASS
+; 
+; Testing Tuple...
+;   Result: PASS
+; 
+; Testing Map...
+;   Result: PASS
+; 
+; Testing NestedMap...
+;   Result: PASS
+; 
+; Testing Fn...
+;   Result: PASS
+; 
+; Testing Regex...
+;   Result: PASS
+; 
+; Testing CustomFn...
+;   Result: PASS
+; 
+; Testing NumberFn...
+;   Result: PASS
+; 
+; Testing CollectionFn...
+;   Result: PASS
+; 
+; Testing PersonAge...
+;   Result: PASS
+; 
+; Testing Animal...
+;   Result: PASS
+; 
+; Testing Employee...
+;   Result: PASS
+; 
+; Testing OrderItem...
+;   Result: PASS
+; 
+; Testing Order...
+;   Result: PASS
+; 
+; Testing Project...
+;   Result: PASS
+; 
+; Testing Grade...
+;   Result: PASS
+; 
+; Testing Course...
+;   Result: PASS
+; 
+; Testing Student...
+;   Result: PASS
+; 
+; Testing ConfigValidator...
+;   Result: PASS
+; 
+; Testing UserProfile...
+;   Result: PASS
+; 
+; Testing APIEndpoint...
+;   Result: PASS
+; 
+; Testing GameEntity...
+;   Result: PASS
+; 
+; Testing WorkflowStep...
+;   Result: PASS
+; 
+; Testing Product...
+;   Result: PASS
+; 
+; Testing APIConfig...
+;   Result: PASS
+; 
+; Testing Post...
+;   Result: PASS
+; 
+; Testing Leaderboard...
+;   Result: PASS
+; 
+; Testing IoTDevice...
+;   Result: PASS
+; 
+; Testing GameCharacter...
+;   Result: PASS
+; 
+; Testing Company...
+;   Result: PASS
+; 
+; Testing Experiment...
+;   Result: PASS
+; 
+; === SUMMARY ===
+; Passed: 44/44
+; Failed: 0/44
+true
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/schema-to-malli-conversions
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/schema-to-malli-conversions
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/test-conversion
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/test-all-conversions
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/schema-to-malli-conversions
+clj꞉schemallic.core-test꞉> 
+;  Value mismatch: Str [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions class java.lang.String
+; class java.lang.String conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Str" [:vector [:keyword]]))
+;  Value mismatch: Int [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.Predicate@bf9d17da
+; schema.core.Predicate@bf9d17da conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Int" [:vector [:keyword]]))
+;  Value mismatch: Num [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions class java.lang.Number
+; class java.lang.Number conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Num" [:vector [:keyword]]))
+;  Value mismatch: Bool [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions class java.lang.Boolean
+; class java.lang.Boolean conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Bool" [:vector [:keyword]]))
+;  Value mismatch: Symbol [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.Predicate@26d60603
+; schema.core.Predicate@26d60603 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Symbol" [:vector [:keyword]]))
+;  Value mismatch: Keyword [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.Predicate@1bc70b5
+; schema.core.Predicate@1bc70b5 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Keyword" [:vector [:keyword]]))
+;  Value mismatch: Uuid [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions class java.util.UUID
+; class java.util.UUID conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Uuid" [:vector [:keyword]]))
+;  Value mismatch: Any [:vector [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.AnythingSchema@3c6f0b88
+; schema.core.AnythingSchema@3c6f0b88 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Any" [:vector [:keyword]]))
+;  Value mismatch: EnumVal [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.EnumSchema@893fbf0e
+; schema.core.EnumSchema@893fbf0e conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "EnumVal" [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]))
+;  Value mismatch: EqVal [:any]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.EqSchema@3986080b
+; schema.core.EqSchema@3986080b conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "EqVal" [:any]))
+;  Value mismatch: Maybe [:tuple [:keyword] [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.Maybe@4b8941a5
+; schema.core.Maybe@4b8941a5 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Maybe" [:tuple [:keyword] [:keyword]]))
+;  Value mismatch: Conditional [:tuple [:keyword] [:keyword] [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.ConditionalSchema@ffe34d25
+; schema.core.ConditionalSchema@ffe34d25 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Conditional" [:tuple [:keyword] [:keyword] [:keyword]]))
+;  Value mismatch: Set [:tuple [:keyword] [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions #{java.lang.String}
+; #{java.lang.String} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Set" [:tuple [:keyword] [:keyword]]))
+;  Value mismatch: Vector [:tuple [:keyword] [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions [java.lang.String]
+; [java.lang.String] conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Vector" [:tuple [:keyword] [:keyword]]))
+;  Value mismatch: Tuple [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions [java.lang.String Int java.lang.Boolean]
+; [java.lang.String Int java.lang.Boolean] conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Tuple" [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]))
+;  Value mismatch: Map [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:name java.lang.String, :age Int}
+; {:name java.lang.String, :age Int} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Map" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]))
+;  Value mismatch: NestedMap [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]] [:tuple [:keyword] [:keyword]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:user {:name java.lang.String, :age Int}, :active java.lang.Boolean}
+; {:user {:name java.lang.String, :age Int}, :active java.lang.Boolean} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "NestedMap" [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]] [:tuple [:keyword] [:keyword]]]))
+;  Value mismatch: Fn [:any]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions clojure.core$string_QMARK___5475@15051a0
+; clojure.core$string_QMARK___5475@15051a0 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Fn" [:any]))
+;  Value mismatch: Regex [:tuple [:keyword] [:re #"[a-z]+"]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions [a-z]+
+; [a-z]+ conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Regex" [:tuple [:keyword] [:re #"[a-z]+"]]))
+;  Value mismatch: CustomFn [:any]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schemallic.helpers.core$custom_string_fn@6bd71462
+; schemallic.helpers.core$custom_string_fn@6bd71462 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "CustomFn" [:any]))
+;  Value mismatch: NumberFn [:any]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions clojure.core$pos_QMARK_@6a34449f
+; clojure.core$pos_QMARK_@6a34449f conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "NumberFn" [:any]))
+;  Value mismatch: CollectionFn [:any]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions clojure.core$coll_QMARK_@61aa27b4
+; clojure.core$coll_QMARK_@61aa27b4 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "CollectionFn" [:any]))
+;  Value mismatch: PersonAge [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]] [:tuple [:keyword] [:keyword] [:keyword]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.ConditionalSchema@a355753d
+; schema.core.ConditionalSchema@a355753d conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "PersonAge" [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]] [:tuple [:keyword] [:keyword] [:keyword]]]))
+;  Value mismatch: Animal [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:type (enum :cat :bird :dog), :name java.lang.String, :age (maybe Int), :owner (maybe {:name Str, :phone Str})}
+; {:type (enum :cat :bird :dog), :name java.lang.String, :age (maybe Int), :owner (maybe {:name Str, :phone Str})} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Animal" [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]]]]))
+;  Value mismatch: Employee [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #"\d{5}"]]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:id java.util.UUID, :personal {:name java.lang.String, :email java.lang.String, :address {:street java.lang.String, :city java.lang.String, :zipcode #"\d{5}"}}, :role (enum :manager :developer :designer), :skills #{Keyword}, :salary (conditional pos? Num)}
+; {:id java.util.UUID, :personal {:name java.lang.String, :email java.lang.String, :address {:street java.lang.String, :city java.lang.String, :zipcode #"\d{5}"}}, :role (enum :manager :developer :designer), :skills #{Keyword}, :salary (conditional pos? Num)} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Employee" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #"\d{5}"]]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]))
+;  Value mismatch: OrderItem [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions [java.lang.String Int java.lang.Number]
+; [java.lang.String Int java.lang.Number] conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "OrderItem" [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]))
+;  Value mismatch: Order [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]]] [:tuple [:keyword] [:keyword]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:id java.lang.String, :customer {:name java.lang.String, :tier (enum :bronze :gold :silver)}, :items [[java.lang.String Int java.lang.Number]], :shipping (maybe {:method (enum :express :standard), :address Str}), :total java.lang.Number}
+; {:id java.lang.String, :customer {:name java.lang.String, :tier (enum :bronze :gold :silver)}, :items [[java.lang.String Int java.lang.Number]], :shipping (maybe {:method (enum :express :standard), :address Str}), :total java.lang.Number} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Order" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]]] [:tuple [:keyword] [:keyword]]]))
+;  Value mismatch: Project [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:name java.lang.String, :type (conditional schemallic.helpers.models.schema/fn--15999 {:framework (enum :react :angular :vue), :backend (maybe (enum :node :java :python))} schemallic.helpers.models.schema/fn--16001 {:platform (enum :ios :crossplatform :android), :language (enum :swift :kotlin :dart)}), :team #{java.lang.String}, :deadline (maybe Inst)}
+; {:name java.lang.String, :type (conditional schemallic.helpers.models.schema/fn--15999 {:framework (enum :react :angular :vue), :backend (maybe (enum :node :java :python))} schemallic.helpers.models.schema/fn--16001 {:platform (enum :ios :crossplatform :android), :language (enum :swift :kotlin :dart)}), :team #{java.lang.String}, :deadline (maybe Inst)} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Project" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]))
+;  Value mismatch: Grade [:tuple [:keyword] [:keyword] [:any]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions schema.core.ConditionalSchema@db520358
+; schema.core.ConditionalSchema@db520358 conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Grade" [:tuple [:keyword] [:keyword] [:any]]))
+;  Value mismatch: Course [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)}
+; {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Course" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]))
+;  Value mismatch: Student [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #".*@.*\..*"]]] [:tuple [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]
+; 
+; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
+; All schema->malli conversions {:id Int, :info {:name java.lang.String, :email #".*@.*\..*", :year (enum 1 4 3 2)}, :courses {java.lang.String {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)}}, :grades {java.lang.String (conditional number? (conditional schemallic.helpers.models.schema/fn--16004 Num) string?--5475 (enum "C" "F" "B" "A" "D"))}, :gpa (maybe Num)}
+; {:id Int, :info {:name java.lang.String, :email #".*@.*\..*", :year (enum 1 4 3 2)}, :courses {java.lang.String {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)}}, :grades {java.lang.String (conditional number? (conditional schemallic.helpers.models.schema/fn--16004 Num) string?--5475 (enum "C" "F" "B" "A" "D"))}, :gpa (maybe Num)} conversion should match expected malli schema
+; expected: (malli= expected-malli (schema->malli schema-def))
+;   actual: (not (malli= "Student" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #".*@.*\..*"]]] [:tuple [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]))
+;  Value mismatch: ConfigValidator [:tuple [:keyword] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:any]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword] [:keyword]]]]
+; 
+; ERROR in (schema-to-malli-conversions) (core_deftype.clj:584)
+; Uncaught exception, not in assertion.
+; expected: nil
+;   actual: java.lang.IllegalArgumentException: No implementation of method: :explain of protocol: #'schema.core/Schema found for class: clojure.core$string_QMARK___5475
+;  at clojure.core$_cache_protocol_fn.invokeStatic (core_deftype.clj:584)
+;     clojure.core$_cache_protocol_fn.invoke (core_deftype.clj:576)
+;     schema.core$fn__4601$G__4596__4606.invoke (core.cljc:96)
+;     schema.core$map_explain$iter__5425__5429$fn__5430.invoke (core.cljc:847)
+;     clojure.lang.LazySeq.sval (LazySeq.java:42)
+;     clojure.lang.LazySeq.seq (LazySeq.java:51)
+;     clojure.lang.RT.seq (RT.java:535)
+;     clojure.core$seq__5467.invokeStatic (core.clj:139)
+;     clojure.core.protocols$seq_reduce.invokeStatic (protocols.clj:24)
+;     clojure.core.protocols$fn__8236.invokeStatic (protocols.clj:75)
+;     clojure.core.protocols/fn (protocols.clj:75)
+;     clojure.core.protocols$fn__8178$G__8173__8191.invoke (protocols.clj:13)
+;     clojure.core$reduce.invokeStatic (core.clj:6886)
+;     clojure.core$into.invokeStatic (core.clj:6958)
+;     clojure.core$into.invoke (core.clj:6950)
+;     schema.core$map_explain.invokeStatic (core.cljc:847)
+;     schema.core$map_explain.invoke (core.cljc:846)
+;     schema.core$fn__5448.invokeStatic (core.cljc:853)
+;     schema.core/fn (core.cljc:849)
+;     schema.core$fn__4601$G__4596__4606.invoke (core.cljc:96)
+;     schema.core.Maybe.explain (core.cljc:426)
+;     schema.core$register_schema_print_as_explain$fn__4623.invoke (core.cljc:110)
+;     clojure.lang.MultiFn.invoke (MultiFn.java:234)
+;     clojure.core$pr_on.invokeStatic (core.clj:3675)
+;     clojure.core$pr_on.invoke (core.clj:3669)
+;     clojure.core$print_prefix_map$fn__7414.invoke (core_print.clj:233)
+;     clojure.core$print_sequential.invokeStatic (core_print.clj:66)
+;     clojure.core$print_prefix_map.invokeStatic (core_print.clj:229)
+;     clojure.core$print_map.invokeStatic (core_print.clj:238)
+;     clojure.core$fn__7443.invokeStatic (core_print.clj:266)
+;     clojure.core/fn (core_print.clj:263)
+;     clojure.lang.MultiFn.invoke (MultiFn.java:234)
+;     clojure.core$pr_on.invokeStatic (core.clj:3675)
+;     clojure.core$pr_on.invoke (core.clj:3669)
+;     clojure.lang.Var.invoke (Var.java:388)
+;     clojure.lang.RT.print (RT.java:1882)
+;     clojure.lang.RT.printString (RT.java:1862)
+;     clojure.lang.APersistentMap.toString (APersistentMap.java:21)
+;     clojure.core$str.invokeStatic (core.clj:555)
+;     clojure.core$str.invokeStatic (core.clj:557)
+;     clojure.core$str.doInvoke (core.clj:546)
+;     clojure.lang.RestFn.invoke (RestFn.java:423)
+;     schemallic.core_test$test_conversion.invokeStatic (core_test.clj:12)
+;     schemallic.core_test$test_conversion.invoke (core_test.clj:8)
+;     schemallic.core_test$test_all_conversions$fn__16861.invoke (core_test.clj:18)
+;     schemallic.core_test$test_all_conversions.invokeStatic (core_test.clj:17)
+;     schemallic.core_test$test_all_conversions.invoke (core_test.clj:15)
+;     schemallic.core_test$fn__16871.invokeStatic (core_test.clj:23)
+;     schemallic.core_test/fn (core_test.clj:21)
+;     clojure.test$test_var$fn__9856.invoke (test.clj:717)
+;     clojure.test$test_var.invokeStatic (test.clj:717)
+;     clojure.test$test_var.invoke (test.clj:708)
+;     schemallic.core_test$schema_to_malli_conversions.invokeStatic (core_test.clj:21)
+;     schemallic.core_test$schema_to_malli_conversions.invoke (core_test.clj:21)
+;     schemallic.core_test$eval16874.invokeStatic (core_test.clj:25)
+;     schemallic.core_test$eval16874.invoke (core_test.clj:25)
+;     clojure.lang.Compiler.eval (Compiler.java:7194)
+;     cider.nrepl.middleware.util.eval$eval_dispatcher$fn__9634.invoke (eval.clj:15)
+;     nrepl.middleware.interruptible_eval$evaluator$run__1989$fn__2003.invoke (interruptible_eval.clj:130)
+;     nrepl.middleware.interruptible_eval$evaluator$run__1989.invoke (interruptible_eval.clj:128)
+;     nrepl.middleware.session$session_exec$session_loop__2094.invoke (session.clj:251)
+;     nrepl.SessionThread.run (SessionThread.java:21)
+nil
+clj꞉schemallic.core-test꞉> 
+#'schemallic.core-test/schema-conversion-test
+clj꞉schemallic.core-test꞉> 
