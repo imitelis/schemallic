@@ -1,4 +1,7 @@
-(ns schemallic.fixtures.utils)
+(ns schemallic.fixtures.utils
+  (:import [java.time Instant]))
+
+(defn instant [] (Instant/now))
 
 (defn custom-string-fn [x]
   (and (string? x) (> (count x) 5)))

@@ -1,8 +1,13 @@
-(ns schemallic.others)
+(ns schemallic.others
+  (:require
+   [schema.core :as s]
+   [schemallic.types.malli :refer [MalliObj]]))
 
-(defn malli=
+(s/defn malli= :- s/Bool
   ([a b] (malli= a b 0))
-  ([a b depth]
+  ([a :- MalliObj
+    b :- MalliObj
+    depth :- s/Int]
    (let [indent (apply str (repeat depth "  "))
          print-debug (fn [& args]
                        (apply println indent args))]

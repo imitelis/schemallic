@@ -12,7 +12,7 @@
    ["PrimSymbol" s/PrimSymbol v/prim-symbol i/prim-symbol]
    ["PrimKeyword" s/PrimKeyword v/prim-keyword i/prim-keyword]
    ["PrimUuid" s/PrimUuid v/prim-uuid i/prim-uuid]
-   ;; ["PrimAny" s/PrimAny v/prim-any i/prim-any]
+   ;; ["PrimAny" s/PrimAny v/prim-any i/prim-any] ;; <- cannot invalidate any!
    ["EnumVal" s/EnumVal v/enum-val i/enum-val]
    ["EqVal" s/EqVal v/eq-val i/eq-val]
    ["MaybeVal" s/MaybeVal v/maybe-val i/maybe-val]

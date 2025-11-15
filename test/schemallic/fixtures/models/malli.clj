@@ -28,7 +28,7 @@
 (def VectorVal [:vector :string])
 (def TupleVal [:tuple :string :int :boolean])
 (def MapVal [:map [:name :string] [:age :int]])
-(def NestedMapVal [:map 
+(def NestedMapVal [:map
                    [:user [:map [:name :string] [:age :int]]]
                    [:active :boolean]])
 (def MapOfVal [:map-of :keyword :string])

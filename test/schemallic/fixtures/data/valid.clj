@@ -1,7 +1,6 @@
-(ns schemallic.fixtures.data.valid)
-
-;; Helper functions for generating valid data
-(defn instant [] (java.time.Instant/now))
+(ns schemallic.fixtures.data.valid
+  (:require
+   [schemallic.fixtures.utils :refer [instant]]))
 
 ;; Primitive types
 (def prim-str "hello world")
@@ -99,8 +98,8 @@
    :db_config {:host "localhost"
                :port 5432
                :ssl :required}
-   :auth_fn (with-meta 
-              (fn [_ _] true) 
+   :auth_fn (with-meta
+              (fn [_ _] true)
               {:arglists '([a b])})
    :log_level :info})
 
@@ -150,8 +149,8 @@
    :function (with-meta
                (fn [x y] (+ x y))
                {:arglists '([x y])})
-   :inputs [{:input_key "some value" 
-             :mode 'auto 
+   :inputs [{:input_key "some value"
+             :mode 'auto
              :validator string?}]
    :output_validator (fn [x] (string? x))
    :error_handler 'default})

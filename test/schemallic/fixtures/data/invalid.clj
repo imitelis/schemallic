@@ -34,48 +34,48 @@
 (def person-age :infant)
 
 (def animal {:type :dragon
-              :name 123
-              :age "five"
-              :owner {:name 42 :phone 555}})
+             :name 123
+             :age "five"
+             :owner {:name 42 :phone 555}})
 
 (def employee {:id "not-a-uuid"
-                :personal {:name 123
-                           :email :email
-                           :address {:street nil
-                                     :city 42
-                                     :zipcode "abcde"}}
-                :role :janitor
-                :skills [:clojure :react]
-                :salary "high"})
+               :personal {:name 123
+                          :email :email
+                          :address {:street nil
+                                    :city 42
+                                    :zipcode "abcde"}}
+               :role :janitor
+               :skills [:clojure :react]
+               :salary "high"})
 
 (def order-item ["Widget" "three" "19.99"])
 
 (def order {:id 1001
-             :customer {:name 42 :tier :platinum}
-             :items [["Widget" "2" "19.99"]]
-             :shipping {:method :overnight :address 123}
-             :total "89.93"})
+            :customer {:name 42 :tier :platinum}
+            :items [["Widget" "2" "19.99"]]
+            :shipping {:method :overnight :address 123}
+            :total "89.93"})
 
 (def project {:name 123
-               :type {:framework :ember
-                      :backend "node"}
-               :team ["Alice" "Bob"]
-               :deadline "2025-12-31"})
+              :type {:framework :ember
+                     :backend "node"}
+              :team ["Alice" "Bob"]
+              :deadline "2025-12-31"})
 
 (def grade "E")
 
 (def course {:code 101
-              :title nil
-              :credits "four"
-              :instructor 123})
+             :title nil
+             :credits "four"
+             :instructor 123})
 
 (def student {:id "123"
-               :info {:name nil
-                      :email "invalid-email"
-                      :year 5}
-               :courses {"CS101" {:code 101 :title nil :credits "four" :instructor 123}}
-               :grades {"CS101" "E"}
-               :gpa "3.75"})
+              :info {:name nil
+                     :email "invalid-email"
+                     :year 5}
+              :courses {"CS101" {:code 101 :title nil :credits "four" :instructor 123}}
+              :grades {"CS101" "E"}
+              :gpa "3.75"})
 
 ;; Function complex
 (def config-validator {:service-name 'admin-service
@@ -101,7 +101,6 @@
                    :validation {:params {:param1 "bad-value"}
                                 :response-validator "not-a-fn"}
                    :auth "no-auth"})
-
 
 (def game-entity {:entity-type :alien
                   :id "not-a-uuid"
@@ -140,7 +139,7 @@
                                          :path 42
                                          :auth-required "yes"
                                          :rate-limit "none"
-                                         :validator-fn 123}} 
+                                         :validator-fn 123}}
                  :databases [{:host 123
                               :port 1234
                               :ssl-mode :maybe}
@@ -176,7 +175,7 @@
                                      :kills "a lot"
                                      :score-breakdown {:placement "first"
                                                        :eliminations nil
-                                                       :survival-time "long"}} 
+                                                       :survival-time "long"}}
                              :achievements #{:winner}
                              :rating "high"
                              :last-active "yesterday"}]
@@ -198,10 +197,10 @@
                            :humidity {:unit :percentage
                                       :calibration-date "today"}
                            :motion {:sensitivity :extreme
-                                    :detection-range "far"}} 
+                                    :detection-range "far"}}
                  :network {:protocol :bluetooth
                            :security {:encryption :none
-                                      :certificate "invalid-cert"}} 
+                                      :certificate "invalid-cert"}}
                  :status {:uptime "a lot"
                           :last-heartbeat "never"}})
 
@@ -227,12 +226,12 @@
                                         :email :none
                                         :fax nil}}
               :departments {"sales" {:manager {:id "uuid"
-                                              :profile {:name 123
-                                                        :credentials [:diploma]}}
+                                               :profile {:name 123
+                                                         :credentials [:diploma]}}
                                      :employees [{:id "uuid"
                                                   :role {:skills "none"
                                                          :projects [123]}
-                                                  :compensation "lot"}]}} 
+                                                  :compensation "lot"}]}}
               :financial {:quarters {0 {:revenue "high"
                                         :expenses {:rent "expensive"}
                                         :investments [{:symbol 123 :shares "many"}
