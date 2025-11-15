@@ -1,15 +1,12 @@
-(ns schemallic.helpers.malli
-  (:require
-   [schema.core :as s]
-   [schemallic.types.malli :refer [MalliObj]]))
+(ns schemallic.helpers.malli)
 
 ;; Combines a sequence of Malli schema branches into a single schema.
 ;; - If empty, returns [:any].
 ;; - If one element, returns that element directly.
 ;; - Otherwise, wraps them in [:or].
-(s/defn combine-branches :- MalliObj
-  [branches :- [MalliObj]]
+(defn combine-branches
+  [b]
   (cond
-    (empty? branches) [:any]
-    (= 1 (count branches)) (first branches)
-    :else (into [:or] branches)))
+    (empty? b) [:any]
+    (= 1 (count b)) (first b)
+    :else (into [:or] b)))

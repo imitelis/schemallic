@@ -96,3 +96,48 @@ clj꞉schemallic.play꞉> 
 ; Execution error (ClassCastException) at jdk.internal.reflect.NativeMethodAccessorImpl/invoke0 (NativeMethodAccessorImpl.java:-2).
 ; class clojure.core$num cannot be cast to class java.lang.Number (clojure.core$num is in unnamed module of loader 'app'; java.lang.Number is in module java.base of loader 'bootstrap')
 clj꞉schemallic.play꞉> 
+; Execution error at schema.core/fn-schema (core.cljc:1272).
+; Non-function class schema.core.AnythingSchema
+clj꞉schemallic.types.schema꞉> 
+; Execution error at schema.core/fn-schema (core.cljc:1272).
+; Non-function class schema.core.AnythingSchema
+clj꞉schemallic.types.schema꞉> 
+; Syntax error compiling at (src/schemallic/types/schema.clj:9:1).
+; No such var: s/IFn
+clj꞉schemallic.types.schema꞉> 
+; Execution error (ArityException) at cider.nrepl.middleware.util.eval/eval-dispatcher$fn (eval.clj:15).
+; Wrong number of args (2) passed to: schema.core/fn-schema
+; 
+; Execution error (IllegalArgumentException) at schema.core/fn$G (core.cljc:96).
+; No implementation of method: :spec of protocol: #'schema.core/Schema found for class: clojure.lang.Var$Unbound
+clj꞉schemallic.types.schema꞉> 
+; Execution error (IllegalAccessError) at schemallic.helpers.malli/eval12368$loading (malli.clj:1).
+; MalliObj does not exist
+; 
+; Syntax error compiling at (src/schemallic/helpers/malli.clj:10:1).
+; Unable to resolve symbol: MalliObj in this context
+clj꞉schemallic.helpers.malli꞉> 
+#'schemallic.types.malli/MalliLiteral
+clj꞉schemallic.types.malli꞉> 
+#'schemallic.helpers.malli/combine-branches
+clj꞉schemallic.helpers.malli꞉> 
+#'schemallic.helpers.malli/combine-branches
+clj꞉schemallic.helpers.malli꞉> 
+; Execution error (IllegalAccessError) at schemallic.converter.core/eval12514$loading (core.clj:1).
+; valid-vector-element? does not exist
+; 
+; Syntax error compiling at (src/schemallic/converter/core.clj:27:1).
+; Unable to resolve symbol: MalliObj in this context
+clj꞉schemallic.converter.core꞉> 
+#'schemallic.helpers.schema/valid-vector-element?
+clj꞉schemallic.helpers.schema꞉> 
+; Execution error (IllegalAccessError) at schemallic.converter.core/eval12564$loading (core.clj:1).
+; literal->malli does not exist
+; 
+; Syntax error compiling at (src/schemallic/converter/core.clj:27:1).
+; Unable to resolve symbol: MalliObj in this context
+clj꞉schemallic.converter.core꞉> 
+#'schemallic.interop.malli/literal->malli
+clj꞉schemallic.interop.malli꞉> 
+#'schemallic.converter.core/s->m
+clj꞉schemallic.converter.core꞉> 

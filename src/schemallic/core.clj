@@ -9,16 +9,16 @@
 (ns schemallic.core
   (:require
    [schema.core :as s]
-   [schemallic.converter.core :refer [schema->malli*]]
+   [schemallic.converter.core :refer [s->m]]
    [schemallic.types.malli :refer [MalliObj MalliTypes]]
    [schemallic.types.schema :refer [SchemaObj]]))
 
 (s/defn schema->malli :- MalliObj
-  [schema :- SchemaObj]
-  (let [malli (schema->malli* schema)]
+  [s :- SchemaObj]
+  (let [m (s->m s)]
     ;; Wrap top-level bare types in vector
-    (if (or (keyword? malli)
-            (symbol? malli)
-            (MalliTypes malli))
-      [malli]
-      malli)))
+    (if (or (keyword? m)
+            (symbol? m)
+            (MalliTypes m))
+      [m]
+      m)))

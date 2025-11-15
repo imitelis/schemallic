@@ -1,7 +1,17 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.helpers.malli :refer [combine-branches]]
+   [schemallic.helpers.converter :refer [handle-eq 
+                                         handle-enum 
+                                         handle-maybe
+                                         handle-conditional
+                                         handle-fn 
+                                         handle-re 
+                                         handle-map 
+                                         handle-map-of 
+                                         handle-set
+                                         handle-vector]]
+   [schemallic.helpers.schema :refer [valid-vector-element?]]
    [schemallic.interop.malli :refer [literal->malli]]
    [schemallic.interop.schema :refer [schema->type]]
    [schemallic.types.malli :refer [MalliObj]]
@@ -14,75 +24,54 @@
     EqSchema
     Maybe]))
 
-(s/defn schema->malli* :- MalliObj
-  [schema :- SchemaObj]
+(s/defn s->m :- MalliObj
+  [s :- SchemaObj]
   (or
    ;; === Primitive types ===
    ;; clojure.spec type
-   (schema->type schema)
+   (schema->type s)
    (cond
      ;; === Single types ===
-     ;; schema.core s/enum
-     (instance? EnumSchema schema)
-     (into [:enum] (:vs schema))
-
      ;; schema.core s/eq
-     (instance? EqSchema schema)
-     (if (fn? (:v schema)) [:fn (:v schema)] [:= (:v schema)])
+     (instance? EqSchema s)
+     (handle-eq s)
+     
+     ;; schema.core s/enum
+     (instance? EnumSchema s)
+     (handle-enum s)
 
      ;; schema.core s/maybe
-     (instance? Maybe schema)
-     [:maybe (schema->malli* (.-schema ^Maybe schema))]
+     (instance? Maybe s)
+     (handle-maybe s->m s)
 
      ;; schema.core s/conditional
-     (instance? ConditionalSchema schema)
-     (combine-branches (map (comp schema->malli* second) (:preds-and-schemas schema)))
+     (instance? ConditionalSchema s)
+     (handle-conditional s->m s)
 
      ;; Function predicates
-     (fn? schema)
-     [:fn schema]
+     (fn? s)
+     (handle-fn s)
 
      ;; Regex patterns
-     (instance? Pattern schema)
-     [:re schema]
+     (instance? Pattern s)
+     (handle-re s)
 
      ;; === Composite types ===
      ;; Single-element set -> treat as general set type
-     (and (set? schema) (= 1 (count schema)))
-     (let [elem (first schema)]
-       [:set (schema->malli* elem)])
+     (and (set? s) (= 1 (count s)))
+     (handle-set s->m s)
 
      ;; Vector literal of specs -> tuple or vector
-     (and (vector? schema)
-          (every? #(or (keyword? %)
-                       (vector? %)
-                       (map? %)
-                       (instance? Pattern %)
-                       (= % s/Str)
-                       (= % s/Int)
-                       (= % s/Num)
-                       (= % s/Bool)
-                       (= % s/Uuid)
-                       (= % s/Keyword)) schema))
-     (if (= 1 (count schema))
-       [:vector (schema->malli* (first schema))]   ;; single element → vector
-       (into [:tuple] (map schema->malli* schema))) ;; multiple elements → tuple
+     (and (vector? s) (every? valid-vector-element? s))
+     (handle-vector s->m s)
 
       ;; Map with schema keys -> map-of
-     (and (map? schema)
-          (= 1 (count schema))
-          (let [[k _] (first schema)]
-            (not (keyword? k))))
-     (let [[k v] (first schema)]
-       [:map-of (schema->malli* k) (schema->malli* v)])
+     (and (map? s) (= 1 (count s)) (not (keyword? (ffirst s))))
+     (handle-map-of s->m s)
 
      ;; Map -> recursively convert values (inner values are atoms or schemas)
-     (map? schema)
-     (into
-      [:map]
-      (map (fn [[k v]]
-             [k (schema->malli* v)])
-           schema))
+     (map? s)
+     (handle-map s->m s)
 
      ;; Literal value -> convert
-     :else (literal->malli schema))))
+     :else (literal->malli s))))
