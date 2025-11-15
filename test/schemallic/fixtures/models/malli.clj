@@ -200,7 +200,7 @@
    [:metadata [:map
                [:created inst?]
                [:updated [:maybe inst?]]
-               [:validation_fn [:= pos?]]
+               [:validation_fn [:fn fn?]]
                [:image_pattern [:re #"^https://.*\.(jpg|png)$"]]]]])
 
 (def APIConfig
@@ -213,9 +213,7 @@
                  [:path :string]
                  [:auth_required :boolean]
                  [:rate_limit [:maybe :int]]
-                 [:validator_fn [:or
-                                 [:= string?]
-                                 [:= nil]]]]]]
+                 [:validator_fn [:maybe [:fn fn?]]]]]]
    [:databases [:vector
                 [:or
                  [:map [:host :string]

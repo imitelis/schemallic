@@ -1,11 +1,8 @@
 (ns schemallic.fixtures.data.core
   (:require
-   [malli.core :as mu]
-   [schemallic.core :refer [schema->malli]]
    [schemallic.fixtures.data.invalid :as i]
    [schemallic.fixtures.data.valid :as v]
-   [schemallic.fixtures.models.schema :as s]
-   [schemallic.fixtures.models.malli :as m]))
+   [schemallic.fixtures.models.schema :as s]))
 
 (def test-data
   [["PrimStr" s/PrimStr v/prim-str i/prim-str]
@@ -17,7 +14,7 @@
    ["PrimUuid" s/PrimUuid v/prim-uuid i/prim-uuid]
    ;; ["PrimAny" s/PrimAny v/prim-any i/prim-any]
    ["EnumVal" s/EnumVal v/enum-val i/enum-val]
-   ;; ["EqVal" s/EqVal v/eq-val i/eq-val]
+   ["EqVal" s/EqVal v/eq-val i/eq-val]
    ["MaybeVal" s/MaybeVal v/maybe-val i/maybe-val]
    ["ConditionalVal" s/ConditionalVal v/conditional-val i/conditional-val]
    ["SetVal" s/SetVal v/set-val i/set-val]
@@ -48,11 +45,9 @@
    ["WorkflowStep" s/WorkflowStep v/workflow-step i/workflow-step]
    ["Product" s/Product v/product i/product]
    ["APIConfig" s/APIConfig v/api-config i/api-config]
-   ])
-
-#_(["Post" s/Post v/post i/post]
+   ["Post" s/Post v/post i/post]
    ["Leaderboard" s/Leaderboard v/leaderboard i/leaderboard]
    ["IoTDevice" s/IoTDevice v/iot-device i/iot-device]
    ["GameCharacter" s/GameCharacter v/game-character i/game-character]
    ["Company" s/Company v/company i/company]
-   ["Experiment" s/Experiment v/experiment i/experiment])
+   ["Experiment" s/Experiment v/experiment i/experiment]])

@@ -12,7 +12,7 @@
 
 ;; Basic schemas
 (def enum-val :z)
-;; (def eq-val "goodbye")
+(def eq-val "goodbye")
 (def maybe-val 12345)
 (def conditional-val 3.14)
 (def set-val #{1 2 3})

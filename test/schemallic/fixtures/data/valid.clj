@@ -15,7 +15,7 @@
 
 ;; Basic schemas
 (def enum-val :a)
-;; (def eq-val "hello")
+(def eq-val "hello")
 (def maybe-val "some string")
 (def conditional-val "string value")
 (def set-val #{"string1" "string2" "string3"})
@@ -176,7 +176,7 @@
                        :path "/users"
                        :auth_required true
                        :rate_limit 100
-                       :validator_fn string?}
+                       :validator_fn (fn [] ())}
                :login {:method :POST
                        :path "/login"
                        :auth_required false

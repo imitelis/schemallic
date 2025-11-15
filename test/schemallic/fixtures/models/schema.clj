@@ -159,7 +159,7 @@
               :tags #{s/Keyword}
               :metadata {:created s/Inst
                          :updated (s/maybe s/Inst)
-                         :validation_fn (s/eq pos?)
+                         :validation_fn fn?
                          :image_pattern #"^https://.*\.(jpg|png)$"}})
 
 (def APIConfig {:service_name (s/eq "user-service")
@@ -168,9 +168,7 @@
                                        :path s/Str
                                        :auth_required s/Bool
                                        :rate_limit (s/maybe s/Int)
-                                       :validator_fn (s/conditional
-                                                      fn? (s/eq string?)
-                                                      nil? (s/eq nil))}}
+                                       :validator_fn (s/maybe fn?)}}
                 :databases [(s/conditional
                              #(= (:type %) :postgres) {:host s/Str
                                                        :port (s/eq 5432)

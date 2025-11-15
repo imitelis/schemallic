@@ -1,6 +1,4 @@
-(ns schemallic.fixtures.utils
-  (:require
-   [schema.core :as s]))
+(ns schemallic.fixtures.utils)
 
 (defn custom-string-fn [x]
   (and (string? x) (> (count x) 5)))
