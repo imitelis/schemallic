@@ -9,9 +9,9 @@
 
 (def SchemaTypeResult
   (s/conditional
-   #(keyword? %) s/Keyword
-   #(fn? %)     s/Any      ;; for the predicates number? uuid? inst?
-   #(nil? %)    s/Any))    ;; nil
+   keyword? s/Keyword
+   fn?     s/Any      ;; for the predicates number? uuid? inst?
+   nil?    s/Any))    ;; nil
 
 (def SchemaLiteral
   (s/conditional

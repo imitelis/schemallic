@@ -1,13 +1,6 @@
 (ns schemallic.fixtures.models.malli
   (:require
-   [schemallic.fixtures.utils :refer [arity-1-fn? auth-valid?
-                                      behavior-state-valid? custom-string-fn
-                                      function-valid? input-value-valid?
-                                      metadata-value-valid?
-                                      params-value-valid?
-                                      property-value-valid?
-                                      response-validator? username-valid?
-                                      valid-auth-fn? version-string?]]))
+   [schemallic.utils.models :as u]))
 
 ;; Primitive types
 (def PrimStr [:string])
@@ -38,7 +31,7 @@
 (def RegexVal [:re #"[a-z]+"])
 
 ;; Function predicates
-(def CustomFn [:fn custom-string-fn])
+(def CustomFn [:fn u/custom-string-fn])
 (def NumberFn [:fn pos?])
 (def CollectionFn [:fn coll?])
 
@@ -126,18 +119,18 @@
                         [:host :string]
                         [:port [:= 5432]]
                         [:ssl [:or [:= :required] [:= :disabled]]]]]]
-   [:auth_fn [:maybe [:fn valid-auth-fn?]]]
+   [:auth_fn [:maybe [:fn u/valid-auth-fn?]]]
    [:log_level [:enum :debug :info :warn :error]]])
 
 (def UserProfile
   [:map
    [:id uuid?]
-   [:username [:fn username-valid?]]
+   [:username [:fn u/username-valid?]]
    [:status [:enum 'active]]
    [:permissions [:set [:enum :read :write :admin]]]
    [:metadata
     [:maybe [:map-of :keyword
-             [:fn metadata-value-valid?]]]]
+             [:fn u/metadata-value-valid?]]]]
    [:created_at inst?]
    [:validator_fn [:maybe [:fn fn?]]]])
 
@@ -150,10 +143,10 @@
    [:validation [:map
                  [:params
                   [:maybe
-                   [:map-of :keyword [:fn params-value-valid?]]]]
+                   [:map-of :keyword [:fn u/params-value-valid?]]]]
                  [:response_validator
-                  [:maybe [:fn response-validator?]]]]]
-   [:auth [:fn auth-valid?]]])
+                  [:maybe [:fn u/response-validator?]]]]]
+   [:auth [:fn u/auth-valid?]]])
 
 (def GameEntity
   [:map
@@ -164,25 +157,25 @@
                [:y [:fn number?]]
                [:z [:maybe [:fn number?]]]]]
    [:properties
-    [:map-of :keyword [:fn property-value-valid?]]]
+    [:map-of :keyword [:fn u/property-value-valid?]]]
    [:behavior [:maybe [:map
                        [:ai_fn [:maybe [:fn fn?]]]
                        [:trigger_condition [:= 'on_interaction]]
-                       [:state [:fn behavior-state-valid?]]]]]
+                       [:state [:fn u/behavior-state-valid?]]]]]
    [:metadata [:maybe [:map
                        [:creator [:= 'system]]
-                       [:version [:fn version-string?]]
+                       [:version [:fn u/version-string?]]
                        [:tags [:set :symbol]]]]]])
 
 (def WorkflowStep
   [:map
    [:step_id :symbol]
    [:type [:enum 'transform 'validate 'aggregate]]
-   [:function [:fn function-valid?]]
+   [:function [:fn u/function-valid?]]
    [:inputs
     [:vector [:maybe
-              [:map-of :keyword [:fn input-value-valid?]]]]]
-   [:output_validator [:maybe [:fn arity-1-fn?]]]
+              [:map-of :keyword [:fn u/input-value-valid?]]]]]
+   [:output_validator [:maybe [:fn u/arity-1-fn?]]]
    [:error_handler [:= 'default]]])
 
 ;; Medium complex

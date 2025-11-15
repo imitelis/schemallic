@@ -1,14 +1,14 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.helpers.converter :refer [handle-eq 
-                                         handle-enum 
+   [schemallic.helpers.converter :refer [handle-conditional
+                                         handle-enum
+                                         handle-eq
+                                         handle-fn
+                                         handle-map
+                                         handle-map-of
                                          handle-maybe
-                                         handle-conditional
-                                         handle-fn 
-                                         handle-re 
-                                         handle-map 
-                                         handle-map-of 
+                                         handle-re
                                          handle-set
                                          handle-vector]]
    [schemallic.helpers.schema :refer [valid-vector-element?]]
@@ -35,7 +35,7 @@
      ;; schema.core s/eq
      (instance? EqSchema s)
      (handle-eq s)
-     
+
      ;; schema.core s/enum
      (instance? EnumSchema s)
      (handle-enum s)

@@ -1,14 +1,7 @@
 (ns schemallic.fixtures.models.schema
   (:require
    [schema.core :as s]
-   [schemallic.fixtures.utils :refer [arity-1-fn? auth-valid?
-                                      behavior-state-valid? custom-string-fn
-                                      function-valid? input-value-valid?
-                                      metadata-value-valid?
-                                      params-value-valid?
-                                      property-value-valid?
-                                      response-validator? username-valid?
-                                      valid-auth-fn? version-string?]]))
+   [schemallic.utils.models :as u]))
 
 ;; Primitive types
 (def PrimStr s/Str)
@@ -36,7 +29,7 @@
 (def RegexVal #"[a-z]+")
 
 ;; Function predicates
-(def CustomFn custom-string-fn)
+(def CustomFn u/custom-string-fn)
 (def NumberFn pos?)
 (def CollectionFn coll?)
 
@@ -103,15 +96,15 @@
                         :port (s/eq 5432)
                         :ssl (s/conditional true? (s/eq :required)
                                             false? (s/eq :disabled))})
-   :auth_fn (s/maybe valid-auth-fn?)
+   :auth_fn (s/maybe u/valid-auth-fn?)
    :log_level (s/enum :debug :info :warn :error)})
 
 (def UserProfile
   {:id s/Uuid
-   :username username-valid?
+   :username u/username-valid?
    :status (s/enum 'active)
    :permissions #{(s/enum :read :write :admin)}
-   :metadata (s/maybe {s/Keyword metadata-value-valid?})
+   :metadata (s/maybe {s/Keyword u/metadata-value-valid?})
    :created_at s/Inst
    :validator_fn (s/maybe fn?)})
 
@@ -121,9 +114,9 @@
    :handler fn?
    :middleware [(s/maybe fn?)]
    :validation
-   {:params (s/maybe {s/Keyword params-value-valid?})
-    :response_validator (s/maybe response-validator?)}
-   :auth auth-valid?})
+   {:params (s/maybe {s/Keyword u/params-value-valid?})
+    :response_validator (s/maybe u/response-validator?)}
+   :auth u/auth-valid?})
 
 (def GameEntity
   {:entity_type (s/enum 'player 'npc 'item 'terrain)
@@ -131,20 +124,20 @@
    :position {:x number?
               :y number?
               :z (s/maybe number?)}
-   :properties {s/Keyword property-value-valid?}
+   :properties {s/Keyword u/property-value-valid?}
    :behavior (s/maybe {:ai_fn (s/maybe fn?)
                        :trigger_condition (s/eq 'on_interaction)
-                       :state behavior-state-valid?})
+                       :state u/behavior-state-valid?})
    :metadata (s/maybe {:creator (s/eq 'system)
-                       :version version-string?
+                       :version u/version-string?
                        :tags #{s/Symbol}})})
 
 (def WorkflowStep
   {:step_id s/Symbol
    :type (s/enum 'transform 'validate 'aggregate)
-   :function function-valid?
-   :inputs [(s/maybe {s/Keyword input-value-valid?})]
-   :output_validator (s/maybe arity-1-fn?)
+   :function u/function-valid?
+   :inputs [(s/maybe {s/Keyword u/input-value-valid?})]
+   :output_validator (s/maybe u/arity-1-fn?)
    :error_handler (s/eq 'default)})
 
 ;; Medium complex

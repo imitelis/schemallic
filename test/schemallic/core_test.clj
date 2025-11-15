@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :refer [schema->malli]]
    [schemallic.fixtures.models.core :refer [test-models]]
-   [schemallic.others :refer [malli=]]))
+   [schemallic.utils.core :refer [malli=]]))
 
 (deftest schema-conversion-test
   (testing "schema->malli conversion"
