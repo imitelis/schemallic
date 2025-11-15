@@ -37,7 +37,7 @@ You can configure this with the setting:
 ; 
 
 ; Starting Jack-in: (cd /home/cogito/Desktop/schemallic; lein update-in :dependencies conj '[nrepl,"1.5.1"]' -- update-in :plugins conj '[cider/cider-nrepl,"0.58.0"]' -- update-in '[:repl-options,:nrepl-middleware]' conj '["cider.nrepl/cider-middleware"]' -- repl :headless)
-; Using host:port 127.0.0.1:37523 ...
+; Using host:port 127.0.0.1:45679 ...
 ; Hooking up nREPL sessions ...
 ; Connected session: clj
 ; Evaluating code from settings: 'calva.autoEvaluateCode.onConnect.clj'
@@ -48,836 +48,676 @@ about why stdout printed to this file is prepended with `;` to be line comments.
 clj꞉schemallic.core꞉> 
 ; Jack-in done.
 clj꞉schemallic.core꞉> 
-; Syntax error compiling at (test/schemallic/core_test.clj:22:1).
-; No such namespace: malli
-clj꞉schemallic.core-test꞉> 
-; Syntax error compiling at (test/schemallic/core_test.clj:1:1).
-; namespace 'schemallic.helpers.models.schema' not found
-clj꞉schemallic.core-test꞉> 
-; Syntax error compiling def at (test/schemallic/helpers/models/schema.clj:15:1).
-; Expecting var, but Enum is mapped to class java.lang.Enum
-clj꞉schemallic.helpers.models.schema꞉> 
-; Syntax error compiling def at (test/schemallic/helpers/models/schema.clj:15:1).
-; Expecting var, but Enum is mapped to class java.lang.Enum
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-; Syntax error compiling at (test/schemallic/core_test.clj:69:1).
-; No such var: malli/CustomFn
-clj꞉schemallic.core-test꞉> 
-; Syntax error compiling at (test/schemallic/core_test.clj:68:1).
-; No such var: schema/CustomFn
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:69:1).
-; No such var: malli/CustomFn
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:71:1).
-; No such var: schema/NumberFn
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:72:1).
-; No such var: malli/NumberFn
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:74:1).
-; No such var: schema/CollectionFn
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:75:1).
-; No such var: malli/CollectionFn
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-;    Value mismatch: #function[schemallic.helpers.models.malli/fn--12172] #function[schemallic.helpers.models.schema/CustomFn]
-;  Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12172]] [:fn #function[schemallic.helpers.models.schema/CustomFn]]
-false
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-; Execution error (IllegalAccessError) at schemallic.helpers.models.schema/eval12225$loading (schema.clj:1).
-; custom-string-fn does not exist
-; 
-; Syntax error compiling at (test/schemallic/helpers/models/schema.clj:30:1).
-; Unable to resolve symbol: custom-string-fn in this context
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.core/custom-string-fn
-clj꞉schemallic.helpers.core꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.core/custom-string-fn
-clj꞉schemallic.helpers.core꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-;        Value mismatch: #function[schemallic.helpers.models.malli/fn--12697] #function[schemallic.helpers.models.schema/fn--12766]
-;      Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12697]] [:fn #function[schemallic.helpers.models.schema/fn--12766]]
-;    Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12697]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]
-;  Mismatch at key: :auth_fn
-;      Value mismatch: #function[schemallic.helpers.models.malli/fn--12702] #function[schemallic.helpers.models.schema/fn--12771]
-;    Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12702]] [:fn #function[schemallic.helpers.models.schema/fn--12771]]
-;  Mismatch at key: :username
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12708] #function[schemallic.helpers.models.schema/fn--12777]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12708]] [:fn #function[schemallic.helpers.models.schema/fn--12777]]
-;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12708]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12777]]]
-;    Mismatch at key: :response_validator
-;  Mismatch at key: :validation
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12714] #function[schemallic.helpers.models.schema/fn--12783]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.schema/fn--12783]]
-;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
-;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
-;  Mismatch at key: :properties
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--12724] #function[schemallic.helpers.models.schema/fn--12793]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:fn #function[schemallic.helpers.models.schema/fn--12793]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
-true
-clj꞉schemallic.core-test꞉> 
-;        Value mismatch: #function[schemallic.helpers.models.malli/fn--12697] #function[schemallic.helpers.models.schema/fn--12766]
-;      Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12697]] [:fn #function[schemallic.helpers.models.schema/fn--12766]]
-;    Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12697]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]
-;  Mismatch at key: :auth_fn
-false
-clj꞉schemallic.core-test꞉> 
-;      Value mismatch: #function[schemallic.helpers.models.malli/fn--12702] #function[schemallic.helpers.models.schema/fn--12771]
-;    Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12702]] [:fn #function[schemallic.helpers.models.schema/fn--12771]]
-;  Mismatch at key: :username
-false
-clj꞉schemallic.core-test꞉> 
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12708] #function[schemallic.helpers.models.schema/fn--12777]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12708]] [:fn #function[schemallic.helpers.models.schema/fn--12777]]
-;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12708]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12777]]]
-;    Mismatch at key: :response_validator
-;  Mismatch at key: :validation
-false
-clj꞉schemallic.core-test꞉> 
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--12714] #function[schemallic.helpers.models.schema/fn--12783]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.schema/fn--12783]]
-;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
-;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12714]] [:fn #function[schemallic.helpers.models.malli/fn--12717]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12783]] [:fn #function[schemallic.helpers.models.schema/fn--12786]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
-;  Mismatch at key: :properties
-false
-clj꞉schemallic.core-test꞉> 
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--12724] #function[schemallic.helpers.models.schema/fn--12793]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:fn #function[schemallic.helpers.models.schema/fn--12793]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--12724]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--12793]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
-false
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
+#'schemallic.fixtures.data.core/test-data
+clj꞉schemallic.fixtures.data.core꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
 [:map
- [:service_name [:eq user-service]]
+ [:service_name [:enum :user-service]]
  [:port [:fn #function[clojure.core/pos-int?]]]
  [:db_config
   [:maybe
    [:map
     [:host [:fn #function[clojure.core/string?--5475]]]
-    [:port [:eq 5432]]
-    [:ssl [:or [:eq :required] [:eq :disabled]]]]]]
- [:auth_fn [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]]
+    [:port [:= 5432]]
+    [:ssl [:or [:= :required] [:= :disabled]]]]]]
+ [:auth_fn [:maybe [:fn #function[schemallic.fixtures.utils/valid-auth-fn?]]]]
  [:log_level [:enum :warn :debug :info :error]]]
-clj꞉schemallic.core-test꞉> 
-;        Value mismatch: #function[schemallic.helpers.models.malli/fn--12697] #function[schemallic.helpers.models.schema/fn--12766]
-;      Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--12697]] [:fn #function[schemallic.helpers.models.schema/fn--12766]]
-;    Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--12697]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--12766]]]
+clj꞉schemallic.fixtures.data.core꞉> 
+[:map
+ [:service_name [:enum :user-service]]
+ [:port [:fn #function[clojure.core/pos-int?]]]
+ [:db_config
+  [:maybe
+   [:map
+    [:host [:fn #function[clojure.core/string?--5475]]]
+    [:port [:= 5432]]
+    [:ssl [:or [:= :required] [:= :disabled]]]]]]
+ [:auth_fn [:maybe [:fn #function[schemallic.fixtures.utils/valid-auth-fn?]]]]
+ [:log_level [:enum :warn :debug :info :error]]]
+clj꞉schemallic.fixtures.data.core꞉> 
+; Execution error (ArityException) at schemallic.fixtures.data.core/eval11605 (core.clj:47).
+; Wrong number of args (0) passed to: clojure.lang.PersistentArrayMap
+clj꞉schemallic.fixtures.data.core꞉> 
+[:map
+ [:service_name [:enum :user-service]]
+ [:port [:fn #function[clojure.core/pos-int?]]]
+ [:db_config
+  [:maybe
+   [:map
+    [:host [:fn #function[clojure.core/string?--5475]]]
+    [:port [:= 5432]]
+    [:ssl [:or [:= :required] [:= :disabled]]]]]]
+ [:auth_fn [:maybe [:fn #function[schemallic.fixtures.utils/valid-auth-fn?]]]]
+ [:log_level [:enum :warn :debug :info :error]]]
+clj꞉schemallic.fixtures.data.core꞉> 
+; {:service_name user-service, :port 8080, :db_config {:host localhost, :port 5432, :ssl :required}, :auth_fn #function[schemallic.fixtures.data.valid/fn--10555], :log_level :info}
+nil
+clj꞉schemallic.fixtures.data.core꞉> 
+; {:service_name user-service, :port 8080, :db_config {:host localhost, :port 5432, :ssl :required}, :auth_fn #function[schemallic.fixtures.data.valid/fn--10555], :log_level :info}
+nil
+clj꞉schemallic.fixtures.data.core꞉> 
+false
+clj꞉schemallic.fixtures.data.core꞉> 
+false
+clj꞉schemallic.fixtures.data.core꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+#'schemallic.play/malli-schema
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= user-service]]
+ [:port [:fn #function[clojure.core/pos-int?]]]
+ [:db_config [:maybe [:map [:host :string] [:port [:= 5432]] [:ssl [:or [:= :required] [:= :disabled]]]]]]
+ [:auth_fn [:maybe [:fn #function[clojure.core/fn?]]]]
+ [:log_level [:enum :warn :debug :info :error]]]
+clj꞉schemallic.play꞉> 
+#'schemallic.play/config-validator
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+[:map
+ [:path :string]
+ [:method [:= POST]]
+ [:handler [:fn #function[clojure.core/fn?]]]
+ [:middleware [:vector [:maybe [:fn #function[clojure.core/fn?]]]]]
+ [:validation
+  [:map
+   [:params [:maybe [:map-of :keyword [:fn #function[schemallic.fixtures.utils/params-value-valid?]]]]]
+   [:response_validator [:maybe [:fn #function[schemallic.fixtures.utils/response-validator?]]]]]]
+ [:auth [:fn #function[schemallic.fixtures.utils/auth-schema-selector]]]]
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+; Valid?: false
+false
+clj꞉schemallic.play꞉> 
+#'schemallic.play/malli-schema
+clj꞉schemallic.play꞉> 
+[:map
+ [:path :string]
+ [:method [:= POST]]
+ [:handler [:fn #function[clojure.core/fn?]]]
+ [:middleware [:vector [:maybe [:fn #function[clojure.core/fn?]]]]]
+ [:validation
+  [:map
+   [:params [:maybe [:map-of :keyword [:fn #function[schemallic.fixtures.utils/params-value-valid?]]]]]
+   [:response_validator [:maybe [:fn #function[schemallic.fixtures.utils/response-validator?]]]]]]]
+clj꞉schemallic.play꞉> 
+; Valid?: false
+false
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+#'schemallic.play/api-endpoint
+clj꞉schemallic.play꞉> 
+; Valid?: true
+true
+clj꞉schemallic.play꞉> 
+; Valid?: true
+true
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+[:map
+ [:path :string]
+ [:method [:= POST]]
+ [:handler [:fn #function[clojure.core/fn?]]]
+ [:middleware [:vector [:maybe [:fn #function[clojure.core/fn?]]]]]
+ [:validation
+  [:map
+   [:params [:maybe [:map-of :keyword [:fn #function[schemallic.fixtures.utils/params-value-valid?]]]]]
+   [:response_validator [:maybe [:fn #function[schemallic.fixtures.utils/response-validator?]]]]]]
+ [:auth [:fn #function[schemallic.fixtures.utils/auth-schema-selector]]]]
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Syntax error reading source at (REPL:40:5).
+; Map literal must contain an even number of forms
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+#'schemallic.fixtures.utils/arity-1-fn?
+clj꞉schemallic.fixtures.utils꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+#'schemallic.fixtures.utils/arity-1-fn?
+clj꞉schemallic.fixtures.utils꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+#'schemallic.fixtures.models.malli/Experiment
+clj꞉schemallic.fixtures.models.malli꞉> 
+#'schemallic.fixtures.models.schema/Experiment
+clj꞉schemallic.fixtures.models.schema꞉> 
+#'schemallic.fixtures.data.valid/experiment
+clj꞉schemallic.fixtures.data.valid꞉> 
+; Valid?: true
+nil
+clj꞉schemallic.play꞉> 
+; Valid?: false
+nil
+clj꞉schemallic.play꞉> 
+#'schemallic.play/ConfigValidator
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= user-service]]
+ [:port [:fn #function[clojure.core/pos-int?]]]
+ [:db_config [:maybe [:map [:host :string] [:port [:= 5432]] [:ssl [:or [:= :required] [:= :disabled]]]]]]
+ [:auth_fn [:maybe [:fn #function[clojure.core/fn?]]]]
+ [:log_level [:enum :warn :debug :info :error]]]
+clj꞉schemallic.play꞉> 
+; Valid?: false
+; Syntax error compiling at (test/schemallic/play.clj:21:1).
+; Unable to resolve symbol: valid-auth-fn? in this context
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+;        Value mismatch: [:fn #function[clojure.core/string?--5475]] :string
+;      Mismatch at key: :host
+;    Vector mismatch: [:maybe [:map [:host [:fn #function[clojure.core/string?--5475]]] [:port [:= 5432]] [:ssl [:or [:= :required] [:= :disabled]]]]] [:maybe [:map [:host :string] [:port [:= 5432]] [:ssl [:or [:= :required] [:= :disabled]]]]]
+;  Mismatch at key: :db_config
+false
+clj꞉schemallic.play꞉> 
+;        Value mismatch: #function[schemallic.fixtures.utils/valid-auth-fn?] #function[clojure.core/fn?]
+;      Vector mismatch: [:fn #function[schemallic.fixtures.utils/valid-auth-fn?]] [:fn #function[clojure.core/fn?]]
+;    Vector mismatch: [:maybe [:fn #function[schemallic.fixtures.utils/valid-auth-fn?]]] [:maybe [:fn #function[clojure.core/fn?]]]
 ;  Mismatch at key: :auth_fn
 false
-clj꞉schemallic.core-test꞉> 
-; Execution error (IllegalAccessError) at schemallic.helpers.models.schema/eval13154$loading (schema.clj:1).
-; valid-auth-fn? does not exist
-; 
-; Syntax error compiling at (test/schemallic/helpers/models/schema.clj:97:13).
-; Unable to resolve symbol: valid-auth-fn? in this context
-clj꞉schemallic.helpers.models.schema꞉> 
-; Execution error (IllegalAccessError) at schemallic.helpers.models.malli/eval13283$loading (malli.clj:1).
-; valid-auth-fn? does not exist
-; 
-; Syntax error compiling at (test/schemallic/helpers/models/malli.clj:100:1).
-; Unable to resolve symbol: valid-auth-fn? in this context
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.core/valid-auth-fn?
-clj꞉schemallic.helpers.core꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-;      Value mismatch: #function[schemallic.helpers.models.malli/fn--13362] #function[schemallic.helpers.models.schema/fn--13427]
-;    Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13362]] [:fn #function[schemallic.helpers.models.schema/fn--13427]]
-;  Mismatch at key: :username
+clj꞉schemallic.play꞉> 
+;        Value mismatch: #function[schemallic.fixtures.utils/valid-auth-fn?] #function[clojure.core/fn?]
+;      Vector mismatch: [:fn #function[schemallic.fixtures.utils/valid-auth-fn?]] [:fn #function[clojure.core/fn?]]
+;    Vector mismatch: [:maybe [:fn #function[schemallic.fixtures.utils/valid-auth-fn?]]] [:maybe [:fn #function[clojure.core/fn?]]]
+;  Mismatch at key: :auth_fn
 false
-clj꞉schemallic.core-test꞉> 
-; Execution error (IllegalAccessError) at schemallic.helpers.models.schema/eval13594$loading (schema.clj:1).
-; username-valid? does not exist
-; 
-; Syntax error compiling at (test/schemallic/helpers/models/schema.clj:101:1).
-; Unable to resolve symbol: username-valid? in this context
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.core/username-valid?
-clj꞉schemallic.helpers.core꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-;            Value mismatch: #function[schemallic.helpers.models.malli/fn--13889] #function[schemallic.helpers.models.schema/fn--13772]
-;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[schemallic.helpers.models.schema/fn--13772]]
-;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]
-;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
-;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
-;  Mismatch at key: :metadata
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--13892] #function[schemallic.helpers.models.schema/fn--13775]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13892]] [:fn #function[schemallic.helpers.models.schema/fn--13775]]
-;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--13892]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--13775]]]
-;    Mismatch at key: :response_validator
-;  Mismatch at key: :validation
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--13898] #function[schemallic.helpers.models.schema/fn--13781]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13898]] [:fn #function[schemallic.helpers.models.schema/fn--13781]]
-;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13898]] [:fn #function[schemallic.helpers.models.malli/fn--13901]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13781]] [:fn #function[schemallic.helpers.models.schema/fn--13784]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
-;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13898]] [:fn #function[schemallic.helpers.models.malli/fn--13901]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13781]] [:fn #function[schemallic.helpers.models.schema/fn--13784]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
-;  Mismatch at key: :properties
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--13908] #function[schemallic.helpers.models.schema/fn--13791]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:fn #function[schemallic.helpers.models.schema/fn--13791]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13908]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13791]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
+clj꞉schemallic.play꞉> 
 true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-;            Value mismatch: #function[schemallic.helpers.models.malli/fn--13889] #function[schemallic.helpers.models.schema/fn--13772]
-;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[schemallic.helpers.models.schema/fn--13772]]
-;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]
-;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
-;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
-;  Mismatch at key: :metadata
+clj꞉schemallic.play꞉> 
+#'schemallic.fixtures.models.malli/Experiment
+clj꞉schemallic.fixtures.models.malli꞉> 
 false
-clj꞉schemallic.core-test꞉> 
+clj꞉schemallic.play꞉> 
+;  Different map keys: #{:service_name :log_level :port :auth_fn :db_config} #{:service_name :log_level :port :db_config}
 true
-clj꞉schemallic.core-test꞉> 
-;            Value mismatch: #function[schemallic.helpers.models.malli/fn--13889] #function[schemallic.helpers.models.schema/fn--13772]
-;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[schemallic.helpers.models.schema/fn--13772]]
-;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]
-;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
-;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--13889]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--13772]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
-;  Mismatch at key: :metadata
+clj꞉schemallic.play꞉> 
 false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+;  Different map keys: #{:service_name :log_level :port :auth_fn :db_config} #{:auth_fn}
+false
+clj꞉schemallic.play꞉> 
+;  Different map keys: #{:service_name :log_level :port :auth_fn :db_config} #{:auth_fn}
+false
+clj꞉schemallic.play꞉> 
+;  Different map keys: #{:service_name :log_level :port :auth_fn :db_config} #{:auth_fn}
+false
+clj꞉schemallic.play꞉> 
+;  Different map keys: #{:service_name :log_level :port :auth_fn :db_config} #{:auth_fn}
+false
+clj꞉schemallic.play꞉> 
+; Syntax error compiling at (test/schemallic/play.clj:41:1).
+; Unable to resolve symbol: v in this context
+clj꞉schemallic.play꞉> 
+;  Different map keys: #{:service_name :log_level :port :auth_fn :db_config} #{:auth_fn}
+true
+clj꞉schemallic.play꞉> 
+;  Different map keys: #{:service_name :log_level :port :auth_fn :db_config} #{:auth_fn}
+true
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+#'schemallic.fixtures.utils/input-value-valid?
+clj꞉schemallic.fixtures.utils꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+[:map [:step_id :symbol] [:error_handler [:= default]]]
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+#'schemallic.play/mSchema
+clj꞉schemallic.play꞉> 
+[:map [:step_id :symbol]]
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+[:map [:step_id :symbol]]
+clj꞉schemallic.play꞉> 
+#'schemallic.play/mSchema
+clj꞉schemallic.play꞉> 
+#'schemallic.play/workflow-step
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+; Execution error (ArityException) at schemallic.play/eval13554 (play.clj:40).
+; Wrong number of args (1) passed to: schemallic.fixtures.utils/fn--13332
+clj꞉schemallic.play꞉> 
+#'schemallic.play/valid-fn
+clj꞉schemallic.play꞉> 
+; Execution error (ArityException) at schemallic.play/eval13558 (play.clj:40).
+; Wrong number of args (1) passed to: schemallic.fixtures.utils/fn--13332
+clj꞉schemallic.play꞉> 
+; Syntax error (IllegalStateException) compiling def at (test/schemallic/play.clj:42:1).
+; function-valid? already refers to: #'schemallic.fixtures.utils/function-valid? in namespace: schemallic.play
+clj꞉schemallic.play꞉> 
+#'schemallic.play/valid-fn
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+#'schemallic.fixtures.utils/input-value-valid?
+clj꞉schemallic.fixtures.utils꞉> 
+true
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+; Syntax error compiling at (test/schemallic/play.clj:32:14).
+; Unable to resolve symbol: APIConfig in this context
+clj꞉schemallic.play꞉> 
+#'schemallic.play/APIConfig
+clj꞉schemallic.play꞉> 
+#'schemallic.play/mSchema
+clj꞉schemallic.play꞉> 
 [:map
- [:id :uuid]
- [:username [:fn #function[schemallic.helpers.core/username-valid?]]]
- [:status [:eq active]]
- [:permissions [:set [:enum :read :write :admin]]]
- [:metadata
-  [:maybe
-   [:map-of
-    :keyword
-    [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]]
- [:created_at :time/instant]
- [:validator_fn [:maybe [:fn #function[clojure.core/fn?]]]]]
-clj꞉schemallic.core-test꞉> 
-;            Value mismatch: #function[schemallic.helpers.models.malli/fn--14275] #function[schemallic.helpers.models.schema/fn--14158]
-;          Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[schemallic.helpers.models.schema/fn--14158]]
-;        Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14158]] [:fn #function[clojure.core/pos?]] [:eq valid]]
-;      Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14158]] [:fn #function[clojure.core/pos?]] [:eq valid]]]
-;    Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14275]] [:fn #function[clojure.core/pos?]] [:eq valid]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14158]] [:fn #function[clojure.core/pos?]] [:eq valid]]]]
-;  Mismatch at key: :metadata
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.core/metadata-value-valid?
-clj꞉schemallic.helpers.core꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--14361] #function[schemallic.helpers.models.schema/fn--14419]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14361]] [:fn #function[schemallic.helpers.models.schema/fn--14419]]
-;      Vector mismatch: [:maybe [:fn #function[schemallic.helpers.models.malli/fn--14361]]] [:maybe [:fn #function[schemallic.helpers.models.schema/fn--14419]]]
-;    Mismatch at key: :response_validator
-;  Mismatch at key: :validation
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--14367] #function[schemallic.helpers.models.schema/fn--14425]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14367]] [:fn #function[schemallic.helpers.models.schema/fn--14425]]
-;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14367]] [:fn #function[schemallic.helpers.models.malli/fn--14370]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14425]] [:fn #function[schemallic.helpers.models.schema/fn--14428]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
-;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14367]] [:fn #function[schemallic.helpers.models.malli/fn--14370]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14425]] [:fn #function[schemallic.helpers.models.schema/fn--14428]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
-;  Mismatch at key: :properties
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--14377] #function[schemallic.helpers.models.schema/fn--14435]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:fn #function[schemallic.helpers.models.schema/fn--14435]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14377]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14435]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.core/auth-schema-selector
-clj꞉schemallic.helpers.core꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-;          Value mismatch: #function[schemallic.helpers.models.malli/fn--14896] #function[schemallic.helpers.models.schema/fn--14786]
-;        Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14896]] [:fn #function[schemallic.helpers.models.schema/fn--14786]]
-;      Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14896]] [:fn #function[schemallic.helpers.models.malli/fn--14899]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14786]] [:fn #function[schemallic.helpers.models.schema/fn--14789]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]
-;    Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14896]] [:fn #function[schemallic.helpers.models.malli/fn--14899]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14786]] [:fn #function[schemallic.helpers.models.schema/fn--14789]] [:fn #function[clojure.core/identity]] [:enum unknown pending active]]]
-;  Mismatch at key: :properties
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--14906] #function[schemallic.helpers.models.schema/fn--14796]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:fn #function[schemallic.helpers.models.schema/fn--14796]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--14906]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--14796]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.core/property-value-valid?
-clj꞉schemallic.helpers.core꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--15177] #function[schemallic.helpers.models.schema/fn--15220]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:fn #function[schemallic.helpers.models.schema/fn--15220]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15177]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15220]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--15565] #function[schemallic.helpers.models.schema/fn--15608]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:fn #function[schemallic.helpers.models.schema/fn--15608]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
-true
-clj꞉schemallic.core-test꞉> 
-;              Value mismatch: #function[schemallic.helpers.models.malli/fn--15565] #function[schemallic.helpers.models.schema/fn--15608]
-;            Vector mismatch: [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:fn #function[schemallic.helpers.models.schema/fn--15608]]
-;          Vector mismatch: [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]] [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]
-;        Vector mismatch: [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]] [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]
-;      Vector mismatch: [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]] [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]
-;    Vector mismatch: [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.malli/fn--15565]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]] [:vector [:maybe [:map-of :keyword [:or [:fn #function[schemallic.helpers.models.schema/fn--15608]] [:eq auto] [:fn #function[clojure.core/fn?]]]]]]
-;  Mismatch at key: :inputs
-false
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.core/arity-1-fn?
-clj꞉schemallic.helpers.core꞉> 
-#'schemallic.helpers.models.malli/Experiment
-clj꞉schemallic.helpers.models.malli꞉> 
-#'schemallic.helpers.models.schema/Experiment
-clj꞉schemallic.helpers.models.schema꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-true
-clj꞉schemallic.core-test꞉> 
-; Execution error (IllegalAccessError) at schemallic.core-test/eval16533$loading (core_test.clj:1).
-; test-models does not exist
-; 
-; Syntax error compiling at (test/schemallic/core_test.clj:10:32).
-; Unable to resolve symbol: run-test in this context
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.tests/run-test
-clj꞉schemallic.helpers.tests꞉> 
-; Execution error (IllegalAccessError) at schemallic.core-test/eval16576$loading (core_test.clj:1).
-; test-models does not exist
-clj꞉schemallic.core-test꞉> 
-#'schemallic.helpers.models.core/test-models
-clj꞉schemallic.helpers.models.core꞉> 
-#'schemallic.helpers.utils/arity-1-fn?
-clj꞉schemallic.helpers.utils꞉> 
-#'schemallic.helpers.tests/run-test
-clj꞉schemallic.helpers.tests꞉> 
-#'schemallic.helpers.models.core/test-models
-clj꞉schemallic.helpers.models.core꞉> 
-#'schemallic.core-test/run-all-tests
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/run-all-tests
-clj꞉schemallic.core-test꞉> 
-; Running schema->malli conversion tests...
-; 
-; Testing Str...
-;   Result: PASS
-; 
-; Testing Int...
-;   Result: PASS
-; 
-; Testing Num...
-;   Result: PASS
-; 
-; Testing Bool...
-;   Result: PASS
-; 
-; Testing Symbol...
-;   Result: PASS
-; 
-; Testing Keyword...
-;   Result: PASS
-; 
-; Testing Uuid...
-;   Result: PASS
-; 
-; Testing Any...
-;   Result: PASS
-; 
-; Testing EnumVal...
-;   Result: PASS
-; 
-; Testing EqVal...
-;   Result: PASS
-; 
-; Testing Maybe...
-;   Result: PASS
-; 
-; Testing Conditional...
-;   Result: PASS
-; 
-; Testing Set...
-;   Result: PASS
-; 
-; Testing Vector...
-;   Result: PASS
-; 
-; Testing Tuple...
-;   Result: PASS
-; 
-; Testing Map...
-;   Result: PASS
-; 
-; Testing NestedMap...
-;   Result: PASS
-; 
-; Testing Fn...
-;   Result: PASS
-; 
-; Testing Regex...
-;   Result: PASS
-; 
-; Testing CustomFn...
-;   Result: PASS
-; 
-; Testing NumberFn...
-;   Result: PASS
-; 
-; Testing CollectionFn...
-;   Result: PASS
-; 
-; Testing PersonAge...
-;   Result: PASS
-; 
-; Testing Animal...
-;   Result: PASS
-; 
-; Testing Employee...
-;   Result: PASS
-; 
-; Testing OrderItem...
-;   Result: PASS
-; 
-; Testing Order...
-;   Result: PASS
-; 
-; Testing Project...
-;   Result: PASS
-; 
-; Testing Grade...
-;   Result: PASS
-; 
-; Testing Course...
-;   Result: PASS
-; 
-; Testing Student...
-;   Result: PASS
-; 
-; Testing ConfigValidator...
-;   Result: PASS
-; 
-; Testing UserProfile...
-;   Result: PASS
-; 
-; Testing APIEndpoint...
-;   Result: PASS
-; 
-; Testing GameEntity...
-;   Result: PASS
-; 
-; Testing WorkflowStep...
-;   Result: PASS
-; 
-; Testing Product...
-;   Result: PASS
-; 
-; Testing APIConfig...
-;   Result: PASS
-; 
-; Testing Post...
-;   Result: PASS
-; 
-; Testing Leaderboard...
-;   Result: PASS
-; 
-; Testing IoTDevice...
-;   Result: PASS
-; 
-; Testing GameCharacter...
-;   Result: PASS
-; 
-; Testing Company...
-;   Result: PASS
-; 
-; Testing Experiment...
-;   Result: PASS
-; 
-; === SUMMARY ===
-; Passed: 44/44
-; Failed: 0/44
-true
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/schema-to-malli-conversions
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/schema-to-malli-conversions
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/test-conversion
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/test-all-conversions
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/schema-to-malli-conversions
-clj꞉schemallic.core-test꞉> 
-;  Value mismatch: Str [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions class java.lang.String
-; class java.lang.String conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Str" [:vector [:keyword]]))
-;  Value mismatch: Int [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.Predicate@bf9d17da
-; schema.core.Predicate@bf9d17da conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Int" [:vector [:keyword]]))
-;  Value mismatch: Num [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions class java.lang.Number
-; class java.lang.Number conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Num" [:vector [:keyword]]))
-;  Value mismatch: Bool [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions class java.lang.Boolean
-; class java.lang.Boolean conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Bool" [:vector [:keyword]]))
-;  Value mismatch: Symbol [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.Predicate@26d60603
-; schema.core.Predicate@26d60603 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Symbol" [:vector [:keyword]]))
-;  Value mismatch: Keyword [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.Predicate@1bc70b5
-; schema.core.Predicate@1bc70b5 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Keyword" [:vector [:keyword]]))
-;  Value mismatch: Uuid [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions class java.util.UUID
-; class java.util.UUID conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Uuid" [:vector [:keyword]]))
-;  Value mismatch: Any [:vector [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.AnythingSchema@3c6f0b88
-; schema.core.AnythingSchema@3c6f0b88 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Any" [:vector [:keyword]]))
-;  Value mismatch: EnumVal [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.EnumSchema@893fbf0e
-; schema.core.EnumSchema@893fbf0e conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "EnumVal" [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]))
-;  Value mismatch: EqVal [:any]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.EqSchema@3986080b
-; schema.core.EqSchema@3986080b conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "EqVal" [:any]))
-;  Value mismatch: Maybe [:tuple [:keyword] [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.Maybe@4b8941a5
-; schema.core.Maybe@4b8941a5 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Maybe" [:tuple [:keyword] [:keyword]]))
-;  Value mismatch: Conditional [:tuple [:keyword] [:keyword] [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.ConditionalSchema@ffe34d25
-; schema.core.ConditionalSchema@ffe34d25 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Conditional" [:tuple [:keyword] [:keyword] [:keyword]]))
-;  Value mismatch: Set [:tuple [:keyword] [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions #{java.lang.String}
-; #{java.lang.String} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Set" [:tuple [:keyword] [:keyword]]))
-;  Value mismatch: Vector [:tuple [:keyword] [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions [java.lang.String]
-; [java.lang.String] conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Vector" [:tuple [:keyword] [:keyword]]))
-;  Value mismatch: Tuple [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions [java.lang.String Int java.lang.Boolean]
-; [java.lang.String Int java.lang.Boolean] conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Tuple" [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]))
-;  Value mismatch: Map [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:name java.lang.String, :age Int}
-; {:name java.lang.String, :age Int} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Map" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]))
-;  Value mismatch: NestedMap [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]] [:tuple [:keyword] [:keyword]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:user {:name java.lang.String, :age Int}, :active java.lang.Boolean}
-; {:user {:name java.lang.String, :age Int}, :active java.lang.Boolean} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "NestedMap" [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]] [:tuple [:keyword] [:keyword]]]))
-;  Value mismatch: Fn [:any]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions clojure.core$string_QMARK___5475@15051a0
-; clojure.core$string_QMARK___5475@15051a0 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Fn" [:any]))
-;  Value mismatch: Regex [:tuple [:keyword] [:re #"[a-z]+"]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions [a-z]+
-; [a-z]+ conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Regex" [:tuple [:keyword] [:re #"[a-z]+"]]))
-;  Value mismatch: CustomFn [:any]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schemallic.helpers.core$custom_string_fn@6bd71462
-; schemallic.helpers.core$custom_string_fn@6bd71462 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "CustomFn" [:any]))
-;  Value mismatch: NumberFn [:any]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions clojure.core$pos_QMARK_@6a34449f
-; clojure.core$pos_QMARK_@6a34449f conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "NumberFn" [:any]))
-;  Value mismatch: CollectionFn [:any]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions clojure.core$coll_QMARK_@61aa27b4
-; clojure.core$coll_QMARK_@61aa27b4 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "CollectionFn" [:any]))
-;  Value mismatch: PersonAge [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]] [:tuple [:keyword] [:keyword] [:keyword]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.ConditionalSchema@a355753d
-; schema.core.ConditionalSchema@a355753d conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "PersonAge" [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]] [:tuple [:keyword] [:keyword] [:keyword]]]))
-;  Value mismatch: Animal [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:type (enum :cat :bird :dog), :name java.lang.String, :age (maybe Int), :owner (maybe {:name Str, :phone Str})}
-; {:type (enum :cat :bird :dog), :name java.lang.String, :age (maybe Int), :owner (maybe {:name Str, :phone Str})} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Animal" [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]]]]))
-;  Value mismatch: Employee [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #"\d{5}"]]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:id java.util.UUID, :personal {:name java.lang.String, :email java.lang.String, :address {:street java.lang.String, :city java.lang.String, :zipcode #"\d{5}"}}, :role (enum :manager :developer :designer), :skills #{Keyword}, :salary (conditional pos? Num)}
-; {:id java.util.UUID, :personal {:name java.lang.String, :email java.lang.String, :address {:street java.lang.String, :city java.lang.String, :zipcode #"\d{5}"}}, :role (enum :manager :developer :designer), :skills #{Keyword}, :salary (conditional pos? Num)} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Employee" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #"\d{5}"]]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]))
-;  Value mismatch: OrderItem [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions [java.lang.String Int java.lang.Number]
-; [java.lang.String Int java.lang.Number] conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "OrderItem" [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]))
-;  Value mismatch: Order [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]]] [:tuple [:keyword] [:keyword]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:id java.lang.String, :customer {:name java.lang.String, :tier (enum :bronze :gold :silver)}, :items [[java.lang.String Int java.lang.Number]], :shipping (maybe {:method (enum :express :standard), :address Str}), :total java.lang.Number}
-; {:id java.lang.String, :customer {:name java.lang.String, :tier (enum :bronze :gold :silver)}, :items [[java.lang.String Int java.lang.Number]], :shipping (maybe {:method (enum :express :standard), :address Str}), :total java.lang.Number} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Order" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:keyword]]]]] [:tuple [:keyword] [:keyword]]]))
-;  Value mismatch: Project [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:name java.lang.String, :type (conditional schemallic.helpers.models.schema/fn--15999 {:framework (enum :react :angular :vue), :backend (maybe (enum :node :java :python))} schemallic.helpers.models.schema/fn--16001 {:platform (enum :ios :crossplatform :android), :language (enum :swift :kotlin :dart)}), :team #{java.lang.String}, :deadline (maybe Inst)}
-; {:name java.lang.String, :type (conditional schemallic.helpers.models.schema/fn--15999 {:framework (enum :react :angular :vue), :backend (maybe (enum :node :java :python))} schemallic.helpers.models.schema/fn--16001 {:platform (enum :ios :crossplatform :android), :language (enum :swift :kotlin :dart)}), :team #{java.lang.String}, :deadline (maybe Inst)} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Project" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]))
-;  Value mismatch: Grade [:tuple [:keyword] [:keyword] [:any]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions schema.core.ConditionalSchema@db520358
-; schema.core.ConditionalSchema@db520358 conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Grade" [:tuple [:keyword] [:keyword] [:any]]))
-;  Value mismatch: Course [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)}
-; {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Course" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]))
-;  Value mismatch: Student [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #".*@.*\..*"]]] [:tuple [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]
-; 
-; FAIL in (schema-to-malli-conversions) (core_test.clj:11)
-; All schema->malli conversions {:id Int, :info {:name java.lang.String, :email #".*@.*\..*", :year (enum 1 4 3 2)}, :courses {java.lang.String {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)}}, :grades {java.lang.String (conditional number? (conditional schemallic.helpers.models.schema/fn--16004 Num) string?--5475 (enum "C" "F" "B" "A" "D"))}, :gpa (maybe Num)}
-; {:id Int, :info {:name java.lang.String, :email #".*@.*\..*", :year (enum 1 4 3 2)}, :courses {java.lang.String {:code java.lang.String, :title java.lang.String, :credits Int, :instructor (maybe Str)}}, :grades {java.lang.String (conditional number? (conditional schemallic.helpers.models.schema/fn--16004 Num) string?--5475 (enum "C" "F" "B" "A" "D"))}, :gpa (maybe Num)} conversion should match expected malli schema
-; expected: (malli= expected-malli (schema->malli schema-def))
-;   actual: (not (malli= "Student" [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:re #".*@.*\..*"]]] [:tuple [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:tuple [:keyword] [:keyword] [:any]]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword]]]]))
-;  Value mismatch: ConfigValidator [:tuple [:keyword] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:any]] [:tuple [:keyword] [:tuple [:keyword] [:tuple [:keyword] [:keyword]] [:tuple [:keyword] [:keyword]]]]]]] [:tuple [:keyword] [:tuple [:keyword] [:any]]] [:tuple [:keyword] [:tuple [:keyword] [:keyword] [:keyword] [:keyword] [:keyword]]]]
-; 
-; ERROR in (schema-to-malli-conversions) (core_deftype.clj:584)
-; Uncaught exception, not in assertion.
-; expected: nil
-;   actual: java.lang.IllegalArgumentException: No implementation of method: :explain of protocol: #'schema.core/Schema found for class: clojure.core$string_QMARK___5475
-;  at clojure.core$_cache_protocol_fn.invokeStatic (core_deftype.clj:584)
-;     clojure.core$_cache_protocol_fn.invoke (core_deftype.clj:576)
-;     schema.core$fn__4601$G__4596__4606.invoke (core.cljc:96)
-;     schema.core$map_explain$iter__5425__5429$fn__5430.invoke (core.cljc:847)
-;     clojure.lang.LazySeq.sval (LazySeq.java:42)
-;     clojure.lang.LazySeq.seq (LazySeq.java:51)
-;     clojure.lang.RT.seq (RT.java:535)
-;     clojure.core$seq__5467.invokeStatic (core.clj:139)
-;     clojure.core.protocols$seq_reduce.invokeStatic (protocols.clj:24)
-;     clojure.core.protocols$fn__8236.invokeStatic (protocols.clj:75)
-;     clojure.core.protocols/fn (protocols.clj:75)
-;     clojure.core.protocols$fn__8178$G__8173__8191.invoke (protocols.clj:13)
-;     clojure.core$reduce.invokeStatic (core.clj:6886)
-;     clojure.core$into.invokeStatic (core.clj:6958)
-;     clojure.core$into.invoke (core.clj:6950)
-;     schema.core$map_explain.invokeStatic (core.cljc:847)
-;     schema.core$map_explain.invoke (core.cljc:846)
-;     schema.core$fn__5448.invokeStatic (core.cljc:853)
-;     schema.core/fn (core.cljc:849)
-;     schema.core$fn__4601$G__4596__4606.invoke (core.cljc:96)
-;     schema.core.Maybe.explain (core.cljc:426)
-;     schema.core$register_schema_print_as_explain$fn__4623.invoke (core.cljc:110)
-;     clojure.lang.MultiFn.invoke (MultiFn.java:234)
-;     clojure.core$pr_on.invokeStatic (core.clj:3675)
-;     clojure.core$pr_on.invoke (core.clj:3669)
-;     clojure.core$print_prefix_map$fn__7414.invoke (core_print.clj:233)
-;     clojure.core$print_sequential.invokeStatic (core_print.clj:66)
-;     clojure.core$print_prefix_map.invokeStatic (core_print.clj:229)
-;     clojure.core$print_map.invokeStatic (core_print.clj:238)
-;     clojure.core$fn__7443.invokeStatic (core_print.clj:266)
-;     clojure.core/fn (core_print.clj:263)
-;     clojure.lang.MultiFn.invoke (MultiFn.java:234)
-;     clojure.core$pr_on.invokeStatic (core.clj:3675)
-;     clojure.core$pr_on.invoke (core.clj:3669)
-;     clojure.lang.Var.invoke (Var.java:388)
-;     clojure.lang.RT.print (RT.java:1882)
-;     clojure.lang.RT.printString (RT.java:1862)
-;     clojure.lang.APersistentMap.toString (APersistentMap.java:21)
-;     clojure.core$str.invokeStatic (core.clj:555)
-;     clojure.core$str.invokeStatic (core.clj:557)
-;     clojure.core$str.doInvoke (core.clj:546)
-;     clojure.lang.RestFn.invoke (RestFn.java:423)
-;     schemallic.core_test$test_conversion.invokeStatic (core_test.clj:12)
-;     schemallic.core_test$test_conversion.invoke (core_test.clj:8)
-;     schemallic.core_test$test_all_conversions$fn__16861.invoke (core_test.clj:18)
-;     schemallic.core_test$test_all_conversions.invokeStatic (core_test.clj:17)
-;     schemallic.core_test$test_all_conversions.invoke (core_test.clj:15)
-;     schemallic.core_test$fn__16871.invokeStatic (core_test.clj:23)
-;     schemallic.core_test/fn (core_test.clj:21)
-;     clojure.test$test_var$fn__9856.invoke (test.clj:717)
-;     clojure.test$test_var.invokeStatic (test.clj:717)
-;     clojure.test$test_var.invoke (test.clj:708)
-;     schemallic.core_test$schema_to_malli_conversions.invokeStatic (core_test.clj:21)
-;     schemallic.core_test$schema_to_malli_conversions.invoke (core_test.clj:21)
-;     schemallic.core_test$eval16874.invokeStatic (core_test.clj:25)
-;     schemallic.core_test$eval16874.invoke (core_test.clj:25)
-;     clojure.lang.Compiler.eval (Compiler.java:7194)
-;     cider.nrepl.middleware.util.eval$eval_dispatcher$fn__9634.invoke (eval.clj:15)
-;     nrepl.middleware.interruptible_eval$evaluator$run__1989$fn__2003.invoke (interruptible_eval.clj:130)
-;     nrepl.middleware.interruptible_eval$evaluator$run__1989.invoke (interruptible_eval.clj:128)
-;     nrepl.middleware.session$session_exec$session_loop__2094.invoke (session.clj:251)
-;     nrepl.SessionThread.run (SessionThread.java:21)
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:= #function[clojure.core/string?--5475]] [:= nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+#'schemallic.play/mSchema
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:= #function[clojure.core/string?--5475]] [:= nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+[:or [:= #function[clojure.core/string?--5475]] [:= nil]]
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+[:or [:fn #function[clojure.core/fn?]] [:= nil]]
+clj꞉schemallic.play꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+[:or [:fn #function[clojure.core/fn?]] [:= nil]]
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:fn #function[clojure.core/fn?]] [:= nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:fn #function[clojure.core/fn?]] [:= nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+[:or [:fn #function[clojure.core/fn?]] [:= nil]]
+clj꞉schemallic.core꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:fn #function[clojure.core/fn?]] [:= nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+#'schemallic.play/mSchema
+clj꞉schemallic.play꞉> 
+#'schemallic.play/APIConfig
+clj꞉schemallic.play꞉> 
+#'schemallic.play/mSchema
+clj꞉schemallic.play꞉> 
+[:or [:fn #function[clojure.core/fn?]] [:= nil]]
+clj꞉schemallic.play꞉> 
+#'schemallic.play/api-config
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+; nREPL Connection was closed
+; Jacking in...
+; Connecting using "Leiningen" project type.
+; You can make Calva auto-select this.
+;   - See https://calva.io/connect-sequences/
+; 
+
+; Starting Jack-in: (cd /home/cogito/Desktop/schemallic; lein update-in :dependencies conj '[nrepl,"1.5.1"]' -- update-in :plugins conj '[cider/cider-nrepl,"0.58.0"]' -- update-in '[:repl-options,:nrepl-middleware]' conj '["cider.nrepl/cider-middleware"]' -- repl :headless)
+; Using host:port 127.0.0.1:33853 ...
+; Hooking up nREPL sessions ...
+; Connected session: clj
+; Evaluating code from settings: 'calva.autoEvaluateCode.onConnect.clj'
 nil
-clj꞉schemallic.core-test꞉> 
-#'schemallic.core-test/schema-conversion-test
-clj꞉schemallic.core-test꞉> 
+clj꞉schemallic.core꞉> 
+; Jack-in done.
+clj꞉schemallic.core꞉> 
+; Syntax error compiling at (test/schemallic/play.clj:59:1).
+; Unable to resolve symbol: mSchema in this context
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:fn #function[clojure.core/fn?]] [:= nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+; Execution error (ExceptionInfo) at malli.core/-exception (core.cljc:157).
+; :malli.core/child-error
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:fn #function[clojure.core/fn?]] [:= nil]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+true
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+false
+clj꞉schemallic.play꞉> 
+[:map
+ [:service_name [:= "user-service"]]
+ [:version [:re #"v\d+\.\d+\.\d+"]]
+ [:endpoints
+  [:map-of
+   :keyword
+   [:map
+    [:method [:enum :DELETE :GET :POST :PUT]]
+    [:path :string]
+    [:auth_required :boolean]
+    [:rate_limit [:maybe :int]]
+    [:validator_fn [:or [:fn #function[clojure.core/fn?]] [:fn #function[clojure.core/string?--5475]]]]]]]
+ [:databases
+  [:vector
+   [:or
+    [:map [:host :string] [:port [:= 5432]] [:ssl_mode [:enum :disable :prefer :require]]]
+    [:map [:host :string] [:port [:= 6379]] [:cluster :boolean]]]]]
+ [:features [:set [:enum :caching :tracing :logging :metrics]]]
+ [:environment [:= :production]]]
+clj꞉schemallic.play꞉> 
+[:map [:age :string]]
+clj꞉schemallic.core꞉> 
+[:multi
+ #function[schemallic.core/schema->malli*/dispatch-fn--11749]
+ {:branch-0 [:fn #function[clojure.core/fn?]], :branch-1 [:= nil]}]
+clj꞉schemallic.core꞉> 

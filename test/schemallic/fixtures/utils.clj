@@ -1,4 +1,4 @@
-(ns schemallic.helpers.utils
+(ns schemallic.fixtures.utils
   (:require
    [schema.core :as s]))
 
@@ -30,11 +30,13 @@
   (and (fn? f)
        (contains? (meta f) :schema)))
 
-(defn auth-schema-selector [v]
+(defn auth-valid? [v]
   (cond
-    (true? v) {:type (s/eq 'bearer)
-               :validator fn?}
-    (false? v) (s/eq 'none)
+    (and (map? v)
+         (contains? v :type)
+         (contains? v :validator)
+         (fn? (:validator v))) true
+    (= (:type v) :none) true
     :else false))
 
 (defn non-negative-number? [n]
@@ -55,6 +57,15 @@
     (map? v) (every? keyword? (keys v))
     :else false))
 
+(defn function-valid? [f]
+  (and (fn? f)
+       (= 2 (count (first (:arglists (meta f)))))))
+
+(def arity-1-fn?
+  (with-meta
+    (fn [x] x)
+    {:arglists '([x])}))
+
 (defn version-string? [s]
   (and (string? s)
        (re-matches #"^\d+\.\d+$" s)))
@@ -67,20 +78,9 @@
     (symbol? v) (symbol-state? v)
     :else false))
 
-(defn function-valid? [v]
-  (cond
-    (fn? v) true
-    (symbol? v) true
-    (keyword? v) (= v :builtin)
-    :else false))
-
 (defn input-value-valid? [v]
   (cond
     (string? v) (seq v)
     (symbol? v) (= v 'auto)
     (fn? v) true
     :else false))
-
-(defn arity-1-fn? [f]
-  (and (fn? f)
-       (= 1 (-> f meta :arglists first count))))

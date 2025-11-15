@@ -24,12 +24,12 @@
   (cond
     (= s s/Str) :string
     (= s s/Int) :int
-    (= s s/Num) :float
+    (= s s/Num) number? ;; :float
     (= s s/Bool) :boolean
     (= s s/Keyword) :keyword
     (= s s/Symbol) :symbol
-    (= s s/Uuid) :uuid
-    (= s s/Inst) :time/instant
+    (= s s/Uuid) uuid? ;; :uuid
+    (= s s/Inst) inst? ;; :time/instant
     (= s s/eq) :eq
     (= s s/Any) :any
     :else nil))

@@ -1,0 +1,335 @@
+(ns schemallic.fixtures.data.valid)
+
+;; Helper functions for generating valid data
+(defn instant [] (java.time.Instant/now))
+
+;; Primitive types
+(def prim-str "hello world")
+(def prim-int 42)
+(def prim-num 3.14)
+(def prim-bool true)
+(def prim-keyword :my-keyword)
+(def prim-symbol 'my-symbol)
+(def prim-uuid (random-uuid))
+;; (def prim-any "anything goes")
+
+;; Basic schemas
+(def enum-val :a)
+;; (def eq-val "hello")
+(def maybe-val "some string")
+(def conditional-val "string value")
+(def set-val #{"string1" "string2" "string3"})
+(def vector-val ["item1" "item2" "item3"])
+(def tuple-val ["string" 123 true])
+(def map-val {:name "John" :age 30})
+(def nested-map-val {:user {:name "Alice" :age 25} :active true})
+(def map-of-val {:key1 "value1" :key2 "value2"})
+(def nested-map-of-val {:group1 {:k1 "v1"} :group2 {:k2 "v2"}})
+(def fn-val #(println "hello"))
+(def regex-val "abc")
+
+;; Function predicates
+(def custom-fn "custom123")
+(def number-fn 3.14)
+(def collection-fn [1 0])
+
+;; Nested complex
+(def person-age :adult)
+
+(def animal
+  {:type :dog
+   :name "Buddy"
+   :age 5
+   :owner {:name "John Smith" :phone "555-1234"}})
+
+(def employee
+  {:id (random-uuid)
+   :personal {:name "Jane Doe"
+              :email "jane@company.com"
+              :address {:street "123 Main St"
+                        :city "Anytown"
+                        :zipcode "12345"}}
+   :role :developer
+   :skills #{:clojure :javascript :sql}
+   :salary 75000})
+
+(def order-item ["Widget A" 3 29.99])
+
+(def order
+  {:id "ORD-001"
+   :customer {:name "Customer Name" :tier :silver}
+   :items [["Product A" 2 19.99] ["Product B" 1 39.99]]
+   :shipping {:method :express :address "456 Oak Ave"}
+   :total 79.97})
+
+(def project
+  {:name "E-commerce Platform"
+   :type {:framework :react :backend :node}
+   :team #{"alice" "bob" "charlie"}
+   :deadline (instant)})
+
+(def grade 85.5)
+
+(def course
+  {:code "CS101"
+   :title "Introduction to Computer Science"
+   :credits 3
+   :instructor "Dr. Smith"})
+
+(def student
+  {:id 12345
+   :info {:name "Student Name"
+          :email "student@university.edu"
+          :year 2}
+   :courses {"CS101" {:code "CS101"
+                      :title "Intro to CS"
+                      :credits 3
+                      :instructor "Dr. Smith"}
+             "MATH200" {:code "MATH200"
+                        :title "Calculus"
+                        :credits 4
+                        :instructor nil}}
+   :grades {"CS101" 92.0 "MATH200" "A"}
+   :gpa 3.8})
+
+;; Function complex
+(def config-validator
+  {:service_name 'user-service
+   :port 8080
+   :db_config {:host "localhost"
+               :port 5432
+               :ssl :required}
+   :auth_fn (with-meta 
+              (fn [_ _] true) 
+              {:arglists '([a b])})
+   :log_level :info})
+
+(def user-profile
+  {:id (random-uuid)
+   :username "john_doe_123"
+   :status 'active
+   :permissions #{:read :write}
+   :metadata {:description "User description"
+              :score 95
+              :flag 'valid}
+   :created_at (instant)
+   :validator_fn string?})
+
+(def api-endpoint
+  {:path "/api/users"
+   :method 'POST
+   :handler (fn [_] {:status 200})
+   :middleware [(fn [handler] handler)]
+   :validation {:params {:name :required
+                         :email identity
+                         :validator string?}
+                :response_validator (with-meta
+                                      (fn [resp] (contains? resp :status))
+                                      {:schema true})}
+   :auth {:type :bearer
+          :validator (fn [token] (seq token))}})
+
+(def game-entity
+  {:entity_type 'player
+   :id (random-uuid)
+   :position {:x 10.5 :y 20.3 :z 5.0}
+   :properties {:health 100
+                :name "Player One"
+                :alive true
+                :state 'active}
+   :behavior {:ai_fn (fn [] :move-forward)
+              :trigger_condition 'on_interaction
+              :state {:mode :combat}}
+   :metadata {:creator 'system
+              :version "1.0"
+              :tags #{'player 'combat 'main}}})
+
+(def workflow-step
+  {:step_id 'transform_data
+   :type 'transform
+   :function (with-meta
+               (fn [x y] (+ x y))
+               {:arglists '([x y])})
+   :inputs [{:input_key "some value" 
+             :mode 'auto 
+             :validator string?}]
+   :output_validator (fn [x] (string? x))
+   :error_handler 'default})
+
+;; Medium complex
+(def product
+  {:sku "PROD-001"
+   :name "Awesome Widget"
+   :category :electronics
+   :price 199.99
+   :availability {:in_stock 50 :warehouse :east}
+   :tags #{:new :featured :bestseller}
+   :metadata {:created (instant)
+              :updated (instant)
+              :validation_fn pos?
+              :image_pattern "https://example.com/image.jpg"}})
+
+(def api-config
+  {:service_name "user-service"
+   :version "v1.2.3"
+   :endpoints {:users {:method :GET
+                       :path "/users"
+                       :auth_required true
+                       :rate_limit 100
+                       :validator_fn string?}
+               :login {:method :POST
+                       :path "/login"
+                       :auth_required false
+                       :rate_limit nil
+                       :validator_fn nil}}
+   :databases [{:host "db1.example.com"
+                :port 5432
+                :ssl_mode :require}
+               {:host "redis.example.com"
+                :port 6379
+                :cluster true}]
+   :features #{:logging :metrics :tracing}
+   :environment :production})
+
+(def post
+  {:id (random-uuid)
+   :author {:username "user_123"
+            :display_name "John Doe"
+            :verified true
+            :follower_count 1500}
+   :content {:text "This is a great post!"
+             :mentions ["@alice_smith" "@bob_jones"]
+             :hashtags #{:tech :programming :clojure}
+             :media [{:url "https://example.com/image.jpg"
+                      :alt_text "A screenshot"
+                      :dimensions {:width 800 :height 600}}
+                     {:url "https://example.com/video.mp4"
+                      :duration 45.5
+                      :thumbnail "https://example.com/thumb.jpg"}]}
+   :engagement {:likes 42
+                :shares 7
+                :comments_enabled true}
+   :visibility :public
+   :created_at (instant)
+   :expires_at nil})
+
+(def leaderboard
+  {:game_id "BATTLE_ROYALE_2024"
+   :season 5
+   :entries [{:player {:id (random-uuid)
+                       :username "Pro_Player_1"
+                       :rank_tier :diamond}
+              :stats {:matches_played 150
+                      :wins 45
+                      :kills 320
+                      :score_breakdown {:placement 1500
+                                        :eliminations 3200
+                                        :survival_time 800}}
+              :achievements #{:first_win :hundred_kills :champion}
+              :rating {:value 2150
+                       :confidence 0.95
+                       :tier :master}
+              :last_active (instant)}]
+   :metadata {:updated_at (instant)
+              :version "1.0"
+              :region :na
+              :mode :solo}})
+
+(def iot-device
+  {:device_id (random-uuid)
+   :model "SENSOR_PRO_V3"
+   :firmware "2.1.0"
+   :location {:building "Main Office"
+              :floor 3
+              :coordinates {:lat 40.7128 :lng -74.0060}
+              :zone :office}
+   :sensors {:temperature {:unit :celsius
+                           :range {:min -40 :max 85}
+                           :precision 0.1}
+             :humidity {:unit :percent
+                        :calibration_date (instant)}
+             :motion {:sensitivity :medium
+                      :detection_range 10}}
+   :network {:protocol :wifi
+             :security {:encryption :aes256
+                        :certificate "-----BEGIN CERTIFICATE-----\nMIIC..."}}
+   :status {:uptime 86400
+            :last_heartbeat (instant)}})
+
+;; Ultra complex
+(def game-character
+  {:id (random-uuid)
+   :profile {:username "WarriorKing"
+             :level 45
+             :class :warrior}
+   :stats {:strength 95
+           :armor 80
+           :weapons ["Excalibur" "Shield of Light"]}
+   :inventory {:weapon {:name "Legendary Sword"
+                        :damage 150
+                        :enchantments #{:fire :sharpness}}
+               :potion {:effect "Healing"
+                        :duration 30}}
+   :guild {:name "Knights of Honor"
+           :members {"alice" {:role :leader :joined (instant)}
+                     "bob" {:role :officer :joined (instant)}}}})
+
+(def company
+  {:headquarters {:address {:street "1 Corporate Blvd"
+                            :city "New York"
+                            :country "US"}
+                  :contacts {:phone "555-0123"
+                             :email "info@company.com"}}
+   :departments {"Engineering" {:manager {:id (random-uuid)
+                                          :profile {:name "Tech Lead"
+                                                    :credentials #{:architect :senior}}}
+                                :employees [{:id (random-uuid)
+                                             :role {:skills #{:clojure :python}
+                                                    :projects ["Project A" nil]}
+                                             :compensation {:base 120000
+                                                            :bonus 15000
+                                                            :equity #{:stocks}}}]}
+                 "Sales" {:manager {:id (random-uuid)
+                                    :profile {:name "Sales Manager"
+                                              :credentials #{:leadership}}}
+                          :employees [{:id (random-uuid)
+                                       :role {:territory :north
+                                              :clients {"ClientA" {:industry "Tech"
+                                                                   :revenue 500000}}}
+                                       :compensation 85000}]}}
+   :financial {:quarters {2023 {:revenue 2000000
+                                :expenses {:salaries 800000 :office 200000}
+                                :investments [{:symbol "AAPL" :shares 100}
+                                              {:issuer "US Treasury" :maturity (instant)}]}}
+               :audits {(instant) {:firm "Big4 Auditors"
+                                   :findings ["No major issues"]}}}})
+
+(def experiment
+  {:id "EXP-2024-001"
+   :metadata {:title "Climate Change Study"
+              :researchers [{:name "Dr. Smith"
+                             :institution "University of Science"
+                             :credentials #{:phd}}]
+              :funding {:source :government
+                        :amount 500000}}
+   :methodology {:phases [{:name "Data Collection"
+                           :duration 90
+                           :equipment {:sensor1 {:precision 0.01
+                                                 :calibration (instant)}
+                                       :computer1 {:specs {:cpu "Intel i7"
+                                                           :memory 32
+                                                           :storage 1000}}}
+                           :procedures ["Collect samples"
+                                        {:steps ["Step 1" "Step 2"]
+                                         :parameters {:temp 25.0
+                                                      :humidity "60%"
+                                                      :readings [1.0 2.0 3.0]}}]}]
+                 :controls {"Control Group A" {:variables #{:temperature :pressure}
+                                               :baseline 20.0}}}
+   :results {"Dataset1" {:datasets [{:format :csv
+                                     :size 1000000
+                                     :analysis {:method "Statistical Analysis"
+                                                :confidence 0.95
+                                                :p_value 0.03}}]
+                         :visualizations {:chart1 {:type :graph
+                                                   :data_points 1000}}}}})

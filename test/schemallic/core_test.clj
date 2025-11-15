@@ -1,8 +1,8 @@
 (ns schemallic.core-test
   (:require
-   [clojure.test :refer [deftest is testing]] 
+   [clojure.test :refer [deftest is testing]]
    [schemallic.core :refer [schema->malli]]
-   [schemallic.helpers.models.core :refer [test-models]]
+   [schemallic.fixtures.models.core :refer [test-models]]
    [schemallic.others :refer [malli=]]))
 
 (deftest schema-conversion-test

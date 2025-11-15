@@ -34,7 +34,10 @@
 
      ;; schema.core s/eq
      (instance? EqSchema schema)
-     [:eq (:v schema)]
+     (let [v (:v schema)]
+       (if (fn? v)
+         [:fn v]
+         [:= v]))
 
      ;; schema.core s/maybe
      (instance? Maybe schema)
@@ -107,8 +110,8 @@
 
 (def ExampleConditional
   (s/conditional
-   string? s/Str
-   number? s/Int))
+   fn? fn?
+   nil? (s/eq nil)))
 
 (schema->malli ExampleConditional)
 (schema->malli {:example ExampleConditional})

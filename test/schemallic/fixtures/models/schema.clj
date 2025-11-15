@@ -1,36 +1,39 @@
-(ns schemallic.helpers.models.schema
+(ns schemallic.fixtures.models.schema
   (:require
    [schema.core :as s]
-   [schemallic.helpers.utils :refer [arity-1-fn? auth-schema-selector
-                                    behavior-state-valid? custom-string-fn
-                                    function-valid? input-value-valid?
-                                    metadata-value-valid? params-value-valid?
-                                    property-value-valid? response-validator?
-                                    username-valid? valid-auth-fn?
-                                    version-string?]]))
+   [schemallic.fixtures.utils :refer [arity-1-fn? auth-valid?
+                                      behavior-state-valid? custom-string-fn
+                                      function-valid? input-value-valid?
+                                      metadata-value-valid?
+                                      params-value-valid?
+                                      property-value-valid?
+                                      response-validator? username-valid?
+                                      valid-auth-fn? version-string?]]))
 
 ;; Primitive types
-(def Str s/Str)
-(def Int s/Int)
-(def Num s/Num)
-(def Bool s/Bool)
-(def Symbol s/Symbol)
-(def Keyword s/Keyword)
-(def Uuid s/Uuid)
-(def Any s/Any)
+(def PrimStr s/Str)
+(def PrimInt s/Int)
+(def PrimNum s/Num)
+(def PrimBool s/Bool)
+(def PrimSymbol s/Symbol)
+(def PrimKeyword s/Keyword)
+(def PrimUuid s/Uuid)
+(def PrimAny s/Any)
 
 ;; Basic schemas
 (def EnumVal (s/enum :a :b :c))
 (def EqVal (s/eq "hello"))
-(def Maybe (s/maybe s/Str))
-(def Conditional (s/conditional string? s/Str number? s/Int))
-(def Set #{s/Str})
-(def Vector [s/Str])
-(def Tuple [s/Str s/Int s/Bool])
-(def Map {:name s/Str :age s/Int})
-(def NestedMap {:user {:name s/Str :age s/Int} :active s/Bool})
-(def Fn string?)
-(def Regex #"[a-z]+")
+(def MaybeVal (s/maybe PrimStr))
+(def ConditionalVal (s/conditional string? PrimStr number? PrimInt))
+(def SetVal #{PrimStr})
+(def VectorVal [PrimStr])
+(def TupleVal [PrimStr PrimInt PrimBool])
+(def MapVal {:name PrimStr :age PrimInt})
+(def NestedMapVal {:user {:name PrimStr :age PrimInt} :active PrimBool})
+(def MapOfVal {s/Keyword PrimStr})
+(def NestedMapOfVal {s/Keyword {s/Keyword PrimStr}})
+(def FnVal fn?)
+(def RegexVal #"[a-z]+")
 
 ;; Function predicates
 (def CustomFn custom-string-fn)
@@ -96,7 +99,7 @@
 (def ConfigValidator
   {:service_name (s/eq 'user-service)
    :port pos-int?
-   :db_config (s/maybe {:host string?
+   :db_config (s/maybe {:host s/Str
                         :port (s/eq 5432)
                         :ssl (s/conditional true? (s/eq :required)
                                             false? (s/eq :disabled))})
@@ -106,7 +109,7 @@
 (def UserProfile
   {:id s/Uuid
    :username username-valid?
-   :status (s/eq 'active)
+   :status (s/enum 'active)
    :permissions #{(s/enum :read :write :admin)}
    :metadata (s/maybe {s/Keyword metadata-value-valid?})
    :created_at s/Inst
@@ -120,7 +123,7 @@
    :validation
    {:params (s/maybe {s/Keyword params-value-valid?})
     :response_validator (s/maybe response-validator?)}
-   :auth auth-schema-selector})
+   :auth auth-valid?})
 
 (def GameEntity
   {:entity_type (s/enum 'player 'npc 'item 'terrain)
