@@ -1,1 +1,0 @@
-["^ ","~$schema->malli",["^ ","~:row",8,"~:col",1,"~:fixed-arities",["~#set",[1]],"~:name","^0","~:ns","~$schemallic.core","~:top-ns","^7"],"~:filename","src/schemallic/core.clj"]

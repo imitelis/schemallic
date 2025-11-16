@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yml
+  
+  test:
+    needs: [lint]
+    uses: ./.github/workflows/test.yml
+
+  compile:
+    needs: [test, lint]
+    uses: ./.github/workflows/compile.yml
+
+  build:
+    needs: [test, lint, compile]
+    uses: ./.github/workflows/build.yml
