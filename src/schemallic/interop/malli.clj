@@ -1,6 +1,8 @@
 (ns schemallic.interop.malli
   (:require
    [schema.core :as s]
+   [schemallic.helpers.interop :refer [pure-literal-map? pure-literal-set?
+                                       pure-literal-vector?]]
    [schemallic.types.malli :refer [MalliLiteral]]
    [schemallic.types.schema :refer [SchemaLiteral]]))
 
@@ -26,6 +28,12 @@
     (boolean? v) [:boolean]
     (keyword? v) [:keyword]
     (symbol? v)  [:symbol]
+
+    ;; Pure literal collections
+    (pure-literal-vector? v) [:= v]
+    (pure-literal-set? v) [:= v]
+    (pure-literal-map? v) [:= v]
+
     :else
     (throw (ex-info "Unsupported literal value"
                     {:value v :type (type v)}))))
