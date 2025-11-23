@@ -15,10 +15,17 @@
 
 (s/defn schema->malli :- MalliObj
   [s :- SchemaObj]
-  (let [m (s->m s)]
-    ;; Wrap top-level bare types in vector
-    (if (or (keyword? m)
-            (symbol? m)
-            (MalliTypes m))
-      [m]
-      m)))
+  (try
+    (let [m (s->m s)]
+      ;; Wrap top-level bare types in vector
+      (if (or (keyword? m)
+              (symbol? m)
+              (MalliTypes m))
+        [m]
+        m))
+    (catch Exception e
+      (throw (ex-info "Schema conversion failed"
+                      {:schema s :error (.getMessage e)}
+                      e)))))
+
+(schema->malli {})

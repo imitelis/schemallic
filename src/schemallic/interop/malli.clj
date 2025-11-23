@@ -11,10 +11,21 @@
 (s/defn literal->malli :- MalliLiteral
   [v :- SchemaLiteral]
   (cond
+    ;; literal values
+    (nil? v) [:= nil]
+    (string? v) [:= v]
+    (number? v) [:= v]
+    (boolean? v) [:= v]
+    (keyword? v) [:= v]
+    (symbol? v) [:= v]
+
+    ;; malli literals
     (integer? v) [:int]
     (float? v)   [:float]
     (string? v)  [:string]
     (boolean? v) [:boolean]
     (keyword? v) [:keyword]
     (symbol? v)  [:symbol]
-    :else        [:any]))
+    :else
+    (throw (ex-info "Unsupported literal value"
+                    {:value v :type (type v)}))))
