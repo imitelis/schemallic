@@ -4,7 +4,7 @@
    [schemallic.fixtures.data.valid :as v]
    [schemallic.fixtures.models.schema :as s]))
 
-(def test-data
+(def data-sample
   [;; Primitive types
    ["PrimStr" s/PrimStr v/prim-str i/prim-str]
    ["PrimInt" s/PrimInt v/prim-int i/prim-int]

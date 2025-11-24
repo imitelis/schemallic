@@ -2,7 +2,7 @@
   (:require
    [schemallic.fixtures.failing.schema :as f]))
 
-(def sample-failing
+(def failing-sample
   [["JavaColorVal" f/JavaColorVal]
    ["JavaFileVal" f/JavaFileVal]
    ["JavaThreadVal" f/JavaThreadVal]

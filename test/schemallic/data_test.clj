@@ -3,11 +3,11 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.core :refer [schema->malli]]
-   [schemallic.fixtures.data.core :refer [test-data]]))
+   [schemallic.fixtures.data.core :refer [data-sample]]))
 
 (deftest data-validation-test
   (testing "Valid and invalid data against converted schemas"
-    (doseq [[label spec-schema valid-data invalid-data] test-data]
+    (doseq [[label spec-schema valid-data invalid-data] data-sample]
       (let [malli-schema (schema->malli spec-schema)]
         (testing (str "Valid data: " label)
           (is (m/validate malli-schema valid-data)))

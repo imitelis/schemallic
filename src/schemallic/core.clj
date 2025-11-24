@@ -10,7 +10,7 @@
   (:require
    [schema.core :as s]
    [schemallic.converter.core :refer [s->m]]
-   [schemallic.types.malli :refer [MalliObj MalliTypes]]
+   [schemallic.types.malli :refer [MalliObj]]
    [schemallic.types.schema :refer [SchemaObj]]))
 
 (s/defn schema->malli :- MalliObj
@@ -20,12 +20,15 @@
   (try
     (let [m (s->m s)]
       ;; Wrap top-level bare types in vector
-      (if (or (keyword? m)
-              (symbol? m)
-              (MalliTypes m))
+      (if (and (keyword? m)           ; Only bare keywords
+               (not (vector? m))      ; Don't wrap vectors 
+               (not (map? m)))
         [m]
         m))
     (catch Exception e
       (throw (ex-info "Schema conversion failed"
                       {:schema s :error (.getMessage e)}
                       e)))))
+
+(schema->malli {:age 21})
+(schema->malli {:age s/Str})

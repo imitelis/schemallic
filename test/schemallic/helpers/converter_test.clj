@@ -18,7 +18,16 @@
     (testing "literal value becomes [:= value]"
       (is (= (handle-eq {:v 42}) [:= 42])))
     (testing "function becomes [:fn function]"
-      (is (= (handle-eq {:v inc}) [:fn inc])))))
+      (is (= (handle-eq {:v inc}) [:fn inc])))
+    (testing "collections become [:fn #(= % v)]"
+      (doseq [v [{:a 1} [1 2 3] #{1 2 3}]]
+        (let [[tag f] (handle-eq {:v v})]
+          (is (= tag :fn))
+          (is (f v))
+          (is (not (f (if (map? v) {:b 2}
+                          (if (vector? v) [4 5 6] #{4 5 6}))))))))
+    (testing "nil becomes [:nil]"
+      (is (= (handle-eq {:v nil}) [:nil])))))
 
 (deftest test-handle-enum
   (testing "handle-enum function"

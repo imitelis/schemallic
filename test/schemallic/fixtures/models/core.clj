@@ -3,7 +3,7 @@
    [schemallic.fixtures.models.malli :as m]
    [schemallic.fixtures.models.schema :as s]))
 
-(def test-models
+(def models-sample
   [;; Primitive types
    ["PrimStr" s/PrimStr m/PrimStr]
    ["PrimInt" s/PrimInt m/PrimInt]
