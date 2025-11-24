@@ -15,6 +15,8 @@
 
 (s/defn schema->malli :- MalliObj
   [s :- SchemaObj]
+  "Converts a Schema object to its equivalent Malli schema representation
+   Wraps bare types in vectors and provides detailed error information on failure"
   (try
     (let [m (s->m s)]
       ;; Wrap top-level bare types in vector
@@ -27,5 +29,3 @@
       (throw (ex-info "Schema conversion failed"
                       {:schema s :error (.getMessage e)}
                       e)))))
-
-(schema->malli {})

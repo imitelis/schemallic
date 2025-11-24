@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.interop.malli :refer [literal->malli]]) 
+   [schemallic.interop.malli :refer [literal->malli]])
   (:import
    [java.io File]
    [java.util Date]))

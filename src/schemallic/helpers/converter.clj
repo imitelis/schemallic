@@ -1,75 +1,66 @@
 (ns schemallic.helpers.converter
   (:require
+   [schema.core :as s]
    [schemallic.helpers.malli :refer [combine-branches]]))
 
-;; Converts Schema EqSchema to Malli equality or function schema.
-;; Functions become [:fn function], literals become [:= literal].
-(defn handle-eq
-  [s]
+(s/defn handle-eq [s]
+  "Converts Schema EqSchema to Malli equality or function schema.
+   Functions become [:fn function], literals become [:= literal]."
   (if (fn? (:v s))
     [:fn (:v s)]
     [:= (:v s)]))
 
-;; Converts Schema EnumSchema to Malli enum schema.
-;; Takes the set of valid values and creates [:enum val1 val2 ...].
-(defn handle-enum
-  [s]
+(s/defn handle-enum [s]
+  "Converts Schema EnumSchema to Malli enum schema.
+   Takes the set of valid values and creates [:enum val1 val2 ...]."
   (into [:enum] (:vs s)))
 
-;; Converts Schema Maybe to Malli maybe schema.
-;; Wraps the inner schema in [:maybe inner-schema].
-(defn handle-maybe
-  [f s]
+(s/defn handle-maybe [f s]
+  "Converts Schema Maybe to Malli maybe schema.
+   Wraps the inner schema in [:maybe inner-schema]."
   [:maybe (f (:schema s))])
 
-;; Converts Schema conditional to Malli or schema.
-;; Extracts schemas from predicate-schema pairs and combines them with [:or].
-(defn handle-conditional
-  [f s]
+(s/defn handle-conditional [f s]
+  "Converts Schema conditional to Malli or schema.
+   Extracts schemas from predicate-schema pairs and combines them with [:or]."
   (combine-branches
    (map (comp f second) (:preds-and-schemas s))))
 
-;; Converts function predicate to Malli function schema.
-;; Wraps the function in [:fn function].
-(defn handle-fn
-  [s]
+(s/defn handle-fn [s]
+  "Converts function predicate to Malli function schema.
+   Wraps the function in [:fn function]."
   [:fn s])
 
-;; Converts regex pattern to Malli regex schema.
-;; Wraps the pattern in [:re pattern].
-(defn handle-re
-  [s]
+(s/defn handle-re [s]
+  "Converts regex pattern to Malli regex schema.
+   Wraps the pattern in [:re pattern]."
   [:re s])
 
-;; Converts Schema set to Malli set schema.
-;; Takes first element as the set's element type: [:set element-type].
-(defn handle-set
-  [f s]
+(s/defn handle-set [f s]
+  "Converts Schema set to Malli set schema.
+   Takes first element as the set's element type: [:set element-type]."
   (let [elem (first s)]
     [:set (f elem)]))
 
-;; Converts Schema vector to Malli vector or tuple schema.
-;; Single element becomes [:vector element-type].
-;; Multiple elements become [:tuple type1 type2 ...].
-(defn handle-vector
-  [f s]
+(s/defn handle-vector [f s]
+  "Converts Schema vector to Malli vector or tuple schema.
+   Single element becomes [:vector element-type].
+   Multiple elements become [:tuple type1 type2 ...]."
   (if (= 1 (count s))
     ;; Single element → vector
     [:vector (f (first s))]
     ;; Multiple elements → tuple
     (into [:tuple] (map f s))))
 
-;; Converts Schema map to Malli map schema.
-;; Transforms {key schema} to [:map [key malli-schema] ...].
-(defn handle-map
-  [f s]
+(s/defn handle-map [f s]
+  "Converts Schema map to Malli map schema.
+   Transforms {key schema} to [:map [key malli-schema] ...]."
   (into [:map]
         (map (fn [[k v]] [k (f v)])
              s)))
 
-;; Converts Schema map-of to Malli map-of schema.
-;; Takes first key-value pair as types: [:map-of key-type value-type].
-(defn handle-map-of
-  [f s]
+(s/defn handle-map-of [f s]
+  "Converts Schema map-of to Malli map-of schema.
+   Takes first key-value pair as types: [:map-of key-type value-type]."
   (let [[k v] (first s)]
     [:map-of (f k) (f v)]))

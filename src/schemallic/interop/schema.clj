@@ -3,12 +3,11 @@
    [schema.core :as s]
    [schemallic.types.schema :refer [SchemaTypeResult SchemaTypes]]))
 
-;; Maps schema.core primitive types to Malli keywords  
-;; Converts schema.core types like s/Int or s/Str to :int, :string
-;; Helps bridge schema-based definitions to Malli schemas
-;; Extend this function for custom schema.core types if needed
 (s/defn schema->type :- SchemaTypeResult
   [s :- SchemaTypes]
+  "Maps schema.core primitive types to Malli keywords  
+   Converts schema.core types like s/Int or s/Str to :int, :string
+   Helps bridge schema-based definitions to Malli schemas"
   (cond
     (= s s/Str) :string
     (= s s/Int) :int

@@ -20,12 +20,14 @@
 
 (s/defn s->m :- MalliObj
   [s :- SchemaObj]
+  "Converts Schema objects to their Malli equivalents using pattern matching
+   Handles primitive types, composite structures, and falls back to literal conversion"
   (or
    ;; === Primitive types ===
    ;; clojure.spec type
    (schema->type s)
    (cond
-     ;; === Single types ===
+     ;; === Schema types ===
      ;; schema.core s/eq
      (instance? EqSchema s)
      (handle-eq s)
@@ -42,6 +44,7 @@
      (instance? ConditionalSchema s)
      (handle-conditional s->m s)
 
+     ;; === Predicate types ===
      ;; Function predicates
      (fn? s)
      (handle-fn s)
@@ -50,7 +53,7 @@
      (instance? Pattern s)
      (handle-re s)
 
-     ;; === Composite types ===
+     ;; === Collection types ===
      ;; Single-element set -> treat as general set type
      (and (set? s) (= 1 (count s)))
      (handle-set s->m s)
@@ -69,4 +72,3 @@
 
      ;; Literal value -> convert
      :else (literal->malli s))))
-
