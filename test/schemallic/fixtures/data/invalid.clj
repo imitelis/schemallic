@@ -25,236 +25,306 @@
 (def fn-val "not-a-fn")
 (def regex-val "123")
 
+;; Literal schemas
+(def lit-string "wrong-match")
+(def lit-number 99)
+(def lit-boolean false)
+(def lit-keyword :different)
+(def lit-symbol 'wrong-symbol)
+(def lit-uuid #uuid "123e4567-e89b-12d3-a456-426614174000")
+(def lit-inst #inst "2023-01-01T00:00:00Z")
+(def lit-inst-date #inst "2023-12-31")
+(def lit-inst-date-time #inst "2024-07-20T09:15:45.678Z")
+(def lit-nil "not-nil")
+(def lit-vector [4 5 6])
+(def lit-set #{:x :y :z})
+(def lit-map {:key "different" :num 99})
+(def lit-empty-vector [1])
+(def lit-empty-set #{:not-empty})
+(def lit-empty-map {:not "empty"})
+
+;; Nested literals
+(def lit-nested-map
+  {:config {:env "dev" :debug true}
+   :ports [9000 9443]
+   :features #{:monitoring :alerts}})
+
+(def lit-db-connection
+  {:driver "mysql"
+   :config {:host "remote-host"
+            :port 3306
+            :ssl_mode "disable"
+            :pool_settings {:min_size 1
+                            :max_size 5
+                            :timeout 15}}
+   :credentials {:username "different_user"
+                 :password_env "WRONG_PASSWORD"
+                 :cert_path "/wrong/path/client.pem"}
+   :features ["basic_connection" "no_ssl"]})
+
+(def lit-json-like
+  {:$schema "https://json-schema.org/draft/2019-09/schema"
+   :$id #uuid "34432ab1-37d7-44e3-a2e6-1d3664d795ec"
+   :$date #inst "2023-01-02"
+   :type "array"
+   :required ["different" "fields"]
+   :properties {"different" {:type "number"
+                             :minLength 10
+                             :pattern "^[0-9]+$"}
+                "fields" {:type "boolean"
+                          :minLength 5
+                          :pattern "true|false"}}
+   :additionalProperties true})
+
 ;; Function predicates
-(def custom-fn [123 nil true {} []])
-(def number-fn [-1 0 -3.5 nil "42"])
-(def collection-fn 42)
+(def fn-custom [123 nil true {} []])
+(def fn-number [-1 0 -3.5 nil "42"])
+(def fn-collection 42)
 
 ;; Nested complex
 (def person-age :infant)
 
-(def animal {:type :dragon
-             :name 123
-             :age "five"
-             :owner {:name 42 :phone 555}})
+(def animal
+  {:type :dragon
+   :name 123
+   :age "five"
+   :owner {:name 42 :phone 555}})
 
-(def employee {:id "not-a-uuid"
-               :personal {:name 123
-                          :email :email
-                          :address {:street nil
-                                    :city 42
-                                    :zipcode "abcde"}}
-               :role :janitor
-               :skills [:clojure :react]
-               :salary "high"})
+(def employee
+  {:id "not-a-uuid"
+   :personal {:name 123
+              :email :email
+              :address {:street nil
+                        :city 42
+                        :zipcode "abcde"}}
+   :role :janitor
+   :skills [:clojure :react]
+   :salary "high"})
 
 (def order-item ["Widget" "three" "19.99"])
 
-(def order {:id 1001
-            :customer {:name 42 :tier :platinum}
-            :items [["Widget" "2" "19.99"]]
-            :shipping {:method :overnight :address 123}
-            :total "89.93"})
+(def order
+  {:id 1001
+   :customer {:name 42 :tier :platinum}
+   :items [["Widget" "2" "19.99"]]
+   :shipping {:method :overnight :address 123}
+   :total "89.93"})
 
-(def project {:name 123
-              :type {:framework :ember
-                     :backend "node"}
-              :team ["Alice" "Bob"]
-              :deadline "2025-12-31"})
+(def project
+  {:name 123
+   :type {:framework :ember
+          :backend "node"}
+   :team ["Alice" "Bob"]
+   :deadline "2025-12-31"})
 
 (def grade "E")
 
-(def course {:code 101
-             :title nil
-             :credits "four"
-             :instructor 123})
+(def course
+  {:code 101
+   :title nil
+   :credits "four"
+   :instructor 123})
 
-(def student {:id "123"
-              :info {:name nil
-                     :email "invalid-email"
-                     :year 5}
-              :courses {"CS101" {:code 101 :title nil :credits "four" :instructor 123}}
-              :grades {"CS101" "E"}
-              :gpa "3.75"})
+(def student
+  {:id "123"
+   :info {:name nil
+          :email "invalid-email"
+          :year 5}
+   :courses {"CS101" {:code 101 :title nil :credits "four" :instructor 123}}
+   :grades {"CS101" "E"}
+   :gpa "3.75"})
 
 ;; Function complex
-(def config-validator {:service-name 'admin-service
-                       :port -1
-                       :db-config {:host 123
-                                   :port 3306
-                                   :ssl :enabled}
-                       :auth-fn "not-a-fn"
-                       :log-level :verbose})
+(def config-validator
+  {:service-name 'admin-service
+   :port -1
+   :db-config {:host 123
+               :port 3306
+               :ssl :enabled}
+   :auth-fn "not-a-fn"
+   :log-level :verbose})
 
-(def user-profile {:id "not-a-uuid"
-                   :username 123
-                   :status 'inactive
-                   :permissions #{:delete}
-                   :metadata {:key1 42}
-                   :created-at "2025-01-01T00:00:00Z"
-                   :validator-fn "not-a-fn"})
+(def user-profile
+  {:id "not-a-uuid"
+   :username 123
+   :status 'inactive
+   :permissions #{:delete}
+   :metadata {:key1 42}
+   :created-at "2025-01-01T00:00:00Z"
+   :validator-fn "not-a-fn"})
 
-(def api-endpoint {:path 123
-                   :method 'GET
-                   :handler "not-a-fn"
-                   :middleware [42 "invalid"]
-                   :validation {:params {:param1 "bad-value"}
-                                :response-validator "not-a-fn"}
-                   :auth "no-auth"})
+(def api-endpoint
+  {:path 123
+   :method 'GET
+   :handler "not-a-fn"
+   :middleware [42 "invalid"]
+   :validation {:params {:param1 "bad-value"}
+                :response-validator "not-a-fn"}
+   :auth "no-auth"})
 
-(def game-entity {:entity-type :alien
-                  :id "not-a-uuid"
-                  :position {:x "left" :y nil :z "high"}
-                  :properties {:health "high" :speed "fast"}
-                  :behavior {:ai-fn "not-a-fn"
-                             :trigger-condition :on_spawn
-                             :state "invalid-state"}
-                  :metadata {:creator 'user
-                             :version 1.0
-                             :tags ["not-symbol"]}})
+(def game-entity
+  {:entity-type :alien
+   :id "not-a-uuid"
+   :position {:x "left" :y nil :z "high"}
+   :properties {:health "high" :speed "fast"}
+   :behavior {:ai-fn "not-a-fn"
+              :trigger-condition :on_spawn
+              :state "invalid-state"}
+   :metadata {:creator 'user
+              :version 1.0
+              :tags ["not-symbol"]}})
 
-(def workflow-step {:step-id "step1"
-                    :type :compute
-                    :function "not-a-fn"
-                    :inputs [{:input1 "bad"}]
-                    :output-validator "not-a-fn"
-                    :error-handler :custom})
+(def workflow-step
+  {:step-id "step1"
+   :type :compute
+   :function "not-a-fn"
+   :inputs [{:input1 "bad"}]
+   :output-validator "not-a-fn"
+   :error-handler :custom})
 
 ;; Medium complex
-(def product {:sku "WRONG-SKU"
-              :name 123
-              :category :food
-              :price "free"
-              :availability {:in-stock "many"
-                             :warehouse :north}
-              :tags ["electronics" 42]
-              :metadata {:created "not-a-time"
-                         :updated "yesterday"
-                         :validation-fn "not-a-fn"
-                         :image-pattern "ftp://image.png"}})
+(def product
+  {:sku "WRONG-SKU"
+   :name 123
+   :category :food
+   :price "free"
+   :availability {:in-stock "many"
+                  :warehouse :north}
+   :tags ["electronics" 42]
+   :metadata {:created "not-a-time"
+              :updated "yesterday"
+              :validation-fn "not-a-fn"
+              :image-pattern "ftp://image.png"}})
 
-(def api-config {:service-name "other-service"
-                 :version "version-1"
-                 :endpoints {:endpoint1 {:method :PATCH
-                                         :path 42
-                                         :auth-required "yes"
-                                         :rate-limit "none"
-                                         :validator-fn 123}}
-                 :databases [{:host 123
-                              :port 1234
-                              :ssl-mode :maybe}
-                             {:host "redis.local"
-                              :port 6378
-                              :cluster "unknown"}]
-                 :features #{:monitoring :backup}
-                 :environment :staging})
+(def api-config
+  {:service-name "other-service"
+   :version "version-1"
+   :endpoints {:endpoint1 {:method :PATCH
+                           :path 42
+                           :auth-required "yes"
+                           :rate-limit "none"
+                           :validator-fn 123}}
+   :databases [{:host 123
+                :port 1234
+                :ssl-mode :maybe}
+               {:host "redis.local"
+                :port 6378
+                :cluster "unknown"}]
+   :features #{:monitoring :backup}
+   :environment :staging})
 
-(def post {:id "not-a-uuid"
-           :author {:username "!!invalid!!"
-                    :display-name 123
-                    :verified "maybe"
-                    :follower-count "a lot"}
-           :content {:text 42
-                     :mentions ["invalid"]
-                     :hashtags [:notkeyword]
-                     :media [{:url "ftp://file.gif"
-                              :alt-text 123
-                              :dimensions {:width "wide" :height "tall"}}]}
-           :engagement {:likes "many" :shares nil :comments-enabled "yes"}
-           :visibility :friends-only
-           :created-at "today"
-           :expires-at "never"})
+(def post
+  {:id "not-a-uuid"
+   :author {:username "!!invalid!!"
+            :display-name 123
+            :verified "maybe"
+            :follower-count "a lot"}
+   :content {:text 42
+             :mentions ["invalid"]
+             :hashtags [:notkeyword]
+             :media [{:url "ftp://file.gif"
+                      :alt-text 123
+                      :dimensions {:width "wide" :height "tall"}}]}
+   :engagement {:likes "many" :shares nil :comments-enabled "yes"}
+   :visibility :friends-only
+   :created-at "today"
+   :expires-at "never"})
 
-(def leaderboard {:game-id "UNKNOWN_GAME"
-                  :season "current"
-                  :entries [{:player {:id "not-uuid"
-                                      :username "!!!"
-                                      :rank-tier :legendary}
-                             :stats {:matches-played "many"
-                                     :wins -1
-                                     :kills "a lot"
-                                     :score-breakdown {:placement "first"
-                                                       :eliminations nil
-                                                       :survival-time "long"}}
-                             :achievements #{:winner}
-                             :rating "high"
-                             :last-active "yesterday"}]
-                  :metadata {:updated-at "now"
-                             :version "one.two"
-                             :region :antarctica
-                             :mode :team}})
+(def leaderboard
+  {:game-id "UNKNOWN_GAME"
+   :season "current"
+   :entries [{:player {:id "not-uuid"
+                       :username "!!!"
+                       :rank-tier :legendary}
+              :stats {:matches-played "many"
+                      :wins -1
+                      :kills "a lot"
+                      :score-breakdown {:placement "first"
+                                        :eliminations nil
+                                        :survival-time "long"}}
+              :achievements #{:winner}
+              :rating "high"
+              :last-active "yesterday"}]
+   :metadata {:updated-at "now"
+              :version "one.two"
+              :region :antarctica
+              :mode :team}})
 
-(def iot-device {:device-id "not-uuid"
-                 :model "WRONG_MODEL"
-                 :firmware "vX.Y.Z"
-                 :location {:building 123
-                            :floor "top"
-                            :coordinates {:lat "north" :lng "east"}
-                            :zone :garden}
-                 :sensors {:temp {:unit :fahrenheit
-                                  :range {:min "low" :max "high"}
-                                  :precision "precise"}
-                           :humidity {:unit :percentage
-                                      :calibration-date "today"}
-                           :motion {:sensitivity :extreme
-                                    :detection-range "far"}}
-                 :network {:protocol :bluetooth
-                           :security {:encryption :none
-                                      :certificate "invalid-cert"}}
-                 :status {:uptime "a lot"
-                          :last-heartbeat "never"}})
+(def iot-device
+  {:device-id "not-uuid"
+   :model "WRONG_MODEL"
+   :firmware "vX.Y.Z"
+   :location {:building 123
+              :floor "top"
+              :coordinates {:lat "north" :lng "east"}
+              :zone :garden}
+   :sensors {:temp {:unit :fahrenheit
+                    :range {:min "low" :max "high"}
+                    :precision "precise"}
+             :humidity {:unit :percentage
+                        :calibration-date "today"}
+             :motion {:sensitivity :extreme
+                      :detection-range "far"}}
+   :network {:protocol :bluetooth
+             :security {:encryption :none
+                        :certificate "invalid-cert"}}
+   :status {:uptime "a lot"
+            :last-heartbeat "never"}})
 
 ;; Ultra complex
-(def game-character {:id "not-a-uuid"
-                     :profile {:username 123
-                               :level "high"
-                               :class :paladin}
-                     :stats {:intelligence "low"
-                             :mana "full"
-                             :spells #{:lightning :freeze}}
-                     :inventory {:sword {:name 42
-                                         :damage "a lot"
-                                         :enchantments [:fire :ice]}}
-                     :guild {:name 123
-                             :members {"alice" {:role :king
-                                                :joined "yesterday"}}}})
+(def game-character
+  {:id "not-a-uuid"
+   :profile {:username 123
+             :level "high"
+             :class :paladin}
+   :stats {:intelligence "low"
+           :mana "full"
+           :spells #{:lightning :freeze}}
+   :inventory {:sword {:name 42
+                       :damage "a lot"
+                       :enchantments [:fire :ice]}}
+   :guild {:name 123
+           :members {"alice" {:role :king
+                              :joined "yesterday"}}}})
 
-(def company {:headquarters {:address {:street 123
-                                       :city :unknown
-                                       :country :FR}
-                             :contacts {:phone 12345
-                                        :email :none
-                                        :fax nil}}
-              :departments {"sales" {:manager {:id "uuid"
-                                               :profile {:name 123
-                                                         :credentials [:diploma]}}
-                                     :employees [{:id "uuid"
-                                                  :role {:skills "none"
-                                                         :projects [123]}
-                                                  :compensation "lot"}]}}
-              :financial {:quarters {0 {:revenue "high"
-                                        :expenses {:rent "expensive"}
-                                        :investments [{:symbol 123 :shares "many"}
-                                                      {:issuer 123 :maturity "soon"}]}}
-                          :audits {"today" {:firm 123
-                                            :findings 123}}}})
+(def company
+  {:headquarters {:address {:street 123
+                            :city :unknown
+                            :country :FR}
+                  :contacts {:phone 12345
+                             :email :none
+                             :fax nil}}
+   :departments {"sales" {:manager {:id "uuid"
+                                    :profile {:name 123
+                                              :credentials [:diploma]}}
+                          :employees [{:id "uuid"
+                                       :role {:skills "none"
+                                              :projects [123]}
+                                       :compensation "lot"}]}}
+   :financial {:quarters {0 {:revenue "high"
+                             :expenses {:rent "expensive"}
+                             :investments [{:symbol 123 :shares "many"}
+                                           {:issuer 123 :maturity "soon"}]}}
+               :audits {"today" {:firm 123
+                                 :findings 123}}}})
 
-(def experiment {:id 123
-                 :metadata {:title 123
-                            :researchers [{:name 42
-                                           :institution :unknown
-                                           :credentials #{:bachelor}}]
-                            :funding {:source :corporate
-                                      :amount "a lot"}}
-                 :methodology {:phases [{:name 123
-                                         :duration "long"
-                                         :equipment {:microscope {:precision "high"
-                                                                  :calibration "yesterday"}}
-                                         :procedures [123 {:steps "step1" :parameters {:param1 "wrong"}}]}]
-                               :controls {"baseline" {:variables [:unknown]
-                                                      :baseline "high"}}}
-                 :results {"dataset1" {:datasets [{:format :txt
-                                                   :size "big"
-                                                   :analysis {:method 42 :confidence "low" :p_value "none"}}]
-                                       :visualizations {:chart1 {:type :map
-                                                                 :data-points "many"}}}}})
+(def experiment
+  {:id 123
+   :metadata {:title 123
+              :researchers [{:name 42
+                             :institution :unknown
+                             :credentials #{:bachelor}}]
+              :funding {:source :corporate
+                        :amount "a lot"}}
+   :methodology {:phases [{:name 123
+                           :duration "long"
+                           :equipment {:microscope {:precision "high"
+                                                    :calibration "yesterday"}}
+                           :procedures [123 {:steps "step1" :parameters {:param1 "wrong"}}]}]
+                 :controls {"baseline" {:variables [:unknown]
+                                        :baseline "high"}}}
+   :results {"dataset1" {:datasets [{:format :txt
+                                     :size "big"
+                                     :analysis {:method 42 :confidence "low" :p_value "none"}}]
+                         :visualizations {:chart1 {:type :map
+                                                   :data-points "many"}}}}})

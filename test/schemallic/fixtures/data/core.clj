@@ -5,7 +5,8 @@
    [schemallic.fixtures.models.schema :as s]))
 
 (def test-data
-  [["PrimStr" s/PrimStr v/prim-str i/prim-str]
+  [;; Primitive types
+   ["PrimStr" s/PrimStr v/prim-str i/prim-str]
    ["PrimInt" s/PrimInt v/prim-int i/prim-int]
    ["PrimNum" s/PrimNum v/prim-num i/prim-num]
    ["PrimBool" s/PrimBool v/prim-bool i/prim-bool]
@@ -13,6 +14,7 @@
    ["PrimKeyword" s/PrimKeyword v/prim-keyword i/prim-keyword]
    ["PrimUuid" s/PrimUuid v/prim-uuid i/prim-uuid]
    ;; ["PrimAny" s/PrimAny v/prim-any i/prim-any] ;; <- cannot invalidate any!
+   ;; Basic schemas
    ["EnumVal" s/EnumVal v/enum-val i/enum-val]
    ["EqVal" s/EqVal v/eq-val i/eq-val]
    ["MaybeVal" s/MaybeVal v/maybe-val i/maybe-val]
@@ -26,9 +28,32 @@
    ["NestedMapOfVal" s/NestedMapOfVal v/nested-map-of-val i/nested-map-of-val]
    ["FnVal" s/FnVal v/fn-val i/fn-val]
    ["RegexVal" s/RegexVal v/regex-val i/regex-val]
-   ["CustomFn" s/CustomFn v/custom-fn i/custom-fn]
-   ["NumberFn" s/NumberFn v/number-fn i/number-fn]
-   ["CollectionFn" s/CollectionFn v/collection-fn i/collection-fn]
+   ;; Literal schemas
+   ["LitString" s/LitString v/lit-string i/lit-string]
+   ["LitNumber" s/LitNumber v/lit-number i/lit-number]
+   ["LitBoolean" s/LitBoolean v/lit-boolean i/lit-boolean]
+   ["LitKeyword" s/LitKeyword v/lit-keyword i/lit-keyword]
+   ["LitSymbol" s/LitSymbol v/lit-symbol i/lit-symbol]
+   ["LitUuid" s/LitUuid v/lit-uuid i/lit-uuid]
+   ["LitInst" s/LitInst v/lit-inst i/lit-inst]
+   ["LitInstDate" s/LitInstDate v/lit-inst-date i/lit-inst-date]
+   ["LitInstDateTime" s/LitInstDateTime v/lit-inst-date-time i/lit-inst-date-time]
+   ["LitNil" s/LitNil v/lit-nil i/lit-nil]
+   ["LitVector" s/LitVector v/lit-vector i/lit-vector]
+   ["LitSet" s/LitSet v/lit-set i/lit-set]
+   ["LitMap" s/LitMap v/lit-map i/lit-map]
+   ["LitEmptyVector" s/LitEmptyVector v/lit-empty-vector i/lit-empty-vector]
+   ["LitEmptySet" s/LitEmptySet v/lit-empty-set i/lit-empty-set]
+   ["LitEmptyMap" s/LitEmptyMap v/lit-empty-map i/lit-empty-map]
+   ;; Nested literals 
+   ["LitNestedMap" s/LitNestedMap v/lit-nested-map i/lit-nested-map]
+   ["LitDbConnection" s/LitDbConnection v/lit-db-connection i/lit-db-connection]
+   ["LitJsonLike" s/LitJsonLike v/lit-json-like i/lit-json-like]
+   ;; Function predicates
+   ["FnCustom" s/FnCustom v/fn-custom i/fn-custom]
+   ["FnNumber" s/FnNumber v/fn-number i/fn-number]
+   ["FnCollection" s/FnCollection v/fn-collection i/fn-collection]
+   ;; Nested complex
    ["PersonAge" s/PersonAge v/person-age i/person-age]
    ["Animal" s/Animal v/animal i/animal]
    ["Employee" s/Employee v/employee i/employee]
@@ -38,16 +63,19 @@
    ["Grade" s/Grade v/grade i/grade]
    ["Course" s/Course v/course i/course]
    ["Student" s/Student v/student i/student]
+   ;; Function complex
    ["ConfigValidator" s/ConfigValidator v/config-validator i/config-validator]
    ["UserProfile" s/UserProfile v/user-profile i/user-profile]
    ["APIEndpoint" s/APIEndpoint v/api-endpoint i/api-endpoint]
    ["GameEntity" s/GameEntity v/game-entity i/game-entity]
    ["WorkflowStep" s/WorkflowStep v/workflow-step i/workflow-step]
+   ;; Medium complex
    ["Product" s/Product v/product i/product]
    ["APIConfig" s/APIConfig v/api-config i/api-config]
    ["Post" s/Post v/post i/post]
    ["Leaderboard" s/Leaderboard v/leaderboard i/leaderboard]
    ["IoTDevice" s/IoTDevice v/iot-device i/iot-device]
+   ;; Ultra complex
    ["GameCharacter" s/GameCharacter v/game-character i/game-character]
    ["Company" s/Company v/company i/company]
    ["Experiment" s/Experiment v/experiment i/experiment]])

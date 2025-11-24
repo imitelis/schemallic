@@ -6,9 +6,12 @@
 (s/defn handle-eq [s]
   "Converts Schema EqSchema to Malli equality or function schema.
    Functions become [:fn function], literals become [:= literal]."
-  (if (fn? (:v s))
-    [:fn (:v s)]
-    [:= (:v s)]))
+  (let [v (:v s)]
+    (cond
+      (fn? v) [:fn v]
+      (coll? v) [:fn #(= % v)]
+      (nil? v) [:nil]
+      :else [:= v])))
 
 (s/defn handle-enum [s]
   "Converts Schema EnumSchema to Malli enum schema.

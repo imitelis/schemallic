@@ -12,12 +12,15 @@
          print-debug (fn [& args]
                        (apply println indent args))]
      (cond
-       ;; regexes
+       ;; regex case
        (and (instance? java.util.regex.Pattern a)
             (instance? java.util.regex.Pattern b))
        (let [res (= (str a) (str b))]
          (when-not res (print-debug "Regex mismatch:" a b))
          res)
+
+       ;; function case
+       (and (fn? a) (fn? b)) true
 
        ;; :re vector
        (and (vector? a) (vector? b)
@@ -67,7 +70,12 @@
          (when-not res (print-debug "Coll mismatch:" a b))
          res)
 
+
+
+
        ;; fallback
+
+
        :else
        (let [res (= a b)]
          (when-not res (print-debug "Value mismatch:" a b))

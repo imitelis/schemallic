@@ -28,65 +28,121 @@
 (def FnVal fn?)
 (def RegexVal #"[a-z]+")
 
+;; Literal schemas
+(def LitString (s/eq "exact-match"))
+(def LitNumber (s/eq 42))
+(def LitBoolean (s/eq true))
+(def LitKeyword (s/eq :specific))
+(def LitSymbol (s/eq 'exact-symbol))
+(def LitUuid (s/eq #uuid "550e8400-e29b-41d4-a716-446655440000"))
+(def LitInst (s/eq #inst "2024-01-15T10:30:00Z"))
+(def LitInstDate (s/eq #inst "2024-12-25"))
+(def LitInstDateTime (s/eq #inst "2023-06-15T14:45:30.123Z"))
+(def LitNil (s/eq nil))
+(def LitVector (s/eq [1 2 3]))
+(def LitSet (s/eq #{:a :b :c}))
+(def LitMap (s/eq {:key "value" :num 42}))
+(def LitEmptyVector (s/eq []))
+(def LitEmptySet (s/eq #{}))
+(def LitEmptyMap (s/eq {}))
+
+;; Nested Literals
+(def LitNestedMap
+  (s/eq {:config {:env "prod" :debug false}
+         :ports [8080 8443]
+         :features #{:auth :logging}}))
+
+(def LitDbConnection
+  (s/eq {:driver "postgresql"
+         :config {:host "localhost"
+                  :port 5432
+                  :ssl_mode "require"
+                  :pool_settings {:min_size 2
+                                  :max_size 10
+                                  :timeout 30}}
+         :credentials {:username "app_user"
+                       :password_env "DB_PASSWORD"
+                       :cert_path "/etc/ssl/client.pem"}
+         :features ["connection_pooling" "ssl_encryption" "query_logging"]}))
+
+(def LitJsonLike
+  (s/eq {:$schema "https://json-schema.org/draft/2020-12/schema"
+         :$id #uuid "34432ab1-37d7-44e3-a2e6-1d3664d795ec"
+         :$date #inst "2023-01-01"
+         :type "object"
+         :required ["id" "name"]
+         :properties
+         {"id"    {"type" "string"}
+          "name"  {"type" "string"}}
+         :additionalProperties false}))
+
 ;; Function predicates
-(def CustomFn u/custom-string-fn)
-(def NumberFn pos?)
-(def CollectionFn coll?)
+(def FnCustom u/custom-string-fn)
+(def FnNumber pos?)
+(def FnCollection coll?)
 
 ;; Nested complex
-(def PersonAge (s/conditional
-                #(< % 18) (s/enum :child :teen)
-                #(>= % 18) (s/enum :adult :senior)))
+(def PersonAge
+  (s/conditional
+   #(< % 18) (s/enum :child :teen)
+   #(>= % 18) (s/enum :adult :senior)))
 
-(def Animal {:type (s/enum :dog :cat :bird)
-             :name s/Str
-             :age (s/maybe s/Int)
-             :owner (s/maybe {:name s/Str :phone s/Str})})
+(def Animal
+  {:type (s/enum :dog :cat :bird)
+   :name s/Str
+   :age (s/maybe s/Int)
+   :owner (s/maybe {:name s/Str :phone s/Str})})
 
-(def Employee {:id s/Uuid
-               :personal {:name s/Str
-                          :email s/Str
-                          :address {:street s/Str
-                                    :city s/Str
-                                    :zipcode #"\d{5}"}}
-               :role (s/enum :manager :developer :designer)
-               :skills #{s/Keyword}
-               :salary (s/conditional pos? s/Num)})
+(def Employee
+  {:id s/Uuid
+   :personal {:name s/Str
+              :email s/Str
+              :address {:street s/Str
+                        :city s/Str
+                        :zipcode #"\d{5}"}}
+   :role (s/enum :manager :developer :designer)
+   :skills #{s/Keyword}
+   :salary (s/conditional pos? s/Num)})
 
 (def OrderItem [s/Str s/Int s/Num])
 
-(def Order {:id s/Str
-            :customer {:name s/Str :tier (s/enum :bronze :silver :gold)}
-            :items [OrderItem]
-            :shipping (s/maybe {:method (s/enum :standard :express)
-                                :address s/Str})
-            :total s/Num})
+(def Order
+  {:id s/Str
+   :customer {:name s/Str :tier (s/enum :bronze :silver :gold)}
+   :items [OrderItem]
+   :shipping (s/maybe {:method (s/enum :standard :express)
+                       :address s/Str})
+   :total s/Num})
 
-(def Project {:name s/Str
-              :type (s/conditional
-                     #(= % :web) {:framework (s/enum :react :vue :angular)
-                                  :backend (s/maybe (s/enum :node :python :java))}
-                     #(= % :mobile) {:platform (s/enum :ios :android :crossplatform)
-                                     :language (s/enum :swift :kotlin :dart)})
-              :team #{s/Str}
-              :deadline (s/maybe s/Inst)})
+(def Project
+  {:name s/Str
+   :type (s/conditional
+          #(= % :web) {:framework (s/enum :react :vue :angular)
+                       :backend (s/maybe (s/enum :node :python :java))}
+          #(= % :mobile) {:platform (s/enum :ios :android :crossplatform)
+                          :language (s/enum :swift :kotlin :dart)})
+   :team #{s/Str}
+   :deadline (s/maybe s/Inst)})
 
-(def Grade (s/conditional
-            number? (s/conditional #(and (>= % 0) (<= % 100)) s/Num)
-            string? (s/enum "A" "B" "C" "D" "F")))
+(def Grade
+  (s/conditional
+   number? (s/conditional #(and (>= % 0) (<= % 100)) s/Num)
+   string? (s/enum "A" "B" "C" "D" "F")))
 
-(def Course {:code s/Str
-             :title s/Str
-             :credits s/Int
-             :instructor (s/maybe s/Str)})
+(def Course
+  {:code s/Str
+   :title s/Str
+   :credits s/Int
+   :instructor (s/maybe s/Str)})
 
-(def Student {:id s/Int
-              :info {:name s/Str
-                     :email #".*@.*\..*"
-                     :year (s/enum 1 2 3 4)}
-              :courses {s/Str Course}
-              :grades {s/Str Grade}
-              :gpa (s/maybe s/Num)})
+(def Student
+  {:id s/Int
+   :info {:name s/Str
+          :email #".*@.*\..*"
+          :year (s/enum 1 2 3 4)}
+   :courses {s/Str Course}
+   :grades {s/Str Grade}
+   :gpa (s/maybe s/Num)})
 
 ;; Function complex
 (def ConfigValidator
@@ -141,184 +197,192 @@
    :error_handler (s/eq 'default)})
 
 ;; Medium complex
-(def Product {:sku (s/eq "PROD-001")
-              :name s/Str
-              :category (s/enum :electronics :clothing :books :home)
-              :price s/Num
-              :availability (s/conditional
-                             #(> % 0) {:in_stock s/Int
-                                       :warehouse (s/enum :east :west :central)}
-                             #(= % 0) (s/eq :out_of_stock))
-              :tags #{s/Keyword}
-              :metadata {:created s/Inst
-                         :updated (s/maybe s/Inst)
-                         :validation_fn fn?
-                         :image_pattern #"^https://.*\.(jpg|png)$"}})
+(def Product
+  {:sku (s/eq "PROD-001")
+   :name s/Str
+   :category (s/enum :electronics :clothing :books :home)
+   :price s/Num
+   :availability (s/conditional
+                  #(> % 0) {:in_stock s/Int
+                            :warehouse (s/enum :east :west :central)}
+                  #(= % 0) (s/eq :out_of_stock))
+   :tags #{s/Keyword}
+   :metadata {:created s/Inst
+              :updated (s/maybe s/Inst)
+              :validation_fn fn?
+              :image_pattern #"^https://.*\.(jpg|png)$"}})
 
-(def APIConfig {:service_name (s/eq "user-service")
-                :version #"v\d+\.\d+\.\d+"
-                :endpoints {s/Keyword {:method (s/enum :GET :POST :PUT :DELETE)
-                                       :path s/Str
-                                       :auth_required s/Bool
-                                       :rate_limit (s/maybe s/Int)
-                                       :validator_fn (s/maybe fn?)}}
-                :databases [(s/conditional
-                             #(= (:type %) :postgres) {:host s/Str
-                                                       :port (s/eq 5432)
-                                                       :ssl_mode (s/enum :require :prefer :disable)}
-                             #(= (:type %) :redis) {:host s/Str
-                                                    :port (s/eq 6379)
-                                                    :cluster s/Bool})]
-                :features #{(s/enum :logging :metrics :tracing :caching)}
-                :environment (s/eq :production)})
+(def APIConfig
+  {:service_name (s/eq "user-service")
+   :version #"v\d+\.\d+\.\d+"
+   :endpoints {s/Keyword {:method (s/enum :GET :POST :PUT :DELETE)
+                          :path s/Str
+                          :auth_required s/Bool
+                          :rate_limit (s/maybe s/Int)
+                          :validator_fn (s/maybe fn?)}}
+   :databases [(s/conditional
+                #(= (:type %) :postgres) {:host s/Str
+                                          :port (s/eq 5432)
+                                          :ssl_mode (s/enum :require :prefer :disable)}
+                #(= (:type %) :redis) {:host s/Str
+                                       :port (s/eq 6379)
+                                       :cluster s/Bool})]
+   :features #{(s/enum :logging :metrics :tracing :caching)}
+   :environment (s/eq :production)})
 
-(def Post {:id s/Uuid
-           :author {:username #"^[a-zA-Z0-9_]{3,20}$"
-                    :display_name s/Str
-                    :verified s/Bool
-                    :follower_count (s/conditional pos? s/Int)}
-           :content {:text s/Str
-                     :mentions [#"^@[a-zA-Z0-9_]+$"]
-                     :hashtags #{s/Keyword}
-                     :media (s/maybe [(s/conditional
-                                       #(= (:type %) :image) {:url #"^https://.*\.(jpg|png|gif)$"
-                                                              :alt_text (s/maybe s/Str)
-                                                              :dimensions {:width s/Int :height s/Int}}
-                                       #(= (:type %) :video) {:url #"^https://.*\.(mp4|webm)$"
-                                                              :duration s/Num
-                                                              :thumbnail #"^https://.*\.jpg$"})])}
-           :engagement {:likes s/Int
-                        :shares s/Int
-                        :comments_enabled s/Bool}
-           :visibility (s/enum :public :followers :private)
-           :created_at s/Inst
-           :expires_at (s/maybe s/Inst)})
+(def Post
+  {:id s/Uuid
+   :author {:username #"^[a-zA-Z0-9_]{3,20}$"
+            :display_name s/Str
+            :verified s/Bool
+            :follower_count (s/conditional pos? s/Int)}
+   :content {:text s/Str
+             :mentions [#"^@[a-zA-Z0-9_]+$"]
+             :hashtags #{s/Keyword}
+             :media (s/maybe [(s/conditional
+                               #(= (:type %) :image) {:url #"^https://.*\.(jpg|png|gif)$"
+                                                      :alt_text (s/maybe s/Str)
+                                                      :dimensions {:width s/Int :height s/Int}}
+                               #(= (:type %) :video) {:url #"^https://.*\.(mp4|webm)$"
+                                                      :duration s/Num
+                                                      :thumbnail #"^https://.*\.jpg$"})])}
+   :engagement {:likes s/Int
+                :shares s/Int
+                :comments_enabled s/Bool}
+   :visibility (s/enum :public :followers :private)
+   :created_at s/Inst
+   :expires_at (s/maybe s/Inst)})
 
-(def Leaderboard {:game_id (s/eq "BATTLE_ROYALE_2024")
-                  :season s/Int
-                  :entries [{:player {:id s/Uuid
-                                      :username #"^[A-Za-z0-9_-]{3,16}$"
-                                      :rank_tier (s/enum :bronze :silver :gold :platinum :diamond)}
-                             :stats {:matches_played s/Int
-                                     :wins s/Int
-                                     :kills s/Int
-                                     :score_breakdown {(s/enum :placement :eliminations :survival_time) s/Int}}
-                             :achievements #{(s/enum :first_win :hundred_kills :survivor :champion)}
-                             :rating (s/conditional
-                                      #(>= % 2000) {:value s/Int
-                                                    :confidence s/Num
-                                                    :tier (s/eq :master)}
-                                      #(< % 2000) s/Int)
-                             :last_active s/Inst}]
-                  :metadata {:updated_at s/Inst
-                             :version #"^\d+\.\d+$"
-                             :region (s/enum :na :eu :asia :oce)
-                             :mode (s/enum :solo :duo :squad)}})
+(def Leaderboard
+  {:game_id (s/eq "BATTLE_ROYALE_2024")
+   :season s/Int
+   :entries [{:player {:id s/Uuid
+                       :username #"^[A-Za-z0-9_-]{3,16}$"
+                       :rank_tier (s/enum :bronze :silver :gold :platinum :diamond)}
+              :stats {:matches_played s/Int
+                      :wins s/Int
+                      :kills s/Int
+                      :score_breakdown {(s/enum :placement :eliminations :survival_time) s/Int}}
+              :achievements #{(s/enum :first_win :hundred_kills :survivor :champion)}
+              :rating (s/conditional
+                       #(>= % 2000) {:value s/Int
+                                     :confidence s/Num
+                                     :tier (s/eq :master)}
+                       #(< % 2000) s/Int)
+              :last_active s/Inst}]
+   :metadata {:updated_at s/Inst
+              :version #"^\d+\.\d+$"
+              :region (s/enum :na :eu :asia :oce)
+              :mode (s/enum :solo :duo :squad)}})
 
-(def IoTDevice {:device_id s/Uuid
-                :model (s/eq "SENSOR_PRO_V3")
-                :firmware #"^\d+\.\d+\.\d+$"
-                :location {:building s/Str
-                           :floor s/Int
-                           :coordinates {:lat s/Num :lng s/Num}
-                           :zone (s/enum :office :warehouse :lobby :parking)}
-                :sensors {s/Keyword (s/conditional
-                                     #(= % :temperature) {:unit (s/eq :celsius)
-                                                          :range {:min (s/eq -40) :max (s/eq 85)}
-                                                          :precision s/Num}
-                                     #(= % :humidity) {:unit (s/eq :percent)
-                                                       :calibration_date s/Inst}
-                                     #(= % :motion) {:sensitivity (s/enum :low :medium :high)
-                                                     :detection_range s/Int})}
-                :network {:protocol (s/enum :wifi :ethernet :lora)
-                          :security {:encryption (s/eq :aes256)
-                                     :certificate #"^-----BEGIN CERTIFICATE-----.*"}}
-                :status (s/conditional
-                         #(= % :active) {:uptime s/Int
-                                         :last_heartbeat s/Inst}
-                         #(= % :maintenance) {:reason s/Str
-                                              :scheduled_return s/Inst}
-                         #(= % :offline) (s/eq :connection_lost))})
+(def IoTDevice
+  {:device_id s/Uuid
+   :model (s/eq "SENSOR_PRO_V3")
+   :firmware #"^\d+\.\d+\.\d+$"
+   :location {:building s/Str
+              :floor s/Int
+              :coordinates {:lat s/Num :lng s/Num}
+              :zone (s/enum :office :warehouse :lobby :parking)}
+   :sensors {s/Keyword (s/conditional
+                        #(= % :temperature) {:unit (s/eq :celsius)
+                                             :range {:min (s/eq -40) :max (s/eq 85)}
+                                             :precision s/Num}
+                        #(= % :humidity) {:unit (s/eq :percent)
+                                          :calibration_date s/Inst}
+                        #(= % :motion) {:sensitivity (s/enum :low :medium :high)
+                                        :detection_range s/Int})}
+   :network {:protocol (s/enum :wifi :ethernet :lora)
+             :security {:encryption (s/eq :aes256)
+                        :certificate #"^-----BEGIN CERTIFICATE-----.*"}}
+   :status (s/conditional
+            #(= % :active) {:uptime s/Int
+                            :last_heartbeat s/Inst}
+            #(= % :maintenance) {:reason s/Str
+                                 :scheduled_return s/Inst}
+            #(= % :offline) (s/eq :connection_lost))})
 
 ;; Ultra complex
-(def GameCharacter {:id s/Uuid
-                    :profile {:username s/Str
-                              :level s/Int
-                              :class (s/enum :warrior :mage :archer :rogue)}
-                    :stats (s/conditional
-                            #(= (:class %) :mage) {:intelligence s/Int
-                                                   :mana s/Int
-                                                   :spells #{(s/enum :fireball :heal :teleport)}}
-                            #(= (:class %) :warrior) {:strength s/Int
-                                                      :armor s/Int
-                                                      :weapons [s/Str]})
-                    :inventory {s/Keyword (s/conditional
-                                           #(= % :weapon) {:name s/Str
-                                                           :damage s/Int
-                                                           :enchantments #{s/Keyword}}
-                                           #(= % :potion) (s/maybe {:effect s/Str
-                                                                    :duration s/Int}))}
-                    :guild (s/maybe {:name s/Str
-                                     :members {s/Str {:role (s/enum :leader :officer :member)
-                                                      :joined s/Inst}}})})
+(def GameCharacter
+  {:id s/Uuid
+   :profile {:username s/Str
+             :level s/Int
+             :class (s/enum :warrior :mage :archer :rogue)}
+   :stats (s/conditional
+           #(= (:class %) :mage) {:intelligence s/Int
+                                  :mana s/Int
+                                  :spells #{(s/enum :fireball :heal :teleport)}}
+           #(= (:class %) :warrior) {:strength s/Int
+                                     :armor s/Int
+                                     :weapons [s/Str]})
+   :inventory {s/Keyword (s/conditional
+                          #(= % :weapon) {:name s/Str
+                                          :damage s/Int
+                                          :enchantments #{s/Keyword}}
+                          #(= % :potion) (s/maybe {:effect s/Str
+                                                   :duration s/Int}))}
+   :guild (s/maybe {:name s/Str
+                    :members {s/Str {:role (s/enum :leader :officer :member)
+                                     :joined s/Inst}}})})
 
-(def Company {:headquarters {:address {:street s/Str
-                                       :city s/Str
-                                       :country (s/enum "US" "UK" "DE" "JP")}
-                             :contacts {(s/enum :phone :email :fax) s/Str}}
-              :departments {s/Str {:manager {:id s/Uuid
-                                             :profile {:name s/Str
-                                                       :credentials #{s/Keyword}}}
-                                   :employees [{:id s/Uuid
-                                                :role (s/conditional
-                                                       #(contains? #{:dev :qa} %) {:skills #{s/Keyword}
-                                                                                   :projects [(s/maybe s/Str)]}
-                                                       #(= % :sales) {:territory (s/enum :north :south :east :west)
-                                                                      :clients {s/Str (s/maybe {:industry s/Str
-                                                                                                :revenue s/Num})}})
-                                                :compensation (s/conditional
-                                                               number? s/Num
-                                                               map? {:base s/Num
-                                                                     :bonus (s/maybe s/Num)
-                                                                     :equity #{s/Keyword}})}]}}
-              :financial {:quarters {s/Int {:revenue s/Num
-                                            :expenses {s/Keyword s/Num}
-                                            :investments [(s/conditional
-                                                           #(= (:type %) :stock) {:symbol s/Str
-                                                                                  :shares s/Int}
-                                                           #(= (:type %) :bond) {:issuer s/Str
-                                                                                 :maturity s/Inst})]}}
-                          :audits {s/Inst (s/maybe {:firm s/Str
-                                                    :findings [s/Str]})}}})
+(def Company
+  {:headquarters {:address {:street s/Str
+                            :city s/Str
+                            :country (s/enum "US" "UK" "DE" "JP")}
+                  :contacts {(s/enum :phone :email :fax) s/Str}}
+   :departments {s/Str {:manager {:id s/Uuid
+                                  :profile {:name s/Str
+                                            :credentials #{s/Keyword}}}
+                        :employees [{:id s/Uuid
+                                     :role (s/conditional
+                                            #(contains? #{:dev :qa} %) {:skills #{s/Keyword}
+                                                                        :projects [(s/maybe s/Str)]}
+                                            #(= % :sales) {:territory (s/enum :north :south :east :west)
+                                                           :clients {s/Str (s/maybe {:industry s/Str
+                                                                                     :revenue s/Num})}})
+                                     :compensation (s/conditional
+                                                    number? s/Num
+                                                    map? {:base s/Num
+                                                          :bonus (s/maybe s/Num)
+                                                          :equity #{s/Keyword}})}]}}
+   :financial {:quarters {s/Int {:revenue s/Num
+                                 :expenses {s/Keyword s/Num}
+                                 :investments [(s/conditional
+                                                #(= (:type %) :stock) {:symbol s/Str
+                                                                       :shares s/Int}
+                                                #(= (:type %) :bond) {:issuer s/Str
+                                                                      :maturity s/Inst})]}}
+               :audits {s/Inst (s/maybe {:firm s/Str
+                                         :findings [s/Str]})}}})
 
-(def Experiment {:id s/Str
-                 :metadata {:title s/Str
-                            :researchers [{:name s/Str
-                                           :institution s/Str
-                                           :credentials #{(s/enum :phd :masters :postdoc)}}]
-                            :funding (s/maybe {:source (s/enum :government :private :university)
-                                               :amount s/Num})}
-                 :methodology {:phases [{:name s/Str
-                                         :duration s/Int
-                                         :equipment {s/Keyword (s/conditional
-                                                                #(= (:category %) :measurement) {:precision s/Num
-                                                                                                 :calibration s/Inst}
-                                                                #(= (:category %) :computation) {:specs {:cpu s/Str
-                                                                                                         :memory s/Int
-                                                                                                         :storage s/Int}})}
-                                         :procedures [(s/conditional
-                                                       string? s/Str
-                                                       map? {:steps [s/Str]
-                                                             :parameters {s/Keyword (s/conditional
-                                                                                     number? s/Num
-                                                                                     string? s/Str
-                                                                                     coll? [s/Num])}})]}]
-                               :controls (s/maybe {s/Str {:variables #{s/Keyword}
-                                                          :baseline (s/maybe s/Num)}})}
-                 :results {s/Str {:datasets [{:format (s/enum :csv :json :xml)
-                                              :size s/Int
-                                              :analysis (s/maybe {:method s/Str
-                                                                  :confidence s/Num
-                                                                  :p_value (s/maybe s/Num)})}]
-                                  :visualizations (s/maybe {s/Keyword {:type (s/enum :chart :graph :heatmap)
-                                                                       :data_points s/Int}})}}})
+(def Experiment
+  {:id s/Str
+   :metadata {:title s/Str
+              :researchers [{:name s/Str
+                             :institution s/Str
+                             :credentials #{(s/enum :phd :masters :postdoc)}}]
+              :funding (s/maybe {:source (s/enum :government :private :university)
+                                 :amount s/Num})}
+   :methodology {:phases [{:name s/Str
+                           :duration s/Int
+                           :equipment {s/Keyword (s/conditional
+                                                  #(= (:category %) :measurement) {:precision s/Num
+                                                                                   :calibration s/Inst}
+                                                  #(= (:category %) :computation) {:specs {:cpu s/Str
+                                                                                           :memory s/Int
+                                                                                           :storage s/Int}})}
+                           :procedures [(s/conditional
+                                         string? s/Str
+                                         map? {:steps [s/Str]
+                                               :parameters {s/Keyword (s/conditional
+                                                                       number? s/Num
+                                                                       string? s/Str
+                                                                       coll? [s/Num])}})]}]
+                 :controls (s/maybe {s/Str {:variables #{s/Keyword}
+                                            :baseline (s/maybe s/Num)}})}
+   :results {s/Str {:datasets [{:format (s/enum :csv :json :xml)
+                                :size s/Int
+                                :analysis (s/maybe {:method s/Str
+                                                    :confidence s/Num
+                                                    :p_value (s/maybe s/Num)})}]
+                    :visualizations (s/maybe {s/Keyword {:type (s/enum :chart :graph :heatmap)
+                                                         :data_points s/Int}})}}})

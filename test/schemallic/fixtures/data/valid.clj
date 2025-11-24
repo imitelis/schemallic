@@ -27,10 +27,58 @@
 (def fn-val #(println "hello"))
 (def regex-val "abc")
 
+;; Literal schemas
+(def lit-string "exact-match")
+(def lit-number 42)
+(def lit-boolean true)
+(def lit-keyword :specific)
+(def lit-symbol 'exact-symbol)
+(def lit-uuid #uuid "550e8400-e29b-41d4-a716-446655440000")
+(def lit-inst #inst "2024-01-15T10:30:00Z")
+(def lit-inst-date #inst "2024-12-25")
+(def lit-inst-date-time #inst "2023-06-15T14:45:30.123Z")
+(def lit-nil nil)
+(def lit-vector [1 2 3])
+(def lit-set #{:a :b :c})
+(def lit-map {:key "value" :num 42})
+(def lit-empty-vector [])
+(def lit-empty-set #{})
+(def lit-empty-map {})
+
+;; Nested literals
+(def lit-nested-map
+  {:config {:env "prod" :debug false}
+   :ports [8080 8443]
+   :features #{:auth :logging}})
+
+(def lit-db-connection
+  {:driver "postgresql"
+   :config {:host "localhost"
+            :port 5432
+            :ssl_mode "require"
+            :pool_settings {:min_size 2
+                            :max_size 10
+                            :timeout 30}}
+   :credentials {:username "app_user"
+                 :password_env "DB_PASSWORD"
+                 :cert_path "/etc/ssl/client.pem"}
+   :features ["connection_pooling" "ssl_encryption" "query_logging"]})
+
+(def lit-json-like
+  {:$schema "https://json-schema.org/draft/2020-12/schema"
+   :$id #uuid "34432ab1-37d7-44e3-a2e6-1d3664d795ec"
+   :$date #inst "2023-01-01"
+   :type "object"
+   :required ["id" "name"]
+   :properties
+   {"id"    {"type" "string"}
+    "name"  {"type" "string"}}
+   :additionalProperties false})
+
 ;; Function predicates
-(def custom-fn "custom123")
-(def number-fn 3.14)
-(def collection-fn [1 0])
+(def fn-custom "custom123")
+(def fn-number 3.14)
+(def fn-collection [1 0])
 
 ;; Nested complex
 (def person-age :adult)

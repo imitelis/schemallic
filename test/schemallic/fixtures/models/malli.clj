@@ -30,10 +30,55 @@
 (def FnVal [:fn fn?])
 (def RegexVal [:re #"[a-z]+"])
 
+;; Literal schemas
+(def LitString [:= "exact-match"])
+(def LitNumber [:= 42])
+(def LitBoolean [:= true])
+(def LitKeyword [:= :specific])
+(def LitSymbol [:= 'exact-symbol])
+(def LitUuid [:= #uuid "550e8400-e29b-41d4-a716-446655440000"])
+(def LitInst [:= #inst "2024-01-15T10:30:00Z"])
+(def LitInstDate [:= #inst "2024-12-25"])
+(def LitInstDateTime [:= #inst "2023-06-15T14:45:30.123Z"])
+(def LitNil [:nil])
+(def LitVector [:fn #(= % [1 2 3])])
+(def LitSet [:fn #(= % #{:a :b :c})])
+(def LitMap [:fn #(= % {:key "value" :num 42})])
+(def LitEmptyVector [:fn #(= % [])])
+(def LitEmptySet [:fn #(= % #{})])
+(def LitEmptyMap [:fn #(= % {})])
+
+;; Nested Literals
+(def LitNestedMap [:fn #(= % {:config {:env "prod" :debug false}
+                              :ports [8080 8443]
+                              :features #{:auth :logging}})])
+
+(def LitDbConnection [:fn #(= % {:driver "postgresql"
+                                 :config {:host "localhost"
+                                          :port 5432
+                                          :ssl_mode "require"
+                                          :pool_settings {:min_size 2
+                                                          :max_size 10
+                                                          :timeout 30}}
+                                 :credentials {:username "app_user"
+                                               :password_env "DB_PASSWORD"
+                                               :cert_path "/etc/ssl/client.pem"}
+                                 :features ["connection_pooling" "ssl_encryption" "query_logging"]})])
+
+(def LitJsonLike [:fn #(= % {:$schema "https://json-schema.org/draft/2020-12/schema"
+                             :$id #uuid "34432ab1-37d7-44e3-a2e6-1d3664d795ec"
+                             :$date #inst "2023-01-01"
+                             :type "object"
+                             :required ["id" "name"]
+                             :properties
+                             {"id"    {"type" "string"}
+                              "name"  {"type" "string"}}
+                             :additionalProperties false})])
+
 ;; Function predicates
-(def CustomFn [:fn u/custom-string-fn])
-(def NumberFn [:fn pos?])
-(def CollectionFn [:fn coll?])
+(def FnCustom [:fn u/custom-string-fn])
+(def FnNumber [:fn pos?])
+(def FnCollection [:fn coll?])
 
 ;; Nested complex
 (def PersonAge

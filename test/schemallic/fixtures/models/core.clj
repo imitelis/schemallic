@@ -4,7 +4,8 @@
    [schemallic.fixtures.models.schema :as s]))
 
 (def test-models
-  [["PrimStr" s/PrimStr m/PrimStr]
+  [;; Primitive types
+   ["PrimStr" s/PrimStr m/PrimStr]
    ["PrimInt" s/PrimInt m/PrimInt]
    ["PrimNum" s/PrimNum m/PrimNum]
    ["PrimBool" s/PrimBool m/PrimBool]
@@ -12,6 +13,7 @@
    ["PrimKeyword" s/PrimKeyword m/PrimKeyword]
    ["PrimUuid" s/PrimUuid m/PrimUuid]
    ["PrimAny" s/PrimAny m/PrimAny]
+   ;; Basic schemas
    ["EnumVal" s/EnumVal m/EnumVal]
    ["EqVal" s/EqVal m/EqVal]
    ["MaybeVal" s/MaybeVal m/MaybeVal]
@@ -25,9 +27,33 @@
    ["NestedMapOfVal" s/NestedMapOfVal m/NestedMapOfVal]
    ["FnVal" s/FnVal m/FnVal]
    ["RegexVal" s/RegexVal m/RegexVal]
-   ["CustomFn" s/CustomFn m/CustomFn]
-   ["NumberFn" s/NumberFn m/NumberFn]
-   ["CollectionFn" s/CollectionFn m/CollectionFn]
+   ;; Literal schemas
+   ["LitString" s/LitString m/LitString]
+   ["LitNumber" s/LitNumber m/LitNumber]
+   ["LitBoolean" s/LitBoolean m/LitBoolean]
+   ["LitKeyword" s/LitKeyword m/LitKeyword]
+   ["LitSymbol" s/LitSymbol m/LitSymbol]
+   ["LitUuid" s/LitUuid m/LitUuid]
+   ["LitInst" s/LitInst m/LitInst]
+   ["LitInstDate" s/LitInstDate m/LitInstDate]
+   ["LitInstDateTime" s/LitInstDateTime m/LitInstDateTime]
+   ["LitNil" s/LitNil m/LitNil]
+   ["LitVector" s/LitVector m/LitVector]
+   ["LitSet" s/LitSet m/LitSet]
+   ["LitMap" s/LitMap m/LitMap]
+   ["LitEmptyVector" s/LitEmptyVector m/LitEmptyVector]
+   ["LitEmptySet" s/LitEmptySet m/LitEmptySet]
+   ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap]
+   ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap]
+   ;; Nested literals
+   ["LitNestedMap" s/LitNestedMap m/LitNestedMap]
+   ["LitDbConnection" s/LitDbConnection m/LitDbConnection]
+   ["LitJsonLike" s/LitJsonLike m/LitJsonLike]
+   ;; Function predicates
+   ["FnCustom" s/FnCustom m/FnCustom]
+   ["FnNumber" s/FnNumber m/FnNumber]
+   ["FnCollection" s/FnCollection m/FnCollection]
+   ;; Nested complex
    ["PersonAge" s/PersonAge m/PersonAge]
    ["Animal" s/Animal m/Animal]
    ["Employee" s/Employee m/Employee]
@@ -37,16 +63,19 @@
    ["Grade" s/Grade m/Grade]
    ["Course" s/Course m/Course]
    ["Student" s/Student m/Student]
+   ;; Function complex
    ["ConfigValidator" s/ConfigValidator m/ConfigValidator]
    ["UserProfile" s/UserProfile m/UserProfile]
    ["APIEndpoint" s/APIEndpoint m/APIEndpoint]
    ["GameEntity" s/GameEntity m/GameEntity]
    ["WorkflowStep" s/WorkflowStep m/WorkflowStep]
+   ;; Medium complex
    ["Product" s/Product m/Product]
    ["APIConfig" s/APIConfig m/APIConfig]
    ["Post" s/Post m/Post]
    ["Leaderboard" s/Leaderboard m/Leaderboard]
    ["IoTDevice" s/IoTDevice m/IoTDevice]
+   ;; Ultra complex
    ["GameCharacter" s/GameCharacter m/GameCharacter]
    ["Company" s/Company m/Company]
    ["Experiment" s/Experiment m/Experiment]])
