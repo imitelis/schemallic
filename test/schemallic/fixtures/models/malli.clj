@@ -6,11 +6,11 @@
 ;; Primitive types
 (def PrimStr [:string])
 (def PrimInt [:int])
-(def PrimNum number?)
+(def PrimNum [:float])
 (def PrimBool [:boolean])
 (def PrimSymbol [:symbol])
 (def PrimKeyword [:keyword])
-(def PrimUuid uuid?)
+(def PrimUuid [:uuid])
 (def PrimAny [:any])
 
 ;; Basic schemas
@@ -218,7 +218,7 @@
 
 (def Employee
   [:map
-   [:id uuid?]
+   [:id :uuid]
    [:personal [:map
                [:name :string]
                [:email :string]
@@ -228,20 +228,20 @@
                           [:zipcode [:re #"\d{5}"]]]]]]
    [:role [:enum :manager :developer :designer]]
    [:skills [:set :keyword]]
-   [:salary number?]])
+   [:salary :float]])
 
 (def OrderItem
-  [:tuple :string :int number?])
+  [:tuple :string :int :float])
 
 (def Order
   [:map
    [:id :string]
    [:customer [:map [:name :string] [:tier [:enum :bronze :silver :gold]]]]
-   [:items [:vector [:tuple :string :int number?]]]
+   [:items [:vector [:tuple :string :int :float]]]
    [:shipping [:maybe [:map
                        [:method [:enum :standard :express]]
                        [:address :string]]]]
-   [:total number?]])
+   [:total :float]])
 
 (def Project
   [:map
@@ -255,7 +255,7 @@
    [:deadline [:maybe inst?]]])
 
 (def Grade
-  [:or number? [:enum "A" "B" "C" "D" "F"]])
+  [:or :float [:enum "A" "B" "C" "D" "F"]])
 
 (def Course
   [:map
@@ -278,7 +278,7 @@
                [:credits :int]
                [:instructor [:maybe :string]]]]]
    [:grades [:map-of :string Grade]]
-   [:gpa [:maybe number?]]])
+   [:gpa [:maybe :float]]])
 
 ;; Function complex
 (def ConfigValidator
@@ -294,7 +294,7 @@
 
 (def UserProfile
   [:map
-   [:id uuid?]
+   [:id :uuid]
    [:username [:fn u/username-valid?]]
    [:status [:enum 'active]]
    [:permissions [:set [:enum :read :write :admin]]]
@@ -321,7 +321,7 @@
 (def GameEntity
   [:map
    [:entity_type [:enum 'player 'npc 'item 'terrain]]
-   [:id uuid?]
+   [:id :uuid]
    [:position [:map
                [:x [:fn number?]]
                [:y [:fn number?]]
@@ -354,7 +354,7 @@
    [:sku [:= "PROD-001"]]
    [:name :string]
    [:category [:enum :electronics :clothing :books :home]]
-   [:price number?]
+   [:price :float]
    [:availability [:or
                    [:map [:in_stock :int]
                     [:warehouse [:enum :east :west :central]]]
@@ -390,7 +390,7 @@
 
 (def Post
   [:map
-   [:id uuid?]
+   [:id :uuid]
    [:author [:map
              [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]]
              [:display_name :string]
@@ -406,7 +406,7 @@
                                  [:alt_text [:maybe :string]]
                                  [:dimensions [:map [:width :int] [:height :int]]]]
                                 [:map [:url [:re #"^https://.*\.(mp4|webm)$"]]
-                                 [:duration number?]
+                                 [:duration :float]
                                  [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
    [:engagement [:map
                  [:likes :int]
@@ -423,7 +423,7 @@
    [:entries [:vector
               [:map
                [:player [:map
-                         [:id uuid?]
+                         [:id :uuid]
                          [:username [:re #"^[A-Za-z0-9_-]{3,16}$"]]
                          [:rank_tier [:enum :bronze :silver :gold :platinum :diamond]]]]
                [:stats [:map
@@ -434,7 +434,7 @@
                [:achievements [:set [:enum :first_win :hundred_kills :survivor :champion]]]
                [:rating [:or
                          [:map [:value :int]
-                          [:confidence number?]
+                          [:confidence :float]
                           [:tier [:= :master]]]
                          :int]]
                [:last_active inst?]]]]
@@ -446,19 +446,19 @@
 
 (def IoTDevice
   [:map
-   [:device_id uuid?]
+   [:device_id :uuid]
    [:model [:= "SENSOR_PRO_V3"]]
    [:firmware [:re #"^\d+\.\d+\.\d+$"]]
    [:location [:map
                [:building :string]
                [:floor :int]
-               [:coordinates [:map [:lat number?] [:lng number?]]]
+               [:coordinates [:map [:lat :float] [:lng :float]]]
                [:zone [:enum :office :warehouse :lobby :parking]]]]
    [:sensors [:map-of :keyword
               [:or
                [:map [:unit [:= :celsius]]
                 [:range [:map [:min [:= -40]] [:max [:= 85]]]]
-                [:precision number?]]
+                [:precision :float]]
                [:map [:unit [:= :percent]]
                 [:calibration_date inst?]]
                [:map [:sensitivity [:enum :low :medium :high]]
@@ -478,7 +478,7 @@
 ;; Ultra complex
 (def GameCharacter
   [:map
-   [:id uuid?]
+   [:id :uuid]
    [:profile [:map
               [:username :string]
               [:level :int]
@@ -514,13 +514,13 @@
    [:departments [:map-of :string
                   [:map
                    [:manager [:map
-                              [:id uuid?]
+                              [:id :uuid]
                               [:profile [:map
                                          [:name :string]
                                          [:credentials [:set :keyword]]]]]]
                    [:employees [:vector
                                 [:map
-                                 [:id uuid?]
+                                 [:id :uuid]
                                  [:role [:or
                                          [:map [:skills [:set :keyword]]
                                           [:projects [:vector [:maybe :string]]]]
@@ -528,17 +528,17 @@
                                           [:clients [:map-of :string
                                                      [:maybe [:map
                                                               [:industry :string]
-                                                              [:revenue number?]]]]]]]]
+                                                              [:revenue :float]]]]]]]]
                                  [:compensation [:or
-                                                 number?
-                                                 [:map [:base number?]
-                                                  [:bonus [:maybe number?]]
+                                                 :float
+                                                 [:map [:base :float]
+                                                  [:bonus [:maybe :float]]
                                                   [:equity [:set :keyword]]]]]]]]]]]
    [:financial [:map
                 [:quarters [:map-of :int
                             [:map
-                             [:revenue number?]
-                             [:expenses [:map-of :keyword number?]]
+                             [:revenue :float]
+                             [:expenses [:map-of :keyword :float]]
                              [:investments [:vector
                                             [:or
                                              [:map [:symbol :string]
@@ -562,7 +562,7 @@
                                [:credentials [:set [:enum :phd :masters :postdoc]]]]]]
                [:funding [:maybe [:map
                                   [:source [:enum :government :private :university]]
-                                  [:amount number?]]]]]]
+                                  [:amount :float]]]]]]
    [:methodology [:map
                   [:phases [:vector
                             [:map
@@ -570,7 +570,7 @@
                              [:duration :int]
                              [:equipment [:map-of :keyword
                                           [:or
-                                           [:map [:precision number?]
+                                           [:map [:precision :float]
                                             [:calibration inst?]]
                                            [:map [:specs [:map
                                                           [:cpu :string]
@@ -581,11 +581,11 @@
                                             :string
                                             [:map [:steps [:vector :string]]
                                              [:parameters [:map-of :keyword
-                                                           [:or number? :string [:vector number?]]]]]]]]]]]
+                                                           [:or :float :string [:vector :float]]]]]]]]]]]
                   [:controls [:maybe [:map-of :string
                                       [:map
                                        [:variables [:set :keyword]]
-                                       [:baseline [:maybe number?]]]]]]]]
+                                       [:baseline [:maybe :float]]]]]]]]
    [:results [:map-of :string
               [:map
                [:datasets [:vector
@@ -594,8 +594,8 @@
                             [:size :int]
                             [:analysis [:maybe [:map
                                                 [:method :string]
-                                                [:confidence number?]
-                                                [:p_value [:maybe number?]]]]]]]]
+                                                [:confidence :float]
+                                                [:p_value [:maybe :float]]]]]]]]
                [:visualizations [:maybe [:map-of :keyword
                                          [:map
                                           [:type [:enum :chart :graph :heatmap]]

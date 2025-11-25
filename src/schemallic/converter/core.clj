@@ -1,10 +1,17 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.helpers.converter :refer [handle-conditional handle-enum
-                                         handle-eq handle-fn handle-map
-                                         handle-map-of handle-maybe handle-re
-                                         handle-set handle-vector]]
+   [schemallic.helpers.converter :refer [handle-conditional
+                                         handle-constrained
+                                         handle-enum
+                                         handle-eq
+                                         handle-fn
+                                         handle-map
+                                         handle-map-of
+                                         handle-maybe
+                                         handle-re
+                                         handle-set
+                                         handle-vector]]
    [schemallic.helpers.schema :refer [valid-vector-element?]]
    [schemallic.interop.malli :refer [literal->malli]]
    [schemallic.interop.schema :refer [schema->type]]
@@ -14,6 +21,7 @@
    [java.util.regex Pattern]
    [schema.core
     ConditionalSchema
+    Constrained
     EnumSchema
     EqSchema
     Maybe]))
@@ -43,6 +51,10 @@
      ;; schema.core s/conditional
      (instance? ConditionalSchema s)
      (handle-conditional s->m s)
+
+     ;; schema.core s/constrained
+     (instance? Constrained s)
+     (handle-constrained s->m s)
 
      ;; === Predicate types ===
      ;; Function predicates

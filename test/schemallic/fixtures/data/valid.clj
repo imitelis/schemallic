@@ -143,7 +143,7 @@
                         :zipcode "12345"}}
    :role :developer
    :skills #{:clojure :javascript :sql}
-   :salary 75000})
+   :salary 75000.0})
 
 (def order-item ["Widget A" 3 29.99])
 
@@ -378,8 +378,8 @@
                                 :employees [{:id (random-uuid)
                                              :role {:skills #{:clojure :python}
                                                     :projects ["Project A" nil]}
-                                             :compensation {:base 120000
-                                                            :bonus 15000
+                                             :compensation {:base 120000.0
+                                                            :bonus 15000.0
                                                             :equity #{:stocks}}}]}
                  "Sales" {:manager {:id (random-uuid)
                                     :profile {:name "Sales Manager"
@@ -387,10 +387,10 @@
                           :employees [{:id (random-uuid)
                                        :role {:territory :north
                                               :clients {"ClientA" {:industry "Tech"
-                                                                   :revenue 500000}}}
-                                       :compensation 85000}]}}
-   :financial {:quarters {2023 {:revenue 2000000
-                                :expenses {:salaries 800000 :office 200000}
+                                                                   :revenue 500000.0}}}
+                                       :compensation 85000.0}]}}
+   :financial {:quarters {2023 {:revenue 2000000.0
+                                :expenses {:salaries 800000.0 :office 200000.0}
                                 :investments [{:symbol "AAPL" :shares 100}
                                               {:issuer "US Treasury" :maturity (instant)}]}}
                :audits {(instant) {:firm "Big4 Auditors"
@@ -403,7 +403,7 @@
                              :institution "University of Science"
                              :credentials #{:phd}}]
               :funding {:source :government
-                        :amount 500000}}
+                        :amount 500000.0}}
    :methodology {:phases [{:name "Data Collection"
                            :duration 90
                            :equipment {:sensor1 {:precision 0.01

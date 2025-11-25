@@ -29,6 +29,14 @@
   (combine-branches
    (map (comp f second) (:preds-and-schemas s))))
 
+(s/defn handle-constrained [f s]
+  "Converts Schema constrained to Malli :and schema.
+   (s/constrained s/Int pos? even?) → [:and :int pos? even?]"
+  (let [base-schema (.-schema s)           ; The base type (e.g., s/Int)
+        predicate (.-postcondition s)]     ; Single predicate function
+    ;; Build [:and base-type predicate] - no into needed!
+    [:and (f base-schema) predicate]))
+
 (s/defn handle-fn [s]
   "Converts function predicate to Malli function schema.
    Wraps the function in [:fn function]."

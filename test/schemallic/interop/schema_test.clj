@@ -10,7 +10,7 @@
   (testing "int schema"
     (is (= (schema->type s/Int) :int)))
   (testing "num schema"
-    (is (= (schema->type s/Num) number?))) ;; matches the original
+    (is (= (schema->type s/Num) :float)))
   (testing "boolean schema"
     (is (= (schema->type s/Bool) :boolean)))
   (testing "keyword schema"
@@ -18,7 +18,7 @@
   (testing "symbol schema"
     (is (= (schema->type s/Symbol) :symbol)))
   (testing "uuid schema"
-    (is (= (schema->type s/Uuid) uuid?)))
+    (is (= (schema->type s/Uuid) :uuid)))
   (testing "inst schema"
     (is (= (schema->type s/Inst) inst?)))
   (testing "eq schema"

@@ -30,14 +30,24 @@
                       {:schema s :error (.getMessage e)}
                       e)))))
 
-(schema->malli {:age 21})
-(schema->malli {:age s/Str})
+(require '[schema.core :as s])
+(require '[malli.core :as m])
 
-(def DefUserRole
-  {:type :user
-   :role :admin
-   :name "bob"
-   :active true
-   :permissions #{:read :write :delete}})
+(def mPositiveInt
+  [:and int? pos?])
 
-(schema->malli DefUserRole)
+(def sPositiveInt (s/constrained s/Int pos? "must be positive"))
+
+(schema->malli sPositiveInt)
+
+(require '[schema.core :as s])
+
+(def sPositiveInt (s/constrained s/Int pos? "must be positive"))
+
+;; Check field access:
+;; Check what fields are available
+(keys sPositiveInt)
+;; or
+(.getFields (class sPositiveInt))
+;; or
+(bean sPositiveInt)
