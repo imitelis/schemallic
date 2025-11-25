@@ -1,4 +1,6 @@
-(ns schemallic.fixtures.data.invalid)
+(ns schemallic.fixtures.data.invalid
+  (:require
+   [schema.core :as s]))
 
 ;; Primitive types
 (def prim-str 123)
@@ -43,8 +45,14 @@
 (def lit-empty-set #{:not-empty})
 (def lit-empty-map {:not "empty"})
 
+;; Mixed literals
+(def lit-mixed-map {:name "Jane" :age s/Int :active true :role :admin})
+(def lit-mixed-vector [2 s/Str :world true])
+(def lit-mixed-set #{:admin s/Keyword :moderator})
+(def lit-mixed-tuple ["admin" 42 s/Bool])
+
 ;; Nested literals
-(def lit-nested-map
+(def lit-config
   {:config {:env "dev" :debug true}
    :ports [9000 9443]
    :features #{:monitoring :alerts}})

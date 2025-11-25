@@ -1,5 +1,6 @@
 (ns schemallic.fixtures.models.malli
   (:require
+   [schema.core :as s]
    [schemallic.utils.models :as u]))
 
 ;; Primitive types
@@ -48,10 +49,16 @@
 (def LitEmptySet [:fn #(= % #{})])
 (def LitEmptyMap [:fn #(= % {})])
 
-;; Nested Literals
-(def LitNestedMap [:fn #(= % {:config {:env "prod" :debug false}
-                              :ports [8080 8443]
-                              :features #{:auth :logging}})])
+;; Mixed literals
+(def LitMixedMap [:fn #(= % {:name "John" :age s/Int :active true :role :admin})])
+(def LitMixedVector [:fn #(= % [1 s/Str :world true])])
+(def LitMixedSet [:fn #(= % #{:admin s/Keyword :guest})])
+(def LitMixedTuple [:fn #(= % ["user" 42 s/Bool])])
+
+;; Nested literals
+(def LitConfig [:fn #(= % {:config {:env "prod" :debug false}
+                           :ports [8080 8443]
+                           :features #{:auth :logging}})])
 
 (def LitDbConnection [:fn #(= % {:driver "postgresql"
                                  :config {:host "localhost"
@@ -74,6 +81,53 @@
                              {"id"    {"type" "string"}
                               "name"  {"type" "string"}}
                              :additionalProperties false})])
+
+;; Definite basic
+(def DefUserRole
+  [:map
+   [:type [:= :user]]
+   [:role [:= :admin]]
+   [:name [:= "bob"]]
+   [:active [:= true]]
+   [:permissions [:fn #(= % #{:read :write :delete})]]])
+
+(def DefApiConfig
+  [:map
+   [:service [:= "auth-service"]]
+   [:version [:= "v2.1.0"]]
+   [:port [:= 8080]]
+   [:ssl_enabled [:= true]]
+   [:endpoints [:= "0"]]
+   [:timeout_ms [:= 5000]]])
+
+(def DefDatabaseConnection
+  [:map
+   [:driver [:= :postgresql]]
+   [:host [:= "0.0.0.0"]]
+   [:port [:= 5432]]
+   [:database [:= "xtdb"]]
+   [:ssl_mode [:= :require]]
+   [:pool_size [:= 10]]
+   [:connection_timeout [:= 30]]])
+
+(def DefGameSettings
+  [:map
+   [:game_mode [:= :battle_royale]]
+   [:max_players [:= 100]]
+   [:map_name [:= "Kings Canyon"]]
+   [:round_time [:= 1800]]
+   [:friendly_fire [:= false]]
+   [:respawn_enabled [:= true]]
+   [:server_region [:= "east-us"]]])
+
+(def DefPaymentMethod
+  [:map
+   [:provider [:= "stripe"]]
+   [:currency [:= "USD"]]
+   [:fee_percentage [:= 2.9]]
+   [:supported_cards [:fn #(= % ["visa" "mastercard" "amex"])]]
+   [:webhook_url [:= "https://payments.com/webhook"]]
+   [:test_mode [:= false]]])
 
 ;; Function predicates
 (def FnCustom [:fn u/custom-string-fn])

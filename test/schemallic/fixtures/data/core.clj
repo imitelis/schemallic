@@ -45,8 +45,13 @@
    ["LitEmptyVector" s/LitEmptyVector v/lit-empty-vector i/lit-empty-vector]
    ["LitEmptySet" s/LitEmptySet v/lit-empty-set i/lit-empty-set]
    ["LitEmptyMap" s/LitEmptyMap v/lit-empty-map i/lit-empty-map]
+   ;; Mixed literals
+   ["LitMixedMap" s/LitMixedMap v/lit-mixed-map i/lit-mixed-map]
+   ["LitMixedVector" s/LitMixedVector v/lit-mixed-vector i/lit-mixed-vector]
+   ["LitMixedSet" s/LitMixedSet v/lit-mixed-set i/lit-mixed-set]
+   ["LitMixedTuple" s/LitMixedTuple v/lit-mixed-tuple i/lit-mixed-tuple]
    ;; Nested literals 
-   ["LitNestedMap" s/LitNestedMap v/lit-nested-map i/lit-nested-map]
+   ["LitConfig" s/LitConfig v/lit-config i/lit-config]
    ["LitDbConnection" s/LitDbConnection v/lit-db-connection i/lit-db-connection]
    ["LitJsonLike" s/LitJsonLike v/lit-json-like i/lit-json-like]
    ;; Function predicates

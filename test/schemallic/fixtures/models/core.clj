@@ -45,10 +45,21 @@
    ["LitEmptySet" s/LitEmptySet m/LitEmptySet]
    ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap]
    ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap]
+   ;; Mixed literals
+   ["LitMixedMap" s/LitMixedMap m/LitMixedMap]
+   ["LitMixedVector" s/LitMixedVector m/LitMixedVector]
+   ["LitMixedSet" s/LitMixedSet m/LitMixedSet]
+   ["LitMixedTuple" s/LitMixedTuple m/LitMixedTuple]
    ;; Nested literals
-   ["LitNestedMap" s/LitNestedMap m/LitNestedMap]
+   ["LitConfig" s/LitConfig m/LitConfig]
    ["LitDbConnection" s/LitDbConnection m/LitDbConnection]
    ["LitJsonLike" s/LitJsonLike m/LitJsonLike]
+   ;; Definite basic
+   #_(["DefUserRole" s/DefUserRole m/DefUserRole]
+      ["DefApiConfig" s/DefApiConfig m/DefApiConfig]
+      ["DefDatabaseConnection" s/DefDatabaseConnection m/DefDatabaseConnection]
+      ["DefGameSettings" s/DefGameSettings m/DefGameSettings]
+      ["DefPaymentMethod" s/DefPaymentMethod m/DefPaymentMethod])
    ;; Function predicates
    ["FnCustom" s/FnCustom m/FnCustom]
    ["FnNumber" s/FnNumber m/FnNumber]

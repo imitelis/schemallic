@@ -46,8 +46,14 @@
 (def LitEmptySet (s/eq #{}))
 (def LitEmptyMap (s/eq {}))
 
-;; Nested Literals
-(def LitNestedMap
+;; Mixed literals
+(def LitMixedMap (s/eq {:name "John" :age s/Int :active true :role :admin}))
+(def LitMixedVector (s/eq [1 s/Str :world true]))
+(def LitMixedSet (s/eq #{:admin s/Keyword :guest}))
+(def LitMixedTuple (s/eq ["user" 42 s/Bool]))
+
+;; Nested literals
+(def LitConfig
   (s/eq {:config {:env "prod" :debug false}
          :ports [8080 8443]
          :features #{:auth :logging}}))
@@ -75,6 +81,48 @@
          {"id"    {"type" "string"}
           "name"  {"type" "string"}}
          :additionalProperties false}))
+
+;; Definite basic
+(def DefUserRole
+  {:type :user
+   :role :admin
+   :name "bob"
+   :active true
+   :permissions #{:read :write :delete}})
+
+(def DefApiConfig
+  {:service "auth-service"
+   :version "v2.1.0"
+   :port 8080
+   :ssl_enabled true
+   :endpoints "0"
+   :timeout_ms 5000})
+
+(def DefDatabaseConnection
+  {:driver :postgresql
+   :host "0.0.0.0"
+   :port 5432
+   :database "xtdb"
+   :ssl_mode :require
+   :pool_size 10
+   :connection_timeout 30})
+
+(def DefGameSettings
+  {:game_mode :battle_royale
+   :max_players 100
+   :map_name "Kings Canyon"
+   :round_time 1800
+   :friendly_fire false
+   :respawn_enabled true
+   :server_region "east-us"})
+
+(def DefPaymentMethod
+  {:provider "stripe"
+   :currency "USD"
+   :fee_percentage 2.9
+   :supported_cards ["visa" "mastercard" "amex"]
+   :webhook_url "https://payments.com/webhook"
+   :test_mode false})
 
 ;; Function predicates
 (def FnCustom u/custom-string-fn)

@@ -1,5 +1,6 @@
 (ns schemallic.fixtures.data.valid
   (:require
+   [schema.core :as s]
    [schemallic.fixtures.utils :refer [instant]]))
 
 ;; Primitive types
@@ -45,8 +46,14 @@
 (def lit-empty-set #{})
 (def lit-empty-map {})
 
+;; Mixed literals
+(def lit-mixed-map {:name "John" :age s/Int :active true :role :admin})
+(def lit-mixed-vector [1 s/Str :world true])
+(def lit-mixed-set #{:admin s/Keyword :guest})
+(def lit-mixed-tuple ["user" 42 s/Bool])
+
 ;; Nested literals
-(def lit-nested-map
+(def lit-config
   {:config {:env "prod" :debug false}
    :ports [8080 8443]
    :features #{:auth :logging}})
