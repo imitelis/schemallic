@@ -55,11 +55,15 @@
    ["LitDbConnection" s/LitDbConnection m/LitDbConnection]
    ["LitJsonLike" s/LitJsonLike m/LitJsonLike]
    ;; Definite basic
-   #_(["DefUserRole" s/DefUserRole m/DefUserRole]
-      ["DefApiConfig" s/DefApiConfig m/DefApiConfig]
-      ["DefDatabaseConnection" s/DefDatabaseConnection m/DefDatabaseConnection]
-      ["DefGameSettings" s/DefGameSettings m/DefGameSettings]
-      ["DefPaymentMethod" s/DefPaymentMethod m/DefPaymentMethod])
+   ["DefUserRole" s/DefUserRole m/DefUserRole]
+   ["DefApiConfig" s/DefApiConfig m/DefApiConfig]
+   ["DefDatabaseConnection" s/DefDatabaseConnection m/DefDatabaseConnection]
+   ["DefGameSettings" s/DefGameSettings m/DefGameSettings]
+   ["DefPaymentMethod" s/DefPaymentMethod m/DefPaymentMethod]
+   ;; Definite nested
+   ["DefDockerConfig" s/DefDockerConfig m/DefDockerConfig]
+   ["DefCloudFunction" s/DefCloudFunction m/DefCloudFunction]
+   ["DefKubernetesDeployment" s/DefKubernetesDeployment m/DefKubernetesDeployment]
    ;; Function predicates
    ["FnCustom" s/FnCustom m/FnCustom]
    ["FnNumber" s/FnNumber m/FnNumber]

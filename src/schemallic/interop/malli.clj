@@ -1,6 +1,7 @@
 (ns schemallic.interop.malli
   (:require
    [schema.core :as s]
+   [schemallic.helpers.interop :refer [pure-literal-collection?]]
    [schemallic.types.malli :refer [MalliLiteral]]
    [schemallic.types.schema :refer [SchemaLiteral]]))
 
@@ -17,7 +18,10 @@
         (symbol? v))
     [:= v]
 
+    ;; Pure literal collections (no Schema objects inside)
+    (and (coll? v) (pure-literal-collection? v))
+    [:fn #(= % v)]
+
     :else
     (throw (ex-info "Unsupported literal value"
                     {:value v :type (type v)}))))
-

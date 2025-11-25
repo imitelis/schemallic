@@ -54,6 +54,16 @@
    ["LitConfig" s/LitConfig v/lit-config i/lit-config]
    ["LitDbConnection" s/LitDbConnection v/lit-db-connection i/lit-db-connection]
    ["LitJsonLike" s/LitJsonLike v/lit-json-like i/lit-json-like]
+   ;; Definite basic
+   ["DefUserRole" s/DefUserRole v/def-user-role i/def-user-role]
+   ["DefApiConfig" s/DefApiConfig v/def-api-config i/def-api-config]
+   ["DefDatabaseConnection" s/DefDatabaseConnection v/def-database-connection i/def-database-connection]
+   ["DefGameSettings" s/DefGameSettings v/def-game-settings i/def-game-settings]
+   ["DefPaymentMethod" s/DefPaymentMethod v/def-payment-method i/def-payment-method]
+   ;; Definite nested
+   ["DefDockerConfig" s/DefDockerConfig v/def-docker-config i/def-docker-config]
+   ["DefCloudFunction" s/DefCloudFunction v/def-cloud-function i/def-cloud-function]
+   ["DefKubernetesDeployment" s/DefKubernetesDeployment v/def-kubernetes-deployment i/def-kubernetes-deployment]
    ;; Function predicates
    ["FnCustom" s/FnCustom v/fn-custom i/fn-custom]
    ["FnNumber" s/FnNumber v/fn-number i/fn-number]

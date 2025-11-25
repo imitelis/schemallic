@@ -129,6 +129,77 @@
    [:webhook_url [:= "https://payments.com/webhook"]]
    [:test_mode [:= false]]])
 
+;; Definite nested
+(def DefDockerConfig
+  [:map
+   [:image [:= "nginx:1.21-alpine"]]
+   [:ports [:fn #(= % ["80:8080" "443:8443"])]]
+   [:environment [:map
+                  [:NODE_ENV [:= "production"]]
+                  [:API_KEY [:= "sk-prod-abc123"]]
+                  [:DEBUG [:= false]]
+                  [:MAX_CONNECTIONS [:= 1000]]]]
+   [:volumes [:fn #(= % ["/app/data:/data" "/app/logs:/var/log"])]]
+   [:networks [:fn #(= % ["backend" "frontend"])]]
+   [:restart_policy [:= "unless-stopped"]]
+   [:healthcheck [:map
+                  [:test [:fn #(= % ["CMD" "curl" "-f" "http://localhost/health"])]]
+                  [:interval [:= 30]]
+                  [:timeout [:= 10]]
+                  [:retries [:= 3]]]]])
+
+(def DefCloudFunction
+  [:map
+   [:name [:= "process-orders"]]
+   [:runtime [:= "nodejs18"]]
+   [:memory [:= 512]]
+   [:timeout [:= 300]]
+   [:triggers [:map
+               [:http [:map
+                       [:methods [:fn #(= % ["POST" "PUT"])]]
+                       [:cors [:= true]]
+                       [:auth_required [:= false]]]]
+               [:pubsub [:map
+                         [:topic [:= "order-events"]]
+                         [:filter [:= "eventType = 'ORDER_CREATED'"]]]]]]
+   [:env_vars [:map
+               [:DATABASE_URL [:= "postgres://prod.db:5432/orders"]]
+               [:REDIS_HOST [:= "cache.prod"]]
+               [:LOG_LEVEL [:= "info"]]]]
+   [:vpc_config [:map
+                 [:subnet_ids [:fn #(= % ["subnet-abc123" "subnet-def456"])]]
+                 [:security_group_ids [:fn #(= % ["sg-789xyz"])]]]]])
+
+(def DefKubernetesDeployment
+  [:map
+   [:apiVersion [:= "apps/v1"]]
+   [:kind [:= "Deployment"]]
+   [:metadata
+    [:map
+     [:name [:= "user-api"]]
+     [:namespace [:= "production"]]
+     [:labels [:map [:app [:= "user-api"]] [:version [:= "v2.1.0"]] [:tier [:= "backend"]]]]]]
+   [:spec
+    [:map
+     [:replicas [:= 3]]
+     [:selector [:map [:matchLabels [:map [:app [:= "user-api"]]]]]]
+     [:template
+      [:map
+       [:metadata [:map [:labels [:map [:app [:= "user-api"]]]]]]
+       [:spec
+        [:map
+         [:containers
+          [:vector
+           [:map
+            [:name [:= "api"]]
+            [:image [:= "user-api:2.1.0"]]
+            [:ports [:vector [:map [:containerPort [:= 8080]]]]]
+            [:env
+             [:tuple
+              [:map [:name [:= "DB_HOST"]] [:value [:= "postgres.prod"]]]
+              [:map [:name [:= "DB_PORT"]] [:value [:= "5432"]]]]]]]]
+         [:imagePullSecrets [:vector [:map [:name [:= "registry-secret"]]]]]]]]]]]])
+
 ;; Function predicates
 (def FnCustom [:fn u/custom-string-fn])
 (def FnNumber [:fn pos?])

@@ -32,3 +32,12 @@
 
 (schema->malli {:age 21})
 (schema->malli {:age s/Str})
+
+(def DefUserRole
+  {:type :user
+   :role :admin
+   :name "bob"
+   :active true
+   :permissions #{:read :write :delete}})
+
+(schema->malli DefUserRole)

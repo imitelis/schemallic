@@ -82,6 +82,44 @@
     "name"  {"type" "string"}}
    :additionalProperties false})
 
+;; Definite basic
+(def def-user-role {:type :user :role :admin :name "bob" :active true :permissions #{:read :write :delete}})
+(def def-api-config {:service "auth-service" :version "v2.1.0" :port 8080 :ssl_enabled true :endpoints "0" :timeout_ms 5000})
+(def def-database-connection {:driver :postgresql :host "0.0.0.0" :port 5432 :database "xtdb" :ssl_mode :require :pool_size 10 :connection_timeout 30})
+(def def-game-settings {:game_mode :battle_royale :max_players 100 :map_name "Kings Canyon" :round_time 1800 :friendly_fire false :respawn_enabled true :server_region "east-us"})
+(def def-payment-method {:provider "stripe" :currency "USD" :fee_percentage 2.9 :supported_cards ["visa" "mastercard" "amex"] :webhook_url "https://payments.com/webhook" :test_mode false})
+
+;; Definite nested
+(def def-docker-config
+  {:image "nginx:1.21-alpine"
+   :ports ["80:8080" "443:8443"]
+   :environment {:NODE_ENV "production" :API_KEY "sk-prod-abc123" :DEBUG false :MAX_CONNECTIONS 1000}
+   :volumes ["/app/data:/data" "/app/logs:/var/log"]
+   :networks ["backend" "frontend"]
+   :restart_policy "unless-stopped"
+   :healthcheck {:test ["CMD" "curl" "-f" "http://localhost/health"] :interval 30 :timeout 10 :retries 3}})
+
+(def def-cloud-function
+  {:name "process-orders"
+   :runtime "nodejs18"
+   :memory 512
+   :timeout 300
+   :triggers {:http {:methods ["POST" "PUT"] :cors true :auth_required false}
+              :pubsub {:topic "order-events" :filter "eventType = 'ORDER_CREATED'"}}
+   :env_vars {:DATABASE_URL "postgres://prod.db:5432/orders" :REDIS_HOST "cache.prod" :LOG_LEVEL "info"}
+   :vpc_config {:subnet_ids ["subnet-abc123" "subnet-def456"] :security_group_ids ["sg-789xyz"]}})
+
+(def def-kubernetes-deployment
+  {:apiVersion "apps/v1"
+   :kind "Deployment"
+   :metadata {:name "user-api" :namespace "production" :labels {:app "user-api" :version "v2.1.0" :tier "backend"}}
+   :spec {:replicas 3
+          :selector {:matchLabels {:app "user-api"}}
+          :template {:metadata {:labels {:app "user-api"}}
+                     :spec {:containers [{:name "api" :image "user-api:2.1.0" :ports [{:containerPort 8080}]
+                                          :env [{:name "DB_HOST" :value "postgres.prod"} {:name "DB_PORT" :value "5432"}]}]
+                            :imagePullSecrets [{:name "registry-secret"}]}}}})
+
 ;; Function predicates
 (def fn-custom "custom123")
 (def fn-number 3.14)
