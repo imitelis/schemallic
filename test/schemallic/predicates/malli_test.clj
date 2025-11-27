@@ -1,8 +1,8 @@
-(ns schemallic.helpers.interop-test
+(ns schemallic.predicates.malli-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.helpers.interop :refer [pure-literal-collection?]]))
+   [schemallic.predicates.malli :refer [pure-literal-collection?]]))
 
 (deftest test-pure-literal-collection?
   (testing "simple literal collections"

@@ -29,25 +29,3 @@
       (throw (ex-info "Schema conversion failed"
                       {:schema s :error (.getMessage e)}
                       e)))))
-
-(require '[schema.core :as s])
-(require '[malli.core :as m])
-
-(def mPositiveInt
-  [:and int? pos?])
-
-(def sPositiveInt (s/constrained s/Int pos? "must be positive"))
-
-(schema->malli sPositiveInt)
-
-(require '[schema.core :as s])
-
-(def sPositiveInt (s/constrained s/Int pos? "must be positive"))
-
-;; Check field access:
-;; Check what fields are available
-(keys sPositiveInt)
-;; or
-(.getFields (class sPositiveInt))
-;; or
-(bean sPositiveInt)

@@ -13,24 +13,6 @@
 (def PrimUuid [:uuid])
 (def PrimAny [:any])
 
-;; Basic schemas
-(def EnumVal [:enum :c :b :a])
-(def EqVal [:= "hello"])
-(def MaybeVal [:maybe :string])
-(def ConditionalVal [:or :string :int])
-(def SetVal [:set :string])
-(def VectorVal [:vector :string])
-(def TupleVal [:tuple :string :int :boolean])
-(def MapVal [:map [:name :string] [:age :int]])
-(def NestedMapVal [:map
-                   [:user [:map [:name :string] [:age :int]]]
-                   [:active :boolean]])
-(def MapOfVal [:map-of :keyword :string])
-(def NestedMapOfVal [:map-of :keyword
-                     [:map-of :keyword :string]])
-(def FnVal [:fn fn?])
-(def RegexVal [:re #"[a-z]+"])
-
 ;; Literal schemas
 (def LitString [:= "exact-match"])
 (def LitNumber [:= 42])
@@ -205,7 +187,93 @@
 (def FnNumber [:fn pos?])
 (def FnCollection [:fn coll?])
 
-;; Nested complex
+;; Basic constrained
+(def ConstPositiveInt
+  [:and :int [:fn pos?]])
+
+(def ConstNonEmptyString
+  [:and :string [:fn #(> (count %) 0)]])
+
+(def ConstLongString
+  [:and :string [:fn #(> (count %) 10)]])
+
+(def ConstMaybeString
+  [:and [:maybe :string] [:fn #(or (nil? %) (> (count %) 2))]])
+
+;; Nested constrained
+(def ConstVectorOfPosInts
+  [:vector [:and :int [:fn pos?]]])
+
+(def ConstStrictIncreasingVector
+  [:and [:vector :int] [:fn #(apply < %)]])
+
+(def ConstCoordinate
+  [:and [:map {:closed true} [:x :int] [:y :int]]
+   [:fn (fn [{:keys [x y]}] (< x y))]])
+
+(def ConstUserWithMinAge
+  [:map [:age [:and :int [:fn #(>= % 18)]]] [:name :string]])
+
+(def ConstCoordinateContainer
+  [:map [:coords ConstCoordinate] [:label :string]])
+
+(def ConstUserScores
+  [:map
+   [:user
+    [:map
+     [:age [:and :int [:fn #(>= % 18)]]]
+     [:scores [:vector [:and :int [:fn pos?]]]]]]
+   [:meta [:map [:active :boolean]]]])
+
+(def ConstUserNickname
+  [:map [:nickname [:and [:maybe :string] [:fn #(or (nil? %) (> (count %) 3))]]]])
+
+(def ConstVectorOfBoundedInts
+  [:vector [:and :int [:fn #(<= % 100)]]])
+
+(def ConstOptionalProfile
+  [:map
+   [:user
+    [:maybe
+     [:and
+      [:map {:closed true}
+       [:age [:and :int [:fn #(>= % 18)]]]
+       [:scores [:vector [:and :int [:fn pos?]]]]]
+      [:fn #(> (count (:scores %)) 0)]]]]
+   [:meta
+    [:map
+     [:active :boolean]]]])
+
+(def ConstProfileWithTuples
+  [:map
+   [:user
+    [:maybe
+     [:and
+      [:map {:closed true}
+       [:age [:and :int [:fn #(>= % 18)]]]
+       [:scores ConstVectorOfBoundedInts]]
+      [:fn #(> (count (:scores %)) 0)]]]]
+   [:meta [:map [:active :boolean]]]])
+
+;; Basic schemas
+(def EnumVal [:enum :c :b :a])
+(def EqVal [:= "hello"])
+(def MaybeVal [:maybe :string])
+(def ConditionalVal [:or :string :int])
+(def SetVal [:set :string])
+(def VectorVal [:vector :string])
+(def TupleVal [:tuple :string :int :boolean])
+(def MapVal [:map [:name :string] [:age :int]])
+(def NestedMapVal [:map
+                   [:user [:map [:name :string] [:age :int]]]
+                   [:active :boolean]])
+(def MapOfVal [:map-of :keyword :string])
+(def NestedMapOfVal [:map-of :keyword
+                     [:map-of :keyword :string]])
+(def FnVal [:fn fn?])
+(def RegexVal [:re #"[a-z]+"])
+
+;; Nested schemas
 (def PersonAge
   [:or [:enum :child :teen] [:enum :adult :senior]])
 

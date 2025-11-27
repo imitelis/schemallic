@@ -1,7 +1,7 @@
 (ns schemallic.interop.malli
   (:require
    [schema.core :as s]
-   [schemallic.helpers.interop :refer [pure-literal-collection?]]
+   [schemallic.predicates.malli :refer [pure-literal-collection?]]
    [schemallic.types.malli :refer [MalliLiteral]]
    [schemallic.types.schema :refer [SchemaLiteral]]))
 

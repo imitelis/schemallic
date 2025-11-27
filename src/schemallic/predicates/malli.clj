@@ -1,4 +1,4 @@
-(ns schemallic.helpers.interop
+(ns schemallic.predicates.malli
   (:require
    [schema.core :as s]))
 

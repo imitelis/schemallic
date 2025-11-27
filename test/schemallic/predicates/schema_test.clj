@@ -1,8 +1,8 @@
-(ns schemallic.helpers.schema-test
+(ns schemallic.predicates.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.helpers.schema :refer [valid-vector-element?]]))
+   [schemallic.predicates.schema :refer [valid-vector-element?]]))
 
 (deftest test-valid-vector-element?
   (testing "keywords are valid"

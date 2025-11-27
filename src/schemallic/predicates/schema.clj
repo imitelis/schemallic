@@ -1,4 +1,4 @@
-(ns schemallic.helpers.schema
+(ns schemallic.predicates.schema
   (:require
    [schema.core :as s])
   (:import
