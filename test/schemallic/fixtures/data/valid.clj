@@ -13,6 +13,61 @@
 (def prim-uuid (random-uuid))
 ;; (def prim-any "anything goes")
 
+;; Basic predicates
+(def pred-positive-int 42)
+(def pred-non-empty-string "hello world")
+(def pred-long-string "this is a very long string with more than 10 characters")
+(def pred-even-number 24)
+(def pred-valid-email "user@example.com")
+
+;; Nested predicates
+(def pred-user {:age 25 :name "John Doe"})
+(def pred-user-scores {:age 30 :scores [85 92 78]})
+(def pred-coordinate {:x 10.5 :y 20.3 :z 5.0})
+(def pred-vector-of-bounded-ints [10 25 50 75 99])
+(def pred-product
+  {:name "Widget"
+   :price 29.99
+   :category :electronics
+   :tags #{:new :featured}})
+
+;; Complex predicates
+(def pred-user-profile
+  {:user {:age 25
+          :email "john@example.com"
+          :scores [85 92 78 95]}
+   :meta {:active true
+          :created #inst "2023-06-15T14:45:30.123Z"}})
+
+(def pred-game-character
+  {:id (random-uuid)
+   :stats {:level 45
+           :experience 125000
+           :health 85}
+   :inventory {:weapon {:type :sword}
+               :potion {:effect "healing"}}})
+
+(def pred-api-endpoint
+  {:path "/api/users"
+   :method :get
+   :handler identity
+   :middleware [identity string?]
+   :auth true})
+
+(def pred-order-item
+  {:product "Widget A"
+   :quantity 3
+   :price 29.99
+   :discount 0.15})
+
+(def pred-complex-order
+  {:id "ORD-12345"
+   :customer {:name "John Smith"
+              :email "john@example.com"}
+   :items [{:product "Item A" :quantity 2}]
+   :total 59.98
+   :status :processing})
+
 ;; Literal schemas
 (def lit-string "exact-match")
 (def lit-number 42)

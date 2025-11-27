@@ -1,7 +1,22 @@
-(ns schemallic.helpers.converter
+(ns schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.helpers.malli :refer [combine-branches]]))
+   [schemallic.converter.helpers :refer [combine-branches]]))
+
+(s/defn handle-pred [p]
+  "Converts Schema predicate to Malli :fn schema.
+  (s/pred pos?) → [:fn pos?]"
+  [:fn (:p? p)])
+
+(s/defn handle-constrained [f s]
+  "Converts Schema constrained to Malli :and schema.
+   (s/constrained s/Int pos? even?) → [:and :int pos? even?]"
+  (let [b (.-schema s)
+        p (.-postcondition s)
+        c (f b)]
+    (if (and (vector? c) (= :map (first c)))
+      [:and (into [:map {:closed true}] (rest c)) [:fn p]]
+      [:and c [:fn p]])))
 
 (s/defn handle-eq [s]
   "Converts Schema EqSchema to Malli equality or function schema.
@@ -29,16 +44,6 @@
   (combine-branches
    (map (comp f second) (:preds-and-schemas s))))
 
-(s/defn handle-constrained [f s]
-  "Converts Schema constrained to Malli :and schema.
-   (s/constrained s/Int pos? even?) → [:and :int pos? even?]"
-  (let [b (.-schema s)
-        p (.-postcondition s)
-        c (f b)]
-    (if (and (vector? c) (= :map (first c)))
-      [:and (into [:map {:closed true}] (rest c)) [:fn p]]
-      [:and c [:fn p]])))
-
 (s/defn handle-fn [s]
   "Converts function predicate to Malli function schema.
    Wraps the function in [:fn function]."
@@ -51,19 +56,28 @@
 
 (s/defn handle-set [f s]
   "Converts Schema set to Malli set schema.
-   Takes first element as the set's element type: [:set element-type]."
-  (let [elem (first s)]
-    [:set (f elem)]))
+   Returns [:set element-types...] for one or more elements."
+  (if (empty? s)
+    [:set]
+    (into [:set] (map f s))))
 
 (s/defn handle-vector [f s]
   "Converts Schema vector to Malli vector or tuple schema.
    Single element becomes [:vector element-type].
    Multiple elements become [:tuple type1 type2 ...]."
-  (if (= 1 (count s))
-    ;; Single element → vector
-    [:vector (f (first s))]
-    ;; Multiple elements → tuple
-    (into [:tuple] (map f s))))
+  (cond
+    (empty? s) [:vector]
+    (= 1 (count s)) [:vector (f (first s))]
+    :else (into [:tuple] (map f s))))
+
+(s/defn handle-map-of [f s]
+  "Converts Schema map-of to Malli map-of schema.
+   Takes first key-value pair as types: [:map-of key-type value-type].
+   Empty map returns [:map-of]."
+  (if (empty? s)
+    [:map-of]
+    (let [[k v] (first s)]
+      [:map-of (f k) (f v)])))
 
 (s/defn handle-map [f s]
   "Converts Schema map to Malli map schema.
@@ -71,9 +85,3 @@
   (into [:map]
         (map (fn [[k v]] [k (f v)])
              s)))
-
-(s/defn handle-map-of [f s]
-  "Converts Schema map-of to Malli map-of schema.
-   Takes first key-value pair as types: [:map-of key-type value-type]."
-  (let [[k v] (first s)]
-    [:map-of (f k) (f v)]))

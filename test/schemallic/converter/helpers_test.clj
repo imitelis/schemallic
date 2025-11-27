@@ -1,7 +1,7 @@
-(ns schemallic.helpers.malli-test
+(ns schemallic.converter.helpers-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.helpers.malli :refer [combine-branches]]))
+   [schemallic.converter.helpers :refer [combine-branches]]))
 
 (deftest test-combine-branches
   (testing "empty vector returns [:any]"

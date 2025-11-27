@@ -13,6 +13,94 @@
 (def PrimUuid [:uuid])
 (def PrimAny [:any])
 
+;; Basic predicates
+(def PredPositiveInt
+  [:fn pos?])
+
+(def PredNonEmptyString
+  [:fn #(> (count %) 0)])
+
+(def PredLongString
+  [:fn #(> (count %) 10)])
+
+(def PredEvenNumber
+  [:fn even?])
+
+(def PredValidEmail
+  [:fn #(re-matches #".*@.*\..*" %)])
+
+;; Nested predicates
+(def PredUser
+  [:map
+   [:age [:fn pos?]]
+   [:name [:fn #(> (count %) 0)]]])
+
+(def PredUserScores
+  [:map
+   [:age [:fn pos?]]
+   [:scores [:vector [:fn pos?]]]])
+
+(def PredCoordinate
+  [:map
+   [:x [:fn number?]]
+   [:y [:fn number?]]
+   [:z [:fn #(>= % 0)]]])
+
+(def PredVectorOfBoundedInts
+  [:vector [:fn #(<= % 100)]])
+
+(def PredProduct
+  [:map
+   [:name [:fn string?]]
+   [:price [:fn pos?]]
+   [:category :keyword]
+   [:tags [:set :keyword]]])
+
+;; Complex predicates
+(def PredUserProfile
+  [:map
+   [:user [:map
+           [:age [:fn #(>= % 18)]]
+           [:email [:fn #(re-matches #".*@.*\..*" %)]]
+           [:scores [:vector [:fn #(and (>= % 0) (<= % 100))]]]]]
+   [:meta [:map
+           [:active [:fn boolean?]]
+           [:created [:fn inst?]]]]])
+
+(def PredGameCharacter
+  [:map
+   [:id [:fn uuid?]]
+   [:stats [:map
+            [:level [:fn pos?]]
+            [:experience [:fn #(>= % 0)]]
+            [:health [:fn #(and (>= % 0) (<= % 100))]]]]
+   [:inventory [:map-of :keyword [:fn map?]]]])
+
+(def PredApiEndpoint
+  [:map
+   [:path [:fn string?]]
+   [:method [:fn #{:get :post :put :delete}]]
+   [:handler [:fn fn?]]
+   [:middleware [:vector [:fn fn?]]]
+   [:auth [:fn boolean?]]])
+
+(def PredOrderItem
+  [:map
+   [:product [:fn string?]]
+   [:quantity [:fn pos?]]
+   [:price [:fn pos?]]
+   [:discount [:fn #(and (>= % 0) (<= % 1))]]])
+
+(def PredComplexOrder
+  [:map
+   [:id [:fn string?]]
+   [:customer [:map
+               [:name [:fn #(> (count %) 0)]]
+               [:email [:fn #(re-matches #".*@.*\..*" %)]]]]
+   [:items [:vector [:fn map?]]]
+   [:total [:fn pos?]]
+   [:status [:fn #{:pending :processing :shipped :delivered}]]])
+
 ;; Literal schemas
 (def LitString [:= "exact-match"])
 (def LitNumber [:= 42])

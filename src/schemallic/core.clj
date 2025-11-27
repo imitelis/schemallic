@@ -11,7 +11,8 @@
    [schema.core :as s]
    [schemallic.converter.core :refer [s->m]]
    [schemallic.types.malli :refer [MalliObj]]
-   [schemallic.types.schema :refer [SchemaObj]]))
+   [schemallic.types.schema :refer [SchemaObj]]
+   [schemallic.utils.core :refer [malli=]]))
 
 (s/defn schema->malli :- MalliObj
   [s :- SchemaObj]
@@ -29,3 +30,39 @@
       (throw (ex-info "Schema conversion failed"
                       {:schema s :error (.getMessage e)}
                       e)))))
+
+(def ConstPositiveInt
+  (s/pred pos?))
+
+(def M-ConstPositiveInt
+  [:fn pos?])
+
+(= (schema->malli ConstPositiveInt) M-ConstPositiveInt)
+
+(def ConstUser
+  {:age (s/pred pos?)
+   :score (s/pred #(<= % 100))})
+
+(def M-ConstUser
+  [:map
+   [:age [:fn pos?]]
+   [:score [:fn #(<= % 100)]]])
+
+(malli= (schema->malli ConstUser) M-ConstUser)
+;; => true
+
+(def ConstUserScores
+  (s/constrained
+   {:age (s/pred pos?)
+    :scores [(s/pred pos?)]}
+   #(> (count (:scores %)) 0)))
+
+(def M-ConstUserScores
+  [:and
+   [:map {:closed true}
+    [:age [:fn pos?]]
+    [:scores [:vector [:fn pos?]]]]
+   [:fn #(> (count (:scores %)) 0)]])
+
+(malli= (schema->malli ConstUserScores) M-ConstUserScores)
+;; => true

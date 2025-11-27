@@ -6,13 +6,6 @@
 (def JavaFileVal java.io.File)
 (def JavaThreadVal java.lang.Thread)
 
-;; not invalid, but complex to convert
-#_(def ConstrainedIntVal
-    (s/constrained s/Int #(and (> % 0) (< % 1000) (even? %))))
-
-#_(def ConstrainedStringVal
-    (s/constrained s/Str #(and (> (count %) 5) (.contains % "@"))))
-
 (def ISeqVal clojure.lang.ISeq)
 (def IMapVal clojure.lang.IPersistentMap)
 (def IVectorVal clojure.lang.IPersistentVector)
@@ -33,7 +26,6 @@
     (spec [_] 'custom-schema)
     (explain [_] "Custom schema explanation")))
 
-;; Additional problematic schemas
 (def UnsupportedComboVal
   #_{:clj-kondo/ignore [:deprecated-var]}
   (s/both s/Str (s/pred #(> (count %) 10))))

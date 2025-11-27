@@ -1,4 +1,4 @@
-(ns schemallic.helpers.malli
+(ns schemallic.converter.helpers
   (:require
    [schema.core :as s]))
 

@@ -6,8 +6,6 @@
   [["JavaColorVal" f/JavaColorVal]
    ["JavaFileVal" f/JavaFileVal]
    ["JavaThreadVal" f/JavaThreadVal]
-   ;; ["ConstrainedIntVal" f/ConstrainedIntVal]
-   ;; ["ConstrainedStringVal" f/ConstrainedStringVal]
    ["ISeqVal" f/ISeqVal]
    ["IMapVal" f/IMapVal]
    ["IVectorVal" f/IVectorVal]

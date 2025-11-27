@@ -12,6 +12,60 @@
 (def prim-uuid "not-a-uuid")
 ;; (def prim-any nil)
 
+;; Basic predicates
+(def pred-positive-int -5)
+(def pred-non-empty-string "")
+(def pred-long-string "short")
+(def pred-even-number 23)
+(def pred-valid-email "not-an-email")
+
+;; Nested predicates  
+(def pred-user {:age -5 :name ""})
+(def pred-user-scores {:age -1 :scores [-10 20]})
+(def pred-coordinate {:x "not-number" :y 20.3 :z -5})
+(def pred-vector-of-bounded-ints [150 25 200])
+(def pred-product
+  {:name 123
+   :price -10
+   :category "not-keyword"
+   :tags "not-set"})
+
+;; Complex predicates
+(def pred-user-profile
+  {:user {:age 16
+          :email "invalid-email"
+          :scores [150 -5]}
+   :meta {:active "not-boolean"
+          :created "not-date"}})
+
+(def pred-game-character
+  {:id "not-uuid"
+   :stats {:level -5
+           :experience -100
+           :health 150}
+   :inventory "not-map"})
+
+(def pred-api-endpoint
+  {:path 123
+   :method :invalid
+   :handler "not-function"
+   :middleware "not-vector"
+   :auth "not-boolean"})
+
+(def pred-order-item
+  {:product 123
+   :quantity -1
+   :price -10
+   :discount 1.5})
+
+(def pred-complex-order
+  {:id 123
+   :customer {:name ""
+              :email "bad-email"}
+   :items "not-vector"
+   :total -50
+   :status :invalid-status})
+
 ;; Literal schemas
 (def lit-string "wrong-match")
 (def lit-number 99)

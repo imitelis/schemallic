@@ -14,6 +14,24 @@
    ["PrimKeyword" s/PrimKeyword v/prim-keyword i/prim-keyword]
    ["PrimUuid" s/PrimUuid v/prim-uuid i/prim-uuid]
    ;; ["PrimAny" s/PrimAny v/prim-any i/prim-any] ;; <- cannot invalidate any!
+   ;; Basic predicates
+   ["PredPositiveInt" s/PredPositiveInt v/pred-positive-int i/pred-positive-int]
+   ["PredNonEmptyString" s/PredNonEmptyString v/pred-non-empty-string i/pred-non-empty-string]
+   ["PredLongString" s/PredLongString v/pred-long-string i/pred-long-string]
+   ["PredEvenNumber" s/PredEvenNumber v/pred-even-number i/pred-even-number]
+   ["PredValidEmail" s/PredValidEmail v/pred-valid-email i/pred-valid-email]
+   ;; Nested predicates
+   ["PredUser" s/PredUser v/pred-user i/pred-user]
+   ["PredUserScores" s/PredUserScores v/pred-user-scores i/pred-user-scores]
+   ["PredCoordinate" s/PredCoordinate v/pred-coordinate i/pred-coordinate]
+   ["PredVectorOfBoundedInts" s/PredVectorOfBoundedInts v/pred-vector-of-bounded-ints i/pred-vector-of-bounded-ints]
+   ["PredProduct" s/PredProduct v/pred-product i/pred-product]
+   ;; Complex nested predicates
+   ["PredUserProfile" s/PredUserProfile v/pred-user-profile i/pred-user-profile]
+   ["PredGameCharacter" s/PredGameCharacter v/pred-game-character i/pred-game-character]
+   ["PredApiEndpoint" s/PredApiEndpoint v/pred-api-endpoint i/pred-api-endpoint]
+   ["PredOrderItem" s/PredOrderItem v/pred-order-item i/pred-order-item]
+   ["PredComplexOrder" s/PredComplexOrder v/pred-complex-order i/pred-complex-order]
    ;; Literal schemas
    ["LitString" s/LitString v/lit-string i/lit-string]
    ["LitNumber" s/LitNumber v/lit-number i/lit-number]

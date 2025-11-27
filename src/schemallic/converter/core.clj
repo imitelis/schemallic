@@ -1,20 +1,21 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.helpers.converter :refer [handle-conditional
-                                         handle-constrained
-                                         handle-enum
-                                         handle-eq
-                                         handle-fn
-                                         handle-map
-                                         handle-map-of
-                                         handle-maybe
-                                         handle-re
-                                         handle-set
-                                         handle-vector]]
-   [schemallic.helpers.schema :refer [valid-vector-element?]]
+   [schemallic.converter.handlers :refer [handle-conditional
+                                          handle-constrained
+                                          handle-enum
+                                          handle-eq
+                                          handle-fn
+                                          handle-map
+                                          handle-map-of
+                                          handle-maybe
+                                          handle-pred
+                                          handle-re
+                                          handle-set
+                                          handle-vector]]
    [schemallic.interop.malli :refer [literal->malli]]
    [schemallic.interop.schema :refer [schema->type]]
+   [schemallic.predicates.schema :refer [valid-vector-element?]]
    [schemallic.types.malli :refer [MalliObj]]
    [schemallic.types.schema :refer [SchemaObj]])
   (:import
@@ -24,18 +25,34 @@
     Constrained
     EnumSchema
     EqSchema
-    Maybe]))
+    Maybe
+    Predicate
+    Schema]))
 
 (s/defn s->m :- MalliObj
   [s :- SchemaObj]
   "Converts Schema objects to their Malli equivalents using pattern matching
-   Handles primitive types, composite structures, and falls back to literal conversion"
+   Handles primitive types, composite structures, and falls back to literal conversion
+   
+   Ordering principle: most specific / schema-wrapper types first (Predicate, Constrained),
+   then optional wrappers (Maybe, Conditional), then bare functions & regexes,
+   followed by collections (Set, Vector, Map), and finally literal fallbacks.
+   This ensures wrapped or nested schemas are converted correctly before generic checks."
   (or
    ;; === Primitive types ===
    ;; clojure.spec type
    (schema->type s)
    (cond
+     ;; === Predicate type ===
+     ;; Schema predicates
+     (instance? Predicate s)
+     (handle-pred s)
+
      ;; === Schema types ===
+     ;; schema.core s/constrained
+     (instance? Constrained s)
+     (handle-constrained s->m s)
+
      ;; schema.core s/eq
      (instance? EqSchema s)
      (handle-eq s)
@@ -52,13 +69,10 @@
      (instance? ConditionalSchema s)
      (handle-conditional s->m s)
 
-     ;; schema.core s/constrained
-     (instance? Constrained s)
-     (handle-constrained s->m s)
-
-     ;; === Predicate types ===
+     ;; === Function types ===
      ;; Function predicates
-     (fn? s)
+     (and (fn? s)
+          (not (instance? Schema s)))
      (handle-fn s)
 
      ;; Regex patterns

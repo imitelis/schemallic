@@ -13,6 +13,24 @@
    ["PrimKeyword" s/PrimKeyword m/PrimKeyword]
    ["PrimUuid" s/PrimUuid m/PrimUuid]
    ["PrimAny" s/PrimAny m/PrimAny]
+   ;; Basic predicates
+   ["PredPositiveInt" s/PredPositiveInt m/PredPositiveInt]
+   ["PredNonEmptyString" s/PredNonEmptyString m/PredNonEmptyString]
+   ["PredLongString" s/PredLongString m/PredLongString]
+   ["PredEvenNumber" s/PredEvenNumber m/PredEvenNumber]
+   ["PredValidEmail" s/PredValidEmail m/PredValidEmail]
+   ;; Nested predicates
+   ["PredUser" s/PredUser m/PredUser]
+   ["PredUserScores" s/PredUserScores m/PredUserScores]
+   ["PredCoordinate" s/PredCoordinate m/PredCoordinate]
+   ["PredVectorOfBoundedInts" s/PredVectorOfBoundedInts m/PredVectorOfBoundedInts]
+   ["PredProduct" s/PredProduct m/PredProduct]
+   ;; Complex nested predicates
+   ["PredUserProfile" s/PredUserProfile m/PredUserProfile]
+   ["PredGameCharacter" s/PredGameCharacter m/PredGameCharacter]
+   ["PredApiEndpoint" s/PredApiEndpoint m/PredApiEndpoint]
+   ["PredOrderItem" s/PredOrderItem m/PredOrderItem]
+   ["PredComplexOrder" s/PredComplexOrder m/PredComplexOrder]
    ;; Literal schemas
    ["LitString" s/LitString m/LitString]
    ["LitNumber" s/LitNumber m/LitNumber]

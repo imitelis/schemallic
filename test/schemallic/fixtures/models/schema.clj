@@ -14,6 +14,81 @@
 (def PrimUuid s/Uuid)
 (def PrimAny s/Any)
 
+;; Basic predicates
+(def PredPositiveInt
+  (s/pred pos?))
+
+(def PredNonEmptyString
+  (s/pred #(> (count %) 0)))
+
+(def PredLongString
+  (s/pred #(> (count %) 10)))
+
+(def PredEvenNumber
+  (s/pred even?))
+
+(def PredValidEmail
+  (s/pred #(re-matches #".*@.*\..*" %)))
+
+;; Nested predicates
+(def PredUser
+  {:age (s/pred pos?)
+   :name (s/pred #(> (count %) 0))})
+
+(def PredUserScores
+  {:age (s/pred pos?)
+   :scores [(s/pred pos?)]})
+
+(def PredCoordinate
+  {:x (s/pred number?)
+   :y (s/pred number?)
+   :z (s/pred #(>= % 0))})
+
+(def PredVectorOfBoundedInts
+  [(s/pred #(<= % 100))])
+
+(def PredProduct
+  {:name (s/pred string?)
+   :price (s/pred pos?)
+   :category (s/pred keyword?)
+   :tags #{(s/pred keyword?)}})
+
+;; Complex predicates
+(def PredUserProfile
+  {:user {:age (s/pred #(>= % 18))
+          :email (s/pred #(re-matches #".*@.*\..*" %))
+          :scores [(s/pred #(and (>= % 0) (<= % 100)))]}
+   :meta {:active (s/pred boolean?)
+          :created (s/pred inst?)}})
+
+(def PredGameCharacter
+  {:id (s/pred uuid?)
+   :stats {:level (s/pred pos?)
+           :experience (s/pred #(>= % 0))
+           :health (s/pred #(and (>= % 0) (<= % 100)))}
+   :inventory {(s/pred keyword?) (s/pred map?)}})
+
+(def PredApiEndpoint
+  {:path (s/pred string?)
+   :method (s/pred #{:get :post :put :delete})
+   :handler (s/pred fn?)
+   :middleware [(s/pred fn?)]
+   :auth (s/pred boolean?)})
+
+(def PredOrderItem
+  {:product (s/pred string?)
+   :quantity (s/pred pos?)
+   :price (s/pred pos?)
+   :discount (s/pred #(and (>= % 0) (<= % 1)))})
+
+(def PredComplexOrder
+  {:id (s/pred string?)
+   :customer {:name (s/pred #(> (count %) 0))
+              :email (s/pred #(re-matches #".*@.*\..*" %))}
+   :items [(s/pred map?)]
+   :total (s/pred pos?)
+   :status (s/pred #{:pending :processing :shipped :delivered})})
+
 ;; Literal schemas
 (def LitString (s/eq "exact-match"))
 (def LitNumber (s/eq 42))
