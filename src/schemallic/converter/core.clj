@@ -48,6 +48,9 @@
      (instance? Predicate s)
      (handle-pred s)
 
+     ;; Schema precondition
+
+
      ;; === Schema types ===
      ;; schema.core s/constrained
      (instance? Constrained s)

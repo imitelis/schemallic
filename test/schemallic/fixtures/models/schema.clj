@@ -303,19 +303,24 @@
    :meta {:active s/Bool}})
 
 ;; Basic schemas
-(def EnumVal (s/enum :a :b :c))
+(def PredVal (s/pred pos?))
+(def ConstrainedVal (s/constrained s/Int even?))
 (def EqVal (s/eq "hello"))
+(def EnumVal (s/enum :a :b :c))
 (def MaybeVal (s/maybe PrimStr))
 (def ConditionalVal (s/conditional string? PrimStr number? PrimInt))
-(def SetVal #{PrimStr})
-(def VectorVal [PrimStr])
-(def TupleVal [PrimStr PrimInt PrimBool])
-(def MapVal {:name PrimStr :age PrimInt})
-(def NestedMapVal {:user {:name PrimStr :age PrimInt} :active PrimBool})
-(def MapOfVal {s/Keyword PrimStr})
-(def NestedMapOfVal {s/Keyword {s/Keyword PrimStr}})
 (def FnVal fn?)
 (def RegexVal #"[a-z]+")
+(def SetVal #{PrimStr})
+(def NestedSetVal #{[PrimInt PrimBool]})
+(def VectorVal [PrimStr])
+(def NestedVectorVal [[PrimBool PrimStr]])
+(def TupleVal [PrimStr PrimInt PrimBool])
+(def NestedTupleVal [[PrimStr PrimInt] [PrimBool PrimStr PrimInt]])
+(def MapOfVal {s/Keyword PrimStr})
+(def NestedMapOfVal {s/Keyword {s/Keyword PrimStr}})
+(def MapVal {:name PrimStr :age PrimInt})
+(def NestedMapVal {:user {:name PrimStr :age PrimInt} :active PrimBool})
 
 ;; Nested schemas
 (def PersonAge

@@ -173,48 +173,35 @@
 
 ;; Nested constrained
 (def const-vector-of-pos-ints [1 2 3 4 5])
-
 (def const-strict-increasing-vector [1 3 7 15 28])
-
 (def const-coordinate {:x 5 :y 10})
-
 (def const-user-with-min-age {:age 25 :name "John Doe"})
-
 (def const-coordinate-container {:coords {:x 5 :y 10} :label "Main Office"})
-
-(def const-user-scores
-  {:user {:age 25
-          :scores [85 92 78 95]}
-   :meta {:active true}})
-
+(def const-user-scores {:user {:age 25 :scores [85 92 78 95]} :meta {:active true}})
 (def const-user-nickname {:nickname "SuperUser"})
-
 (def const-vector-of-bounded-ints [10 25 50 75 100])
-
-(def const-optional-profile
-  {:user {:age 25
-          :scores [85 92]}
-   :meta {:active true}})
-
-(def const-profile-with-tuples
-  {:user {:age 30
-          :scores [45 67 89 23]}
-   :meta {:active true}})
+(def const-optional-profile {:user {:age 25 :scores [85 92]} :meta {:active true}})
+(def const-profile-with-tuples {:user {:age 30 :scores [45 67 89 23]} :meta {:active true}})
 
 ;; Basic schemas
-(def enum-val :a)
+(def pred-val 1)
+(def constrained-val 10)
 (def eq-val "hello")
+(def enum-val :a)
 (def maybe-val "some string")
 (def conditional-val "string value")
-(def set-val #{"string1" "string2" "string3"})
-(def vector-val ["item1" "item2" "item3"])
-(def tuple-val ["string" 123 true])
-(def map-val {:name "John" :age 30})
-(def nested-map-val {:user {:name "Alice" :age 25} :active true})
-(def map-of-val {:key1 "value1" :key2 "value2"})
-(def nested-map-of-val {:group1 {:k1 "v1"} :group2 {:k2 "v2"}})
 (def fn-val #(println "hello"))
 (def regex-val "abc")
+(def set-val #{"string1" "string2" "string3"})
+(def nested-set-val #{[1 true] [42 false]})
+(def vector-val ["item1" "item2" "item3"])
+(def nested-vector-val [[false "a"] [true "b"]])
+(def tuple-val ["string" 123 true])
+(def nested-tuple-val [["a" 1] [true "b" 2]])
+(def map-of-val {:key1 "value1" :key2 "value2"})
+(def nested-map-of-val {:group1 {:k1 "v1"} :group2 {:k2 "v2"}})
+(def map-val {:name "John" :age 30})
+(def nested-map-val {:user {:name "Alice" :age 25} :active true})
 
 ;; Nested schemas
 (def person-age :adult)

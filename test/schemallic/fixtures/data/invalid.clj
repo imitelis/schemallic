@@ -177,39 +177,35 @@
 
 ;; Nested constrained
 (def const-vector-of-pos-ints [1 -2 3])
-
 (def const-strict-increasing-vector [5 3 1])
-
 (def const-coordinate {:x 10 :y 5})
-
 (def const-user-with-min-age {:age 16 :name "Too Young"})
-
 (def const-coordinate-container {:coords {:x 10 :y 5} :label "Bad Coords"})
-
 (def const-user-scores {:user {:age 16 :scores [85 92]} :meta {:active true}})
-
 (def const-user-nickname {:nickname "hi"})
-
 (def const-vector-of-bounded-ints [10 150 75])
-
 (def const-optional-profile {:user {:age 25 :scores []} :meta {:active true}})
-
 (def const-profile-with-tuples {:user {:age 30 :scores [45 150 89]} :meta {:active true}})
 
 ;; Basic schemas
-(def enum-val :z)
+(def pred-val -1)
+(def constrained-val 11)
 (def eq-val "goodbye")
+(def enum-val :z)
 (def maybe-val 12345)
 (def conditional-val 3.14)
-(def set-val #{1 2 3})
-(def vector-val [1 2 3])
-(def tuple-val [123 "string" false])
-(def map-val {:name 123 :age "30"})
-(def nested-map-val {:user {:name 42 :age "25"} :active "yes"})
-(def map-of-val {:key1 1 :key2 2})
-(def nested-map-of-val {:group1 {:k1 123} :group2 {:k2 true}})
 (def fn-val "not-a-fn")
 (def regex-val "123")
+(def set-val #{1 2 3})
+(def nested-set-val #{#{1} #{2 3}})
+(def vector-val [1 2 3])
+(def nested-vector-val [[1 "a"] ["b" 2]])
+(def tuple-val [123 "string" false])
+(def nested-tuple-val [[true "x"] ["y" false 3]])
+(def map-of-val {:key1 1 :key2 2})
+(def nested-map-of-val {:group1 {:k1 123} :group2 {:k2 true}})
+(def map-val {:name 123 :age "30"})
+(def nested-map-val {:user {:name 42 :age "25"} :active "yes"})
 
 ;; Nested schemas
 (def person-age :infant)

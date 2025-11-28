@@ -344,22 +344,24 @@
    [:meta [:map [:active :boolean]]]])
 
 ;; Basic schemas
-(def EnumVal [:enum :c :b :a])
+(def PredVal [:fn pos?])
+(def ConstrainedVal [:and :int [:fn even?]])
 (def EqVal [:= "hello"])
+(def EnumVal [:enum :c :b :a])
 (def MaybeVal [:maybe :string])
 (def ConditionalVal [:or :string :int])
-(def SetVal [:set :string])
-(def VectorVal [:vector :string])
-(def TupleVal [:tuple :string :int :boolean])
-(def MapVal [:map [:name :string] [:age :int]])
-(def NestedMapVal [:map
-                   [:user [:map [:name :string] [:age :int]]]
-                   [:active :boolean]])
-(def MapOfVal [:map-of :keyword :string])
-(def NestedMapOfVal [:map-of :keyword
-                     [:map-of :keyword :string]])
 (def FnVal [:fn fn?])
 (def RegexVal [:re #"[a-z]+"])
+(def SetVal [:set :string])
+(def NestedSetVal [:set [:tuple :int :boolean]])
+(def VectorVal [:vector :string])
+(def NestedVectorVal [:vector [:tuple :boolean :string]])
+(def TupleVal [:tuple :string :int :boolean])
+(def NestedTupleVal [:tuple [:tuple :string :int] [:tuple :boolean :string :int]])
+(def MapOfVal [:map-of :keyword :string])
+(def NestedMapOfVal [:map-of :keyword [:map-of :keyword :string]])
+(def MapVal [:map [:name :string] [:age :int]])
+(def NestedMapVal [:map [:user [:map [:name :string] [:age :int]]] [:active :boolean]])
 
 ;; Nested schemas
 (def PersonAge

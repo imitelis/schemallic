@@ -3,10 +3,16 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
    [schemallic.converter.handlers :refer [handle-conditional
-                                          handle-constrained handle-enum
-                                          handle-eq handle-fn handle-map
-                                          handle-map-of handle-maybe
-                                          handle-pred handle-re handle-set
+                                          handle-constrained
+                                          handle-enum
+                                          handle-eq
+                                          handle-fn
+                                          handle-map
+                                          handle-map-of
+                                          handle-maybe
+                                          handle-pred
+                                          handle-re
+                                          handle-set
                                           handle-vector]]
    [schemallic.converter.helpers :refer [combine-branches]]))
 
@@ -16,12 +22,16 @@
       (is (= (handle-pred {:p? pos?}) [:fn pos?])))
 
     (testing "works with custom predicates"
-      (let [even-pred even?]
-        (is (= (handle-pred {:p? even-pred}) [:fn even-pred]))))
+      (let [p even?]
+        (is (= (handle-pred {:p? p}) [:fn p]))))
 
     (testing "works with anonymous functions"
-      (let [custom-fn #(> % 10)]
-        (is (= (handle-pred {:p? custom-fn}) [:fn custom-fn]))))))
+      (let [f #(> % 10)]
+        (is (= (handle-pred {:p? f}) [:fn f]))))
+
+    (testing "works with named-like functions"
+      (let [positive? (fn [x] (> x 0))]
+        (is (= (handle-pred {:p? positive?}) [:fn positive?]))))))
 
 (deftest test-handle-constrained
   (testing "handle-constrained function"
@@ -38,23 +48,23 @@
                [:and s/Str [:fn pos?]]))))
 
     (testing "handles string length constraint"
-      (let [long-str? #(> (count %) 5)
-            s (s/constrained s/Str long-str?)
-            f identity
-            result (handle-constrained f s)
-            [_ base [_ pred]] result]
-        (is (= base s/Str))
-        (is (fn? pred))))
+      (let [f #(> (count %) 5)
+            s (s/constrained s/Str f)
+            i identity
+            r (handle-constrained i s)
+            [_ b [_ p]] r]
+        (is (= b s/Str))
+        (is (fn? p))))
 
     (testing "apply s/constrained to a base spec"
-      (let [base s/Int
-            pred even?
-            constrained (s/constrained base pred)
+      (let [b s/Int
+            p even?
+            s (s/constrained b p)
             f identity
-            result (handle-constrained f constrained)
-            [_ base-class [_ fn-pred]] result]
-        (is (= base-class s/Int))
-        (is (= fn-pred even?))))))
+            r (handle-constrained f s)
+            [_ bc [_ fp]] r]
+        (is (= bc s/Int))
+        (is (= fp even?))))))
 
 (deftest test-handle-eq
   (testing "handle-eq function"
@@ -66,8 +76,8 @@
 
     (testing "collections become [:fn #(= % v)]"
       (doseq [v [{:a 1} [1 2 3] #{1 2 3}]]
-        (let [[tag f] (handle-eq {:v v})]
-          (is (= tag :fn))
+        (let [[t f] (handle-eq {:v v})]
+          (is (= t :fn))
           (is (f v))
           (is (not (f (if (map? v) {:b 2}
                           (if (vector? v) [4 5 6] #{4 5 6}))))))))
@@ -132,14 +142,14 @@
 
     (testing "wraps an anonymous function"
       (let [f #(+ % 10)
-            [_ pred] (handle-fn f)]
-        (is (fn? pred))))
+            [_ p] (handle-fn f)]
+        (is (fn? p))))
 
     (testing "wraps a multi-arity function"
-      (let [multi-arity (fn
-                          ([x] x)
-                          ([x y] (+ x y)))]
-        (is (= (handle-fn multi-arity) [:fn multi-arity]))))
+      (let [f (fn
+                ([x] x)
+                ([x y] (+ x y)))]
+        (is (= (handle-fn f) [:fn f]))))
 
     (testing "wraps a predicate function"
       (is (= (handle-fn pos?) [:fn pos?])))))
@@ -214,7 +224,6 @@
 
 (deftest test-handle-map
   (testing "handle-map function"
-
     (testing "converts map to [:map [key schema] ...]"
       (let [f identity]
         (is (= (handle-map f {:a :int :b :string}) [:map [:a :int] [:b :string]]))))
