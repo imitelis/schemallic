@@ -66,6 +66,53 @@
    :total -50
    :status :invalid-status})
 
+;; Basic cond-pre
+(def cond-pre-int-or-c "not-an-int")
+(def cond-pre-a-map-or-c-map {:a "wrong-type"})
+
+;; Nested cond-pre
+(def cond-pre-idk [])
+(def cond-pre-username {:username 123 :active "yes"})
+(def cond-pre-pet {:dog {:name 123 :breed 456}})
+(def cond-pre-mixed {:user {:id "wrong" :name 42}})
+
+;; Complex cond-pre
+(def cond-pre-profile
+  {:guest {:nickname 123 :active "no"}})
+
+(def cond-pre-user-settings
+  {:profile {:username 1
+             :age "young"
+             :emails [123 "invalid-email"]}
+   :preferences {:theme "dark"
+                 :notifications "yes"}})
+
+(def cond-pre-game-stats
+  {:player {:id "not-a-uuid"
+            :level -5
+            :achievements [true 123]}
+   :inventory {:sword "broken" :shield nil}})
+
+(def cond-pre-api-route
+  {:endpoint {:url 123
+              :method :patch
+              :handler "not-a-fn"}
+   :security {:authenticated "yes"
+              :roles ["admin" 42]}})
+
+(def cond-pre-order-entry
+  {:product {:id 123 :price -19.99 :quantity "two"}
+   :discount 0.9
+   :tags [123 false]})
+
+(def cond-pre-transaction-record
+  {:transaction {:id 999
+                 :amount -150
+                 :currency "usd"
+                 :timestamp "not-a-date"}
+   :status :unknown
+   :notes [123 true]})
+
 ;; Literal schemas
 (def lit-string "wrong-match")
 (def lit-number 99)
@@ -189,6 +236,7 @@
 
 ;; Basic schemas
 (def pred-val -1)
+(def cond-pre-val :no)
 (def constrained-val 11)
 (def eq-val "goodbye")
 (def enum-val :z)

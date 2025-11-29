@@ -101,6 +101,92 @@
    [:total [:fn pos?]]
    [:status [:fn #{:pending :processing :shipped :delivered}]]])
 
+;; Basic cond-pre
+(def CondPreIntOrC
+  [:or :int [:map [:c :boolean]]])
+
+(def CondPreAMapOrCMap
+  [:or [:map [:a :int]] [:map [:c :boolean]]])
+
+;; Nested cond-pre
+(def CondPreIdK
+  [:or :int :string :boolean])
+
+(def CondPreUsername
+  [:or :string [:map [:username :string] [:active :boolean]]])
+
+(def CondPrePet
+  [:or
+   [:map [:cat [:map [:name :string] [:age :int]]]]
+   [:map [:dog [:map [:name :string] [:breed :string]]]]
+   [:map [:bird [:map [:species :string]]]]])
+
+(def CondPreMixed
+  [:or :int
+   [:map [:user [:map [:id :int] [:name :string]]]]
+   [:map [:config [:map [:enabled :boolean] [:level :int]]]]])
+
+(def CondPreProfile
+  [:or CondPreUsername
+   [:map [:guest [:map [:nickname :string] [:active :boolean]]]]
+   :string])
+
+;; Complex cond-pre
+(def CondPreUserSettings
+  [:or
+   [:map
+    [:profile
+     [:map
+      [:username [:fn #(>= % 3)]]
+      [:age [:fn #(>= % 13)]]
+      [:emails [:vector [:fn #(re-matches #".*@.*\..*" %)]]]]]
+    [:preferences
+     [:map
+      [:theme [:fn #{:dark :light}]]
+      [:notifications [:fn boolean?]]]]]])
+
+(def CondPreGameStats
+  [:or
+   [:map
+    [:player
+     [:map
+      [:id [:fn uuid?]]
+      [:level [:fn pos?]]
+      [:achievements [:vector [:fn string?]]]]]
+    [:inventory [:map-of :keyword [:fn map?]]]]])
+
+(def CondPreApiRoute
+  [:or
+   [:map [:endpoint
+          [:map [:url [:fn string?]]
+           [:method [:fn #{:get :post :put :delete}]]
+           [:handler [:fn fn?]]]]
+    [:security
+     [:map
+      [:authenticated [:fn boolean?]]
+      [:roles        [:vector :keyword]]]]]])
+
+(def CondPreOrderEntry
+  [:or
+   [:map
+    [:product [:map
+               [:id [:fn string?]]
+               [:price [:fn #(>= % 0)]]
+               [:quantity [:fn pos?]]]]
+    [:discount [:fn #(and (>= % 0) (<= % 0.5))]]
+    [:tags [:vector [:fn string?]]]]])
+
+(def CondPreTransactionRecord
+  [:or
+   [:map
+    [:transaction [:map
+                   [:id [:fn string?]]
+                   [:amount [:fn pos?]]
+                   [:currency [:fn #(re-matches #"[A-Z]{3}" %)]]
+                   [:timestamp [:fn inst?]]]]
+    [:status [:fn #{:pending :completed :failed}]]
+    [:notes [:vector [:fn string?]]]]])
+
 ;; Literal schemas
 (def LitString [:= "exact-match"])
 (def LitNumber [:= 42])
@@ -344,7 +430,8 @@
    [:meta [:map [:active :boolean]]]])
 
 ;; Basic schemas
-(def PredVal [:fn pos?])
+(def PredVal [:fn even?])
+(def CondPreVal [:or :int])
 (def ConstrainedVal [:and :int [:fn even?]])
 (def EqVal [:= "hello"])
 (def EnumVal [:enum :c :b :a])

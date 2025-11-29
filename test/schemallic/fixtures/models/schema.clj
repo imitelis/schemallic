@@ -1,7 +1,6 @@
 (ns schemallic.fixtures.models.schema
   (:require
    [schema.core :as s]
-   [schemallic.core :refer [schema->malli]]
    [schemallic.utils.models :as u]))
 
 ;; Primitive types
@@ -88,6 +87,79 @@
    :items [(s/pred map?)]
    :total (s/pred pos?)
    :status (s/pred #{:pending :processing :shipped :delivered})})
+
+;; Basic cond-pre
+(def CondPreIntOrC
+  (s/cond-pre s/Int {:c s/Bool}))
+
+(def CondPreAMapOrCMap
+  (s/cond-pre {:a s/Int} {:c s/Bool}))
+
+;; Nested cond-pre
+(def CondPreIdK
+  (s/cond-pre s/Int s/Str s/Bool))
+
+(def CondPreUsername
+  (s/cond-pre s/Str {:username s/Str :active s/Bool}))
+
+(def CondPrePet
+  (s/cond-pre
+   {:cat {:name s/Str :age s/Int}}
+   {:dog {:name s/Str :breed s/Str}}
+   {:bird {:species s/Str}}))
+
+(def CondPreMixed
+  (s/cond-pre
+   s/Int
+   {:user {:id s/Int :name s/Str}}
+   {:config {:enabled s/Bool :level s/Int}}))
+
+(def CondPreProfile
+  (s/cond-pre
+   CondPreUsername
+   {:guest {:nickname s/Str :active s/Bool}}
+   s/Str))
+
+;; Complex cond-pre
+(def CondPreUserSettings
+  (s/cond-pre
+   {:profile {:username (s/pred #(>= (count %) 3))
+              :age (s/pred #(>= % 13))
+              :emails [(s/pred #(re-matches #".*@.*\..*" %))]}
+    :preferences {:theme (s/pred #{:dark :light})
+                  :notifications (s/pred boolean?)}}))
+
+(def CondPreGameStats
+  (s/cond-pre
+   {:player {:id (s/pred uuid?)
+             :level (s/pred pos?)
+             :achievements [(s/pred string?)]}
+    :inventory {(s/pred keyword?) (s/pred map?)}}))
+
+(def CondPreApiRoute
+  (s/cond-pre
+   {:endpoint {:url (s/pred string?)
+               :method (s/pred #{:get :post :put :delete})
+               :handler (s/pred fn?)}
+    :security {:authenticated (s/pred boolean?)
+               :roles [(s/pred keyword?)]}}))
+
+(def CondPreOrderEntry
+  (s/cond-pre
+   {:product {:id (s/pred string?)
+              :price (s/pred #(>= % 0))
+              :quantity (s/pred pos?)}
+    :discount (s/pred #(and (>= % 0) (<= % 0.5)))
+    :tags [(s/pred string?)]}))
+
+(def CondPreTransactionRecord
+  (s/cond-pre
+   {:transaction {:id (s/pred string?)
+                  :amount (s/pred pos?)
+                  :currency (s/pred #(re-matches #"[A-Z]{3}" %))
+                  :timestamp (s/pred inst?)}
+    :status (s/pred #{:pending :completed :failed})
+    :notes [(s/pred string?)]}))
 
 ;; Literal schemas
 (def LitString (s/eq "exact-match"))
@@ -237,8 +309,6 @@
                                                  :value "5432"}]}]
                             :imagePullSecrets [{:name "registry-secret"}]}}}})
 
-(schema->malli DefKubernetesDeployment)
-
 ;; Function predicates
 (def FnCustom u/custom-string-fn)
 (def FnNumber pos?)
@@ -303,7 +373,8 @@
    :meta {:active s/Bool}})
 
 ;; Basic schemas
-(def PredVal (s/pred pos?))
+(def PredVal (s/pred even?))
+(def CondPreVal (s/cond-pre s/Int))
 (def ConstrainedVal (s/constrained s/Int even?))
 (def EqVal (s/eq "hello"))
 (def EnumVal (s/enum :a :b :c))

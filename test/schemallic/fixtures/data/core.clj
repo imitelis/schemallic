@@ -26,12 +26,27 @@
    ["PredCoordinate" s/PredCoordinate v/pred-coordinate i/pred-coordinate]
    ["PredVectorOfBoundedInts" s/PredVectorOfBoundedInts v/pred-vector-of-bounded-ints i/pred-vector-of-bounded-ints]
    ["PredProduct" s/PredProduct v/pred-product i/pred-product]
-   ;; Complex nested predicates
+   ;; Complex predicates
    ["PredUserProfile" s/PredUserProfile v/pred-user-profile i/pred-user-profile]
    ["PredGameCharacter" s/PredGameCharacter v/pred-game-character i/pred-game-character]
    ["PredApiEndpoint" s/PredApiEndpoint v/pred-api-endpoint i/pred-api-endpoint]
    ["PredOrderItem" s/PredOrderItem v/pred-order-item i/pred-order-item]
    ["PredComplexOrder" s/PredComplexOrder v/pred-complex-order i/pred-complex-order]
+  ;; Basic cond-pre 
+   ["CondPreIntOrC" s/CondPreIntOrC v/cond-pre-int-or-c i/cond-pre-int-or-c]
+   ["CondPreAMapOrCMap" s/CondPreAMapOrCMap v/cond-pre-a-map-or-c-map i/cond-pre-a-map-or-c-map]
+   ;; Nested cond-pre
+   ["CondPreIdK" s/CondPreIdK v/cond-pre-idk i/cond-pre-idk]
+   ["CondPreUsername" s/CondPreUsername v/cond-pre-username i/cond-pre-username]
+   ["CondPrePet" s/CondPrePet v/cond-pre-pet i/cond-pre-pet]
+   ["CondPreMixed" s/CondPreMixed v/cond-pre-mixed i/cond-pre-mixed]
+   ["CondPreProfile" s/CondPreProfile v/cond-pre-profile i/cond-pre-profile]
+   ;; Complex cond-pre
+   ["CondPreUserSettings" s/CondPreUserSettings v/cond-pre-user-settings i/cond-pre-user-settings]
+   ["CondPreGameStats" s/CondPreGameStats v/cond-pre-game-stats i/cond-pre-game-stats]
+   ["CondPreApiRoute" s/CondPreApiRoute v/cond-pre-api-route i/cond-pre-api-route]
+   ["CondPreOrderEntry" s/CondPreOrderEntry v/cond-pre-order-entry i/cond-pre-order-entry]
+   ["CondPreTransactionRecord" s/CondPreTransactionRecord v/cond-pre-transaction-record i/cond-pre-transaction-record]
    ;; Literal schemas
    ["LitString" s/LitString v/lit-string i/lit-string]
    ["LitNumber" s/LitNumber v/lit-number i/lit-number]
@@ -90,6 +105,7 @@
    ["ConstProfileWithTuples" s/ConstProfileWithTuples v/const-profile-with-tuples i/const-profile-with-tuples]
    ;; Basic schemas
    ["PredVal" s/PredVal v/pred-val i/pred-val]
+   ["CondPreVal" s/CondPreVal v/cond-pre-val i/cond-pre-val]
    ["ConstrainedVal" s/ConstrainedVal v/constrained-val i/constrained-val]
    ["EqVal" s/EqVal v/eq-val i/eq-val]
    ["EnumVal" s/EnumVal v/enum-val i/enum-val]

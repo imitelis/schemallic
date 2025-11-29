@@ -25,12 +25,27 @@
    ["PredCoordinate" s/PredCoordinate m/PredCoordinate]
    ["PredVectorOfBoundedInts" s/PredVectorOfBoundedInts m/PredVectorOfBoundedInts]
    ["PredProduct" s/PredProduct m/PredProduct]
-   ;; Complex nested predicates
+   ;; Complex predicates
    ["PredUserProfile" s/PredUserProfile m/PredUserProfile]
    ["PredGameCharacter" s/PredGameCharacter m/PredGameCharacter]
    ["PredApiEndpoint" s/PredApiEndpoint m/PredApiEndpoint]
    ["PredOrderItem" s/PredOrderItem m/PredOrderItem]
    ["PredComplexOrder" s/PredComplexOrder m/PredComplexOrder]
+   ;; Basic cond-pre
+   ["CondPreIntOrC" s/CondPreIntOrC m/CondPreIntOrC]
+   ["CondPreAMapOrCMap" s/CondPreAMapOrCMap m/CondPreAMapOrCMap]
+   ;; Nested cond-pre
+   ["CondPreIdK" s/CondPreIdK m/CondPreIdK]
+   ["CondPreUsername" s/CondPreUsername m/CondPreUsername]
+   ["CondPrePet" s/CondPrePet m/CondPrePet]
+   ["CondPreMixed" s/CondPreMixed m/CondPreMixed]
+   ["CondPreProfile" s/CondPreProfile m/CondPreProfile]
+   ;; Complex cond-pre
+   ["CondPreUserSettings" s/CondPreUserSettings m/CondPreUserSettings]
+   ["CondPreGameStats" s/CondPreGameStats m/CondPreGameStats]
+   ["CondPreApiRoute" s/CondPreApiRoute m/CondPreApiRoute]
+   ["CondPreOrderEntry" s/CondPreOrderEntry m/CondPreOrderEntry]
+   ["CondPreTransactionRecord" s/CondPreTransactionRecord m/CondPreTransactionRecord]
    ;; Literal schemas
    ["LitString" s/LitString m/LitString]
    ["LitNumber" s/LitNumber m/LitNumber]
@@ -90,6 +105,7 @@
    ["ConstProfileWithTuples" s/ConstProfileWithTuples m/ConstProfileWithTuples]
    ;; Basic schemas
    ["PredVal" s/PredVal m/PredVal]
+   ["CondPreVal" s/CondPreVal m/CondPreVal]
    ["ConstrainedVal" s/ConstrainedVal m/ConstrainedVal]
    ["EqVal" s/EqVal m/EqVal]
    ["EnumVal" s/EnumVal m/EnumVal]

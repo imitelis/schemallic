@@ -2,7 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.handlers :refer [handle-conditional
+   [schemallic.converter.handlers :refer [handle-cond-pre
+                                          handle-conditional
                                           handle-constrained
                                           handle-enum
                                           handle-eq
@@ -32,6 +33,27 @@
     (testing "works with named-like functions"
       (let [positive? (fn [x] (> x 0))]
         (is (= (handle-pred {:p? positive?}) [:fn positive?]))))))
+
+(deftest test-handle-cond-pre
+  (testing "handle-cond-pre function"
+    (testing "converts primitive cond-pre schemas to [:or ...]"
+      (let [s {:schemas [s/Int s/Str s/Bool]}]
+        (is (= (handle-cond-pre identity s) [:or s/Int s/Str s/Bool]))))
+
+    (testing "converts map cond-pre schemas to [:or ...]"
+      (let [s {:schemas [{:a s/Int} {:b s/Str}]}]
+        (is (= (handle-cond-pre identity s) [:or {:a s/Int} {:b s/Str}]))))
+
+    (testing "works with nested schemas"
+      (let [inner {:schemas [s/Int s/Str]}
+            s {:schemas [inner {:c s/Bool}]}]
+        (is (= (handle-cond-pre identity s)
+               [:or {:schemas [s/Int s/Str]} {:c s/Bool}]))))
+
+    (testing "applies custom mapping function to sub-schemas"
+      (let [s {:schemas [s/Int s/Str]}
+            f #(if (= % s/Int) :int :other)]
+        (is (= (handle-cond-pre f s) [:or :int :other]))))))
 
 (deftest test-handle-constrained
   (testing "handle-constrained function"

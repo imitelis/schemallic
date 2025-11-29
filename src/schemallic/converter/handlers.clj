@@ -38,6 +38,12 @@
    Wraps the inner schema in [:maybe inner-schema]."
   [:maybe (f (:schema s))])
 
+(s/defn handle-cond-pre [f s]
+  "Converts a conditional Schema (predicate-schema pairs) to a Malli schema.
+   Maps each branch through `f` and combines them with `:or` correctly."
+  (let [b (map f (:schemas s))]
+    (into [:or] b)))
+
 (s/defn handle-conditional [f s]
   "Converts Schema conditional to Malli or schema.
    Extracts schemas from predicate-schema pairs and combines them with [:or]."

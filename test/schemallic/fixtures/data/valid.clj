@@ -68,6 +68,53 @@
    :total 59.98
    :status :processing})
 
+;; Basic cond-pre
+(def cond-pre-int-or-c 42)
+(def cond-pre-a-map-or-c-map {:a 10})
+
+;; Nested cond-pre
+(def cond-pre-idk "user123")
+(def cond-pre-username {:username "alice" :active true})
+(def cond-pre-pet {:dog {:name "Fido" :breed "Labrador"}})
+(def cond-pre-mixed {:user {:id 1 :name "Alice"}})
+
+;; Complex cond-pre
+(def cond-pre-profile
+  {:guest {:nickname "visitor" :active false}})
+
+(def cond-pre-user-settings
+  {:profile {:username "alice"
+             :age 25
+             :emails ["alice@example.com"]}
+   :preferences {:theme :dark
+                 :notifications true}})
+
+(def cond-pre-game-stats
+  {:player {:id (random-uuid)
+            :level 10
+            :achievements ["first-blood" "sharp-shooter"]}
+   :inventory {:sword {:damage 10} :shield {:defense 5}}})
+
+(def cond-pre-api-route
+  {:endpoint {:url "/api/player"
+              :method :get
+              :handler (fn [] "ok")}
+   :security {:authenticated true
+              :roles [:admin :player]}})
+
+(def cond-pre-order-entry
+  {:product {:id "prod-123" :price 19.99 :quantity 2}
+   :discount 0.2
+   :tags ["electronics" "sale"]})
+
+(def cond-pre-transaction-record
+  {:transaction {:id "txn-001"
+                 :amount 150
+                 :currency "USD"
+                 :timestamp (instant)}
+   :status :completed
+   :notes ["Payment received" "Processed"]})
+
 ;; Literal schemas
 (def lit-string "exact-match")
 (def lit-number 42)
@@ -184,7 +231,8 @@
 (def const-profile-with-tuples {:user {:age 30 :scores [45 67 89 23]} :meta {:active true}})
 
 ;; Basic schemas
-(def pred-val 1)
+(def pred-val 2)
+(def cond-pre-val 10)
 (def constrained-val 10)
 (def eq-val "hello")
 (def enum-val :a)

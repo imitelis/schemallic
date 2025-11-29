@@ -1,7 +1,8 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.converter.handlers :refer [handle-conditional
+   [schemallic.converter.handlers :refer [handle-cond-pre
+                                          handle-conditional
                                           handle-constrained
                                           handle-enum
                                           handle-eq
@@ -22,6 +23,7 @@
    [java.util.regex Pattern]
    [schema.core
     ConditionalSchema
+    CondPre
     Constrained
     EnumSchema
     EqSchema
@@ -48,8 +50,9 @@
      (instance? Predicate s)
      (handle-pred s)
 
-     ;; Schema precondition
-
+     ;; === Conditional pre schemas ===
+     (instance? CondPre s)
+     (handle-cond-pre s->m s)
 
      ;; === Schema types ===
      ;; schema.core s/constrained
@@ -91,7 +94,7 @@
      (and (vector? s) (every? valid-vector-element? s))
      (handle-vector s->m s)
 
-      ;; Map with schema keys -> map-of
+     ;; Map with schema keys -> map-of
      (and (map? s) (= 1 (count s)) (not (keyword? (ffirst s))))
      (handle-map-of s->m s)
 
