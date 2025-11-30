@@ -5,7 +5,7 @@
    [schemallic.core :refer [schema->malli]]
    [schemallic.fixtures.data.core :refer [data-sample]]))
 
-(deftest data-validation-test
+(deftest schema-data-validation-test
   (testing "Valid and invalid data against converted schemas"
     (doseq [[label spec-schema valid-data invalid-data] data-sample]
       (let [malli-schema (schema->malli spec-schema)]

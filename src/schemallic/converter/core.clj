@@ -77,8 +77,7 @@
 
      ;; === Function types ===
      ;; Function predicates
-     (and (fn? s)
-          (not (instance? Schema s)))
+     (and (fn? s) (not (instance? Schema s)))
      (handle-fn s)
 
      ;; Regex patterns

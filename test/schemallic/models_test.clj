@@ -5,7 +5,7 @@
    [schemallic.fixtures.models.core :refer [models-sample]]
    [schemallic.utils.core :refer [malli=]]))
 
-(deftest schema-conversion-test
+(deftest schema-successful-conversion-test
   (testing "schema->malli conversion"
     (doseq [[label spec-schema malli-schema] models-sample]
       (testing (str "Checking: " label)
