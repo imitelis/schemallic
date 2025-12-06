@@ -2,9 +2,11 @@
   (:require
    [schema.core :as s]))
 
-(s/defn pure-literal-collection? [coll]
+(s/defn literal-collection? [coll]
   "Check if collection contains only literal EDN values, no Schema objects.
-   Allows nested literal collections, but rejects anything that is a Schema object."
+     
+   Allows nested literal collections, but rejects anything that is a Schema object.
+   Used to determine if collections should be converted to equality predicates."
   (letfn [(literal-value? [x]
             (and (not (s/Schema x))
                  (or (string? x)
@@ -13,5 +15,5 @@
                      (keyword? x)
                      (symbol? x)
                      (nil? x)
-                     (and (coll? x) (pure-literal-collection? x)))))]
+                     (and (coll? x) (literal-collection? x)))))]
     (every? literal-value? (if (map? coll) (vals coll) coll))))

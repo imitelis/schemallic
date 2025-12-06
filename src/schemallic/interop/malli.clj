@@ -1,15 +1,17 @@
 (ns schemallic.interop.malli
   (:require
    [schema.core :as s]
-   [schemallic.predicates.malli :refer [pure-literal-collection?]]
-   [schemallic.types.malli :refer [MalliLiteral]]
+   [schemallic.predicates.malli :refer [literal-collection?]]
+   [schemallic.types.malli :refer [MalliLiteral MalliObj]]
    [schemallic.types.schema :refer [SchemaLiteral]]))
 
 (s/defn literal->malli :- MalliLiteral
   [v :- SchemaLiteral]
   "Convert EDN scalar literals to Malli literal-equality schemas.
+     
    Non-EDN values (instants, dates, files, collections, records, etc.) are rejected.
-   Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil)."
+   Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil).
+   Pure literal collections are converted to equality predicates."
   (cond
     (or (string? v)
         (number? v)
@@ -19,9 +21,50 @@
     [:= v]
 
     ;; Pure literal collections (no Schema objects inside)
-    (and (coll? v) (pure-literal-collection? v))
+    (and (coll? v) (literal-collection? v))
     [:fn #(= % v)]
 
     :else
     (throw (ex-info "Unsupported literal value"
                     {:value v :type (type v)}))))
+
+(s/defn unwrap-primitives :- MalliObj
+  "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.
+     
+   This function traverses Malli schemas and unwraps primitive type vectors like [:string] 
+   to just :string when they appear nested within other schema structures, but preserves 
+   them at the top level to maintain valid Malli schema format."
+  [malli-schema :- MalliObj]
+  (letfn [(walk [s depth]
+            (cond
+              ;; Map: process values
+              (and (vector? s) (= :map (first s)))
+              (into [:map]
+                    (map (fn [entry]
+                           (if (vector? entry)
+                             [(first entry) (walk (second entry) (inc depth))]
+                             entry))
+                         (rest s)))
+
+              ;; Map-of: process key and value types
+              (and (vector? s) (= :map-of (first s)))
+              (let [[_map-of key-type value-type] s]
+                [:map-of
+                 (walk key-type (inc depth))
+                 (walk value-type (inc depth))])
+
+              ;; Vector, set, tuple, maybe, or, and, etc.
+              (and (vector? s) (keyword? (first s)) (#{:vector :set :tuple :maybe :or :and} (first s)))
+              (into [(first s)]
+                    (map #(walk % (inc depth)) (rest s)))
+
+              ;; Single-element primitive vector, nested (depth > 0)
+              (and (vector? s)
+                   (= 1 (count s))
+                   (keyword? (first s))
+                   (> depth 0))
+              (first s)
+
+              ;; Otherwise, leave as-is
+              :else s))]
+    (walk malli-schema 0)))

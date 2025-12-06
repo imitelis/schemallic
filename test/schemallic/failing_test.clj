@@ -1,7 +1,7 @@
 (ns schemallic.failing-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.core :refer [schema->malli]]
+   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.failing.core :refer [failing-sample]]))
 
 (deftest schema-failing-conversion-test

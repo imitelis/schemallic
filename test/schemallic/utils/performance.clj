@@ -1,6 +1,6 @@
 (ns schemallic.utils.performance
   (:require
-   [schemallic.core :refer [schema->malli]]))
+   [schemallic.converter.core :refer [schema->malli]]))
 
 (defn timed-schema->malli [schema]
   (let [start (System/nanoTime)

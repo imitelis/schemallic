@@ -1,0 +1,2 @@
+;; In your library: .clj-kondo/schemallic/schemallic/config.edn
+{:lint-as {schemallic.core/def clojure.core/def}}

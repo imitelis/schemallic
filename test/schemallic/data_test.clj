@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.core :refer [schema->malli]]
+   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.data.core :refer [data-sample]]))
 
 (deftest schema-data-validation-test

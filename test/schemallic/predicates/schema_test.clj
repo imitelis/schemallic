@@ -2,24 +2,24 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.predicates.schema :refer [valid-vector-element?]]))
+   [schemallic.predicates.schema :refer [valid-element?]]))
 
-(deftest test-valid-vector-element?
+(deftest test-valid-element?
   (testing "keywords are valid"
-    (is (valid-vector-element? :foo)))
+    (is (valid-element? :foo)))
   (testing "vectors are valid"
-    (is (valid-vector-element? [1 2 3])))
+    (is (valid-element? [1 2 3])))
   (testing "maps are valid"
-    (is (valid-vector-element? {:a 1})))
+    (is (valid-element? {:a 1})))
   (testing "Pattern instances are valid"
-    (is (valid-vector-element? (re-pattern "\\d+"))))
+    (is (valid-element? (re-pattern "\\d+"))))
   (testing "schema types are valid"
     (doseq [typ [s/Str s/Int s/Num s/Bool s/Uuid s/Keyword s/Symbol]]
-      (is (valid-vector-element? typ))))
+      (is (valid-element? typ))))
   (testing "symbols are valid"
-    (is (valid-vector-element? 'sym)))
+    (is (valid-element? 'sym)))
   (testing "invalid types return false"
-    (is (not (valid-vector-element? 3.14))) ; float not in the list
-    (is (not (valid-vector-element? 42)))   ; integer not in the list
-    (is (not (valid-vector-element? nil)))
-    (is (not (valid-vector-element? Object)))))
+    (is (not (valid-element? 3.14))) ; float not in the list
+    (is (not (valid-element? 42)))   ; integer not in the list
+    (is (not (valid-element? nil)))
+    (is (not (valid-element? Object)))))

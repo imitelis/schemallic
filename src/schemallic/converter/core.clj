@@ -1,23 +1,16 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.converter.handlers :refer [handle-cond-pre
-                                          handle-conditional
-                                          handle-constrained
-                                          handle-enum
-                                          handle-eq
-                                          handle-fn
-                                          handle-map
-                                          handle-map-of
-                                          handle-maybe
-                                          handle-pred
-                                          handle-re
-                                          handle-set
+   [schemallic.converter.handlers :refer [handle-cond-pre handle-conditional
+                                          handle-constrained handle-enum
+                                          handle-eq handle-fn handle-map
+                                          handle-map-of handle-maybe
+                                          handle-pred handle-re handle-set
                                           handle-vector]]
    [schemallic.interop.malli :refer [literal->malli]]
    [schemallic.interop.schema :refer [schema->type]]
-   [schemallic.predicates.schema :refer [valid-vector-element?]]
-   [schemallic.types.malli :refer [MalliObj]]
+   [schemallic.predicates.schema :refer [valid-element?]]
+   [schemallic.types.malli :refer [MalliObj MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaObj]])
   (:import
    [java.util.regex Pattern]
@@ -41,6 +34,11 @@
    followed by collections (Set, Vector, Map), and finally literal fallbacks.
    This ensures wrapped or nested schemas are converted correctly before generic checks."
   (or
+   ;; === Malli schemas ===
+   ;; Return malli schema as it is
+   (when (and (vector? s) (keyword? (first s)))
+     s)
+
    ;; === Primitive types ===
    ;; clojure.spec type
    (schema->type s)
@@ -90,7 +88,7 @@
      (handle-set s->m s)
 
      ;; Vector literal of specs -> tuple or vector
-     (and (vector? s) (every? valid-vector-element? s))
+     (and (vector? s) (every? valid-element? s))
      (handle-vector s->m s)
 
      ;; Map with schema keys -> map-of
@@ -103,3 +101,22 @@
 
      ;; Literal value -> convert
      :else (literal->malli s))))
+
+(s/defn schema->malli :- MalliObj
+  [s :- SchemaObj]
+  "Converts a Schema object to its equivalent Malli schema representation
+   Wraps bare types in vectors and provides detailed error information on failure"
+  (try
+    (let [m (s->m s)]
+      ;; Wrap top-level bare types in vector
+      (if (and (keyword? m)
+               (not (vector? m))
+               (not (map? m))
+               (not (and (keyword? s)
+                         (MalliPrimitiveKeywords s))))
+        [m]
+        m))
+    (catch Exception e
+      (throw (ex-info "Schema conversion failed"
+                      {:schema s :error (.getMessage e)}
+                      e)))))

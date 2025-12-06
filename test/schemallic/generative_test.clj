@@ -1,7 +1,7 @@
 (ns schemallic.generative-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.core :refer [schema->malli]]
+   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.utils.generative :refer [random-schema]]))
 
 (deftest random-schema-conversion-test

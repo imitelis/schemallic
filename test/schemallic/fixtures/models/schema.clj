@@ -1,86 +1,86 @@
 (ns schemallic.fixtures.models.schema
   (:require
-   [schema.core :as s]
+   [schemallic.core :as s]
    [schemallic.utils.models :as u]))
 
 ;; Primitive types
-(def PrimStr s/Str)
-(def PrimInt s/Int)
-(def PrimNum s/Num)
-(def PrimBool s/Bool)
-(def PrimSymbol s/Symbol)
-(def PrimKeyword s/Keyword)
-(def PrimUuid s/Uuid)
-(def PrimAny s/Any)
+(s/def PrimStr s/Str)
+(s/def PrimInt s/Int)
+(s/def PrimNum s/Num)
+(s/def PrimBool s/Bool)
+(s/def PrimSymbol s/Symbol)
+(s/def PrimKeyword s/Keyword)
+(s/def PrimUuid s/Uuid)
+(s/def PrimAny s/Any)
 
 ;; Basic predicates
-(def PredPositiveInt
+(s/def PredPositiveInt
   (s/pred pos?))
 
-(def PredNonEmptyString
+(s/def PredNonEmptyString
   (s/pred #(> (count %) 0)))
 
-(def PredLongString
+(s/def PredLongString
   (s/pred #(> (count %) 10)))
 
-(def PredEvenNumber
+(s/def PredEvenNumber
   (s/pred even?))
 
-(def PredValidEmail
+(s/def PredValidEmail
   (s/pred #(re-matches #".*@.*\..*" %)))
 
 ;; Nested predicates
-(def PredUser
+(s/def PredUser
   {:age (s/pred pos?)
    :name (s/pred #(> (count %) 0))})
 
-(def PredUserScores
+(s/def PredUserScores
   {:age (s/pred pos?)
    :scores [(s/pred pos?)]})
 
-(def PredCoordinate
+(s/def PredCoordinate
   {:x (s/pred number?)
    :y (s/pred number?)
    :z (s/pred #(>= % 0))})
 
-(def PredVectorOfBoundedInts
+(s/def PredVectorOfBoundedInts
   [(s/pred #(<= % 100))])
 
-(def PredProduct
+(s/def PredProduct
   {:name (s/pred string?)
    :price (s/pred pos?)
    :category (s/pred keyword?)
    :tags #{(s/pred keyword?)}})
 
 ;; Complex predicates
-(def PredUserProfile
+(s/def PredUserProfile
   {:user {:age (s/pred #(>= % 18))
           :email (s/pred #(re-matches #".*@.*\..*" %))
           :scores [(s/pred #(and (>= % 0) (<= % 100)))]}
    :meta {:active (s/pred boolean?)
           :created (s/pred inst?)}})
 
-(def PredGameCharacter
+(s/def PredGameCharacter
   {:id (s/pred uuid?)
    :stats {:level (s/pred pos?)
            :experience (s/pred #(>= % 0))
            :health (s/pred #(and (>= % 0) (<= % 100)))}
    :inventory {(s/pred keyword?) (s/pred map?)}})
 
-(def PredApiEndpoint
+(s/def PredApiEndpoint
   {:path (s/pred string?)
    :method (s/pred #{:get :post :put :delete})
    :handler (s/pred fn?)
    :middleware [(s/pred fn?)]
    :auth (s/pred boolean?)})
 
-(def PredOrderItem
+(s/def PredOrderItem
   {:product (s/pred string?)
    :quantity (s/pred pos?)
    :price (s/pred pos?)
    :discount (s/pred #(and (>= % 0) (<= % 1)))})
 
-(def PredComplexOrder
+(s/def PredComplexOrder
   {:id (s/pred string?)
    :customer {:name (s/pred #(> (count %) 0))
               :email (s/pred #(re-matches #".*@.*\..*" %))}
@@ -89,39 +89,39 @@
    :status (s/pred #{:pending :processing :shipped :delivered})})
 
 ;; Basic cond-pre
-(def CondPreIntOrC
+(s/def CondPreIntOrC
   (s/cond-pre s/Int {:c s/Bool}))
 
-(def CondPreAMapOrCMap
+(s/def CondPreAMapOrCMap
   (s/cond-pre {:a s/Int} {:c s/Bool}))
 
 ;; Nested cond-pre
-(def CondPreIdK
+(s/def CondPreIdK
   (s/cond-pre s/Int s/Str s/Bool))
 
-(def CondPreUsername
+(s/def CondPreUsername
   (s/cond-pre s/Str {:username s/Str :active s/Bool}))
 
-(def CondPrePet
+(s/def CondPrePet
   (s/cond-pre
    {:cat {:name s/Str :age s/Int}}
    {:dog {:name s/Str :breed s/Str}}
    {:bird {:species s/Str}}))
 
-(def CondPreMixed
+(s/def CondPreMixed
   (s/cond-pre
    s/Int
    {:user {:id s/Int :name s/Str}}
    {:config {:enabled s/Bool :level s/Int}}))
 
-(def CondPreProfile
+(s/def CondPreProfile
   (s/cond-pre
    CondPreUsername
    {:guest {:nickname s/Str :active s/Bool}}
    s/Str))
 
 ;; Complex cond-pre
-(def CondPreUserSettings
+(s/def CondPreUserSettings
   (s/cond-pre
    {:profile {:username (s/pred #(>= (count %) 3))
               :age (s/pred #(>= % 13))
@@ -129,14 +129,14 @@
     :preferences {:theme (s/pred #{:dark :light})
                   :notifications (s/pred boolean?)}}))
 
-(def CondPreGameStats
+(s/def CondPreGameStats
   (s/cond-pre
    {:player {:id (s/pred uuid?)
              :level (s/pred pos?)
              :achievements [(s/pred string?)]}
     :inventory {(s/pred keyword?) (s/pred map?)}}))
 
-(def CondPreApiRoute
+(s/def CondPreApiRoute
   (s/cond-pre
    {:endpoint {:url (s/pred string?)
                :method (s/pred #{:get :post :put :delete})
@@ -144,7 +144,7 @@
     :security {:authenticated (s/pred boolean?)
                :roles [(s/pred keyword?)]}}))
 
-(def CondPreOrderEntry
+(s/def CondPreOrderEntry
   (s/cond-pre
    {:product {:id (s/pred string?)
               :price (s/pred #(>= % 0))
@@ -152,7 +152,7 @@
     :discount (s/pred #(and (>= % 0) (<= % 0.5)))
     :tags [(s/pred string?)]}))
 
-(def CondPreTransactionRecord
+(s/def CondPreTransactionRecord
   (s/cond-pre
    {:transaction {:id (s/pred string?)
                   :amount (s/pred pos?)
@@ -162,36 +162,36 @@
     :notes [(s/pred string?)]}))
 
 ;; Literal schemas
-(def LitString (s/eq "exact-match"))
-(def LitNumber (s/eq 42))
-(def LitBoolean (s/eq true))
-(def LitKeyword (s/eq :specific))
-(def LitSymbol (s/eq 'exact-symbol))
-(def LitUuid (s/eq #uuid "550e8400-e29b-41d4-a716-446655440000"))
-(def LitInst (s/eq #inst "2024-01-15T10:30:00Z"))
-(def LitInstDate (s/eq #inst "2024-12-25"))
-(def LitInstDateTime (s/eq #inst "2023-06-15T14:45:30.123Z"))
-(def LitNil (s/eq nil))
-(def LitVector (s/eq [1 2 3]))
-(def LitSet (s/eq #{:a :b :c}))
-(def LitMap (s/eq {:key "value" :num 42}))
-(def LitEmptyVector (s/eq []))
-(def LitEmptySet (s/eq #{}))
-(def LitEmptyMap (s/eq {}))
+(s/def LitString (s/eq "exact-match"))
+(s/def LitNumber (s/eq 42))
+(s/def LitBoolean (s/eq true))
+(s/def LitKeyword (s/eq :specific))
+(s/def LitSymbol (s/eq 'exact-symbol))
+(s/def LitUuid (s/eq #uuid "550e8400-e29b-41d4-a716-446655440000"))
+(s/def LitInst (s/eq #inst "2024-01-15T10:30:00Z"))
+(s/def LitInstDate (s/eq #inst "2024-12-25"))
+(s/def LitInstDateTime (s/eq #inst "2023-06-15T14:45:30.123Z"))
+(s/def LitNil (s/eq nil))
+(s/def LitVector (s/eq [1 2 3]))
+(s/def LitSet (s/eq #{:a :b :c}))
+(s/def LitMap (s/eq {:key "value" :num 42}))
+(s/def LitEmptyVector (s/eq []))
+(s/def LitEmptySet (s/eq #{}))
+(s/def LitEmptyMap (s/eq {}))
 
 ;; Mixed literals
-(def LitMixedMap (s/eq {:name "John" :age s/Int :active true :role :admin}))
-(def LitMixedVector (s/eq [1 s/Str :world true]))
-(def LitMixedSet (s/eq #{:admin s/Keyword :guest}))
-(def LitMixedTuple (s/eq ["user" 42 s/Bool]))
+(s/def LitMixedMap (s/eq {:name "John" :age s/Int :active true :role :admin}))
+(s/def LitMixedVector (s/eq [1 s/Str :world true]))
+(s/def LitMixedSet (s/eq #{:admin s/Keyword :guest}))
+(s/def LitMixedTuple (s/eq ["user" 42 s/Bool]))
 
 ;; Nested literals
-(def LitConfig
+(s/def LitConfig
   (s/eq {:config {:env "prod" :debug false}
          :ports [8080 8443]
          :features #{:auth :logging}}))
 
-(def LitDbConnection
+(s/def LitDbConnection
   (s/eq {:driver "postgresql"
          :config {:host "localhost"
                   :port 5432
@@ -204,7 +204,7 @@
                        :cert_path "/etc/ssl/client.pem"}
          :features ["connection_pooling" "ssl_encryption" "query_logging"]}))
 
-(def LitJsonLike
+(s/def LitJsonLike
   (s/eq {:$schema "https://json-schema.org/draft/2020-12/schema"
          :$id #uuid "34432ab1-37d7-44e3-a2e6-1d3664d795ec"
          :$date #inst "2023-01-01"
@@ -216,14 +216,14 @@
          :additionalProperties false}))
 
 ;; Definite basic
-(def DefUserRole
+(s/def DefUserRole
   {:type :user
    :role :admin
    :name "bob"
    :active true
    :permissions #{:read :write :delete}})
 
-(def DefApiConfig
+(s/def DefApiConfig
   {:service "auth-service"
    :version "v2.1.0"
    :port 8080
@@ -231,7 +231,7 @@
    :endpoints "0"
    :timeout_ms 5000})
 
-(def DefDatabaseConnection
+(s/def DefDatabaseConnection
   {:driver :postgresql
    :host "0.0.0.0"
    :port 5432
@@ -240,7 +240,7 @@
    :pool_size 10
    :connection_timeout 30})
 
-(def DefGameSettings
+(s/def DefGameSettings
   {:game_mode :battle_royale
    :max_players 100
    :map_name "Kings Canyon"
@@ -249,7 +249,7 @@
    :respawn_enabled true
    :server_region "east-us"})
 
-(def DefPaymentMethod
+(s/def DefPaymentMethod
   {:provider "stripe"
    :currency "USD"
    :fee_percentage 2.9
@@ -258,7 +258,7 @@
    :test_mode false})
 
 ;; Definite nested
-(def DefDockerConfig
+(s/def DefDockerConfig
   {:image "nginx:1.21-alpine"
    :ports ["80:8080" "443:8443"]
    :environment {:NODE_ENV "production"
@@ -273,7 +273,7 @@
                  :timeout 10
                  :retries 3}})
 
-(def DefCloudFunction
+(s/def DefCloudFunction
   {:name "process-orders"
    :runtime "nodejs18"
    :memory 512
@@ -289,7 +289,7 @@
    :vpc_config {:subnet_ids ["subnet-abc123" "subnet-def456"]
                 :security_group_ids ["sg-789xyz"]}})
 
-(def DefKubernetesDeployment
+(s/def DefKubernetesDeployment
   {:apiVersion "apps/v1"
    :kind "Deployment"
    :metadata {:name "user-api"
@@ -310,53 +310,53 @@
                             :imagePullSecrets [{:name "registry-secret"}]}}}})
 
 ;; Function predicates
-(def FnCustom u/custom-string-fn)
-(def FnNumber pos?)
-(def FnCollection coll?)
+(s/def FnCustom u/custom-string-fn)
+(s/def FnNumber pos?)
+(s/def FnCollection coll?)
 
 ;; Basic constrained
-(def ConstPositiveInt
+(s/def ConstPositiveInt
   (s/constrained s/Int pos?))
 
-(def ConstNonEmptyString
+(s/def ConstNonEmptyString
   (s/constrained s/Str #(> (count %) 0)))
 
-(def ConstLongString
+(s/def ConstLongString
   (s/constrained s/Str #(> (count %) 10)))
 
-(def ConstMaybeString
+(s/def ConstMaybeString
   (s/constrained (s/maybe s/Str) #(or (nil? %) (> (count %) 2))))
 
 ;; Nested constrained
-(def ConstVectorOfPosInts
+(s/def ConstVectorOfPosInts
   [(s/constrained s/Int pos?)])
 
-(def ConstStrictIncreasingVector
+(s/def ConstStrictIncreasingVector
   (s/constrained [s/Int] #(apply < %)))
 
-(def ConstCoordinate
+(s/def ConstCoordinate
   (s/constrained {:x s/Int :y s/Int} (fn [{:keys [x y]}] (< x y))))
 
-(def ConstUserWithMinAge
+(s/def ConstUserWithMinAge
   {:age (s/constrained s/Int #(>= % 18))
    :name s/Str})
 
-(def ConstCoordinateContainer
+(s/def ConstCoordinateContainer
   {:coords ConstCoordinate
    :label s/Str})
 
-(def ConstUserScores
+(s/def ConstUserScores
   {:user {:age (s/constrained s/Int #(>= % 18))
           :scores [(s/constrained s/Int pos?)]}
    :meta {:active s/Bool}})
 
-(def ConstUserNickname
+(s/def ConstUserNickname
   {:nickname (s/constrained (s/maybe s/Str) #(or (nil? %) (> (count %) 3)))})
 
-(def ConstVectorOfBoundedInts
+(s/def ConstVectorOfBoundedInts
   [(s/constrained s/Int #(<= % 100))])
 
-(def ConstOptionalProfile
+(s/def ConstOptionalProfile
   {:user (s/maybe
           (s/constrained
            {:age (s/constrained s/Int #(>= % 18))
@@ -364,7 +364,7 @@
            #(> (count (:scores %)) 0)))
    :meta {:active s/Bool}})
 
-(def ConstProfileWithTuples
+(s/def ConstProfileWithTuples
   {:user (s/maybe
           (s/constrained
            {:age (s/constrained s/Int #(>= % 18))
@@ -373,39 +373,39 @@
    :meta {:active s/Bool}})
 
 ;; Basic schemas
-(def PredVal (s/pred even?))
-(def CondPreVal (s/cond-pre s/Int))
-(def ConstrainedVal (s/constrained s/Int even?))
-(def EqVal (s/eq "hello"))
-(def EnumVal (s/enum :a :b :c))
-(def MaybeVal (s/maybe PrimStr))
-(def ConditionalVal (s/conditional string? PrimStr number? PrimInt))
-(def FnVal fn?)
-(def RegexVal #"[a-z]+")
-(def SetVal #{PrimStr})
-(def NestedSetVal #{[PrimInt PrimBool]})
-(def VectorVal [PrimStr])
-(def NestedVectorVal [[PrimBool PrimStr]])
-(def TupleVal [PrimStr PrimInt PrimBool])
-(def NestedTupleVal [[PrimStr PrimInt] [PrimBool PrimStr PrimInt]])
-(def MapOfVal {s/Keyword PrimStr})
-(def NestedMapOfVal {s/Keyword {s/Keyword PrimStr}})
-(def MapVal {:name PrimStr :age PrimInt})
-(def NestedMapVal {:user {:name PrimStr :age PrimInt} :active PrimBool})
+(s/def PredVal (s/pred even?))
+(s/def CondPreVal (s/cond-pre s/Int))
+(s/def ConstrainedVal (s/constrained s/Int even?))
+(s/def EqVal (s/eq "hello"))
+(s/def EnumVal (s/enum :a :b :c))
+(s/def MaybeVal (s/maybe PrimStr))
+(s/def ConditionalVal (s/conditional string? PrimStr number? PrimInt))
+(s/def FnVal fn?)
+(s/def RegexVal #"[a-z]+")
+(s/def SetVal #{PrimStr})
+(s/def NestedSetVal #{[PrimInt PrimBool]})
+(s/def VectorVal [PrimStr])
+(s/def NestedVectorVal [[PrimBool PrimStr]])
+(s/def TupleVal [PrimStr PrimInt PrimBool])
+(s/def NestedTupleVal [[PrimStr PrimInt] [PrimBool PrimStr PrimInt]])
+(s/def MapOfVal {s/Keyword PrimStr})
+(s/def NestedMapOfVal {s/Keyword {s/Keyword PrimStr}})
+(s/def MapVal {:name PrimStr :age PrimInt})
+(s/def NestedMapVal {:user {:name PrimStr :age PrimInt} :active PrimBool})
 
 ;; Nested schemas
-(def PersonAge
+(s/def PersonAge
   (s/conditional
    #(< % 18) (s/enum :child :teen)
    #(>= % 18) (s/enum :adult :senior)))
 
-(def Animal
+(s/def Animal
   {:type (s/enum :dog :cat :bird)
    :name s/Str
    :age (s/maybe s/Int)
    :owner (s/maybe {:name s/Str :phone s/Str})})
 
-(def Employee
+(s/def Employee
   {:id s/Uuid
    :personal {:name s/Str
               :email s/Str
@@ -416,9 +416,9 @@
    :skills #{s/Keyword}
    :salary (s/conditional pos? s/Num)})
 
-(def OrderItem [s/Str s/Int s/Num])
+(s/def OrderItem [s/Str s/Int s/Num])
 
-(def Order
+(s/def Order
   {:id s/Str
    :customer {:name s/Str :tier (s/enum :bronze :silver :gold)}
    :items [OrderItem]
@@ -426,7 +426,7 @@
                        :address s/Str})
    :total s/Num})
 
-(def Project
+(s/def Project
   {:name s/Str
    :type (s/conditional
           #(= % :web) {:framework (s/enum :react :vue :angular)
@@ -436,18 +436,18 @@
    :team #{s/Str}
    :deadline (s/maybe s/Inst)})
 
-(def Grade
+(s/def Grade
   (s/conditional
    number? (s/conditional #(and (>= % 0) (<= % 100)) s/Num)
    string? (s/enum "A" "B" "C" "D" "F")))
 
-(def Course
+(s/def Course
   {:code s/Str
    :title s/Str
    :credits s/Int
    :instructor (s/maybe s/Str)})
 
-(def Student
+(s/def Student
   {:id s/Int
    :info {:name s/Str
           :email #".*@.*\..*"
@@ -457,7 +457,7 @@
    :gpa (s/maybe s/Num)})
 
 ;; Function complex
-(def ConfigValidator
+(s/def ConfigValidator
   {:service_name (s/eq 'user-service)
    :port pos-int?
    :db_config (s/maybe {:host s/Str
@@ -467,7 +467,7 @@
    :auth_fn (s/maybe u/valid-auth-fn?)
    :log_level (s/enum :debug :info :warn :error)})
 
-(def UserProfile
+(s/def UserProfile
   {:id s/Uuid
    :username u/username-valid?
    :status (s/enum 'active)
@@ -476,7 +476,7 @@
    :created_at s/Inst
    :validator_fn (s/maybe fn?)})
 
-(def APIEndpoint
+(s/def APIEndpoint
   {:path s/Str
    :method (s/eq 'POST)
    :handler fn?
@@ -486,7 +486,7 @@
     :response_validator (s/maybe u/response-validator?)}
    :auth u/auth-valid?})
 
-(def GameEntity
+(s/def GameEntity
   {:entity_type (s/enum 'player 'npc 'item 'terrain)
    :id s/Uuid
    :position {:x number?
@@ -500,7 +500,7 @@
                        :version u/version-string?
                        :tags #{s/Symbol}})})
 
-(def WorkflowStep
+(s/def WorkflowStep
   {:step_id s/Symbol
    :type (s/enum 'transform 'validate 'aggregate)
    :function u/function-valid?
@@ -509,7 +509,7 @@
    :error_handler (s/eq 'default)})
 
 ;; Medium complex
-(def Product
+(s/def Product
   {:sku (s/eq "PROD-001")
    :name s/Str
    :category (s/enum :electronics :clothing :books :home)
@@ -524,7 +524,7 @@
               :validation_fn fn?
               :image_pattern #"^https://.*\.(jpg|png)$"}})
 
-(def APIConfig
+(s/def APIConfig
   {:service_name (s/eq "user-service")
    :version #"v\d+\.\d+\.\d+"
    :endpoints {s/Keyword {:method (s/enum :GET :POST :PUT :DELETE)
@@ -542,7 +542,7 @@
    :features #{(s/enum :logging :metrics :tracing :caching)}
    :environment (s/eq :production)})
 
-(def Post
+(s/def Post
   {:id s/Uuid
    :author {:username #"^[a-zA-Z0-9_]{3,20}$"
             :display_name s/Str
@@ -565,7 +565,7 @@
    :created_at s/Inst
    :expires_at (s/maybe s/Inst)})
 
-(def Leaderboard
+(s/def Leaderboard
   {:game_id (s/eq "BATTLE_ROYALE_2024")
    :season s/Int
    :entries [{:player {:id s/Uuid
@@ -587,7 +587,7 @@
               :region (s/enum :na :eu :asia :oce)
               :mode (s/enum :solo :duo :squad)}})
 
-(def IoTDevice
+(s/def IoTDevice
   {:device_id s/Uuid
    :model (s/eq "SENSOR_PRO_V3")
    :firmware #"^\d+\.\d+\.\d+$"
@@ -614,7 +614,7 @@
             #(= % :offline) (s/eq :connection_lost))})
 
 ;; Ultra complex
-(def GameCharacter
+(s/def GameCharacter
   {:id s/Uuid
    :profile {:username s/Str
              :level s/Int
@@ -636,7 +636,7 @@
                     :members {s/Str {:role (s/enum :leader :officer :member)
                                      :joined s/Inst}}})})
 
-(def Company
+(s/def Company
   {:headquarters {:address {:street s/Str
                             :city s/Str
                             :country (s/enum "US" "UK" "DE" "JP")}
@@ -666,7 +666,7 @@
                :audits {s/Inst (s/maybe {:firm s/Str
                                          :findings [s/Str]})}}})
 
-(def Experiment
+(s/def Experiment
   {:id s/Str
    :metadata {:title s/Str
               :researchers [{:name s/Str

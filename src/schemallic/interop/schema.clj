@@ -5,9 +5,11 @@
 
 (s/defn schema->type :- SchemaTypeResult
   [s :- SchemaTypes]
-  "Maps schema.core primitive types to Malli keywords  
-   Converts schema.core types like s/Int or s/Str to :int, :string
-   Helps bridge schema-based definitions to Malli schemas"
+  "Maps schema.core primitive types to Malli keywords.
+     
+   Converts schema.core types like s/Int or s/Str to :int, :string etc.
+   Helps bridge schema-based definitions to Malli schemas.
+   Returns nil for unrecognized schema types."
   (cond
     (= s s/Str) :string
     (= s s/Int) :int
@@ -20,16 +22,3 @@
     (= s s/eq) :eq
     (= s s/Any) :any
     :else nil))
-
-;; Add a separate function for predicates
-(s/defn schema->predicate [s]
-  "Maps Schema primitive types to predicate functions for use in :and schemas."
-  (get {s/Str string?
-        s/Int int?
-        s/Num number?
-        s/Bool boolean?
-        s/Keyword keyword?
-        s/Symbol symbol?
-        s/Uuid uuid?
-        s/Inst inst?
-        s/Any any?} s))
