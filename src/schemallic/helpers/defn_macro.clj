@@ -1,6 +1,5 @@
 (ns schemallic.helpers.defn-macro)
 
-;; Helper functions for defn macro
 (defn parse-args
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str]"
   [arg-vec]

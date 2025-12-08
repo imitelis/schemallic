@@ -1,0 +1,579 @@
+(ns schemallic.fixtures.functions.invalid
+  (:require [schemallic.core :as s]
+            [schemallic.fixtures.models.schema :as m]))
+
+(comment s/defn s/Bool m/PrimStr m/PrimInt)
+
+;; Primitive types
+(def bool-to-string
+  '(s/defn bool-to-string :- s/Str
+     [b :- s/Bool]
+     42))
+
+(def bool-to-number
+  '(s/defn bool-to-number :- s/Num
+     [b :- s/Bool]
+     "not a number"))
+
+(def string-to-number
+  '(s/defn string-to-number :- s/Num
+     [s :- s/Str]
+     false))
+
+(def string-to-bool
+  '(s/defn string-to-bool :- s/Bool
+     [s :- s/Str]
+     "not boolean"))
+
+(def int-to-string
+  '(s/defn int-to-string :- s/Str
+     [i :- s/Int]
+     123))
+
+(def int-to-bool
+  '(s/defn int-to-bool :- s/Bool
+     [i :- s/Int]
+     :not-boolean))
+
+(def number-to-string
+  '(s/defn number-to-string :- s/Str
+     [n :- s/Num]
+     [1 2 3]))
+
+(def keyword-to-string
+  '(s/defn keyword-to-string :- s/Str
+     [k :- s/Keyword]
+     {:not "string"}))
+
+(def symbol-to-string
+  '(s/defn symbol-to-string :- s/Str
+     [sym :- s/Symbol]
+     nil))
+
+(def uuid-to-string
+  '(s/defn uuid-to-string :- s/Str
+     [u :- s/Uuid]
+     42.5))
+
+;; Basic predicates
+(def number-to-positive
+  '(s/defn number-to-positive :- (s/pred pos?)
+     [n :- s/Num]
+     -5))
+
+(def string-to-non-empty
+  '(s/defn string-to-non-empty :- (s/pred #(and (string? %) (not (empty? %))))
+     [s :- s/Str]
+     ""))
+
+(def int-to-even
+  '(s/defn int-to-even :- (s/pred even?)
+     [n :- s/Int]
+     13))
+
+(def string-to-email-format
+  '(s/defn string-to-email-format :- (s/pred #(re-matches #".+@.+\..+" %))
+     [email :- s/Str]
+     "not-an-email"))
+
+(def age-to-adult
+  '(s/defn age-to-adult :- (s/pred #(>= % 18))
+     [age :- s/Int]
+     12))
+
+;; Nested predicates
+(def generate-pred-user
+  '(s/defn generate-pred-user :- m/PredUser
+     [id :- s/Int name :- s/Str age :- s/Int]
+     {:id "not-int" :name 123 :age "not-int"}))
+
+(def generate-pred-user-scores
+  '(s/defn generate-pred-user-scores :- m/PredUserScores
+     [user-id :- s/Int scores :- [s/Int]]
+     {:user-id "not-int" :scores "not-vector"}))
+
+(def generate-pred-coordinate
+  '(s/defn generate-pred-coordinate :- m/PredCoordinate
+     [x :- s/Num y :- s/Num]
+     {:x "not-number" :y "not-number"}))
+
+(def generate-pred-vector-bounded-ints
+  '(s/defn generate-pred-vector-bounded-ints :- m/PredVectorOfBoundedInts
+     [ints :- [s/Int]]
+     ["not" "ints" "here"]))
+
+(def generate-pred-product
+  '(s/defn generate-pred-product :- m/PredProduct
+     [name :- s/Str price :- s/Num]
+     {:name 123 :price "not-number"}))
+
+;; Complex predicates
+(def password-to-strong
+  '(s/defn password-to-strong :- (s/pred #(and (string? %)
+                                               (>= (count %) 8)
+                                               (re-find #"[A-Z]" %)
+                                               (re-find #"[0-9]" %)))
+     [pwd :- s/Str]
+     "weak"))
+
+;; Basic cond-pre
+(def create-cond-pre-int-or-c
+  '(s/defn create-cond-pre-int-or-c :- m/CondPreIntOrC
+     [choice :- s/Keyword]
+     "neither int nor map"))
+
+(def create-cond-pre-a-map-or-c-map
+  '(s/defn create-cond-pre-a-map-or-c-map :- m/CondPreAMapOrCMap
+     [choice :- s/Keyword]
+     {:type :b :data "invalid"}))
+
+;; Nested cond-pre
+(def create-cond-pre-idk
+  '(s/defn create-cond-pre-idk :- m/CondPreIdK
+     [id :- s/Int type :- s/Keyword]
+     {:id "not-int" :type "not-keyword"}))
+
+(def create-cond-pre-username
+  '(s/defn create-cond-pre-username :- m/CondPreUsername
+     [username :- s/Str type :- s/Keyword]
+     {:username 123 :type "not-keyword"}))
+
+(def create-cond-pre-pet
+  '(s/defn create-cond-pre-pet :- m/CondPrePet
+     [type :- s/Keyword legs :- s/Int]
+     {:type "not-keyword" :legs "not-int"}))
+
+(def create-cond-pre-mixed
+  '(s/defn create-cond-pre-mixed :- m/CondPreMixed
+     [category :- s/Keyword value :- s/Int]
+     {:category "not-keyword" :value "not-int"}))
+
+(def create-cond-pre-profile
+  '(s/defn create-cond-pre-profile :- m/CondPreProfile
+     [role :- s/Keyword admin-level :- s/Int]
+     {:role "not-keyword" :admin-level "not-int"}))
+
+;; Complex cond-pre
+(def create-cond-pre-user-settings
+  '(s/defn create-cond-pre-user-settings :- m/CondPreUserSettings
+     [theme :- s/Keyword notifications :- s/Keyword]
+     {:theme "not-keyword" :notifications "not-keyword"}))
+
+(def create-cond-pre-game-stats
+  '(s/defn create-cond-pre-game-stats :- m/CondPreGameStats
+     [level :- s/Int xp :- s/Int]
+     {:level "not-int" :xp "not-int"}))
+
+(def create-cond-pre-api-route
+  '(s/defn create-cond-pre-api-route :- m/CondPreApiRoute
+     [method :- s/Keyword body :- {s/Any s/Any}]
+     {:method "not-keyword" :body "not-map"}))
+
+(def create-cond-pre-order-entry
+  '(s/defn create-cond-pre-order-entry :- m/CondPreOrderEntry
+     [status :- s/Keyword shipped-date :- s/Str]
+     {:status "not-keyword" :shipped-date 123}))
+
+(def create-cond-pre-transaction-record
+  '(s/defn create-cond-pre-transaction-record :- m/CondPreTransactionRecord
+     [type :- s/Keyword amount :- s/Num original-transaction :- s/Any]
+     {:type "not-keyword" :amount "not-num" :original-transaction false}))
+
+;; Literal schemas
+(def create-literal-string
+  '(s/defn create-literal-string :- m/LitString
+     [input :- s/Any]
+     123))
+
+(def create-literal-number
+  '(s/defn create-literal-number :- m/LitNumber
+     [input :- s/Any]
+     "not-number"))
+
+(def create-literal-boolean
+  '(s/defn create-literal-boolean :- m/LitBoolean
+     [input :- s/Any]
+     "not-boolean"))
+
+(def create-literal-keyword
+  '(s/defn create-literal-keyword :- m/LitKeyword
+     [input :- s/Keyword]
+     "not-keyword"))
+
+(def create-literal-vector
+  '(s/defn create-literal-vector :- m/LitVector
+     [input :- s/Any]
+     {:not "vector"}))
+
+(def create-literal-map
+  '(s/defn create-literal-map :- m/LitMap
+     [input :- s/Any]
+     [1 2 3]))
+
+;; Mixed literals
+(def create-literal-mixed-map
+  '(s/defn create-literal-mixed-map :- m/LitMixedMap
+     [str-input :- s/Str num-input :- s/Num bool-input :- s/Bool]
+     {:string 123 :number "not-number" :boolean "not-bool"}))
+
+(def create-literal-mixed-vector
+  '(s/defn create-literal-mixed-vector :- m/LitMixedVector
+     [items :- [s/Any]]
+     {:not "vector"}))
+
+(def create-literal-mixed-set
+  '(s/defn create-literal-mixed-set :- m/LitMixedSet
+     [base-key :- s/Keyword base-num :- s/Int base-str :- s/Str]
+     [1 2 3]))
+
+(def create-literal-mixed-tuple
+  '(s/defn create-literal-mixed-tuple :- m/LitMixedTuple
+     [prefix :- s/Str multiplier :- s/Int]
+     {:not "tuple"}))
+
+;; Nested literals
+(def create-literal-config
+  '(s/defn create-literal-config :- m/LitConfig
+     [env :- s/Str debug :- s/Bool]
+     {:host 123 :port "not-number" :ssl "not-bool"}))
+
+(def create-literal-db-connection
+  '(s/defn create-literal-db-connection :- m/LitDbConnection
+     [database :- s/Str user :- s/Str]
+     {:driver 123 :url false}))
+
+(def create-literal-json-like
+  '(s/defn create-literal-json-like :- m/LitJsonLike
+     [prefix :- s/Str nums :- [s/Int]]
+     {:exact 123 :data "not-vector"}))
+
+;; Definite basic
+(def create-user-role
+  '(s/defn create-user-role :- m/DefUserRole
+     [user-type :- s/Keyword level :- s/Int]
+     {:role "not-keyword" :permissions 123}))
+
+(def create-api-config
+  '(s/defn create-api-config :- m/DefApiConfig
+     [base :- s/Str timeout-sec :- s/Int]
+     {:base-url 123 :timeout "not-number"}))
+
+;; Definite nested
+(def create-docker-config
+  '(s/defn create-docker-config :- m/DefDockerConfig
+     [image-name :- s/Str port-mapping :- s/Str volume-path :- s/Str]
+     {:image 123 :ports "not-vector" :volumes false}))
+
+(def create-cloud-function
+  '(s/defn create-cloud-function :- m/DefCloudFunction
+     [runtime :- s/Str memory :- s/Str timeout :- s/Str]
+     {:runtime 123 :memory false :timeout []}))
+
+(def create-kubernetes-deployment
+  '(s/defn create-kubernetes-deployment :- m/DefKubernetesDeployment
+     [app-name :- s/Str version :- s/Str kind :- s/Str]
+     {:apiVersion 123 :kind false :metadata "not-map"}))
+
+;; Function predicates
+(def create-custom-function-predicate
+  '(s/defn create-custom-function-predicate :- m/FnCustom
+     [input :- s/Str]
+     123))
+
+(def create-function-number
+  '(s/defn create-function-number :- m/FnNumber
+     [num :- s/Int]
+     "not-number"))
+
+(def create-function-collection
+  '(s/defn create-function-collection :- m/FnCollection
+     [items :- [s/Int]]
+     {:not "collection"}))
+
+;; Basic constrained
+(def create-constrained-user
+  '(s/defn create-constrained-user :- (s/constrained
+                                       {:id s/Int :name s/Str :email s/Str}
+                                       #(pos? (:id %)))
+     [id :- s/Int name :- s/Str email :- s/Str]
+     {:id -5 :name 123 :email false}))
+
+(def create-constrained-product-positive-price
+  '(s/defn create-constrained-product-positive-price :- (s/constrained
+                                                         {:name s/Str :price s/Num}
+                                                         #(> (:price %) 0))
+     [name :- s/Str price :- s/Num]
+     {:name 123 :price -10}))
+
+;; Nested constrained
+(def create-constrained-vector-positive-ints
+  '(s/defn create-constrained-vector-positive-ints :- m/ConstVectorOfPosInts
+     [ints :- [s/Int]]
+     [-1 -2 -3 -4]))
+
+(def create-constrained-strict-increasing
+  '(s/defn create-constrained-strict-increasing :- m/ConstStrictIncreasingVector
+     [nums :- [s/Int]]
+     [4 3 2 1]))
+
+(def create-constrained-coordinate
+  '(s/defn create-constrained-coordinate :- m/ConstCoordinate
+     [x :- s/Num y :- s/Num]
+     {:x "not-number" :y "not-number"}))
+
+(def create-constrained-user-min-age
+  '(s/defn create-constrained-user-min-age :- m/ConstUserWithMinAge
+     [name :- s/Str age :- s/Int]
+     {:name 123 :age 5}))
+
+(def create-constrained-coordinate-container
+  '(s/defn create-constrained-coordinate-container :- m/ConstCoordinateContainer
+     [coords :- [{:x s/Num :y s/Num}]]
+     {:coordinates "not-vector"}))
+
+(def create-constrained-user-scores
+  '(s/defn create-constrained-user-scores :- m/ConstUserScores
+     [user-id :- s/Int scores :- [s/Int]]
+     {:user-id "not-int" :scores "not-vector"}))
+
+(def create-constrained-user-nickname
+  '(s/defn create-constrained-user-nickname :- m/ConstUserNickname
+     [name :- s/Str nickname :- s/Str]
+     {:name 123 :nickname false}))
+
+(def create-constrained-vector-bounded-ints
+  '(s/defn create-constrained-vector-bounded-ints :- m/ConstVectorOfBoundedInts
+     [ints :- [s/Int]]
+     [999 -999 0]))
+
+(def create-constrained-optional-profile
+  '(s/defn create-constrained-optional-profile :- m/ConstOptionalProfile
+     [name :- s/Str bio :- s/Str]
+     {:name 123 :profile "not-map"}))
+
+(def create-constrained-profile-tuples
+  '(s/defn create-constrained-profile-tuples :- m/ConstProfileWithTuples
+     [name :- s/Str contacts :- [[s/Str s/Str]]]
+     {:name 123 :contacts "not-vector"}))
+
+;; Basic schemas
+(def create-regex-pattern-match
+  '(s/defn create-regex-pattern-match :- #"[a-z]+@[a-z]+\.[a-z]+"
+     [domain :- s/Str]
+     "INVALID@EMAIL.COM"))
+
+(def create-version-exact-value
+  '(s/defn create-version-exact-value :- (s/eq "1.0.0")
+     [input :- s/Any]
+     "2.0.0"))
+
+(def create-api-version-number
+  '(s/defn create-api-version-number :- (s/eq 42)
+     [input :- s/Any]
+     43))
+
+(def create-feature-flag-boolean
+  '(s/defn create-feature-flag-boolean :- (s/eq true)
+     [input :- s/Any]
+     false))
+
+(def create-status-enum
+  '(s/defn create-status-enum :- (s/enum :active :inactive :pending)
+     [preference :- s/Keyword]
+     :invalid))
+
+(def create-priority-enum
+  '(s/defn create-priority-enum :- (s/enum :high :medium :low)
+     [level :- s/Keyword]
+     :invalid))
+
+(def create-color-enum
+  '(s/defn create-color-enum :- (s/enum :red :green :blue)
+     [choice :- s/Keyword]
+     :yellow))
+
+(def create-maybe-string
+  '(s/defn create-maybe-string :- (s/maybe s/Str)
+     [input :- s/Str]
+     123))
+
+(def create-maybe-user-map
+  '(s/defn create-maybe-user-map :- (s/maybe {:id s/Int :name s/Str})
+     [id :- s/Int name :- s/Str]
+     {:id "not-int" :name 123}))
+
+(def create-conditional-user-type
+  '(s/defn create-conditional-user-type :- (s/conditional
+                                            #(= (:type %) :admin) {:type (s/eq :admin) :permissions [s/Str]}
+                                            #(= (:type %) :user) {:type (s/eq :user) :name s/Str})
+     [user-type :- s/Keyword name :- s/Str permissions :- [s/Str]]
+     {:type :invalid :invalid "data"}))
+
+(def create-conditional-shape
+  '(s/defn create-conditional-shape :- (s/conditional
+                                        #(= (:shape %) :circle) {:shape (s/eq :circle) :radius s/Num}
+                                        #(= (:shape %) :rectangle) {:shape (s/eq :rectangle) :width s/Num :height s/Num})
+     [shape-type :- s/Keyword size1 :- s/Num size2 :- s/Num]
+     {:shape :invalid :invalid "data"}))
+
+(def create-set-of-keywords
+  '(s/defn create-set-of-keywords :- #{:red :green :blue}
+     [keywords :- [s/Keyword]]
+     #{:yellow :purple}))
+
+(def create-vector-of-ints
+  '(s/defn create-vector-of-ints :- [s/Int]
+     [numbers :- [s/Int]]
+     ["not" "ints"]))
+
+(def create-string-to-int-map
+  '(s/defn create-string-to-int-map :- {s/Str s/Int}
+     [keys :- [s/Str] values :- [s/Int]]
+     {"key" "not-int"}))
+
+;; Custom primitives
+(def create-primitive-string
+  '(s/defn create-primitive-string :- m/PrimStr
+     [input :- s/Str]
+     123))
+
+(def create-primitive-int
+  '(s/defn create-primitive-int :- m/PrimInt
+     [input :- s/Int]
+     "not-int"))
+
+(def create-primitive-bool
+  '(s/defn create-primitive-bool :- m/PrimBool
+     [input :- s/Bool]
+     "not-bool"))
+
+;; Nested schemas
+(def create-product
+  '(s/defn create-product :- m/Product
+     [id :- s/Int name :- s/Str price :- s/Num]
+     {:id "not-int" :name 123 :price "not-num"}))
+
+(def create-employee
+  '(s/defn create-employee :- m/Employee
+     [id :- s/Int name :- s/Str department :- s/Str]
+     {:id "not-int" :name 123 :department false}))
+
+(def create-order
+  '(s/defn create-order :- m/Order
+     [id :- s/Int items :- [s/Str] total :- s/Num]
+     {:id "not-int" :items "not-vector" :total "not-num"}))
+
+(def create-animal
+  '(s/defn create-animal :- m/Animal
+     [id :- s/Int species :- s/Str breed :- s/Str]
+     {:id "not-int" :species 123 :breed false}))
+
+(def create-student
+  '(s/defn create-student :- m/Student
+     [id :- s/Int name :- s/Str grade :- s/Str course :- s/Str]
+     {:id "not-int" :name 123 :grade false :course []}))
+
+(def create-course
+  '(s/defn create-course :- m/Course
+     [id :- s/Int name :- s/Str credits :- s/Int]
+     {:id "not-int" :name 123 :credits "not-int"}))
+
+;; Function complex
+(def create-config-validator
+  '(s/defn create-config-validator :- m/ConfigValidator
+     [rules :- [s/Str] strict-mode :- s/Bool]
+     {:rules "not-vector" :strict-mode "not-bool"}))
+
+(def create-user-profile
+  '(s/defn create-user-profile :- m/UserProfile
+     [id :- s/Int name :- s/Str email :- s/Str preferences :- {s/Any s/Any}]
+     {:id "not-int" :name 123 :email false :preferences "not-map"}))
+
+(def create-api-endpoint
+  '(s/defn create-api-endpoint :- m/APIEndpoint
+     [path :- s/Str method :- s/Str auth-required :- s/Bool]
+     {:path 123 :method false :auth-required "not-bool"}))
+
+(def create-game-entity
+  '(s/defn create-game-entity :- m/GameEntity
+     [id :- s/Int position :- [s/Num] health :- s/Int]
+     {:id "not-int" :position "not-vector" :health "not-int"}))
+
+(def create-workflow-step
+  '(s/defn create-workflow-step :- m/WorkflowStep
+     [name :- s/Str status :- s/Str next-step :- s/Str]
+     {:name 123 :status false :next-step []}))
+
+;; Medium complex
+(def create-company
+  '(s/defn create-company :- m/Company
+     [name :- s/Str employees :- s/Int founded :- s/Int]
+     {:name 123 :employees "not-int" :founded "not-int"}))
+
+(def create-post
+  '(s/defn create-post :- m/Post
+     [title :- s/Str content :- s/Str author :- s/Str]
+     {:title 123 :content false :author []}))
+
+(def create-leaderboard
+  '(s/defn create-leaderboard :- m/Leaderboard
+     [rankings :- [{:player s/Str :score s/Int}] season :- s/Str]
+     {:rankings "not-vector" :season 123}))
+
+;; Ultra complex
+(def create-game-character
+  '(s/defn create-game-character :- m/GameCharacter
+     [name :- s/Str level :- s/Int skills :- [s/Str]]
+     {:name 123 :level "not-int" :skills "not-vector"}))
+
+(def create-experiment
+  '(s/defn create-experiment :- m/Experiment
+     [name :- s/Str hypothesis :- s/Str results :- [s/Int]]
+     {:name 123 :hypothesis false :results "not-vector"}))
+
+(def create-iot-device
+  '(s/defn create-iot-device :- m/IoTDevice
+     [device-id :- s/Str temperature :- s/Num humidity :- s/Int]
+     {:device-id 123 :temperature "not-num" :humidity "not-int"}))
+
+;; Parameter types
+(def int-param-to-string
+  '(s/defn int-param-to-string :- s/Str
+     [x :- s/Int]
+     123))
+
+(def string-param-to-bool
+  '(s/defn string-param-to-bool :- s/Bool
+     [name :- s/Str]
+     "not-bool"))
+
+(def bool-param-to-int
+  '(s/defn bool-param-to-int :- s/Int
+     [active :- s/Bool]
+     "not-int"))
+
+(def multi-param-create-product
+  '(s/defn multi-param-create-product :- m/Product
+     [user :- m/Employee order :- m/Order]
+     {:id "not-int" :name 123 :price "not-num"}))
+
+(def complex-param-create-game-entity
+  '(s/defn complex-param-create-game-entity :- m/GameEntity
+     [character :- m/GameCharacter device :- m/IoTDevice]
+     {:id "not-int" :position "not-vector" :health "not-int"}))
+
+;; Collection types
+(def create-map-value
+  '(s/defn create-map-value :- m/MapVal
+     [users :- [{:id s/Int :name s/Str}]]
+     "not-map"))
+
+(def create-vector-value
+  '(s/defn create-vector-value :- m/VectorVal
+     [numbers :- s/Int]
+     {:not "vector"}))
+
+(def create-set-value
+  '(s/defn create-set-value :- m/SetVal
+     [items :- {:id s/Int :name s/Str}]
+     [1 2 3]))
