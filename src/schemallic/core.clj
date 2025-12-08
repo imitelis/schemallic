@@ -99,6 +99,7 @@
    final argument can be passed, a symbol to appear in error messages when none of the conditions match."
   s/conditional)
 
+;; Macros helper
 (def registry
   "Registry atom that stores converted Malli schemas by name.
    
@@ -108,6 +109,7 @@
    so other schemas can reference it during conversion."
   (atom {}))
 
+;; Schemallic macros
 (defmacro def
   "Define a named schema that converts from Schema.core to Malli format.
      
