@@ -1,2 +1,3 @@
-;; In your library: .clj-kondo/schemallic/schemallic/config.edn
-{:lint-as {schemallic.core/def clojure.core/def}}
+{:lint-as {schemallic.core/defn schema.core/defn
+           schemallic.core/def clojure.core/def}
+ :linters {:redefined-var {:exclude [schemallic.core/defn]}}}

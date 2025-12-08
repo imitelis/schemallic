@@ -7,11 +7,14 @@
 ;; You must not remove this notice, or any other, from this software.
 
 (ns schemallic.core
-  (:refer-clojure :exclude [Inst])
+  (:refer-clojure :exclude [defn Inst])
   (:require
    [clojure.walk :as walk]
+   [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.helpers.defn-macro :refer [parse-args]]
+   [schemallic.helpers.defn-validation :refer [validate-output]]
    [schemallic.interop.malli :refer [unwrap-primitives]]))
 
 ;; Schema primitives
@@ -137,3 +140,55 @@
        (swap! schemallic.core/registry assoc '~name final-result#)
        (def ~(with-meta name {:schemallic/schema lit})
          final-result#))))
+
+(defmacro defn
+  "Define a function with Schemallic type annotations using Malli validation.
+   
+   Converts schema.core syntax to Malli validation while preserving the familiar
+   schema.core/defn interface. Provides both compile-time and run-time validation.
+   
+   Example:
+    (defn my-pos-func :- Bool 
+    [a :- Num]
+    (>= a 0))"
+  [fn-name & args]
+  (let [has-return-type? (and (>= (count args) 2) (= :- (first args)))
+        [return-type remaining-args] (if has-return-type?
+                                       [(second args) (drop 2 args)]
+                                       [nil args])
+        [arg-vec & body] remaining-args
+        arg-specs (parse-args arg-vec)
+        arg-names (mapv :name arg-specs)]
+
+    ;; Compile-time validation
+    (validate-output fn-name body return-type arg-specs registry)
+
+    ;; Run-time validation
+    (let [arg-validations (for [{:keys [name type]} arg-specs]
+                            (let [malli-schema `(-> ~type schema->malli unwrap-primitives)]
+                              `(when-not (m/validate ~malli-schema ~name)
+                                 (throw (ex-info (str "Argument validation failed: " '~name " is not a valid " '~type)
+                                                 {:argument '~name
+                                                  :value ~name
+                                                  :expected-type '~type
+                                                  :malli-schema ~malli-schema
+                                                  :explanation (m/explain ~malli-schema ~name)})))))
+
+          return-validation (when return-type
+                              (let [malli-schema `(-> ~return-type schema->malli unwrap-primitives)]
+                                `(let [result# (do ~@body)]
+                                   (if (m/validate ~malli-schema result#)
+                                     result#
+                                     (throw (ex-info (str "Return value validation failed: function " '~fn-name
+                                                          " returned " (pr-str result#) " but expected " '~return-type)
+                                                     {:function '~fn-name
+                                                      :value result#
+                                                      :expected-type '~return-type
+                                                      :malli-schema ~malli-schema
+                                                      :explanation (m/explain ~malli-schema result#)}))))))
+
+          validated-body (if return-validation [return-validation] body)]
+
+      `(clojure.core/defn ~fn-name ~arg-names
+         ~@arg-validations
+         ~@validated-body))))
