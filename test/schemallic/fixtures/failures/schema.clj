@@ -1,14 +1,18 @@
-(ns schemallic.fixtures.failing.schema
+(ns schemallic.fixtures.failures.schema
   (:require
-   [schema.core :as s]))
+   [schema.core :as s])
+  (:import [clojure.lang IFn IPersistentMap IPersistentVector ISeq]
+           [java.awt Color]
+           [java.io File]
+           [java.lang Thread]))
 
-(def JavaColorVal java.awt.Color)
-(def JavaFileVal java.io.File)
-(def JavaThreadVal java.lang.Thread)
+(def JavaColorVal Color)
+(def JavaFileVal File)
+(def JavaThreadVal Thread)
 
-(def ISeqVal clojure.lang.ISeq)
-(def IMapVal clojure.lang.IPersistentMap)
-(def IVectorVal clojure.lang.IPersistentVector)
+(def ISeqVal ISeq)
+(def IMapVal IPersistentMap)
+(def IVectorVal IPersistentVector)
 
 (def FunctionSchemaVal
   (s/=> s/Int [s/Int s/Int]))
@@ -31,4 +35,4 @@
   (s/both s/Str (s/pred #(> (count %) 10))))
 
 (def ProtocolSchemaVal
-  (s/protocol clojure.lang.IFn))
+  (s/protocol IFn))

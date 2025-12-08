@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.data.invalid
+(ns schemallic.fixtures.models-data.invalid
   (:require
    [schema.core :as s]))
 

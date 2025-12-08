@@ -1,8 +1,8 @@
-(ns schemallic.fixtures.failing.core
+(ns schemallic.fixtures.failures.core
   (:require
-   [schemallic.fixtures.failing.schema :as f]))
+   [schemallic.fixtures.failures.schema :as f]))
 
-(def failing-sample
+(def failures-sample
   [["JavaColorVal" f/JavaColorVal]
    ["JavaFileVal" f/JavaFileVal]
    ["JavaThreadVal" f/JavaThreadVal]

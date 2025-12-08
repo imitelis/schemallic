@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.functions.core :refer [functions-sample]]))
 
-(deftest defn-macros-validation-test
+(deftest functions-defn-validation-test
   (testing "Valid and invalid functions against defn macros"
     (doseq [[name valid invalid] functions-sample]
       (testing (str "Should compile: " name)

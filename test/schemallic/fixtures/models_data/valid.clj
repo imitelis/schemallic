@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.data.valid
+(ns schemallic.fixtures.models-data.valid
   (:require
    [schema.core :as s]
    [schemallic.fixtures.utils :refer [instant]]))
