@@ -142,7 +142,7 @@
     {k-schema v-schema}))
 
 (s/defn random-map [depth random-schema]
-  (if (> depth 0)
+  (if (pos? depth)
     (random-schema (dec depth))
     s/Str))
 

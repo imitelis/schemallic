@@ -62,7 +62,7 @@
               (and (vector? s)
                    (= 1 (count s))
                    (keyword? (first s))
-                   (> depth 0))
+                   (pos? depth))
               (first s)
 
               ;; Otherwise, leave as-is

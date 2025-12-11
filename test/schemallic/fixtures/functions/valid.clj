@@ -160,7 +160,7 @@
   (num input))
 
 (s/defn create-literal-boolean :- m/LitBoolean
-  [input :- s/Any]
+  [input :- s/Bool]
   (= input input))
 
 (s/defn create-literal-keyword :- m/LitKeyword
@@ -306,19 +306,16 @@
   (str "user@" domain ".com"))
 
 (s/defn create-version-exact-value :- (s/eq "1.0.0")
-  [input :- s/Any]
-  (str input)
-  "1.0.0")
+  [input :- s/Num]
+  (num input))
 
 (s/defn create-api-version-number :- (s/eq 42)
-  [input :- s/Any]
-  (str input)
-  42)
+  [input :- s/Num]
+  (num input))
 
 (s/defn create-feature-flag-boolean :- (s/eq true)
-  [input :- s/Any]
-  (str input)
-  true)
+  [input :- s/Bool]
+  (= input input))
 
 (s/defn create-status-enum :- (s/enum :active :inactive :pending)
   [preference :- s/Keyword]
