@@ -3,7 +3,7 @@
 ;; Primitive types
 (def boolToStringInput "not-bool")
 (def boolToNumberInput "not-bool")
-(def stringToNumberInput 123)
+(def stringToIntegerInput 123)
 (def stringToBoolInput 456)
 (def intToStringInput "not-int")
 (def intToBoolInput "not-int")
@@ -90,8 +90,8 @@
 (def createMaybeUserMapInputs ["not-int" 456])
 
 ;; Conditional schemas
-(def createConditionalUserTypeInputs1 ["not-keyword" 123 "not-vector"])
-(def createConditionalShapeInputs1 ["not-keyword" "not-num" "not-num"])
+(def createConditionalUserTypeInputs ["not-keyword" 123 "not-vector"])
+(def createConditionalShapeInputs ["not-keyword" "not-num" "not-num"])
 
 ;; Collection schemas
 (def createSetOfKeywordsInput "not-vector")
@@ -99,9 +99,8 @@
 (def createStringToIntMapInputs ["not-vector" "not-vector"])
 
 ;; Basic cond-pre
-(def createCondPreIntOrCInput1 "not-keyword")
-(def createCondPreIntOrCInput2 123)
-(def createCondPreAMapOrCMapInput1 "not-keyword")
+(def createCondPreIntOrCInput "not-keyword")
+(def createCondPreAMapOrCMapInput "not-keyword")
 
 ;; Nested cond-pre
 (def createCondPreIdkInputs ["not-int" "not-keyword"])
@@ -153,10 +152,10 @@
 (def boolParamToIntInput "not-bool")
 
 ;; Multi-parameter functions
-(def multiParamCreateProductInputUser "not-employee")
-(def multiParamCreateProductInputOrder "not-order")
-(def complexParamCreateGameEntityInputCharacter "not-character")
-(def complexParamCreateGameEntityInputDevice "not-device")
+(def multiParamCreateProductInput "not-employee")
+(def multiParamCreateProductOutput "not-order")
+(def complexParamCreateGameEntityInput "not-character")
+(def complexParamCreateGameEntityOutput "not-device")
 
 ;; Collection types
 (def createMapValueInput "not-vector")

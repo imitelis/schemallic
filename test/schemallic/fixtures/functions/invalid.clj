@@ -15,8 +15,8 @@
      [b :- s/Bool]
      "not a number"))
 
-(def string-to-number
-  '(s/defn string-to-number :- s/Num
+(def string-to-integer
+  '(s/defn string-to-number :- s/Int
      [s :- s/Str]
      false))
 

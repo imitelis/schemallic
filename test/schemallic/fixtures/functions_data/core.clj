@@ -7,7 +7,7 @@
   [;; Primitive types
    ["boolToString" f/bool-to-string v/boolToStringInput v/boolToStringOutput i/boolToStringInput]
    ["boolToNumber" f/bool-to-number v/boolToNumberInput v/boolToNumberOutput i/boolToNumberInput]
-   ["stringToNumber" f/string-to-number v/stringToNumberInput v/stringToNumberOutput i/stringToNumberInput]
+   ["StringToInteger" f/string-to-integer v/stringToIntegerInput v/stringToIntegerOutput i/stringToIntegerInput]
    ["stringToBool" f/string-to-bool v/stringToBoolInput v/stringToBoolOutput i/stringToBoolInput]
    ["intToString" f/int-to-string v/intToStringInput v/intToStringOutput i/intToStringInput]
    ["intToBool" f/int-to-bool v/intToBoolInput v/intToBoolOutput i/intToBoolInput]
@@ -33,7 +33,7 @@
    ;; Complex predicates
    ["passwordToStrong" f/password-to-strong v/passwordToStrongInput v/passwordToStrongOutput i/passwordToStrongInput]
 
-   ;; Function predicates - FIX: createFunctionCollection expects 1 arg, not 5
+   ;; Function predicates
    ["createCustomFunctionPredicate" f/create-custom-function-predicate v/createCustomFunctionPredicateInput v/createCustomFunctionPredicateOutput i/createCustomFunctionPredicateInput]
    ["createFunctionNumber" f/create-function-number v/createFunctionNumberInput v/createFunctionNumberOutput i/createFunctionNumberInput]
    ["createFunctionCollection" f/create-function-collection v/createFunctionCollectionInput v/createFunctionCollectionOutput i/createFunctionCollectionInput]
@@ -46,7 +46,7 @@
    ["createLiteralVector" f/create-literal-vector v/createLiteralVectorInput v/createLiteralVectorOutput i/createLiteralVectorInput]
    ["createLiteralMap" f/create-literal-map v/createLiteralMapInput v/createLiteralMapOutput i/createLiteralMapInput]
 
-   ;; Mixed literals - FIX: createLiteralMixedVector expects 1 arg, not 3
+   ;; Mixed literals 
    ["createLiteralMixedMap" f/create-literal-mixed-map v/createLiteralMixedMapInputs v/createLiteralMixedMapOutput i/createLiteralMixedMapInputs]
    ["createLiteralMixedVector" f/create-literal-mixed-vector v/createLiteralMixedVectorInput v/createLiteralMixedVectorOutput i/createLiteralMixedVectorInput]
    ["createLiteralMixedSet" f/create-literal-mixed-set v/createLiteralMixedSetInputs v/createLiteralMixedSetOutput i/createLiteralMixedSetInputs]
@@ -61,16 +61,16 @@
    ["createUserRole" f/create-user-role v/createUserRoleInputs v/createUserRoleOutput i/createUserRoleInputs]
    ["createApiConfig" f/create-api-config v/createApiConfigInputs v/createApiConfigOutput i/createApiConfigInputs]
 
-   ;; Definite nested
+   ;; Definite nested 
    ["createDockerConfig" f/create-docker-config v/createDockerConfigInputs v/createDockerConfigOutput i/createDockerConfigInputs]
    ["createCloudFunction" f/create-cloud-function v/createCloudFunctionInputs v/createCloudFunctionOutput i/createCloudFunctionInputs]
    ["createKubernetesDeployment" f/create-kubernetes-deployment v/createKubernetesDeploymentInputs v/createKubernetesDeploymentOutput i/createKubernetesDeploymentInputs]
 
-   ;; Basic constrained
+   ;; Basic constrained 
    ["createConstrainedUser" f/create-constrained-user v/createConstrainedUserInputs v/createConstrainedUserOutput i/createConstrainedUserInputs]
    ["createConstrainedProductPositivePrice" f/create-constrained-product-positive-price v/createConstrainedProductPositivePriceInputs v/createConstrainedProductPositivePriceOutput i/createConstrainedProductPositivePriceInputs]
 
-   ;; Nested constrained
+   ;; Nested constrained 
    ["createConstrainedVectorPositiveInts" f/create-constrained-vector-positive-ints v/createConstrainedVectorPositiveIntsInput v/createConstrainedVectorPositiveIntsOutput i/createConstrainedVectorPositiveIntsInput]
    ["createConstrainedStrictIncreasing" f/create-constrained-strict-increasing v/createConstrainedStrictIncreasingInput v/createConstrainedStrictIncreasingOutput i/createConstrainedStrictIncreasingInput]
    ["createConstrainedCoordinate" f/create-constrained-coordinate v/createConstrainedCoordinateInputs v/createConstrainedCoordinateOutput i/createConstrainedCoordinateInputs]
@@ -87,33 +87,33 @@
    ["createVersionExactValue" f/create-version-exact-value v/createVersionExactValueInput v/createVersionExactValueOutput i/createVersionExactValueInput]
    ["createApiVersionNumber" f/create-api-version-number v/createApiVersionNumberInput v/createApiVersionNumberOutput i/createApiVersionNumberInput]
    ["createFeatureFlagBoolean" f/create-feature-flag-boolean v/createFeatureFlagBooleanInput v/createFeatureFlagBooleanOutput i/createFeatureFlagBooleanInput]
-   ["createStatusEnum" f/create-status-enum v/createStatusEnumInput1 v/createStatusEnumOutput1 i/createStatusEnumInput]
-   ["createPriorityEnum" f/create-priority-enum v/createPriorityEnumInput1 v/createPriorityEnumOutput1 i/createPriorityEnumInput]
-   ["createColorEnum" f/create-color-enum v/createColorEnumInput1 v/createColorEnumOutput1 i/createColorEnumInput]
+   ["createStatusEnum" f/create-status-enum v/createStatusEnumInput v/createStatusEnumOutput i/createStatusEnumInput]
+   ["createPriorityEnum" f/create-priority-enum v/createPriorityEnumInput v/createPriorityEnumOutput i/createPriorityEnumInput]
+   ["createColorEnum" f/create-color-enum v/createColorEnumInput v/createColorEnumOutput i/createColorEnumInput]
    ["createMaybeString" f/create-maybe-string v/createMaybeStringInput v/createMaybeStringOutput i/createMaybeStringInput]
    ["createMaybeUserMap" f/create-maybe-user-map v/createMaybeUserMapInputs v/createMaybeUserMapOutput i/createMaybeUserMapInputs]
 
    ;; Conditional schemas
-   ["createConditionalUserType" f/create-conditional-user-type v/createConditionalUserTypeInputs v/createConditionalUserTypeOutput i/createConditionalUserTypeInputs1]
-   ["createConditionalShape" f/create-conditional-shape v/createConditionalShapeInputs v/createConditionalShapeOutput i/createConditionalShapeInputs1]
+   ["createConditionalUserType" f/create-conditional-user-type v/createConditionalUserTypeInputs v/createConditionalUserTypeOutput i/createConditionalUserTypeInputs]
+   ["createConditionalShape" f/create-conditional-shape v/createConditionalShapeInputs v/createConditionalShapeOutput i/createConditionalShapeInputs]
 
    ;; Collection schemas
    ["createSetOfKeywords" f/create-set-of-keywords v/createSetOfKeywordsInput v/createSetOfKeywordsOutput i/createSetOfKeywordsInput]
    ["createVectorOfInts" f/create-vector-of-ints v/createVectorOfIntsInput v/createVectorOfIntsOutput i/createVectorOfIntsInput]
    ["createStringToIntMap" f/create-string-to-int-map v/createStringToIntMapInputs v/createStringToIntMapOutput i/createStringToIntMapInputs]
 
-   ;; Basic cond-pre
-   ["createCondPreIntOrC" f/create-cond-pre-int-or-c v/createCondPreIntOrCInput1 v/createCondPreIntOrCOutput1 i/createCondPreIntOrCInput1]
-   ["createCondPreAMapOrCMap" f/create-cond-pre-a-map-or-c-map v/createCondPreAMapOrCMapInput1 v/createCondPreAMapOrCMapOutput1 i/createCondPreAMapOrCMapInput1]
+   ;; Basic cond-pre 
+   ["createCondPreIntOrC" f/create-cond-pre-int-or-c v/createCondPreIntOrCInput v/createCondPreIntOrCOutput i/createCondPreIntOrCInput]
+   ["createCondPreAMapOrCMap" f/create-cond-pre-a-map-or-c-map v/createCondPreAMapOrCMapInput v/createCondPreAMapOrCMapOutput i/createCondPreAMapOrCMapInput]
 
-   ;; Nested cond-pre
+   ;; Nested cond-pre 
    ["createCondPreIdk" f/create-cond-pre-idk v/createCondPreIdkInputs v/createCondPreIdkOutput i/createCondPreIdkInputs]
    ["createCondPreUsername" f/create-cond-pre-username v/createCondPreUsernameInputs v/createCondPreUsernameOutput i/createCondPreUsernameInputs]
    ["createCondPrePet" f/create-cond-pre-pet v/createCondPrePetInputs v/createCondPrePetOutput i/createCondPrePetInputs]
    ["createCondPreMixed" f/create-cond-pre-mixed v/createCondPreMixedInputs v/createCondPreMixedOutput i/createCondPreMixedInputs]
    ["createCondPreProfile" f/create-cond-pre-profile v/createCondPreProfileInputs v/createCondPreProfileOutput i/createCondPreProfileInputs]
 
-   ;; Complex cond-pre
+   ;; Complex cond-pre 
    ["createCondPreUserSettings" f/create-cond-pre-user-settings v/createCondPreUserSettingsInputs v/createCondPreUserSettingsOutput i/createCondPreUserSettingsInputs]
    ["createCondPreGameStats" f/create-cond-pre-game-stats v/createCondPreGameStatsInputs v/createCondPreGameStatsOutput i/createCondPreGameStatsInputs]
    ["createCondPreApiRoute" f/create-cond-pre-api-route v/createCondPreApiRouteInputs v/createCondPreApiRouteOutput i/createCondPreApiRouteInputs]
@@ -125,7 +125,7 @@
    ["createPrimitiveInt" f/create-primitive-int v/createPrimitiveIntInput v/createPrimitiveIntOutput i/createPrimitiveIntInput]
    ["createPrimitiveBool" f/create-primitive-bool v/createPrimitiveBoolInput v/createPrimitiveBoolOutput i/createPrimitiveBoolInput]
 
-   ;; Nested schemas
+   ;; Nested schemas 
    ["createProduct" f/create-product v/createProductInputs v/createProductOutput i/createProductInputs]
    ["createEmployee" f/create-employee v/createEmployeeInputs v/createEmployeeOutput i/createEmployeeInputs]
    ["createOrder" f/create-order v/createOrderInputs v/createOrderOutput i/createOrderInputs]
@@ -140,7 +140,7 @@
    ["createGameEntity" f/create-game-entity v/createGameEntityInputs v/createGameEntityOutput i/createGameEntityInputs]
    ["createWorkflowStep" f/create-workflow-step v/createWorkflowStepInputs v/createWorkflowStepOutput i/createWorkflowStepInputs]
 
-   ;; Medium complex
+    ;; Medium complex
    ["createCompany" f/create-company v/createCompanyInputs v/createCompanyOutput i/createCompanyInputs]
    ["createPost" f/create-post v/createPostInputs v/createPostOutput i/createPostInputs]
    ["createLeaderboard" f/create-leaderboard v/createLeaderboardInputs v/createLeaderboardOutput i/createLeaderboardInputs]
@@ -152,14 +152,14 @@
 
    ;; Parameter types
    ["intParamToString" f/int-param-to-string v/intParamToStringInput v/intParamToStringOutput i/intParamToStringInput]
-   ["stringParamToBool" f/string-param-to-bool v/stringParamToBoolInput1 v/stringParamToBoolOutput1 i/stringParamToBoolInput]
-   ["boolParamToInt" f/bool-param-to-int v/boolParamToIntInput1 v/boolParamToIntOutput1 i/boolParamToIntInput]
+   ["stringParamToBool" f/string-param-to-bool v/stringParamToBoolInput v/stringParamToBoolOutput i/stringParamToBoolInput]
+   ["boolParamToInt" f/bool-param-to-int v/boolParamToIntInput v/boolParamToIntOutput i/boolParamToIntInput]
 
    ;; Multi-parameter functions
-   ["multiParamCreateProduct" f/multi-param-create-product [v/multiParamCreateProductInputUser v/multiParamCreateProductInputOrder] v/multiParamCreateProductOutput [i/multiParamCreateProductInputUser i/multiParamCreateProductInputOrder]]
-   ["complexParamCreateGameEntity" f/complex-param-create-game-entity [v/complexParamCreateGameEntityInputCharacter v/complexParamCreateGameEntityInputDevice] v/complexParamCreateGameEntityOutput [i/complexParamCreateGameEntityInputCharacter i/complexParamCreateGameEntityInputDevice]]
+   ["multiParamCreateProduct" f/multi-param-create-product v/multiParamCreateProductInput v/multiParamCreateProductOutput i/multiParamCreateProductInput i/multiParamCreateProductOutput]
+   ["complexParamCreateGameEntity" f/complex-param-create-game-entity v/complexParamCreateGameEntityInput v/complexParamCreateGameEntityOutput i/complexParamCreateGameEntityInput i/complexParamCreateGameEntityOutput]
 
-   ;; Collection types
+   ;; Collection types 
    ["createMapValue" f/create-map-value v/createMapValueInput v/createMapValueOutput i/createMapValueInput]
    ["createVectorValue" f/create-vector-value v/createVectorValueInput v/createVectorValueOutput i/createVectorValueInput]
    ["createSetValue" f/create-set-value v/createSetValueInput v/createSetValueOutput i/createSetValueInput]])

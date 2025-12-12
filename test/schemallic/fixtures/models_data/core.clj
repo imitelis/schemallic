@@ -41,7 +41,7 @@
    ["CondPreAMapOrCMap" s/CondPreAMapOrCMap v/cond-pre-a-map-or-c-map i/cond-pre-a-map-or-c-map]
 
    ;; Nested cond-pre
-   ["CondPreIdK" s/CondPreIdK v/cond-pre-idk i/cond-pre-idk]
+   ["CondPreIdk" s/CondPreIdk v/cond-pre-idk i/cond-pre-idk]
    ["CondPreUsername" s/CondPreUsername v/cond-pre-username i/cond-pre-username]
    ["CondPrePet" s/CondPrePet v/cond-pre-pet i/cond-pre-pet]
    ["CondPreMixed" s/CondPreMixed v/cond-pre-mixed i/cond-pre-mixed]

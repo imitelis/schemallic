@@ -1,7 +1,8 @@
 (ns schemallic.fixtures.functions.valid
   (:require
    [schemallic.core :as s]
-   [schemallic.fixtures.models.schema :as m]))
+   [schemallic.fixtures.models.schema :as m]
+   [schemallic.utils.models :as u]))
 
 ;; Primitive types
 (s/defn bool-to-string :- s/Str
@@ -10,9 +11,9 @@
 
 (s/defn bool-to-number :- s/Num
   [b :- s/Bool]
-  (if b 1 0))
+  (if b 1.0 0.0))
 
-(s/defn string-to-number :- s/Num
+(s/defn string-to-integer :- s/Int
   [s :- s/Str]
   (count s))
 
@@ -71,20 +72,20 @@
   {:id id :name name :age age})
 
 (s/defn generate-pred-user-scores :- m/PredUserScores
-  [user-id :- s/Int scores :- [s/Int]]
-  {:user-id user-id :scores scores})
+  [age :- s/Int scores :- [s/Int]]
+  {:age age :scores scores})
 
 (s/defn generate-pred-coordinate :- m/PredCoordinate
-  [x :- s/Num y :- s/Num]
-  {:x x :y y})
+  [x :- s/Num y :- s/Num z :- s/Num]
+  {:x x :y y :z z})
 
 (s/defn generate-pred-vector-bounded-ints :- m/PredVectorOfBoundedInts
   [ints :- [s/Int]]
-  [ints])
+  [(first ints) 12])
 
 (s/defn generate-pred-product :- m/PredProduct
-  [name :- s/Str price :- s/Num]
-  {:name name :price price})
+  [[name price category tags] :- [s/Str s/Num s/Keyword [s/Keyword]]]
+  {:name name :price price :category category :tags (set tags)})
 
 ;; Complex predicates
 (s/defn password-to-strong :- (s/pred #(and (string? %)
@@ -106,53 +107,112 @@
 
 (s/defn create-cond-pre-a-map-or-c-map :- m/CondPreAMapOrCMap
   [choice :- s/Keyword]
-  (if (= choice :a) {:type :a :value "valid"} {:type :c :data "valid"}))
+  (if (= choice :a)
+    {:a 42}
+    {:c true}))
 
 ;; Nested cond-pre
-(s/defn create-cond-pre-idk :- m/CondPreIdK
-  [id :- s/Int type :- s/Keyword]
-  {:id id :type type})
+(s/defn create-cond-pre-idk :- m/CondPreIdk
+  [type :- s/Keyword]
+  (str type))
 
 (s/defn create-cond-pre-username :- m/CondPreUsername
-  [username :- s/Str type :- s/Keyword]
-  {:username username :type type})
+  [username :- s/Str active :- s/Bool]
+  {:username username :active active})
 
 (s/defn create-cond-pre-pet :- m/CondPrePet
-  [type :- s/Keyword legs :- s/Int]
-  {:type type :legs legs})
+  [type :- s/Keyword
+   name :- s/Str
+   info :- (s/conditional int? s/Int
+                          string? s/Str)]
+  (case type
+    :cat  {:cat  {:name name :age info}}
+    :dog  {:dog  {:name name :breed info}}
+    :bird {:bird {:species name}}))
 
 (s/defn create-cond-pre-mixed :- m/CondPreMixed
-  [category :- s/Keyword value :- s/Int]
-  {:category category :value value})
+  [category :- s/Keyword
+   value :- (s/conditional int? s/Int
+                           map? m/CondPreMixed)]
+  (case category
+    :int     value
+    :user    {:user {:id value :name (str value)}}
+    :config  {:config {:enabled true :level value}}
+    (throw (ex-info "Invalid category" {:category category}))))
 
 (s/defn create-cond-pre-profile :- m/CondPreProfile
-  [role :- s/Keyword admin-level :- s/Int]
-  {:role role :admin-level admin-level})
+  [type :- s/Keyword
+   name :- s/Str
+   active :- s/Bool]
+  (case type
+    :user  {:username name :active active}
+    :guest {:guest {:nickname name :active active}}
+    :string name))
 
 ;; Complex cond-pre
 (s/defn create-cond-pre-user-settings :- m/CondPreUserSettings
-  [theme :- s/Keyword notifications :- s/Keyword]
-  {:theme theme :notifications notifications})
+  [username :- s/Str
+   age :- s/Int
+   emails :- [s/Str]
+   theme :- s/Keyword
+   notifications :- s/Bool]
+  {:profile {:username username
+             :age age
+             :emails emails}
+   :preferences {:theme theme
+                 :notifications notifications}})
 
 (s/defn create-cond-pre-game-stats :- m/CondPreGameStats
-  [level :- s/Int xp :- s/Int]
-  {:level level :xp xp})
+  [player-id :- s/Uuid
+   level :- s/Int
+   achievements :- [s/Str]
+   inventory :- {s/Keyword s/Any}]
+  {:player {:id player-id
+            :level level
+            :achievements achievements}
+   :inventory inventory})
 
 (s/defn create-cond-pre-api-route :- m/CondPreApiRoute
-  [method :- s/Keyword body :- {s/Any s/Any}]
-  {:method method :body body})
+  [url :- s/Str
+   method :- s/Keyword
+   handler :- (s/pred fn?)
+   authenticated :- s/Bool
+   roles :- [s/Keyword]]
+  {:endpoint {:url url
+              :method method
+              :handler handler}
+   :security {:authenticated authenticated
+              :roles roles}})
 
 (s/defn create-cond-pre-order-entry :- m/CondPreOrderEntry
-  [status :- s/Keyword shipped-date :- s/Str]
-  {:status status :shipped-date shipped-date})
+  [product-id :- s/Str
+   price :- s/Num
+   quantity :- s/Int
+   discount :- s/Num
+   tags :- [s/Str]]
+  {:product {:id product-id
+             :price price
+             :quantity quantity}
+   :discount discount
+   :tags tags})
 
 (s/defn create-cond-pre-transaction-record :- m/CondPreTransactionRecord
-  [type :- s/Keyword amount :- s/Num original-transaction :- s/Any]
-  {:type type :amount amount :original-transaction original-transaction})
+  [transaction-id :- s/Str
+   amount :- s/Num
+   currency :- s/Str
+   timestamp :- inst?
+   status :- s/Keyword
+   notes :- [s/Str]]
+  {:transaction {:id transaction-id
+                 :amount amount
+                 :currency currency
+                 :timestamp timestamp}
+   :status status
+   :notes notes})
 
 ;; Literal schemas
 (s/defn create-literal-string :- m/LitString
-  [input :- s/Any]
+  [input :- s/Str]
   (str input))
 
 (s/defn create-literal-number :- m/LitNumber
@@ -168,8 +228,8 @@
   (keyword (name input)))
 
 (s/defn create-literal-vector :- m/LitVector
-  [input :- s/Any]
-  [input])
+  [input :- [s/Int]]
+  (first [input]))
 
 (s/defn create-literal-map :- m/LitMap
   [input :- s/Any]
@@ -177,55 +237,144 @@
 
 ;; Mixed literals
 (s/defn create-literal-mixed-map :- m/LitMixedMap
-  [str-input :- s/Str num-input :- s/Num bool-input :- s/Bool]
-  {:string str-input :number num-input :boolean bool-input})
+  [name :- s/Str active :- s/Bool role :- s/Keyword]
+  (let [age s/Int]
+    {:name name :age age :active active :role role}))
 
 (s/defn create-literal-mixed-vector :- m/LitMixedVector
-  [items :- [s/Any]]
-  ["exact" (count items) true])
+  [items :- [s/Int]]
+  [(count items) s/Str :world true])
 
 (s/defn create-literal-mixed-set :- m/LitMixedSet
-  [base-key :- s/Keyword base-num :- s/Int base-str :- s/Str]
-  #{base-key base-num base-str})
+  [base-key :- s/Keyword]
+  #{:admin s/Keyword base-key})
 
 (s/defn create-literal-mixed-tuple :- m/LitMixedTuple
   [prefix :- s/Str multiplier :- s/Int]
-  [prefix multiplier])
+  [prefix multiplier s/Bool])
 
 ;; Nested literals
 (s/defn create-literal-config :- m/LitConfig
-  [env :- s/Str debug :- s/Bool]
-  {:host env :port (if debug 8080 3000) :ssl debug})
+  [env :- s/Str debug :- s/Bool ports :- [s/Int] features :- [s/Keyword]]
+  {:config {:env env :debug debug} :ports ports :features (set features)})
 
 (s/defn create-literal-db-connection :- m/LitDbConnection
-  [database :- s/Str user :- s/Str]
-  {:driver "postgresql" :url (str "jdbc:postgresql://localhost/" database "?user=" user)})
+  [driver       :- s/Str
+   host         :- s/Str
+   port         :- s/Int
+   ssl_mode     :- s/Str
+   pool_settings :- {s/Keyword s/Int}
+   username     :- s/Str
+   password_env :- s/Str
+   cert_path    :- s/Str
+   features     :- [s/Str]]
+  {:driver driver
+   :config {:host host
+            :port port
+            :ssl_mode ssl_mode
+            :pool_settings pool_settings}
+   :credentials {:username username
+                 :password_env password_env
+                 :cert_path cert_path}
+   :features features})
 
 (s/defn create-literal-json-like :- m/LitJsonLike
-  [prefix :- s/Str nums :- [s/Int]]
-  {:exact prefix :data nums})
+  [schema-url    :- s/Str
+   id-uuid       :- s/Uuid
+   date-inst     :- inst?
+   type-str      :- s/Str
+   required-keys :- [s/Str]
+   properties-map :- {s/Str {s/Str s/Any}}
+   additional    :- s/Bool]
+  {:$schema schema-url
+   :$id id-uuid
+   :$date date-inst
+   :type type-str
+   :required required-keys
+   :properties properties-map
+   :additionalProperties additional})
 
 ;; Definite basic
 (s/defn create-user-role :- m/DefUserRole
-  [user-type :- s/Keyword level :- s/Int]
-  {:role user-type :permissions (if (> level 5) ["read" "write" "admin"] ["read"])})
+  [user-type    :- s/Keyword
+   role         :- s/Keyword
+   user-name    :- s/Str
+   active       :- s/Bool
+   permissions  :- #{s/Keyword}]
+  {:type user-type
+   :role role
+   :name user-name
+   :active active
+   :permissions permissions})
 
 (s/defn create-api-config :- m/DefApiConfig
-  [base :- s/Str timeout-sec :- s/Int]
-  {:base-url base :timeout timeout-sec})
+  [service      :- s/Str
+   version      :- s/Str
+   port         :- s/Int
+   ssl-enabled  :- s/Bool
+   endpoints    :- s/Str
+   timeout-ms   :- s/Int]
+  {:service service
+   :version version
+   :port port
+   :ssl_enabled ssl-enabled
+   :endpoints endpoints
+   :timeout_ms timeout-ms})
 
 ;; Definite nested
 (s/defn create-docker-config :- m/DefDockerConfig
-  [image-name :- s/Str port-mapping :- s/Str volume-path :- s/Str]
-  {:image image-name :ports [port-mapping] :volumes [volume-path]})
+  [image        :- s/Str
+   ports        :- [s/Str]
+   environment  :- {s/Keyword s/Any}
+   volumes      :- [s/Str]
+   networks     :- [s/Str]
+   restart-policy :- s/Str
+   healthcheck  :- {s/Keyword s/Any}]
+  {:image image
+   :ports ports
+   :environment environment
+   :volumes volumes
+   :networks networks
+   :restart_policy restart-policy
+   :healthcheck healthcheck})
 
 (s/defn create-cloud-function :- m/DefCloudFunction
-  [runtime :- s/Str memory :- s/Str timeout :- s/Str]
-  {:runtime runtime :memory memory :timeout timeout})
+  [name        :- s/Str
+   runtime     :- s/Str
+   memory      :- s/Int
+   timeout     :- s/Int
+   triggers    :- {s/Keyword {s/Keyword s/Any}}
+   env-vars    :- {s/Keyword s/Str}
+   vpc-config  :- {s/Keyword [s/Str]}]
+  {:name name
+   :runtime runtime
+   :memory memory
+   :timeout timeout
+   :triggers triggers
+   :env_vars env-vars
+   :vpc_config vpc-config})
 
 (s/defn create-kubernetes-deployment :- m/DefKubernetesDeployment
-  [app-name :- s/Str version :- s/Str kind :- s/Str]
-  {:apiVersion version :kind kind :metadata {:name app-name}})
+  [app-name :- s/Str
+   api-version :- s/Str
+   kind :- s/Str
+   namespace :- s/Str
+   labels :- {s/Keyword s/Any}
+   replicas :- s/Int
+   selector :- {s/Keyword s/Any}
+   template-labels :- {s/Keyword s/Any}
+   containers :- [s/Any]
+   image-pull-secrets :- [s/Any]]
+  {:apiVersion api-version
+   :kind kind
+   :metadata {:name app-name
+              :namespace namespace
+              :labels labels}
+   :spec {:replicas replicas
+          :selector selector
+          :template {:metadata template-labels
+                     :spec {:containers containers
+                            :imagePullSecrets image-pull-secrets}}}})
 
 ;; Function predicates
 (s/defn create-custom-function-predicate :- m/FnCustom
@@ -268,7 +417,7 @@
   [1 2 3 4])
 
 (s/defn create-constrained-coordinate :- m/ConstCoordinate
-  [x :- s/Num y :- s/Num]
+  [x :- s/Int y :- s/Int]
   {:x x :y y})
 
 (s/defn create-constrained-user-min-age :- m/ConstUserWithMinAge
@@ -276,12 +425,17 @@
   {:name name :age age})
 
 (s/defn create-constrained-coordinate-container :- m/ConstCoordinateContainer
-  [coords :- [{:x s/Num :y s/Num}]]
-  {:coordinates coords})
+  [coords :- [m/ConstCoordinate]]
+  (let [sum {:x (reduce + (map :x coords))
+             :y (reduce + (map :y coords))}]
+    {:coords sum
+     :label (str (count coords))}))
 
 (s/defn create-constrained-user-scores :- m/ConstUserScores
-  [user-id :- s/Int scores :- [s/Int]]
-  {:user-id user-id :scores scores})
+  [age :- s/Int scores :- [s/Int] active :- s/Bool]
+  {:user {:age age
+          :scores scores}
+   :meta {:active active}})
 
 (s/defn create-constrained-user-nickname :- m/ConstUserNickname
   [name :- s/Str nickname :- s/Str]
@@ -293,12 +447,18 @@
   [10 50 75 90])
 
 (s/defn create-constrained-optional-profile :- m/ConstOptionalProfile
-  [name :- s/Str bio :- s/Str]
-  {:name name :profile {:bio bio}})
+  [age :- s/Int scores :- [s/Int] active :- s/Bool]
+  {:user (when (seq scores)
+           {:age age
+            :scores scores})
+   :meta {:active active}})
 
 (s/defn create-constrained-profile-tuples :- m/ConstProfileWithTuples
-  [name :- s/Str contacts :- [[s/Str s/Str]]]
-  {:name name :contacts contacts})
+  [age :- s/Int scores :- [s/Int] active :- s/Bool]
+  {:user (when (seq scores)
+           {:age age
+            :scores scores})
+   :meta {:active active}})
 
 ;; Basic schemas
 (s/defn create-regex-pattern-match :- #"[a-z]+@[a-z]+\.[a-z]+"
@@ -306,10 +466,10 @@
   (str "user@" domain ".com"))
 
 (s/defn create-version-exact-value :- (s/eq "1.0.0")
-  [input :- s/Num]
-  (num input))
+  [input :- s/Str]
+  (str input))
 
-(s/defn create-api-version-number :- (s/eq 42)
+(s/defn create-api-version-number :- (s/eq 2.1)
   [input :- s/Num]
   (num input))
 
@@ -387,75 +547,324 @@
 
 ;; Nested schemas
 (s/defn create-product :- m/Product
-  [id :- s/Int name :- s/Str price :- s/Num]
-  {:id id :name name :price price})
+  [sku :- (s/eq "PROD-001")
+   name :- s/Str
+   category :- (s/enum :electronics :clothing :books :home)
+   price :- s/Num
+   availability :- (s/conditional
+                    #(map? %) {:in_stock s/Int
+                               :warehouse (s/enum :east :west :central)}
+                    #(= % :out_of_stock) (s/eq :out_of_stock))
+   tags :- #{s/Keyword}
+   created :- s/Inst
+   updated :- (s/maybe s/Inst)
+   validation-fn :- fn?
+   image-pattern :- #"^https://.*\.(jpg|png)$"]
+  {:sku sku
+   :name name
+   :category category
+   :price price
+   :availability availability
+   :tags tags
+   :metadata {:created created
+              :updated updated
+              :validation_fn validation-fn
+              :image_pattern image-pattern}})
 
 (s/defn create-employee :- m/Employee
-  [id :- s/Int name :- s/Str department :- s/Str]
-  {:id id :name name :department department})
+  [id :- s/Uuid
+   name :- s/Str
+   email :- s/Str
+   street :- s/Str
+   city :- s/Str
+   zipcode :- s/Str
+   role :- (s/pred #{:manager :developer :designer})
+   skills :- #{s/Keyword}
+   salary :- s/Num]
+  {:id id
+   :personal {:name name
+              :email email
+              :address {:street street
+                        :city city
+                        :zipcode zipcode}}
+   :role role
+   :skills skills
+   :salary salary})
 
 (s/defn create-order :- m/Order
-  [id :- s/Int items :- [s/Str] total :- s/Num]
-  {:id id :items items :total total})
+  [id :- s/Str
+   customer-name :- s/Str
+   customer-tier :- (s/pred #{:bronze :silver :gold})
+   items :- [[s/Str s/Int s/Num]]
+   shipping-method :- (s/maybe (s/pred #{:standard :express}))
+   shipping-address :- (s/maybe s/Str)
+   total :- s/Num]
+  {:id id
+   :customer {:name customer-name
+              :tier customer-tier}
+   :items items
+   :shipping (when shipping-method
+               {:method shipping-method
+                :address shipping-address})
+   :total total})
 
 (s/defn create-animal :- m/Animal
-  [id :- s/Int species :- s/Str breed :- s/Str]
-  {:id id :species species :breed breed})
+  [type :- s/Keyword
+   name :- s/Str
+   age :- (s/maybe s/Int)
+   owner-name :- (s/maybe s/Str)
+   owner-phone :- (s/maybe s/Str)]
+  {:type type
+   :name name
+   :age age
+   :owner (when (and owner-name owner-phone)
+            {:name owner-name
+             :phone owner-phone})})
 
 (s/defn create-student :- m/Student
-  [id :- s/Int name :- s/Str grade :- s/Str course :- s/Str]
-  {:id id :name name :grade grade :course course})
+  [id :- s/Int
+   name :- s/Str
+   email :- s/Str
+   year :- s/Int
+   courses :- {s/Str m/Course}
+   grades :- {s/Str s/Any}
+   gpa :- (s/maybe s/Num)]
+  {:id id
+   :info {:name name
+          :email email
+          :year year}
+   :courses courses
+   :grades grades
+   :gpa gpa})
 
 (s/defn create-course :- m/Course
-  [id :- s/Int name :- s/Str credits :- s/Int]
-  {:id id :name name :credits credits})
+  [code :- s/Str
+   title :- s/Str
+   credits :- s/Int
+   instructor :- (s/maybe s/Str)]
+  {:code code
+   :title title
+   :credits credits
+   :instructor instructor})
 
 ;; Function complex
 (s/defn create-config-validator :- m/ConfigValidator
-  [rules :- [s/Str] strict-mode :- s/Bool]
-  {:rules rules :strict-mode strict-mode})
+  [port :- pos-int?
+   db-config :- (s/maybe {:host s/Str
+                          :port (s/eq 5432)
+                          :ssl (s/conditional true? (s/eq :required)
+                                              false? (s/eq :disabled))})
+   auth-fn :- (s/maybe u/valid-auth-fn?)
+   log-level :- (s/enum :debug :info :warn :error)]
+  {:service_name 'user-service
+   :port port
+   :db_config db-config
+   :auth_fn auth-fn
+   :log_level log-level})
 
 (s/defn create-user-profile :- m/UserProfile
-  [id :- s/Int name :- s/Str email :- s/Str preferences :- {s/Any s/Any}]
-  {:id id :name name :email email :preferences preferences})
+  [id :- s/Uuid
+   username :- u/username-valid?
+   permissions :- #{(s/enum :read :write :admin)}
+   metadata :- (s/maybe {s/Keyword u/metadata-value-valid?})
+   created-at :- s/Inst
+   validator-fn :- (s/maybe fn?)]
+  {:id id
+   :username username
+   :status 'active
+   :permissions permissions
+   :metadata metadata
+   :created_at created-at
+   :validator_fn validator-fn})
 
 (s/defn create-api-endpoint :- m/APIEndpoint
-  [path :- s/Str method :- s/Str auth-required :- s/Bool]
-  {:path path :method method :auth-required auth-required})
+  [path :- s/Str
+   handler :- fn?
+   middleware :- [(s/maybe fn?)]
+   params :- (s/maybe {s/Keyword u/params-value-valid?})
+   response-validator :- (s/maybe u/response-validator?)
+   auth :- u/auth-valid?]
+  {:path path
+   :method 'POST
+   :handler handler
+   :middleware middleware
+   :validation {:params params
+                :response_validator response-validator}
+   :auth auth})
 
 (s/defn create-game-entity :- m/GameEntity
-  [id :- s/Int position :- [s/Num] health :- s/Int]
-  {:id id :position position :health health})
+  [entity-type :- (s/enum 'player 'npc 'item 'terrain)
+   id :- s/Uuid
+   x :- number? y :- number? z :- (s/maybe number?)
+   properties :- {s/Keyword u/property-value-valid?}
+   behavior :- (s/maybe {:ai_fn (s/maybe fn?)
+                         :trigger_condition (s/eq 'on_interaction)
+                         :state u/behavior-state-valid?})
+   metadata :- (s/maybe {:creator (s/eq 'system)
+                         :version u/version-string?
+                         :tags #{s/Symbol}})]
+  {:entity_type entity-type
+   :id id
+   :position {:x x :y y :z z}
+   :properties properties
+   :behavior behavior
+   :metadata metadata})
 
 (s/defn create-workflow-step :- m/WorkflowStep
-  [name :- s/Str status :- s/Str next-step :- s/Str]
-  {:name name :status status :next-step next-step})
+  [step-id :- s/Symbol
+   type :- (s/enum 'transform 'validate 'aggregate)
+   function :- u/function-valid?
+   inputs :- [(s/maybe {s/Keyword u/input-value-valid?})]
+   output-validator :- (s/maybe u/arity-1-fn?)]
+  {:step_id step-id
+   :type type
+   :function function
+   :inputs inputs
+   :output_validator output-validator
+   :error_handler 'default})
 
 ;; Medium complex
 (s/defn create-company :- m/Company
-  [name :- s/Str employees :- s/Int founded :- s/Int]
-  {:name name :employees employees :founded founded})
+  [headquarters :- m/CompanyHeadquarters
+   departments  :- m/CompanyDepartments
+   financial    :- m/CompanyFinancial]
+  {:headquarters headquarters
+   :departments  departments
+   :financial    financial})
 
 (s/defn create-post :- m/Post
-  [title :- s/Str content :- s/Str author :- s/Str]
-  {:title title :content content :author author})
+  [uuid :- s/Uuid
+   content :- s/Str
+   author-username :- s/Str
+   author-display-name :- s/Str
+   created-at :- s/Inst]
+  {:id uuid
+   :author {:username author-username
+            :display_name author-display-name
+            :verified false
+            :follower_count 0}
+   :content {:text content
+             :mentions []
+             :hashtags #{}
+             :media nil}
+   :engagement {:likes 0
+                :shares 0
+                :comments_enabled true}
+   :visibility :public
+   :created_at created-at
+   :expires_at nil})
 
 (s/defn create-leaderboard :- m/Leaderboard
-  [rankings :- [{:player s/Str :score s/Int}] season :- s/Str]
-  {:rankings rankings :season season})
+  [season :- s/Int
+   entries :- [{:player {:id s/Uuid
+                         :username s/Str
+                         :rank_tier (s/enum :bronze :silver :gold :platinum :diamond)}
+                :stats {:matches_played s/Int
+                        :wins s/Int
+                        :kills s/Int
+                        :score_breakdown {(s/enum :placement
+                                                  :eliminations
+                                                  :survival_time) s/Int}}
+                :achievements #{(s/enum :first_win
+                                        :hundred_kills
+                                        :survivor
+                                        :champion)}
+                :rating s/Int
+                :last_active s/Inst}]
+   region :- (s/enum :na :eu :asia :oce)
+   mode :- (s/enum :solo :duo :squad)
+   updated-at :- s/Inst
+   version :- s/Str]
+  {:game_id "BATTLE_ROYALE_2024"
+   :season season
+   :entries (mapv
+             (fn [{:keys [rating] :as entry}]
+               (assoc entry
+                      :rating
+                      (if (>= rating 2000)
+                        {:value rating
+                         :confidence 0.95
+                         :tier :master}
+                        rating)))
+             entries)
+   :metadata {:updated_at updated-at
+              :version version
+              :region region
+              :mode mode}})
 
 ;; Ultra complex
 (s/defn create-game-character :- m/GameCharacter
-  [name :- s/Str level :- s/Int skills :- [s/Str]]
-  {:name name :level level :skills skills})
+  [id :- s/Uuid
+   username :- s/Str
+   level :- s/Int
+   class :- (s/enum :warrior :mage)
+   inventory :- m/InventorySpec
+   guild :- (s/maybe m/GuildSpec)]
+  {:id id
+   :profile {:username username
+             :level level
+             :class class}
+   :stats (case class
+            :mage {:intelligence 10
+                   :mana 50
+                   :spells #{:fireball :heal}}
+            :warrior {:strength 15
+                      :armor 20
+                      :weapons ["sword" "shield"]})
+   :inventory inventory
+   :guild guild})
 
 (s/defn create-experiment :- m/Experiment
-  [name :- s/Str hypothesis :- s/Str results :- [s/Int]]
-  {:name name :hypothesis hypothesis :results results})
+  [id :- s/Str
+   metadata :- m/ExperimentMetadata
+   methodology :- m/MethodologySpec
+   results :- m/ResultsSpec]
+  {:id id
+   :metadata metadata
+   :methodology methodology
+   :results results})
 
 (s/defn create-iot-device :- m/IoTDevice
-  [device-id :- s/Str temperature :- s/Num humidity :- s/Int]
-  {:device-id device-id :temperature temperature :humidity humidity})
+  [device-id :- s/Uuid
+   model :- (s/eq "SENSOR_PRO_V3")
+   firmware :- s/Str
+   building :- s/Str
+   floor :- s/Int
+   lat :- s/Num
+   lng :- s/Num
+   zone :- (s/enum :office :warehouse :lobby :parking)
+   humidity-calibration-date :- s/Inst
+   motion-sensor :- (s/maybe {:sensitivity (s/enum :low :medium :high)
+                              :detection_range s/Int})
+   network-protocol :- (s/enum :wifi :ethernet :lora)
+   certificate :- s/Str
+   status :- (s/enum :active :maintenance :offline)
+   uptime :- (s/maybe s/Int)
+   last-heartbeat :- (s/maybe s/Inst)
+   maintenance-reason :- (s/maybe s/Str)
+   scheduled-return :- (s/maybe s/Inst)]
+  {:device_id device-id
+   :model model
+   :firmware firmware
+   :location {:building building
+              :floor floor
+              :coordinates {:lat lat :lng lng}
+              :zone zone}
+   :sensors (cond-> {:temperature {:unit :celsius
+                                   :range {:min -40 :max 85}
+                                   :precision 0.1}
+                     :humidity {:unit :percent
+                                :calibration_date humidity-calibration-date}}
+              motion-sensor (assoc :motion motion-sensor))
+   :network {:protocol network-protocol
+             :security {:encryption :aes256
+                        :certificate certificate}}
+   :status (case status
+             :active {:uptime uptime
+                      :last_heartbeat last-heartbeat}
+             :maintenance {:reason maintenance-reason
+                           :scheduled_return scheduled-return}
+             :offline :connection_lost)})
 
 ;; Parameter types
 (s/defn int-param-to-string :- s/Str
@@ -471,10 +880,26 @@
   (if active 1 0))
 
 (s/defn multi-param-create-product :- m/Product
-  [user :- m/Employee order :- m/Order]
-  {:id (:id order)
-   :name (str "Product by " (:name user))
-   :price (:total order)})
+  [user :- m/Employee
+   order :- m/Order
+   category :- (s/enum :electronics :clothing :books :home)
+   in-stock :- s/Int
+   tags :- #{s/Keyword}
+   image-url :- s/Str]
+
+  {:sku "PROD-001"
+   :name (str "Product by " (:name (:personal user)))
+   :category category
+   :price (:total order)
+   :availability (if (> in-stock 0)
+                   {:in_stock in-stock
+                    :warehouse :central}
+                   :out_of_stock)
+   :tags tags
+   :metadata {:created (java.util.Date.)
+              :updated nil
+              :validation_fn (fn [p] (and (:sku p) (:price p)))
+              :image_pattern image-url}})
 
 (s/defn complex-param-create-game-entity :- m/GameEntity
   [character :- m/GameCharacter device :- m/IoTDevice]
@@ -484,13 +909,13 @@
 
 ;; Collection types
 (s/defn create-map-value :- m/MapVal
-  [users :- [{:id s/Int :name s/Str}]]
-  {"users" users})
+  [users :- [{:age s/Int :name s/Str}]]
+  (first users))
 
 (s/defn create-vector-value :- m/VectorVal
   [numbers :- s/Int]
-  [numbers])
+  [(str numbers)])
 
 (s/defn create-set-value :- m/SetVal
   [items :- {:id s/Int :name s/Str}]
-  #{items})
+  #{(:name items)})

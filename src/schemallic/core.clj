@@ -13,7 +13,8 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.helpers.defn-macro :refer [parse-args]]
+   [schemallic.helpers.defn-macro :refer [parse-args
+                                          convert-to-malli]]
    [schemallic.helpers.defn-validation :refer [validate-output]]
    [schemallic.interop.malli :refer [unwrap-primitives]]))
 
@@ -99,8 +100,12 @@
    final argument can be passed, a symbol to appear in error messages when none of the conditions match."
   s/conditional)
 
+(def optional-key
+  "An optional key in a map."
+  s/optional-key)
+
 ;; Macros helper
-(def registry
+(def def-registry
   "Registry atom that stores converted Malli schemas by name.
    
    This allows schema definitions to reference each other by symbol name,
@@ -133,13 +138,13 @@
            processed# (walk/postwalk
                        (fn [x#]
                          (if (and (symbol? x#)
-                                  (contains? @schemallic.core/registry x#))
-                           (get @schemallic.core/registry x#)
+                                  (contains? @schemallic.core/def-registry x#))
+                           (get @schemallic.core/def-registry x#)
                            x#))
                        s#)
            m# (schema->malli processed#)
            final-result# (unwrap-primitives m#)]
-       (swap! schemallic.core/registry assoc '~name final-result#)
+       (swap! schemallic.core/def-registry assoc '~name final-result#)
        (def ~(with-meta name {:schemallic/schema lit})
          final-result#))))
 
@@ -163,11 +168,11 @@
         arg-names (mapv :name arg-specs)]
 
     ;; Compile-time validation
-    (validate-output fn-name body return-type arg-specs registry)
+    (validate-output fn-name body return-type arg-specs def-registry)
 
-    ;; Run-time validation
+    ;; Helper function to detect if a symbol is a Malli schema
     (let [arg-validations (for [{:keys [name type]} arg-specs]
-                            (let [malli-schema `(-> ~type schema->malli unwrap-primitives)]
+                            (let [malli-schema (convert-to-malli type)]
                               `(when-not (m/validate ~malli-schema ~name)
                                  (throw (ex-info (str "Argument validation failed: " '~name " is not a valid " '~type)
                                                  {:argument '~name
@@ -177,7 +182,7 @@
                                                   :explanation (m/explain ~malli-schema ~name)})))))
 
           return-validation (when return-type
-                              (let [malli-schema `(-> ~return-type schema->malli unwrap-primitives)]
+                              (let [malli-schema (convert-to-malli return-type)]
                                 `(let [result# (do ~@body)]
                                    (if (m/validate ~malli-schema result#)
                                      result#
@@ -194,3 +199,13 @@
       `(clojure.core/defn ~fn-name ~arg-names
          ~@arg-validations
          ~@validated-body))))
+
+(def validate
+  "Returns true if value is valid according to given schema. Creates the validator for every call. When performance 
+   matters, (re-)use validator instead."
+  m/validate)
+
+#_(defn explain
+  "Returns explanation data for why value is not valid according to given schema."
+  [schema value & opts]
+  (apply m/explain schema value opts))

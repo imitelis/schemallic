@@ -7,7 +7,7 @@
   [;; Primitive types
    ["BoolToString" v/bool-to-string i/bool-to-string]
    ["BoolToNumber" v/bool-to-number i/bool-to-number]
-   ["StringToNumber" v/string-to-number i/string-to-number]
+   ["StringToInteger" v/string-to-integer i/string-to-integer]
    ["StringToBool" v/string-to-bool i/string-to-bool]
    ["IntToString" v/int-to-string i/int-to-string]
    ["IntToBool" v/int-to-bool i/int-to-bool]

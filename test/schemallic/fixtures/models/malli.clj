@@ -109,7 +109,7 @@
   [:or [:map [:a :int]] [:map [:c :boolean]]])
 
 ;; Nested cond-pre
-(def CondPreIdK
+(def CondPreIdk
   [:or :int :string :boolean])
 
 (def CondPreUsername

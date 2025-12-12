@@ -25,8 +25,9 @@
     :else false))
 
 (defn response-validator? [f]
-  (and (fn? f)
-       (contains? (meta f) :schema)))
+  (boolean
+   (and (fn? f)
+        (contains? (meta f) :schema))))
 
 (defn auth-valid? [v]
   (cond

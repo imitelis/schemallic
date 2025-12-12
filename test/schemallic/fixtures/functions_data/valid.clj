@@ -1,14 +1,18 @@
-(ns schemallic.fixtures.functions-data.valid)
+(ns schemallic.fixtures.functions-data.valid
+  (:require
+   [schemallic.core :as s]
+   [schemallic.fixtures.functions.valid :as f]
+   [schemallic.utils.functions :as u]))
 
 ;; Primitive types
 (def boolToStringInput true)
 (def boolToStringOutput "true")
 
 (def boolToNumberInput false)
-(def boolToNumberOutput 0)
+(def boolToNumberOutput 0.0)
 
-(def stringToNumberInput "hello")
-(def stringToNumberOutput 5)
+(def stringToIntegerInput "hello")
+(def stringToIntegerOutput 5)
 
 (def stringToBoolInput "")
 (def stringToBoolOutput false)
@@ -32,7 +36,7 @@
 (def uuidToStringOutput "550e8400-e29b-41d4-a716-446655440000")
 
 ;; Basic predicates
-(def numberToPositiveInput -5)
+(def numberToPositiveInput 0.0)
 (def numberToPositiveOutput 42)
 
 (def stringToNonEmptyInput "")
@@ -51,17 +55,17 @@
 (def generatePredUserInputs [1 "John" 30])
 (def generatePredUserOutput {:id 1 :name "John" :age 30})
 
-(def generatePredUserScoresInputs [123 [85 90 78]])
-(def generatePredUserScoresOutput {:user-id 123 :scores [85 90 78]})
+(def generatePredUserScoresInputs [12 [85 90 78]])
+(def generatePredUserScoresOutput {:age 12 :scores [85 90 78]})
 
-(def generatePredCoordinateInputs [10.5 20.3])
-(def generatePredCoordinateOutput {:x 10.5 :y 20.3})
+(def generatePredCoordinateInputs [10.5 20.3 40.5])
+(def generatePredCoordinateOutput {:x 10.5 :y 20.3 :z 40.5})
 
 (def generatePredVectorBoundedIntsInput [[15 25 35]])
-(def generatePredVectorBoundedIntsOutput [15 25 35])
+(def generatePredVectorBoundedIntsOutput [15 12])
 
-(def generatePredProductInputs ["Laptop" 999.99])
-(def generatePredProductOutput {:name "Laptop" :price 999.99})
+(def generatePredProductInputs [["Laptop" 999.99 :electronics [:new :sale]]])
+(def generatePredProductOutput {:name "Laptop", :price 999.99, :category :electronics, :tags #{:new :sale}})
 
 ;; Complex predicates
 (def passwordToStrongInput "weak")
@@ -78,8 +82,8 @@
 (def createFunctionCollectionOutput [1 2 3])
 
 ;; Literal schemas
-(def createLiteralStringInput "test")
-(def createLiteralStringOutput "test")
+(def createLiteralStringInput "exact-match")
+(def createLiteralStringOutput "exact-match")
 
 (def createLiteralNumberInput 42)
 (def createLiteralNumberOutput 42)
@@ -87,54 +91,193 @@
 (def createLiteralBooleanInput true)
 (def createLiteralBooleanOutput true)
 
-(def createLiteralKeywordInput :sample)
-(def createLiteralKeywordOutput :sample)
+(def createLiteralKeywordInput :specific)
+(def createLiteralKeywordOutput :specific)
 
-(def createLiteralVectorInput "item")
-(def createLiteralVectorOutput ["item"])
+(def createLiteralVectorInput [[1 2 3]])
+(def createLiteralVectorOutput [1 2 3])
 
 (def createLiteralMapInput "value")
 (def createLiteralMapOutput {:key "value" :num 42})
 
 ;; Mixed literals
-(def createLiteralMixedMapInputs ["hello" 3.14 true])
-(def createLiteralMixedMapOutput {:string "hello" :number 3.14 :boolean true})
+(def createLiteralMixedMapInputs ["John" true :admin])
+(def createLiteralMixedMapOutput {:name "John" :age s/Int :active true :role :admin})
 
-(def createLiteralMixedVectorInput [["a" "b" "c"]])
-(def createLiteralMixedVectorOutput ["exact" 3 true])
+(def createLiteralMixedVectorInput [[1]])
+(def createLiteralMixedVectorOutput [1 s/Str :world true])
 
-(def createLiteralMixedSetInputs [:test 42 "string"])
-(def createLiteralMixedSetOutput #{:test 42 "string"})
+(def createLiteralMixedSetInputs [:guest])
+(def createLiteralMixedSetOutput #{:admin s/Keyword :guest})
 
-(def createLiteralMixedTupleInputs ["prefix" 5])
-(def createLiteralMixedTupleOutput ["prefix" 5])
+(def createLiteralMixedTupleInputs ["user" 42])
+(def createLiteralMixedTupleOutput ["user" 42 s/Bool])
 
 ;; Nested literals
-(def createLiteralConfigInputs ["production" false])
-(def createLiteralConfigOutput {:host "production" :port 3000 :ssl false})
+(def createLiteralConfigInputs ["prod" false [8080 8443] [:auth :logging]])
+(def createLiteralConfigOutput {:config {:env "prod" :debug false} :ports [8080 8443] :features #{:auth :logging}})
 
-(def createLiteralDbConnectionInputs ["mydb" "admin"])
-(def createLiteralDbConnectionOutput {:driver "postgresql" :url "jdbc:postgresql://localhost/mydb?user=admin"})
+(def createLiteralDbConnectionInputs
+  ["postgresql"
+   "localhost"
+   5432
+   "require"
+   {:min_size 2 :max_size 10 :timeout 30}
+   "app_user"
+   "DB_PASSWORD"
+   "/etc/ssl/client.pem"
+   ["connection_pooling" "ssl_encryption" "query_logging"]])
+(def createLiteralDbConnectionOutput
+  {:driver "postgresql"
+   :config {:host "localhost"
+            :port 5432
+            :ssl_mode "require"
+            :pool_settings {:min_size 2
+                            :max_size 10
+                            :timeout 30}}
+   :credentials {:username "app_user"
+                 :password_env "DB_PASSWORD"
+                 :cert_path "/etc/ssl/client.pem"}
+   :features ["connection_pooling" "ssl_encryption" "query_logging"]})
 
-(def createLiteralJsonLikeInputs ["data" [1 2 3]])
-(def createLiteralJsonLikeOutput {:exact "data" :data [1 2 3]})
+(def createLiteralJsonLikeInputs
+  ["https://json-schema.org/draft/2020-12/schema"
+   #uuid "34432ab1-37d7-44e3-a2e6-1d3664d795ec"
+   #inst "2023-01-01"
+   "object"
+   ["id" "name"]
+   {"id" {"type" "string"}
+    "name" {"type" "string"}}
+   false])
+(def createLiteralJsonLikeOutput
+  {:$schema "https://json-schema.org/draft/2020-12/schema"
+   :$id #uuid "34432ab1-37d7-44e3-a2e6-1d3664d795ec"
+   :$date #inst "2023-01-01"
+   :type "object"
+   :required ["id" "name"]
+   :properties
+   {"id"    {"type" "string"}
+    "name"  {"type" "string"}}
+   :additionalProperties false})
 
 ;; Definite basic
-(def createUserRoleInputs [:admin 8])
-(def createUserRoleOutput {:role :admin :permissions ["read" "write" "admin"]})
+(def createUserRoleInputs
+  [:user
+   :admin
+   "bob"
+   true
+   #{:read :write :delete}])
+(def createUserRoleOutput
+  {:type :user
+   :role :admin
+   :name "bob"
+   :active true
+   :permissions #{:read :write :delete}})
 
-(def createApiConfigInputs ["https://api.example.com" 30])
-(def createApiConfigOutput {:base-url "https://api.example.com" :timeout 30})
+(def createApiConfigInputs
+  ["auth-service"
+   "v2.1.0"
+   8080
+   true
+   "0"
+   5000])
+(def createApiConfigOutput
+  {:service "auth-service"
+   :version "v2.1.0"
+   :port 8080
+   :ssl_enabled true
+   :endpoints "0"
+   :timeout_ms 5000})
 
 ;; Definite nested
-(def createDockerConfigInputs ["nginx:latest" "8080:80" "/data:/app/data"])
-(def createDockerConfigOutput {:image "nginx:latest" :ports ["8080:80"] :volumes ["/data:/app/data"]})
+(def createDockerConfigInputs
+  ["nginx:1.21-alpine"
+   ["80:8080" "443:8443"]
+   {:NODE_ENV "production"
+    :API_KEY "sk-prod-abc123"
+    :DEBUG false
+    :MAX_CONNECTIONS 1000}
+   ["/app/data:/data" "/app/logs:/var/log"]
+   ["backend" "frontend"]
+   "unless-stopped"
+   {:test ["CMD" "curl" "-f" "http://localhost/health"]
+    :interval 30
+    :timeout 10
+    :retries 3}])
+(def createDockerConfigOutput
+  {:image "nginx:1.21-alpine"
+   :ports ["80:8080" "443:8443"]
+   :environment {:NODE_ENV "production"
+                 :API_KEY "sk-prod-abc123"
+                 :DEBUG false
+                 :MAX_CONNECTIONS 1000}
+   :volumes ["/app/data:/data" "/app/logs:/var/log"]
+   :networks ["backend" "frontend"]
+   :restart_policy "unless-stopped"
+   :healthcheck {:test ["CMD" "curl" "-f" "http://localhost/health"]
+                 :interval 30
+                 :timeout 10
+                 :retries 3}})
 
-(def createCloudFunctionInputs ["nodejs16" "256MB" "60s"])
-(def createCloudFunctionOutput {:runtime "nodejs16" :memory "256MB" :timeout "60s"})
+(def createCloudFunctionInputs
+  ["process-orders"
+   "nodejs18"
+   512
+   300
+   {:http {:methods ["POST" "PUT"] :cors true :auth_required false}
+    :pubsub {:topic "order-events" :filter "eventType = 'ORDER_CREATED'"}}
+   {:DATABASE_URL "postgres://prod.db:5432/orders"
+    :REDIS_HOST "cache.prod"
+    :LOG_LEVEL "info"}
+   {:subnet_ids ["subnet-abc123" "subnet-def456"]
+    :security_group_ids ["sg-789xyz"]}])
+(def createCloudFunctionOutput
+  {:name "process-orders"
+   :runtime "nodejs18"
+   :memory 512
+   :timeout 300
+   :triggers {:http {:methods ["POST" "PUT"] :cors true :auth_required false}
+              :pubsub {:topic "order-events" :filter "eventType = 'ORDER_CREATED'"}}
+   :env_vars {:DATABASE_URL "postgres://prod.db:5432/orders"
+              :REDIS_HOST "cache.prod"
+              :LOG_LEVEL "info"}
+   :vpc_config {:subnet_ids ["subnet-abc123" "subnet-def456"]
+                :security_group_ids ["sg-789xyz"]}})
 
-(def createKubernetesDeploymentInputs ["my-app" "v1" "Deployment"])
-(def createKubernetesDeploymentOutput {:apiVersion "v1" :kind "Deployment" :metadata {:name "my-app"}})
+(def createKubernetesDeploymentInputs
+  ["user-api"
+   "apps/v1"
+   "Deployment"
+   "production"
+   {:app "user-api" :version "v2.1.0" :tier "backend"}
+   3
+   {:matchLabels {:app "user-api"}}
+   {:labels {:app "user-api"}}
+   [{:name "api"
+     :image "user-api:2.1.0"
+     :ports [{:containerPort 8080}]
+     :env [{:name "DB_HOST" :value "postgres.prod"}
+           {:name "DB_PORT" :value "5432"}]}]
+   [{:name "registry-secret"}]])
+(def createKubernetesDeploymentOutput
+  {:apiVersion "apps/v1"
+   :kind "Deployment"
+   :metadata {:name "user-api"
+              :namespace "production"
+              :labels {:app "user-api"
+                       :version "v2.1.0"
+                       :tier "backend"}}
+   :spec {:replicas 3
+          :selector {:matchLabels {:app "user-api"}}
+          :template {:metadata {:labels {:app "user-api"}}
+                     :spec {:containers [{:name "api"
+                                          :image "user-api:2.1.0"
+                                          :ports [{:containerPort 8080}]
+                                          :env [{:name "DB_HOST"
+                                                 :value "postgres.prod"}
+                                                {:name "DB_PORT"
+                                                 :value "5432"}]}]
+                            :imagePullSecrets [{:name "registry-secret"}]}}}})
 
 ;; Basic constrained
 (def createConstrainedUserInputs [1 "Alice" "alice@test.com"])
@@ -150,17 +293,17 @@
 (def createConstrainedStrictIncreasingInput [[5 6 7]])
 (def createConstrainedStrictIncreasingOutput [1 2 3 4])
 
-(def createConstrainedCoordinateInputs [10.5 20.3])
-(def createConstrainedCoordinateOutput {:x 10.5 :y 20.3})
+(def createConstrainedCoordinateInputs [10 20])
+(def createConstrainedCoordinateOutput {:x 10 :y 20})
 
 (def createConstrainedUserMinAgeInputs ["John" 25])
 (def createConstrainedUserMinAgeOutput {:name "John" :age 25})
 
-(def createConstrainedCoordinateContainerInput [[{:x 1 :y 2} {:x 3 :y 4}]])
-(def createConstrainedCoordinateContainerOutput {:coordinates [{:x 1 :y 2} {:x 3 :y 4}]})
+(def createConstrainedCoordinateContainerInput [[{:x 1 :y 3} {:x 2 :y 4}]])
+(def createConstrainedCoordinateContainerOutput {:coords {:x 3 :y 7} :label "2"})
 
-(def createConstrainedUserScoresInputs [1 [85 90 92]])
-(def createConstrainedUserScoresOutput {:user-id 1 :scores [85 90 92]})
+(def createConstrainedUserScoresInputs [25 [85 90 78] true])
+(def createConstrainedUserScoresOutput {:user {:age 25 :scores [85 90 78]} :meta {:active true}})
 
 (def createConstrainedUserNicknameInputs ["John" "Johnny"])
 (def createConstrainedUserNicknameOutput {:name "John" :nickname "Johnny"})
@@ -168,33 +311,33 @@
 (def createConstrainedVectorBoundedIntsInput [[20 30 40]])
 (def createConstrainedVectorBoundedIntsOutput [10 50 75 90])
 
-(def createConstrainedOptionalProfileInputs ["Alice" "Software Developer"])
-(def createConstrainedOptionalProfileOutput {:name "Alice" :profile {:bio "Software Developer"}})
+(def createConstrainedOptionalProfileInputs [25 [85 90] true])
+(def createConstrainedOptionalProfileOutput {:user {:age 25, :scores [85 90]}, :meta {:active true}})
 
-(def createConstrainedProfileTuplesInputs ["Bob" [["email" "bob@test.com"] ["phone" "123-456-7890"]]])
-(def createConstrainedProfileTuplesOutput {:name "Bob" :contacts [["email" "bob@test.com"] ["phone" "123-456-7890"]]})
+(def createConstrainedProfileTuplesInputs [25 [10 20 30] true])
+(def createConstrainedProfileTuplesOutput {:user {:age 25, :scores [10 20 30]}, :meta {:active true}})
 
 ;; Basic schemas
 (def createRegexPatternMatchInput "example")
 (def createRegexPatternMatchOutput "user@example.com")
 
-(def createVersionExactValueInput "anything")
+(def createVersionExactValueInput "1.0.0")
 (def createVersionExactValueOutput "1.0.0")
 
-(def createApiVersionNumberInput "ignored")
-(def createApiVersionNumberOutput 42)
+(def createApiVersionNumberInput 2.1)
+(def createApiVersionNumberOutput 2.1)
 
-(def createFeatureFlagBooleanInput "ignored")
+(def createFeatureFlagBooleanInput true)
 (def createFeatureFlagBooleanOutput true)
 
-(def createStatusEnumInput1 :active)
-(def createStatusEnumOutput1 :active)
+(def createStatusEnumInput :active)
+(def createStatusEnumOutput :active)
 
-(def createPriorityEnumInput1 :high)
-(def createPriorityEnumOutput1 :high)
+(def createPriorityEnumInput :high)
+(def createPriorityEnumOutput :high)
 
-(def createColorEnumInput1 :red)
-(def createColorEnumOutput1 :red)
+(def createColorEnumInput :red)
+(def createColorEnumOutput :red)
 
 (def createMaybeStringInput "test")
 (def createMaybeStringOutput "valid string")
@@ -206,12 +349,12 @@
 (def createConditionalUserTypeInputs [:admin "John" ["read" "write"]])
 (def createConditionalUserTypeOutput {:type :admin :permissions ["read" "write"]})
 
-(def createConditionalShapeInputs [:circle 5.0 0])
-(def createConditionalShapeOutput {:shape :circle :radius 5.0})
+(def createConditionalShapeInputs [:circle 10.0 0.0])
+(def createConditionalShapeOutput {:shape :circle :radius 10.0})
 
 ;; Collection schemas
-(def createSetOfKeywordsInput #{:keywords})
-(def createSetOfKeywordsOutput #{:red :green :blue})
+(def createSetOfKeywordsInput [[:keywords]])
+(def createSetOfKeywordsOutput #{:green :red :blue})
 
 (def createVectorOfIntsInput [[1 2 3 4]])
 (def createVectorOfIntsOutput [1 2 3 4])
@@ -220,43 +363,58 @@
 (def createStringToIntMapOutput {"a" 1 "b" 2 "c" 3})
 
 ;; Basic cond-pre
-(def createCondPreIntOrCInput1 :int)
-(def createCondPreIntOrCOutput1 42)
+(def createCondPreIntOrCInput :int)
+(def createCondPreIntOrCOutput 42)
 
-(def createCondPreAMapOrCMapInput1 :a)
-(def createCondPreAMapOrCMapOutput1 {:type :a :value "valid"})
+(def createCondPreAMapOrCMapInput :a)
+(def createCondPreAMapOrCMapOutput {:a 42})
 
 ;; Nested cond-pre
-(def createCondPreIdkInputs [1 :test])
-(def createCondPreIdkOutput {:id 1 :type :test})
+(def createCondPreIdkInputs :test)
+(def createCondPreIdkOutput ":test")
 
-(def createCondPreUsernameInputs ["john" :active])
-(def createCondPreUsernameOutput {:username "john" :type :active})
+(def createCondPreUsernameInputs ["john" true])
+(def createCondPreUsernameOutput {:username "john" :active true})
 
-(def createCondPrePetInputs [:cat 4])
-(def createCondPrePetOutput {:type :cat :legs 4})
+(def createCondPrePetInputs [:cat "Whiskers" 3])
+(def createCondPrePetOutput {:cat {:name "Whiskers" :age 3}})
 
-(def createCondPreMixedInputs [:electronics 100])
-(def createCondPreMixedOutput {:category :electronics :value 100})
+(def createCondPreMixedInputs [:user 123])
+(def createCondPreMixedOutput {:user {:id 123, :name "123"}})
 
-(def createCondPreProfileInputs [:admin 5])
-(def createCondPreProfileOutput {:role :admin :admin-level 5})
+(def createCondPreProfileInputs [:user "alice" true])
+(def createCondPreProfileOutput {:username "alice", :active true})
 
 ;; Complex cond-pre
-(def createCondPreUserSettingsInputs [:dark :enabled])
-(def createCondPreUserSettingsOutput {:theme :dark :notifications :enabled})
+(def createCondPreUserSettingsInputs ["bob" 25 ["bob@example.com"] :dark true])
+(def createCondPreUserSettingsOutput
+  {:profile {:username "bob", :age 25, :emails ["bob@example.com"]}
+   :preferences {:theme :dark, :notifications true}})
 
-(def createCondPreGameStatsInputs [15 2500])
-(def createCondPreGameStatsOutput {:level 15 :xp 2500})
+(def createCondPreGameStatsInputs [#uuid "123e4567-e89b-12d3-a456-426614174000" 15 ["achievement1"] {:sword {:damage 10}}])
+(def createCondPreGameStatsOutput
+  {:player {:id #uuid "123e4567-e89b-12d3-a456-426614174000", :level 15, :achievements ["achievement1"]}
+   :inventory {:sword {:damage 10}}})
 
-(def createCondPreApiRouteInputs [:POST {:data "test"}])
-(def createCondPreApiRouteOutput {:method :POST :body {:data "test"}})
+(def createCondPreApiRouteInputs ["https://api.test.com" :post u/api-handler true [:admin :user]])
+(def createCondPreApiRouteOutput
+  {:endpoint
+   {:url "https://api.test.com"
+    :method :post
+    :handler u/api-handler}
+   :security {:authenticated true, :roles [:admin :user]}})
 
-(def createCondPreOrderEntryInputs [:shipped "2024-01-15"])
-(def createCondPreOrderEntryOutput {:status :shipped :shipped-date "2024-01-15"})
+(def createCondPreOrderEntryInputs ["prod-001" 99.99 2 0.1 ["tag1" "tag2"]])
+(def createCondPreOrderEntryOutput
+  {:product {:id "prod-001", :price 99.99, :quantity 2}
+   :discount 0.1
+   :tags ["tag1" "tag2"]})
 
-(def createCondPreTransactionRecordInputs [:purchase 99.99 nil])
-(def createCondPreTransactionRecordOutput {:type :purchase :amount 99.99 :original-transaction nil})
+(def createCondPreTransactionRecordInputs ["txn-001" 99.99 "USD" #inst "2024-01-01T12:00:00.000-00:00" :completed ["note1"]])
+(def createCondPreTransactionRecordOutput
+  {:transaction {:id "txn-001", :amount 99.99, :currency "USD", :timestamp #inst "2024-01-01T12:00:00.000-00:00"}
+   :status :completed
+   :notes ["note1"]})
 
 ;; Custom primitives
 (def createPrimitiveStringInput "hello")
@@ -269,85 +427,364 @@
 (def createPrimitiveBoolOutput true)
 
 ;; Nested schemas
-(def createProductInputs [1 "Laptop" 999.99])
-(def createProductOutput {:id 1 :name "Laptop" :price 999.99})
+(def createProductInputs
+  ["PROD-001"
+   "Laptop"
+   :electronics
+   999.99
+   {:in_stock 10 :warehouse :east}
+   #{:featured :sale}
+   #inst "2024-01-01T00:00:00.000-00:00"
+   nil
+   u/valid-product?
+   "https://example.com/image.jpg"])
+(def createProductOutput
+  {:sku "PROD-001"
+   :name "Laptop"
+   :category :electronics
+   :price 999.99
+   :availability {:in_stock 10 :warehouse :east}
+   :tags #{:featured :sale}
+   :metadata {:created #inst "2024-01-01T00:00:00.000-00:00"
+              :updated nil
+              :validation_fn u/valid-product?
+              :image_pattern "https://example.com/image.jpg"}})
 
-(def createEmployeeInputs [1 "John Doe" "Engineering"])
-(def createEmployeeOutput {:id 1 :name "John Doe" :department "Engineering"})
+(def createEmployeeInputs
+  [#uuid "123e4567-e89b-12d3-a456-426614174000"
+   "John Doe"
+   "john@example.com"
+   "123 Main St"
+   "Springfield"
+   "12345"
+   :developer
+   #{:clojure :java}
+   75000.0])
+(def createEmployeeOutput
+  {:id #uuid "123e4567-e89b-12d3-a456-426614174000"
+   :personal {:name "John Doe"
+              :email "john@example.com"
+              :address {:street "123 Main St"
+                        :city "Springfield"
+                        :zipcode "12345"}}
+   :role :developer
+   :skills #{:clojure :java}
+   :salary 75000.0})
 
-(def createOrderInputs [1 ["item1" "item2"] 199.98])
-(def createOrderOutput {:id 1 :items ["item1" "item2"] :total 199.98})
+(def createOrderInputs
+  ["ORD-001"
+   "Alice Smith"
+   :gold
+   [["item1" 2 19.99]
+    ["item2" 1 159.99]]
+   :standard
+   "456 Market St"
+   199.97])
+(def createOrderOutput
+  {:id "ORD-001"
+   :customer {:name "Alice Smith"
+              :tier :gold}
+   :items [["item1" 2 19.99]
+           ["item2" 1 159.99]]
+   :shipping {:method :standard
+              :address "456 Market St"}
+   :total 199.97})
 
-(def createAnimalInputs [1 "Canis lupus" "Golden Retriever"])
-(def createAnimalOutput {:id 1 :species "Canis lupus" :breed "Golden Retriever"})
+(def createAnimalInputs
+  [:dog
+   "Buddy"
+   5
+   "Alice Smith"
+   "555-1234"])
+(def createAnimalOutput
+  {:type :dog
+   :name "Buddy"
+   :age 5
+   :owner {:name "Alice Smith" :phone "555-1234"}})
 
-(def createStudentInputs [1 "Alice Smith" "A" "Computer Science"])
-(def createStudentOutput {:id 1 :name "Alice Smith" :grade "A" :course "Computer Science"})
+(def createStudentInputs
+  [1
+   "Alice Smith"
+   "alice@example.com"
+   2
+   {"CS101" {:code "CS101"
+             :title "Intro to CS"
+             :credits 3
+             :instructor "Prof. X"}}
+   {"CS101" "A"}
+   3.8])
+(def createStudentOutput
+  {:id 1
+   :info {:name "Alice Smith" :email "alice@example.com" :year 2}
+   :courses {"CS101" {:code "CS101"
+                      :title "Intro to CS"
+                      :credits 3
+                      :instructor "Prof. X"}}
+   :grades {"CS101" "A"}
+   :gpa 3.8})
 
-(def createCourseInputs [1 "Introduction to Biology" 3])
-(def createCourseOutput {:id 1 :name "Introduction to Biology" :credits 3})
+(def createCourseInputs
+  ["BIO101"
+   "Introduction to Biology"
+   3
+   "Dr. Smith"])
+(def createCourseOutput
+  {:code "BIO101"
+   :title "Introduction to Biology"
+   :credits 3
+   :instructor "Dr. Smith"})
 
 ;; Function complex
-(def createConfigValidatorInputs [["rule1" "rule2"] true])
-(def createConfigValidatorOutput {:rules ["rule1" "rule2"] :strict-mode true})
+(def createConfigValidatorInputs
+  [8080
+   {:host "localhost" :port 5432 :ssl :required}
+   nil
+   :info])
+(def createConfigValidatorOutput
+  {:service_name 'user-service
+   :port 8080
+   :db_config {:host "localhost" :port 5432 :ssl :required}
+   :auth_fn nil
+   :log_level :info})
 
-(def createUserProfileInputs [1 "Bob Johnson" "bob@example.com" {:theme "dark"}])
-(def createUserProfileOutput {:id 1 :name "Bob Johnson" :email "bob@example.com" :preferences {:theme "dark"}})
+(def createUserProfileInputs
+  [#uuid "550e8400-e29b-41d4-a716-446655440000"
+   "bobjohnson"
+   #{:read :write}
+   {:theme "dark"}
+   #inst "2027-10-13T00:00:00.000-00:00"
+   nil])
+(def createUserProfileOutput
+  {:id #uuid "550e8400-e29b-41d4-a716-446655440000"
+   :username "bobjohnson"
+   :status 'active
+   :permissions #{:read :write}
+   :metadata {:theme "dark"}
+   :created_at #inst "2027-10-13T00:00:00.000-00:00"
+   :validator_fn nil})
 
-(def createApiEndpointInputs ["/api/users" "GET" true])
-(def createApiEndpointOutput {:path "/api/users" :method "GET" :auth-required true})
+(def createApiEndpointInputs
+  ["/users"
+   u/endpoint-handler
+   [u/endpoint-middleware]
+   {:id :required
+    :name string?
+    :age 'pos-int?}
+   u/endpoint-validator
+   {:type :jwt
+    :validator u/endpoint-auth}])
+(def createApiEndpointOutput
+  {:path "/users"
+   :method 'POST
+   :handler u/endpoint-handler
+   :middleware [u/endpoint-middleware]
+   :validation {:params {:id :required
+                         :name string?
+                         :age 'pos-int?}
+                :response_validator u/endpoint-validator}
+   :auth {:type :jwt
+          :validator u/endpoint-auth}})
 
-(def createGameEntityInputs [1 [100.0 200.0] 80])
-(def createGameEntityOutput {:id 1 :position [100.0 200.0] :health 80})
+(def createGameEntityInputs
+  ['player
+   #uuid "550e8400-e29b-41d4-a716-446655440000"
+   100.0 200.0 nil
+   {:health 80}
+   nil
+   nil])
+(def createGameEntityOutput
+  {:entity_type 'player
+   :id #uuid "550e8400-e29b-41d4-a716-446655440000"
+   :position {:x 100.0 :y 200.0 :z nil}
+   :properties {:health 80}
+   :behavior nil
+   :metadata nil})
 
-(def createWorkflowStepInputs ["Process Payment" "pending" "Send Confirmation"])
-(def createWorkflowStepOutput {:name "Process Payment" :status "pending" :next-step "Send Confirmation"})
+(def createWorkflowStepInputs
+  ['step1
+   'transform
+   u/two-arg-fn
+   [{:param1 "value"
+     :param2 'auto
+     :param3 u/input-fn}]
+   u/arity-1-fn])
+(def createWorkflowStepOutput
+  {:step_id 'step1
+   :type 'transform
+   :function u/two-arg-fn
+   :inputs [{:param1 "value"
+             :param2 'auto
+             :param3 u/input-fn}]
+   :output_validator u/arity-1-fn
+   :error_handler 'default})
 
 ;; Medium complex
-(def createCompanyInputs ["Tech Corp" 150 2015])
-(def createCompanyOutput {:name "Tech Corp" :employees 150 :founded 2015})
+(def createCompanyInputs
+  [{:address {:street "1 Main St" :city "NYC" :country "US"}
+    :contacts {:phone "123-456" :email "ceo@example.com" :fax "123-789"}}
+   {"Engineering" {:manager {:id #uuid "550e8400-e29b-41d4-a716-446655440000"
+                             :profile {:name "Alice" :credentials #{:phd}}}
+                   :employees [{:id #uuid "660e8400-e29b-41d4-a716-446655440000"
+                                :role {:type :dev
+                                       :skills #{:clojure :java}
+                                       :projects ["project1"]}
+                                :compensation {:base 1000.00 :bonus 100.00 :equity #{:stock}}}]}}
+   {:quarters {1 {:revenue 10000.00 :expenses {:ops 500.00}
+                  :investments [{:type :stock :symbol "AAPL" :shares 10}]}}
+    :audits {#inst "2024-12-01" {:firm "AuditCo" :findings ["all good"]}}}])
+(def createCompanyOutput
+  {:headquarters
+   {:address {:street "1 Main St", :city "NYC", :country "US"}
+    :contacts {:phone "123-456", :email "ceo@example.com", :fax "123-789"}}
+   :departments
+   {"Engineering"
+    {:manager {:id #uuid "550e8400-e29b-41d4-a716-446655440000", :profile {:name "Alice", :credentials #{:phd}}}
+     :employees
+     [{:id #uuid "660e8400-e29b-41d4-a716-446655440000"
+       :role {:type :dev, :skills #{:clojure :java}, :projects ["project1"]}
+       :compensation {:base 1000.0, :bonus 100.0, :equity #{:stock}}}]}}
+   :financial
+   {:quarters {1 {:revenue 10000.0, :expenses {:ops 500.0}, :investments [{:type :stock, :symbol "AAPL", :shares 10}]}}
+    :audits {#inst "2024-12-01T00:00:00.000-00:00" {:firm "AuditCo", :findings ["all good"]}}}})
 
-(def createPostInputs ["Hello World" "This is my first post" "Alice"])
-(def createPostOutput {:title "Hello World" :content "This is my first post" :author "Alice"})
+(def createPostInputs
+  [#uuid "550e8400-e29b-41d4-a716-446655440000"
+   "This is my first post"
+   "alice123"
+   "Alice"
+   #inst "2024-12-01T00:00:00.000-00:00"])
+(def createPostOutput
+  {:id #uuid "550e8400-e29b-41d4-a716-446655440000"
+   :author {:username "alice123", :display_name "Alice", :verified false, :follower_count 0}
+   :content {:text "This is my first post", :mentions [], :hashtags #{}, :media nil}
+   :engagement {:likes 0, :shares 0, :comments_enabled true}
+   :visibility :public
+   :created_at #inst "2024-12-01T00:00:00.000-00:00"
+   :expires_at nil})
 
-(def createLeaderboardInputs [[{:player "Alice" :score 95} {:player "Bob" :score 87}] "2024"])
-(def createLeaderboardOutput {:rankings [{:player "Alice" :score 95} {:player "Bob" :score 87}] :season "2024"})
+(def createLeaderboardInputs
+  [2024
+   [{:player {:id #uuid "11111111-1111-1111-1111-111111111111"
+              :username "Alice_01"
+              :rank_tier :gold}
+     :stats {:matches_played 120
+             :wins 18
+             :kills 340
+             :score_breakdown {:placement 1200
+                               :eliminations 680
+                               :survival_time 950}}
+     :achievements #{:first_win :hundred_kills}
+     :rating 2150
+     :last_active #inst "2024-11-15T12:30:00.000-00:00"}
+    {:player {:id #uuid "22222222-2222-2222-2222-222222222222"
+              :username "Bob-77"
+              :rank_tier :silver}
+     :stats {:matches_played 80
+             :wins 5
+             :kills 140
+             :score_breakdown {:placement 600
+                               :eliminations 280
+                               :survival_time 500}}
+     :achievements #{:survivor}
+     :rating 1875
+     :last_active #inst "2024-11-14T18:10:00.000-00:00"}]
+   :eu
+   :solo
+   #inst "2024-11-16T00:00:00.000-00:00"
+   "1.2"])
+(def createLeaderboardOutput
+  {:game_id "BATTLE_ROYALE_2024"
+   :season 2024
+   :entries
+   [{:player {:id #uuid "11111111-1111-1111-1111-111111111111", :username "Alice_01", :rank_tier :gold}
+     :stats
+     {:matches_played 120
+      :wins 18
+      :kills 340
+      :score_breakdown {:placement 1200, :eliminations 680, :survival_time 950}}
+     :achievements #{:hundred_kills :first_win}
+     :rating {:value 2150, :confidence 0.95, :tier :master}
+     :last_active #inst "2024-11-15T12:30:00.000-00:00"}
+    {:player {:id #uuid "22222222-2222-2222-2222-222222222222", :username "Bob-77", :rank_tier :silver}
+     :stats
+     {:matches_played 80, :wins 5, :kills 140, :score_breakdown {:placement 600, :eliminations 280, :survival_time 500}}
+     :achievements #{:survivor}
+     :rating 1875
+     :last_active #inst "2024-11-14T18:10:00.000-00:00"}]
+   :metadata {:updated_at #inst "2024-11-16T00:00:00.000-00:00", :version "1.2", :region :eu, :mode :solo}})
 
 ;; Ultra complex
-(def createGameCharacterInputs ["Hero" 15 ["fireball" "heal" "teleport"]])
-(def createGameCharacterOutput {:name "Hero" :level 15 :skills ["fireball" "heal" "teleport"]})
+(def createGameCharacterInputs
+  [#uuid "123e4567-e89b-12d3-a456-426614174000"
+   "Gandalf"
+   10
+   :mage
+   {:weapon {:name "Staff" :damage 12 :enchantments #{:fire}}}
+   nil])
+(def createGameCharacterOutput
+  {:id #uuid "123e4567-e89b-12d3-a456-426614174000"
+   :profile {:username "Gandalf", :level 10, :class :mage}
+   :stats {:intelligence 10, :mana 50, :spells #{:heal :fireball}}
+   :inventory {:weapon {:name "Staff", :damage 12, :enchantments #{:fire}}}
+   :guild nil})
 
 (def createExperimentInputs ["Growth Test" "Plants grow faster with music" [12 15 18 20]])
 (def createExperimentOutput {:name "Growth Test" :hypothesis "Plants grow faster with music" :results [12 15 18 20]})
 
-(def createIotDeviceInputs ["sensor-001" 22.5 65])
-(def createIotDeviceOutput {:device-id "sensor-001" :temperature 22.5 :humidity 65})
+(def createIotDeviceInputs 
+  [#uuid "fa120cf6-7109-45a6-b8e0-b2c593893f10"
+   "SENSOR_PRO_V3"
+   "1.2.3"
+   "Main HQ"
+   1
+   40.7128
+   -74.0060
+   :office
+   22.5
+   #inst "2023-10-13T18:10:00.000-00:00"
+   {:sensitivity :high :detection_range 10}
+   :wifi
+   "-----BEGIN CERTIFICATE-----..."
+   :active
+   3600
+   #inst "2023-10-13T18:10:00.000-00:00"
+   nil
+   nil])
+(def createIotDeviceOutput 
+  {:device_id #uuid "fa120cf6-7109-45a6-b8e0-b2c593893f10",
+   :model "SENSOR_PRO_V3",
+   :firmware "1.2.3",
+   :location {:building "Main HQ", :floor 1, :coordinates {:lat 40.7128, :lng -74.006}, :zone :office},
+   :sensors
+   {:temperature {:unit :celsius, :range {:min -40, :max 85}, :precision 0.1},
+    :humidity {:unit :percent, :calibration_date #inst "2023-10-13T18:10:00.000-00:00"},
+    :motion {:sensitivity :high, :detection_range 10}},
+   :network {:protocol :wifi, :security {:encryption :aes256, :certificate "-----BEGIN CERTIFICATE-----..."}},
+   :status {:uptime 3600, :last_heartbeat #inst "2023-10-13T18:10:00.000-00:00"}})
 
 ;; Parameter types
 (def intParamToStringInput 123)
 (def intParamToStringOutput "123")
 
-(def stringParamToBoolInput1 "hello")
-(def stringParamToBoolOutput1 true)
+(def stringParamToBoolInput "hello")
+(def stringParamToBoolOutput true)
 
-(def boolParamToIntInput1 true)
-(def boolParamToIntOutput1 1)
+(def boolParamToIntInput true)
+(def boolParamToIntOutput 1)
 
 ;; Multi-parameter functions
-(def multiParamCreateProductInputUser {:id 1 :name "John" :department "Engineering"})
-(def multiParamCreateProductInputOrder {:id 100 :items ["laptop"] :total 999.99})
+(def multiParamCreateProductInput {:id 1 :name "John" :department "Engineering"})
 (def multiParamCreateProductOutput {:id 100 :name "Product by John" :price 999.99})
 
-(def complexParamCreateGameEntityInputCharacter {:name "Wizard" :level 10 :skills ["magic"]})
-(def complexParamCreateGameEntityInputDevice {:device-id "temp-01" :temperature 23.5 :humidity 60})
+(def complexParamCreateGameEntityInput {:device-id "temp-01" :temperature 23.5 :humidity 60})
 (def complexParamCreateGameEntityOutput {:id (hash "Wizard") :position [23.5 60] :health 10})
 
 ;; Collection types
-(def createMapValueInput {:id 1 :name "Alice"})
-(def createMapValueOutput {"users" [{:id 1 :name "Alice"} {:id 2 :name "Bob"}]})
+(def createMapValueInput [[{:age 21 :name "Alice"}]])
+(def createMapValueOutput {:age 21 :name "Alice"})
 
 (def createVectorValueInput 42)
-(def createVectorValueOutput [42])
+(def createVectorValueOutput ["42"])
 
 (def createSetValueInput {:id 1 :name "Test"})
-(def createSetValueOutput #{{:id 1 :name "Test"}})
+(def createSetValueOutput #{"Test"})

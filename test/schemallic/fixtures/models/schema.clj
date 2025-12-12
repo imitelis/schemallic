@@ -96,7 +96,7 @@
   (s/cond-pre {:a s/Int} {:c s/Bool}))
 
 ;; Nested cond-pre
-(s/def CondPreIdK
+(s/def CondPreIdk
   (s/cond-pre s/Int s/Str s/Bool))
 
 (s/def CondPreUsername
@@ -142,7 +142,7 @@
                :method (s/pred #{:get :post :put :delete})
                :handler (s/pred fn?)}
     :security {:authenticated (s/pred boolean?)
-               :roles [(s/pred keyword?)]}}))
+               :roles [s/Keyword]}}))
 
 (s/def CondPreOrderEntry
   (s/cond-pre
@@ -614,87 +614,146 @@
             #(= % :offline) (s/eq :connection_lost))})
 
 ;; Ultra complex
+(s/def CharacterProfile
+  {:username s/Str
+   :level s/Int
+   :class (s/enum :warrior :mage :archer :rogue)})
+
+(s/def MageStats
+  {:intelligence s/Int
+   :mana s/Int
+   :spells #{(s/enum :fireball :heal :teleport)}})
+
+(s/def WarriorStats
+  {:strength s/Int
+   :armor s/Int
+   :weapons [s/Str]})
+
+(s/def CharacterStats
+  (s/conditional
+   #(= (:class %) :mage) MageStats
+   #(= (:class %) :warrior) WarriorStats))
+
+(s/def WeaponSpec
+  {:name s/Str
+   :damage s/Int
+   :enchantments #{s/Keyword}})
+
+(s/def PotionSpec
+  (s/maybe {:effect s/Str
+            :duration s/Int}))
+
+(s/def InventorySpec
+  {s/Keyword (s/conditional
+              #(= % :weapon) WeaponSpec
+              #(= % :potion) PotionSpec)})
+
+(s/def GuildMemberSpec
+  {:role (s/enum :leader :officer :member)
+   :joined s/Inst})
+
+(s/def GuildSpec
+  {:name s/Str
+   :members {s/Str GuildMemberSpec}})
+
 (s/def GameCharacter
   {:id s/Uuid
-   :profile {:username s/Str
-             :level s/Int
-             :class (s/enum :warrior :mage :archer :rogue)}
-   :stats (s/conditional
-           #(= (:class %) :mage) {:intelligence s/Int
-                                  :mana s/Int
-                                  :spells #{(s/enum :fireball :heal :teleport)}}
-           #(= (:class %) :warrior) {:strength s/Int
-                                     :armor s/Int
-                                     :weapons [s/Str]})
-   :inventory {s/Keyword (s/conditional
-                          #(= % :weapon) {:name s/Str
-                                          :damage s/Int
-                                          :enchantments #{s/Keyword}}
-                          #(= % :potion) (s/maybe {:effect s/Str
-                                                   :duration s/Int}))}
-   :guild (s/maybe {:name s/Str
-                    :members {s/Str {:role (s/enum :leader :officer :member)
-                                     :joined s/Inst}}})})
+   :profile CharacterProfile
+   :stats CharacterStats
+   :inventory InventorySpec
+   :guild (s/maybe GuildSpec)})
+
+(s/def CompanyHeadquarters
+  {:address {:street s/Str
+             :city s/Str
+             :country (s/enum "US" "UK" "DE" "JP")}
+   :contacts {(s/enum :phone :email :fax) s/Str}})
+
+(s/def CompanyDepartments
+  {s/Str {:manager {:id s/Uuid
+                    :profile {:name s/Str
+                              :credentials #{s/Keyword}}}
+          :employees [{:id s/Uuid
+                       :role (s/conditional
+                              #(contains? #{:dev :qa} %) {:skills #{s/Keyword}
+                                                          :projects [(s/maybe s/Str)]}
+                              #(= % :sales) {:territory (s/enum :north :south :east :west)
+                                             :clients {s/Str (s/maybe {:industry s/Str
+                                                                       :revenue s/Num})}})
+                       :compensation (s/conditional
+                                      number? s/Num
+                                      map? {:base s/Num
+                                            :bonus (s/maybe s/Num)
+                                            :equity #{s/Keyword}})}]}})
+
+(s/def CompanyFinancial
+  {:quarters {s/Int {:revenue s/Num
+                     :expenses {s/Keyword s/Num}
+                     :investments [(s/conditional
+                                    #(= (:type %) :stock) {:symbol s/Str
+                                                           :shares s/Int}
+                                    #(= (:type %) :bond) {:issuer s/Str
+                                                          :maturity s/Inst})]}}
+   :audits {s/Inst (s/maybe {:firm s/Str
+                             :findings [s/Str]})}})
 
 (s/def Company
-  {:headquarters {:address {:street s/Str
-                            :city s/Str
-                            :country (s/enum "US" "UK" "DE" "JP")}
-                  :contacts {(s/enum :phone :email :fax) s/Str}}
-   :departments {s/Str {:manager {:id s/Uuid
-                                  :profile {:name s/Str
-                                            :credentials #{s/Keyword}}}
-                        :employees [{:id s/Uuid
-                                     :role (s/conditional
-                                            #(contains? #{:dev :qa} %) {:skills #{s/Keyword}
-                                                                        :projects [(s/maybe s/Str)]}
-                                            #(= % :sales) {:territory (s/enum :north :south :east :west)
-                                                           :clients {s/Str (s/maybe {:industry s/Str
-                                                                                     :revenue s/Num})}})
-                                     :compensation (s/conditional
-                                                    number? s/Num
-                                                    map? {:base s/Num
-                                                          :bonus (s/maybe s/Num)
-                                                          :equity #{s/Keyword}})}]}}
-   :financial {:quarters {s/Int {:revenue s/Num
-                                 :expenses {s/Keyword s/Num}
-                                 :investments [(s/conditional
-                                                #(= (:type %) :stock) {:symbol s/Str
-                                                                       :shares s/Int}
-                                                #(= (:type %) :bond) {:issuer s/Str
-                                                                      :maturity s/Inst})]}}
-               :audits {s/Inst (s/maybe {:firm s/Str
-                                         :findings [s/Str]})}}})
+  {:headquarters CompanyHeadquarters
+   :departments CompanyDepartments
+   :financial CompanyFinancial})
+
+(s/def ExperimentMetadata
+  {:title s/Str
+   :researchers [{:name s/Str
+                  :institution s/Str
+                  :credentials #{(s/enum :phd :masters :postdoc)}}]
+   :funding (s/maybe {:source (s/enum :government :private :university)
+                      :amount s/Num})})
+
+(s/def EquipmentSpec
+  (s/conditional
+   #(= (:category %) :measurement) {:category s/Keyword
+                                    :precision s/Num
+                                    :calibration s/Inst}
+   #(= (:category %) :computation) {:category s/Keyword
+                                    :specs {:cpu s/Str
+                                            :memory s/Int
+                                            :storage s/Int}}))
+
+(s/def ProcedureSpec
+  (s/conditional
+   string? s/Str
+   map? {:steps [s/Str]
+         :parameters {s/Keyword (s/conditional
+                                 number? s/Num
+                                 string? s/Str
+                                 coll? [s/Num])}}))
+
+(s/def PhaseSpec
+  {:name s/Str
+   :duration s/Int
+   :equipment {s/Keyword EquipmentSpec}
+   :procedures [ProcedureSpec]})
+
+(s/def MethodologySpec
+  {:phases [PhaseSpec]
+   :controls (s/maybe {s/Str {:variables #{s/Keyword}
+                              (s/optional-key :baseline) s/Num}})})
+
+(s/def DatasetSpec
+  {:format (s/enum :csv :json :xml)
+   :size s/Int
+   :analysis (s/maybe {:method s/Str
+                       :confidence s/Num
+                       :p_value (s/maybe s/Num)})})
+
+(s/def ResultsSpec
+  {s/Str {:datasets [DatasetSpec]
+          :visualizations (s/maybe {s/Keyword {:type (s/enum :chart :graph :heatmap)
+                                               :data_points s/Int}})}})
 
 (s/def Experiment
   {:id s/Str
-   :metadata {:title s/Str
-              :researchers [{:name s/Str
-                             :institution s/Str
-                             :credentials #{(s/enum :phd :masters :postdoc)}}]
-              :funding (s/maybe {:source (s/enum :government :private :university)
-                                 :amount s/Num})}
-   :methodology {:phases [{:name s/Str
-                           :duration s/Int
-                           :equipment {s/Keyword (s/conditional
-                                                  #(= (:category %) :measurement) {:precision s/Num
-                                                                                   :calibration s/Inst}
-                                                  #(= (:category %) :computation) {:specs {:cpu s/Str
-                                                                                           :memory s/Int
-                                                                                           :storage s/Int}})}
-                           :procedures [(s/conditional
-                                         string? s/Str
-                                         map? {:steps [s/Str]
-                                               :parameters {s/Keyword (s/conditional
-                                                                       number? s/Num
-                                                                       string? s/Str
-                                                                       coll? [s/Num])}})]}]
-                 :controls (s/maybe {s/Str {:variables #{s/Keyword}
-                                            :baseline (s/maybe s/Num)}})}
-   :results {s/Str {:datasets [{:format (s/enum :csv :json :xml)
-                                :size s/Int
-                                :analysis (s/maybe {:method s/Str
-                                                    :confidence s/Num
-                                                    :p_value (s/maybe s/Num)})}]
-                    :visualizations (s/maybe {s/Keyword {:type (s/enum :chart :graph :heatmap)
-                                                         :data_points s/Int}})}}})
+   :metadata ExperimentMetadata
+   :methodology MethodologySpec
+   :results ResultsSpec})
