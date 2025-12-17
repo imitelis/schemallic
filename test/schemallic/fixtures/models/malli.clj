@@ -721,127 +721,184 @@
              [:= :connection_lost]]]])
 
 ;; Ultra complex
+(def CharacterProfile
+  [:map
+   [:username :string]
+   [:level :int]
+   [:class [:enum :warrior :mage :archer :rogue]]])
+
+(def MageStats
+  [:map
+   [:intelligence :int]
+   [:mana :int]
+   [:spells [:set [:enum :fireball :heal :teleport]]]])
+
+(def WarriorStats
+  [:map
+   [:strength :int]
+   [:armor :int]
+   [:weapons [:vector :string]]])
+
+(def CharacterStats
+  [:or MageStats WarriorStats])
+
+(def WeaponSpec
+  [:map
+   [:name :string]
+   [:damage :int]
+   [:enchantments [:set :keyword]]])
+
+(def PotionSpec
+  [:maybe [:map
+           [:effect :string]
+           [:duration :int]]])
+
+(def InventorySpec
+  [:map-of :keyword
+   [:or WeaponSpec PotionSpec]])
+
+(def GuildMemberSpec
+  [:map
+   [:role [:enum :leader :officer :member]]
+   [:joined inst?]])
+
+(def GuildSpec
+  [:map
+   [:name :string]
+   [:members [:map-of :string GuildMemberSpec]]])
+
 (def GameCharacter
   [:map
    [:id :uuid]
-   [:profile [:map
-              [:username :string]
-              [:level :int]
-              [:class [:enum :warrior :mage :archer :rogue]]]]
-   [:stats [:or
-            [:map [:intelligence :int]
-             [:mana :int]
-             [:spells [:set [:enum :fireball :heal :teleport]]]]
-            [:map [:strength :int]
-             [:armor :int]
-             [:weapons [:vector :string]]]]]
-   [:inventory [:map-of :keyword
-                [:or
-                 [:map [:name :string]
-                  [:damage :int]
-                  [:enchantments [:set :keyword]]]
-                 [:maybe [:map [:effect :string]
-                          [:duration :int]]]]]]
-   [:guild [:maybe [:map
-                    [:name :string]
-                    [:members [:map-of :string
-                               [:map [:role [:enum :leader :officer :member]]
-                                [:joined inst?]]]]]]]])
+   [:profile CharacterProfile]
+   [:stats CharacterStats]
+   [:inventory InventorySpec]
+   [:guild [:maybe GuildSpec]]])
+
+(def CompanyHeadquarters
+  [:map
+   [:address [:map
+              [:street :string]
+              [:city :string]
+              [:country [:enum "US" "UK" "DE" "JP"]]]]
+   [:contacts [:map-of [:enum :phone :email :fax] :string]]])
+
+(def CompanyDepartments
+  [:map-of :string
+   [:map
+    [:manager [:map
+               [:id :uuid]
+               [:profile [:map
+                          [:name :string]
+                          [:credentials [:set :keyword]]]]]]
+    [:employees [:vector
+                 [:map
+                  [:id :uuid]
+                  [:role [:or
+                          [:map [:skills [:set :keyword]]
+                           [:projects [:vector [:maybe :string]]]]
+                          [:map [:territory [:enum :north :south :east :west]]
+                           [:clients [:map-of :string
+                                      [:maybe [:map
+                                               [:industry :string]
+                                               [:revenue :float]]]]]]]]
+                  [:compensation [:or
+                                  :float
+                                  [:map [:base :float]
+                                   [:bonus [:maybe :float]]
+                                   [:equity [:set :keyword]]]]]]]]]])
+
+(def CompanyFinancials
+  [:map
+   [:quarters [:map-of :int
+               [:map
+                [:revenue :float]
+                [:expenses [:map-of :keyword :float]]
+                [:investments [:vector
+                               [:or
+                                [:map [:symbol :string]
+                                 [:shares :int]]
+                                [:map [:issuer :string]
+                                 [:maturity inst?]]]]]]]]
+   [:audits [:map-of inst?
+             [:maybe [:map
+                      [:firm :string]
+                      [:findings [:vector :string]]]]]]])
 
 (def Company
   [:map
-   [:headquarters [:map
-                   [:address [:map
-                              [:street :string]
-                              [:city :string]
-                              [:country [:enum "US" "UK" "DE" "JP"]]]]
-                   [:contacts [:map-of [:enum :phone :email :fax] :string]]]]
-   [:departments [:map-of :string
+   [:headquarters CompanyHeadquarters]
+   [:departments CompanyDepartments]
+   [:financial CompanyFinancials]])
+
+(def ExperimentMetadata
+  [:map
+   [:title :string]
+   [:researchers [:vector
                   [:map
-                   [:manager [:map
-                              [:id :uuid]
-                              [:profile [:map
-                                         [:name :string]
-                                         [:credentials [:set :keyword]]]]]]
-                   [:employees [:vector
-                                [:map
-                                 [:id :uuid]
-                                 [:role [:or
-                                         [:map [:skills [:set :keyword]]
-                                          [:projects [:vector [:maybe :string]]]]
-                                         [:map [:territory [:enum :north :south :east :west]]
-                                          [:clients [:map-of :string
-                                                     [:maybe [:map
-                                                              [:industry :string]
-                                                              [:revenue :float]]]]]]]]
-                                 [:compensation [:or
-                                                 :float
-                                                 [:map [:base :float]
-                                                  [:bonus [:maybe :float]]
-                                                  [:equity [:set :keyword]]]]]]]]]]]
-   [:financial [:map
-                [:quarters [:map-of :int
-                            [:map
-                             [:revenue :float]
-                             [:expenses [:map-of :keyword :float]]
-                             [:investments [:vector
-                                            [:or
-                                             [:map [:symbol :string]
-                                              [:shares :int]]
-                                             [:map [:issuer :string]
-                                              [:maturity inst?]]]]]]]]
-                [:audits [:map-of inst?
-                          [:maybe [:map
-                                   [:firm :string]
-                                   [:findings [:vector :string]]]]]]]]])
+                   [:name :string]
+                   [:institution :string]
+                   [:credentials [:set [:enum :phd :masters :postdoc]]]]]]
+   [:funding [:maybe [:map
+                      [:source [:enum :government :private :university]]
+                      [:amount :float]]]]])
+
+(def EquipmentSpec
+  [:or
+   [:map
+    [:category :keyword]
+    [:precision :float]
+    [:calibration inst?]]
+   [:map
+    [:category :keyword]
+    [:specs [:map
+             [:cpu :string]
+             [:memory :int]
+             [:storage :int]]]]])
+
+(def ProcedureSpec
+  [:or
+   :string
+   [:map
+    [:steps [:vector :string]]
+    [:parameters [:map-of :keyword
+                  [:or :float :string [:vector :float]]]]]])
+
+(def PhaseSpec
+  [:map
+   [:name :string]
+   [:duration :int]
+   [:equipment [:map-of :keyword EquipmentSpec]]
+   [:procedures [:vector ProcedureSpec]]])
+
+(def MethodologySpec
+  [:map
+   [:phases [:vector PhaseSpec]]
+   [:controls [:maybe [:map-of :string
+                       [:map
+                        [:variables [:set :keyword]]]]]]])
+
+(def DatasetSpec
+  [:map
+   [:format [:enum :csv :json :xml]]
+   [:size :int]
+   [:analysis [:maybe [:map
+                       [:method :string]
+                       [:confidence :float]
+                       [:p_value [:maybe :float]]]]]])
+
+(def ResultsSpec
+  [:map-of :string
+   [:map
+    [:datasets [:vector DatasetSpec]]
+    [:visualizations [:maybe [:map-of :keyword
+                              [:map
+                               [:type [:enum :chart :graph :heatmap]]
+                               [:data_points :int]]]]]]])
 
 (def Experiment
   [:map
    [:id :string]
-   [:metadata [:map
-               [:title :string]
-               [:researchers [:vector
-                              [:map
-                               [:name :string]
-                               [:institution :string]
-                               [:credentials [:set [:enum :phd :masters :postdoc]]]]]]
-               [:funding [:maybe [:map
-                                  [:source [:enum :government :private :university]]
-                                  [:amount :float]]]]]]
-   [:methodology [:map
-                  [:phases [:vector
-                            [:map
-                             [:name :string]
-                             [:duration :int]
-                             [:equipment [:map-of :keyword
-                                          [:or
-                                           [:map [:precision :float]
-                                            [:calibration inst?]]
-                                           [:map [:specs [:map
-                                                          [:cpu :string]
-                                                          [:memory :int]
-                                                          [:storage :int]]]]]]]
-                             [:procedures [:vector
-                                           [:or
-                                            :string
-                                            [:map [:steps [:vector :string]]
-                                             [:parameters [:map-of :keyword
-                                                           [:or :float :string [:vector :float]]]]]]]]]]]
-                  [:controls [:maybe [:map-of :string
-                                      [:map
-                                       [:variables [:set :keyword]]
-                                       [:baseline [:maybe :float]]]]]]]]
-   [:results [:map-of :string
-              [:map
-               [:datasets [:vector
-                           [:map
-                            [:format [:enum :csv :json :xml]]
-                            [:size :int]
-                            [:analysis [:maybe [:map
-                                                [:method :string]
-                                                [:confidence :float]
-                                                [:p_value [:maybe :float]]]]]]]]
-               [:visualizations [:maybe [:map-of :keyword
-                                         [:map
-                                          [:type [:enum :chart :graph :heatmap]]
-                                          [:data_points :int]]]]]]]]])
+   [:metadata ExperimentMetadata]
+   [:methodology MethodologySpec]
+   [:results ResultsSpec]])

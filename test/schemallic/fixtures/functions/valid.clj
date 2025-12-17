@@ -880,32 +880,53 @@
   (if active 1 0))
 
 (s/defn multi-param-create-product :- m/Product
-  [user :- m/Employee
-   order :- m/Order
+  [sku :- s/Str
+   name :- s/Str
    category :- (s/enum :electronics :clothing :books :home)
+   price :- s/Num
    in-stock :- s/Int
    tags :- #{s/Keyword}
+   created :- s/Inst
    image-url :- s/Str]
-
-  {:sku "PROD-001"
-   :name (str "Product by " (:name (:personal user)))
+  {:sku sku
+   :name name
    :category category
-   :price (:total order)
+   :price price
    :availability (if (> in-stock 0)
                    {:in_stock in-stock
                     :warehouse :central}
                    :out_of_stock)
    :tags tags
-   :metadata {:created (java.util.Date.)
+   :metadata {:created created
               :updated nil
-              :validation_fn (fn [p] (and (:sku p) (:price p)))
               :image_pattern image-url}})
 
 (s/defn complex-param-create-game-entity :- m/GameEntity
-  [character :- m/GameCharacter device :- m/IoTDevice]
-  {:id (hash (:name character))
-   :position [(:temperature device) (:humidity device)]
-   :health (:level character)})
+  [entity-type :- (s/enum 'player 'npc 'item 'terrain)
+   id :- s/Uuid
+   x :- number?
+   y :- number?
+   z :- (s/maybe number?)
+   properties :- {s/Keyword u/property-value-valid?}
+   ai-fn :- (s/maybe fn?)
+   behavior-state :- (s/maybe u/behavior-state-valid?)
+   metadata-creator :- (s/maybe (s/eq 'system))
+   metadata-version :- (s/maybe u/version-string?)
+   metadata-tags :- (s/maybe #{s/Symbol})]
+  {:entity_type entity-type
+   :id id
+   :position {:x x
+              :y y
+              :z z}
+   :properties properties
+   :behavior (when (or ai-fn behavior-state)
+               {:ai_fn ai-fn
+                :trigger_condition 'on_interaction
+                :state behavior-state})
+   :metadata (when (or metadata-creator metadata-version metadata-tags)
+               {:creator metadata-creator
+                :version metadata-version
+                :tags metadata-tags})})
 
 ;; Collection types
 (s/defn create-map-value :- m/MapVal

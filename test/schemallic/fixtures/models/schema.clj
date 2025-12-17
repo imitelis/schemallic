@@ -521,7 +521,6 @@
    :tags #{s/Keyword}
    :metadata {:created s/Inst
               :updated (s/maybe s/Inst)
-              :validation_fn fn?
               :image_pattern #"^https://.*\.(jpg|png)$"}})
 
 (s/def APIConfig
@@ -737,8 +736,7 @@
 
 (s/def MethodologySpec
   {:phases [PhaseSpec]
-   :controls (s/maybe {s/Str {:variables #{s/Keyword}
-                              (s/optional-key :baseline) s/Num}})})
+   :controls (s/maybe {s/Str {:variables #{s/Keyword}}})})
 
 (s/def DatasetSpec
   {:format (s/enum :csv :json :xml)
