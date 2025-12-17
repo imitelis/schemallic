@@ -1,10 +1,10 @@
 (ns schemallic.helpers.defn-validation-test
   (:require [clojure.test :refer [deftest is testing]]
-            [schemallic.helpers.defn-validation :refer [check-custom
-                                                        check-mismatch
-                                                        check-primitive
-                                                        compile-error
-                                                        validate-output]])
+            [schemallic.helpers.compile-validation :refer [check-custom
+                                                           check-mismatch
+                                                           check-primitive
+                                                           compile-error
+                                                           validate-output]])
   (:import [clojure.lang ExceptionInfo]
            [java.util Date UUID]))
 
@@ -137,39 +137,38 @@
       (is (nil? (check-mismatch 'test-fn 'unknown-param 's/Int arg-specs))))))
 
 (deftest validate-output-test
-  (let [registry (atom {'CustomMap [:map {:id 's/Int}]})
-        arg-specs [{:name 'x :type 's/Int}
+  (let [arg-specs [{:name 'x :type 's/Int}
                    {:name 'y :type 's/Str}]]
 
     (testing "Valid literal expressions"
-      (is (nil? (validate-output 'test-fn [42] 's/Int arg-specs registry)))
-      (is (nil? (validate-output 'test-fn ["hello"] 's/Str arg-specs registry)))
-      (is (nil? (validate-output 'test-fn [{:id 1}] 'CustomMap arg-specs registry))))
+      (is (nil? (validate-output 'test-fn [42] 's/Int arg-specs)))
+      (is (nil? (validate-output 'test-fn ["hello"] 's/Str arg-specs)))
+      (is (nil? (validate-output 'test-fn [{:id 1}] 'CustomMap arg-specs))))
 
     (testing "Invalid literal expressions"
       (is (thrown? ExceptionInfo
-                   (validate-output 'test-fn ["string"] 's/Int arg-specs registry)))
+                   (validate-output 'test-fn ["string"] 's/Int arg-specs)))
       (is (thrown? ExceptionInfo
-                   (validate-output 'test-fn [42] 's/Str arg-specs registry))))
+                   (validate-output 'test-fn [42] 's/Str arg-specs))))
 
     (testing "Valid parameter references"
-      (is (nil? (validate-output 'test-fn ['x] 's/Int arg-specs registry)))
-      (is (nil? (validate-output 'test-fn ['y] 's/Str arg-specs registry))))
+      (is (nil? (validate-output 'test-fn ['x] 's/Int arg-specs)))
+      (is (nil? (validate-output 'test-fn ['y] 's/Str arg-specs))))
 
     (testing "Invalid parameter references"
       (is (thrown? ExceptionInfo
-                   (validate-output 'test-fn ['x] 's/Str arg-specs registry)))
+                   (validate-output 'test-fn ['x] 's/Str arg-specs)))
       (is (thrown? ExceptionInfo
-                   (validate-output 'test-fn ['y] 's/Int arg-specs registry))))
+                   (validate-output 'test-fn ['y] 's/Int arg-specs))))
 
     (testing "No validation when return-type is nil"
-      (is (nil? (validate-output 'test-fn [42] nil arg-specs registry)))
-      (is (nil? (validate-output 'test-fn ["string"] nil arg-specs registry))))
+      (is (nil? (validate-output 'test-fn [42] nil arg-specs)))
+      (is (nil? (validate-output 'test-fn ["string"] nil arg-specs))))
 
     (testing "List expressions are not validated (function calls, etc.)"
-      (is (nil? (validate-output 'test-fn ['(+ 1 2)] 's/Str arg-specs registry)))
-      (is (nil? (validate-output 'test-fn ['(str "hello")] 's/Int arg-specs registry))))
+      (is (nil? (validate-output 'test-fn ['(+ 1 2)] 's/Str arg-specs)))
+      (is (nil? (validate-output 'test-fn ['(str "hello")] 's/Int arg-specs))))
 
     (testing "Empty body"
       (is (thrown? ExceptionInfo
-                   (validate-output 'test-fn [] 's/Int arg-specs registry))))))
+                   (validate-output 'test-fn [] 's/Int arg-specs))))))

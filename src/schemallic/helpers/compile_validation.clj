@@ -1,4 +1,6 @@
-(ns schemallic.helpers.defn-validation)
+(ns schemallic.helpers.compile-validation)
+
+(def ^:private registry (atom {}))
 
 (defn compile-error
   "Create a compile-time validation error"
@@ -69,7 +71,7 @@
           (when-not (some #(= % last-expr) allowed-values)
             (compile-error fn-name last-expr return-type :allowed-values allowed-values)))
 
-        ;; Default case - assume map-like structure
+        ;; Assume map-like
         :else
         (when-not (map? last-expr)
           (compile-error fn-name last-expr return-type))))))
@@ -86,17 +88,17 @@
         (compile-error fn-name last-expr return-type :parameter-type param-type)))))
 
 (defn validate-output
-  "Perform compile-time validation of return type"
-  [fn-name body return-type arg-specs registry]
+  "Perform compile-time validation of return type using a plain map registry"
+  [fn-name body return-type arg-specs]
   (when return-type
     (let [last-expr (last body)]
       (cond
-        ;; Check literal values (not lists or symbols)
+        ;; Check literal values
         (and (not (list? last-expr)) (not (symbol? last-expr)))
         (do
           (check-primitive fn-name last-expr return-type)
           (check-custom fn-name last-expr return-type registry))
 
-        ;; Check parameter type mismatches
+        ;; Parameter mismatches
         (symbol? last-expr)
         (check-mismatch fn-name last-expr return-type arg-specs)))))

@@ -17,3 +17,10 @@
                      (nil? x)
                      (and (coll? x) (literal-collection? x)))))]
     (every? literal-value? (if (map? coll) (vals coll) coll))))
+
+(s/defn malli-schema?
+  "Detect if a symbol is a Malli schema."
+  [sym]
+  (and (symbol? sym)
+       (or (.startsWith (str sym) "m/")
+           (.contains (str sym) "malli"))))
