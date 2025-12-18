@@ -1,6 +1,6 @@
 (ns schemallic.helpers.defn-macro-test
   (:require [clojure.test :refer [deftest is testing]]
-            [schemallic.helpers.defn-macro :refer [parse-args]]))
+            [schemallic.helpers.runtime-validation :refer [parse-args]]))
 
 (deftest parse-args-test
   (testing "Empty argument vector"

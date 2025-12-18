@@ -608,7 +608,6 @@
    [:metadata [:map
                [:created inst?]
                [:updated [:maybe inst?]]
-               [:validation_fn [:fn fn?]]
                [:image_pattern [:re #"^https://.*\.(jpg|png)$"]]]]])
 
 (def APIConfig

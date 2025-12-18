@@ -532,9 +532,11 @@
                         :amount 500000.0}}
    :methodology {:phases [{:name "Data Collection"
                            :duration 90
-                           :equipment {:sensor1 {:precision 0.01
-                                                 :calibration (instant)}
-                                       :computer1 {:specs {:cpu "Intel i7"
+                           :equipment {:sensor1 {:category :measurement
+                                                 :precision 0.01
+                                                 :calibration #inst "2024-01-01T00:00:00Z"}
+                                       :computer1 {:category :computation
+                                                   :specs {:cpu "Intel i7"
                                                            :memory 32
                                                            :storage 1000}}}
                            :procedures ["Collect samples"
@@ -542,8 +544,7 @@
                                          :parameters {:temp 25.0
                                                       :humidity "60%"
                                                       :readings [1.0 2.0 3.0]}}]}]
-                 :controls {"Control Group A" {:variables #{:temperature :pressure}
-                                               :baseline 20.0}}}
+                 :controls {"Control Group A" {:variables #{:temperature :pressure}}}}
    :results {"Dataset1" {:datasets [{:format :csv
                                      :size 1000000
                                      :analysis {:method "Statistical Analysis"
