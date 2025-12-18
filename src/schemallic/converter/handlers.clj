@@ -1,7 +1,7 @@
 (ns schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.converter.helpers :refer [combine-branches]]))
+   [schemallic.interop.malli :refer [combine-branches]]))
 
 (s/defn handle-pred [p]
   "Converts Schema predicate to Malli :fn schema.

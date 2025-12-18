@@ -4,26 +4,26 @@
    [schema.core :as s]
    [schemallic.interop.schema :refer [schema->type]]))
 
-(deftest test-schema->type
-  (testing "string schema"
+(deftest schema->type-test
+  (testing "String schema"
     (is (= (schema->type s/Str) :string)))
-  (testing "int schema"
+  (testing "Int schema"
     (is (= (schema->type s/Int) :int)))
-  (testing "num schema"
+  (testing "Num schema"
     (is (= (schema->type s/Num) :float)))
-  (testing "boolean schema"
+  (testing "Boolean schema"
     (is (= (schema->type s/Bool) :boolean)))
-  (testing "keyword schema"
+  (testing "Keyword schema"
     (is (= (schema->type s/Keyword) :keyword)))
-  (testing "symbol schema"
+  (testing "Symbol schema"
     (is (= (schema->type s/Symbol) :symbol)))
-  (testing "uuid schema"
+  (testing "Uuid schema"
     (is (= (schema->type s/Uuid) :uuid)))
-  (testing "inst schema"
+  (testing "Inst schema"
     (is (= (schema->type s/Inst) inst?)))
-  (testing "eq schema"
+  (testing "Eq schema"
     (is (= (schema->type s/eq) :eq)))
-  (testing "any schema"
+  (testing "Any schema"
     (is (= (schema->type s/Any) :any)))
-  (testing "unknown schema"
+  (testing "Unknown schema"
     (is (= (schema->type :not-a-schema) nil))))
