@@ -1,4 +1,4 @@
-(ns schemallic.helpers.defn-validation-test
+(ns schemallic.helpers.compile-validation-test
   (:require [clojure.test :refer [deftest is testing]]
             [schemallic.helpers.compile-validation :refer [check-custom
                                                            check-mismatch

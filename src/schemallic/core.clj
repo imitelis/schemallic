@@ -14,7 +14,7 @@
    [schemallic.helpers.runtime-validation :refer [arg-validation-form parse-args
                                                   parse-return-type
                                                   return-validation-form]]
-   [schemallic.helpers.schema-registry :refer [register-schema!]]))
+   [schemallic.helpers.schema-registry :refer [store-schema]]))
 
 ;; Schema primitives
 (def Int
@@ -111,7 +111,7 @@
      (def Post {:author User :content Str})"
   [name schema]
   (let [lit `(quote ~schema)]
-    `(let [result# (register-schema! '~name ~schema)]
+    `(let [result# (store-schema '~name ~schema)]
        (def ~(with-meta name {:schemallic/schema lit})
          result#))))
 
