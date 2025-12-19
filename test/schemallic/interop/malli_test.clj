@@ -4,7 +4,9 @@
    [malli.core :as m]
    [schemallic.interop.malli :refer [combine-branches
                                      literal->malli
-                                     unwrap-primitives]]))
+                                     unwrap-primitives]])
+  (:import [java.io File]
+           [java.util Date]))
 
 (deftest combine-branches-test
   (testing "Empty vector returns [:any]"
@@ -33,8 +35,8 @@
       (is (m/validate (literal->malli v) v))))
 
   (testing "Unsupported types should throw"
-    (is (thrown? Exception (literal->malli (java.util.Date.))))
-    (is (thrown? Exception (literal->malli (java.io.File. "test"))))
+    (is (thrown? Exception (literal->malli (Date.))))
+    (is (thrown? Exception (literal->malli (File. "test"))))
     (is (thrown? Exception (literal->malli [1 (atom 2)])))
     (is (thrown? Exception (literal->malli {:a (fn [] 1)})))
     (is (thrown? Exception (literal->malli (atom 42))))

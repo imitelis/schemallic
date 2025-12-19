@@ -6,7 +6,7 @@
                                                            compile-error
                                                            validate-output]])
   (:import [clojure.lang ExceptionInfo]
-           [java.util Date UUID]))
+           [java.util Date]))
 
 (deftest compile-error-test
   (testing "Basic compile error"
@@ -51,7 +51,7 @@
     (is (nil? (check-primitive 'test-fn 3.14 's/Num)))
     (is (nil? (check-primitive 'test-fn :keyword 's/Keyword)))
     (is (nil? (check-primitive 'test-fn 'symbol 's/Symbol)))
-    (is (nil? (check-primitive 'test-fn (UUID/randomUUID) 's/Uuid)))
+    (is (nil? (check-primitive 'test-fn (random-uuid) 's/Uuid)))
     (is (nil? (check-primitive 'test-fn (Date.) 's/Inst)))
     (is (nil? (check-primitive 'test-fn "anything" 's/Any))))
 
