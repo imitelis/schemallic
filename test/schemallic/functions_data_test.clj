@@ -11,13 +11,11 @@
           (let [actual-output (if (vector? valid-input)
                                 (apply func valid-input)
                                 (func valid-input))]
-             ;; Validate that the output matches expectations
             (is (= actual-output expected-output)
                 (str name " should return " expected-output
                      " but returned " actual-output
                      " for input " valid-input)))
           (catch Exception e
-             ;; All exceptions are failures - we want everything to work
             (is false (str "ERROR in " name ": " (.getMessage e)
                            "\n  Input: " valid-input
                            "\n  Expected: " expected-output))))))))
