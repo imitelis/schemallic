@@ -1,7 +1,7 @@
 (ns schemallic.models-data-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [malli.core :as m]
+   [schemallic.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]))
 
@@ -10,6 +10,6 @@
     (doseq [[label spec-schema valid-data invalid-data] models-data-sample]
       (let [malli-schema (schema->malli spec-schema)]
         (testing (str "Valid data: " label)
-          (is (m/validate malli-schema valid-data)))
+          (is (s/validate malli-schema valid-data)))
         (testing (str "Invalid data: " label)
-          (is (not (m/validate malli-schema invalid-data))))))))
+          (is (not (s/validate malli-schema invalid-data))))))))

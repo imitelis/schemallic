@@ -9,10 +9,12 @@
 (ns schemallic.core
   (:refer-clojure :exclude [defn Inst])
   (:require
+   [malli.core :as m]
    [schema.core :as s]
+   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.helpers.compile-validation :refer [validate-output]]
-   [schemallic.helpers.runtime-validation :refer [arg-validation-form parse-args
-                                                  parse-return-type
+   [schemallic.helpers.runtime-validation :refer [arg-validation-form
+                                                  parse-args parse-return-type
                                                   return-validation-form]]
    [schemallic.helpers.schema-registry :refer [store-schema]]))
 
@@ -145,3 +147,16 @@
       `(clojure.core/defn ~fn-name ~arg-names
          ~@arg-validations
          ~@body))))
+
+;; Schemallic wrappers
+(clojure.core/defn validate
+  "Validates a value against a given schema. Returns true if the value conforms, false otherwise."
+  [schema value]
+  (let [malli (schema->malli schema)]
+    (m/validate malli value)))
+
+(clojure.core/defn explain
+  "Checks a value against a given schema and returns nil if valid, or a detailed explanation map if invalid."
+  [schema value]
+  (let [malli (schema->malli schema)]
+    (m/explain malli value)))
