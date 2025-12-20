@@ -1,6 +1,6 @@
 (ns schemallic.helpers.compile-validation)
 
-(def ^:private registry (atom {}))
+(def ^:private inner-registry (atom {}))
 
 (defn compile-error
   "Create a compile-time validation error"
@@ -97,7 +97,7 @@
         (and (not (list? last-expr)) (not (symbol? last-expr)))
         (do
           (check-primitive fn-name last-expr return-type)
-          (check-custom fn-name last-expr return-type registry))
+          (check-custom fn-name last-expr return-type inner-registry))
 
         ;; Parameter mismatches
         (symbol? last-expr)
