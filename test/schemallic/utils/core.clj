@@ -1,7 +1,8 @@
 (ns schemallic.utils.core
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliObj]]))
+   [schemallic.types.malli :refer [MalliObj]])
+  (:import [java.util.regex Pattern]))
 
 (s/defn malli= :- s/Bool
   ([a b] (malli= a b 0))
@@ -13,8 +14,8 @@
                        (apply println indent args))]
      (cond
        ;; regex case
-       (and (instance? java.util.regex.Pattern a)
-            (instance? java.util.regex.Pattern b))
+       (and (instance? Pattern a)
+            (instance? Pattern b))
        (let [res (= (str a) (str b))]
          (when-not res (print-debug "Regex mismatch:" a b))
          res)
@@ -70,12 +71,7 @@
          (when-not res (print-debug "Coll mismatch:" a b))
          res)
 
-
-
-
        ;; fallback
-
-
        :else
        (let [res (= a b)]
          (when-not res (print-debug "Value mismatch:" a b))

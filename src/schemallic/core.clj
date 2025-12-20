@@ -100,6 +100,10 @@
    final argument can be passed, a symbol to appear in error messages when none of the conditions match."
   s/conditional)
 
+(def optional-key
+  "An optional key in a map"
+  s/optional-key)
+
 ;; Schemallic macros
 (defmacro def
   "Define a named schema by converting a Schema.core schema to Malli format.

@@ -1,19 +1,29 @@
 (ns schemallic.utils.functions)
 
-(defn api-handler [] "ok")
+(defn api-handler
+  []
+  "ok")
 
-(defn valid-product? [] true)
+(defn valid-product?
+  []
+  true)
 
 (def endpoint-validator
   (with-meta
     (fn [_] true)
     {:schema :ok}))
 
-(def endpoint-handler (fn [_] {:status 200}))
+(defn endpoint-handler
+  []
+  {:status 200})
 
-(def endpoint-middleware (fn [h] h))
+(defn endpoint-middleware
+  [h]
+  h)
 
-(def endpoint-auth (fn [_] true))
+(defn endpoint-auth
+  []
+  true)
 
 (def two-arg-fn
   (with-meta
@@ -25,4 +35,6 @@
     (fn [x] x)
     {:arglists '([x])}))
 
-(def input-fn (fn [x] x))
+(defn identity-fn
+  [x]
+  x)

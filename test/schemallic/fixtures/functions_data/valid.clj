@@ -605,7 +605,7 @@
    u/two-arg-fn
    [{:param1 "value"
      :param2 'auto
-     :param3 u/input-fn}]
+     :param3 u/identity-fn}]
    u/arity-1-fn])
 (def createWorkflowStepOutput
   {:step_id 'step1
@@ -613,7 +613,7 @@
    :function u/two-arg-fn
    :inputs [{:param1 "value"
              :param2 'auto
-             :param3 u/input-fn}]
+             :param3 u/identity-fn}]
    :output_validator u/arity-1-fn
    :error_handler 'default})
 

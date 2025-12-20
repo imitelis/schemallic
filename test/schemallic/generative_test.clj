@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.utils.generative :refer [random-schema]]))
+   [schemallic.generative.core :refer [random-schema]]))
 
 (deftest random-schema-conversion-test
   (testing "Randomly generated schemas can be converted to Malli"

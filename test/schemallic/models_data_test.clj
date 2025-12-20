@@ -1,8 +1,8 @@
 (ns schemallic.models-data-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.core :as s]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]))
 
 (deftest models-data-validation-test
