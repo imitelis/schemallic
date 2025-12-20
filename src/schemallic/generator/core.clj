@@ -1,4 +1,4 @@
-(ns schemallic.generative.core
+(ns schemallic.generator.core
   (:require
    [schema.core :as s]
    [schemallic.generative.key-generators :refer [maybe-optional-key random-key]]

@@ -12,6 +12,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.generator.core :refer [random-schema]]
    [schemallic.helpers.compile-validation :refer [validate-output]]
    [schemallic.helpers.runtime-validation :refer [arg-validation-form
                                                   parse-args parse-return-type
@@ -164,3 +165,20 @@
   [schema value]
   (let [malli (schema->malli schema)]
     (m/explain malli value)))
+
+;; Schemallic generator
+(clojure.core/defn gen-schema
+  "Generates a random schema map with a specified number of keys and depth.
+   Each key can be optionally wrapped with s/optional-key, and values are
+   recursively generated using random-schema and random-value constructors.
+   
+   Can be called with 0, 1, or 2 arguments:
+   - 0 args: defaults to 5 keys, depth 3
+   - 1 arg: number of keys, default depth 3
+   - 2 args: number of keys and depth"
+  ([]
+   (gen-schema 5 3))
+  ([num-keys]
+   (gen-schema num-keys 3))
+  ([num-keys depth]
+   (random-schema num-keys depth)))
