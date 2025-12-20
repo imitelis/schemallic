@@ -1,8 +1,8 @@
-(ns schemallic.models-test
+(ns schemallic.models-converter-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.utils.core :refer [malli=]]))
+   [schemallic.utils.converter :refer [malli=]]))
 
 (deftest schema-models-conversion-test
   (testing "schema->malli conversion in def macro"

@@ -1,4 +1,4 @@
-(ns schemallic.functions-test
+(ns schemallic.functions-validate-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.functions.core :refer [functions-sample]]))

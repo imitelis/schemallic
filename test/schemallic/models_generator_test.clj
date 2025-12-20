@@ -1,10 +1,10 @@
-(ns schemallic.schema-generator-test
+(ns schemallic.models-generator-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.core :refer [gen-schema]]))
 
-(deftest random-schema-conversion-test
+(deftest models-generator-conversion-test
   (testing "Randomly generated schemas can be converted to Malli"
     (doseq [num-keys (range 1 101)
             depth (range 1 6)]

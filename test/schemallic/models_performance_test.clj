@@ -1,10 +1,10 @@
-(ns schemallic.performance-test
+(ns schemallic.models-performance-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.performance.core :refer [performance-sample]]
    [schemallic.utils.performance :refer [timed-schema->malli]]))
 
-(deftest schema-performance-conversion-test
+(deftest models-performance-conversion-test
   (testing "schema->malli execution time within expected threshold"
     (doseq [[label schema max-ms] performance-sample]
       (testing (str "Schema: " label)

@@ -153,19 +153,6 @@
          ~@arg-validations
          ~@body))))
 
-;; Schemallic wrappers
-(clojure.core/defn validate
-  "Validates a value against a given schema. Returns true if the value conforms, false otherwise."
-  [schema value]
-  (let [malli (schema->malli schema)]
-    (m/validate malli value)))
-
-(clojure.core/defn explain
-  "Checks a value against a given schema and returns nil if valid, or a detailed explanation map if invalid."
-  [schema value]
-  (let [malli (schema->malli schema)]
-    (m/explain malli value)))
-
 ;; Schemallic generator
 (clojure.core/defn gen-schema
   "Generates a random schema map with a specified number of keys and depth.
@@ -182,3 +169,22 @@
    (gen-schema num-keys 3))
   ([num-keys depth]
    (random-schema num-keys depth)))
+
+;; Malli wrappers
+(clojure.core/defn validate
+  "Validates a value against a given schema. Returns true if the value conforms, false otherwise."
+  [schema value]
+  (let [malli (schema->malli schema)]
+    (m/validate malli value)))
+
+(clojure.core/defn explain
+  "Checks a value against a given schema and returns nil if valid, or a detailed explanation map if invalid."
+  [schema value]
+  (let [malli (schema->malli schema)]
+    (m/explain malli value)))
+
+(clojure.core/defn form
+  "Returns a Malli-style validation result for a schema.core schema and value."
+  [schema]
+  (let [malli (schema->malli schema)]
+    (m/form malli)))
