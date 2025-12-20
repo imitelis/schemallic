@@ -17,6 +17,7 @@
    [schemallic.helpers.runtime-validation :refer [arg-validation-form
                                                   parse-args parse-return-type
                                                   return-validation-form]]
+   [schemallic.helpers.schema-flag :refer [apply-flag]]
    [schemallic.helpers.schema-registry :refer [store-schema]]))
 
 ;; Schema primitives
@@ -112,13 +113,25 @@
    - Converts the schema to Malli format and resolves references to other schemas.
    - Registers the schema for future use (supports recursion and cross-references).
    - Defines a var with the converted Malli schema.
-
+   
    Example:
      (def User {:id Int :name Str})
-     (def Post {:author User :content Str})"
+     (def Post {:author User :content Str})
+   
+   Map openness/closedness is controlled via metadata:
+   - ^:closed → [:map {:closed true} ...]  ; closed map
+   - ^:open   → [:map {:closed false} ...] ; explicitly open map (optional, open is default)
+   - No metadata → [:map [:key1 :int] [:key2 :str]] ; open map by default"
   [name schema]
-  (let [lit `(quote ~schema)]
-    `(let [result# (store-schema '~name ~schema)]
+  (let [lit `(quote ~schema)
+        meta-map (meta name)
+        closed? (:closed meta-map)]
+    `(let [raw-schema# (store-schema '~name ~schema)
+           result# (if (and ~closed?
+                            (vector? raw-schema#)
+                            (= (first raw-schema#) :map))
+                     (apply-flag raw-schema#)
+                     raw-schema#)]
        (def ~(with-meta name {:schemallic/schema lit})
          result#))))
 
