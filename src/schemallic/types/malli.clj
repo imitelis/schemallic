@@ -3,7 +3,7 @@
    [malli.core :as m]
    [schema.core :as s]))
 
-(def MalliObj m/Schema)
+(def MalliObject m/Schema)
 
 (def MalliLiteral
   (s/conditional

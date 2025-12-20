@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]))
 
-(def SchemaObj s/Schema)
+(def SchemaObject s/Schema)
 
 (def SchemaTypes
   (s/enum s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Inst s/eq s/Any))

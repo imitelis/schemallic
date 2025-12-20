@@ -10,8 +10,8 @@
    [schemallic.interop.malli :refer [literal->malli]]
    [schemallic.interop.schema :refer [schema->type]]
    [schemallic.predicates.schema :refer [valid-element?]]
-   [schemallic.types.malli :refer [MalliObj MalliPrimitiveKeywords]]
-   [schemallic.types.schema :refer [SchemaObj]])
+   [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
+   [schemallic.types.schema :refer [SchemaObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core
@@ -24,8 +24,8 @@
     Predicate
     Schema]))
 
-(s/defn s->m :- MalliObj
-  [s :- SchemaObj]
+(s/defn s->m :- MalliObject
+  [s :- SchemaObject]
   "Converts Schema objects to their Malli equivalents using pattern matching
    Handles primitive types, composite structures, and falls back to literal conversion
    
@@ -102,8 +102,8 @@
      ;; Literal value -> convert
      :else (literal->malli s))))
 
-(s/defn schema->malli :- MalliObj
-  [s :- SchemaObj]
+(s/defn schema->malli :- MalliObject
+  [s :- SchemaObject]
   "Converts a Schema object to its equivalent Malli schema representation
    Wraps bare types in vectors and provides detailed error information on failure"
   (try

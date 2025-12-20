@@ -1,13 +1,13 @@
 (ns schemallic.utils.converter
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliObj]])
+   [schemallic.types.malli :refer [MalliObject]])
   (:import [java.util.regex Pattern]))
 
 (s/defn malli= :- s/Bool
   ([a b] (malli= a b 0))
-  ([a :- MalliObj
-    b :- MalliObj
+  ([a :- MalliObject
+    b :- MalliObject
     depth :- s/Int]
    (let [indent (apply str (repeat depth "  "))
          print-debug (fn [& args]

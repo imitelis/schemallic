@@ -2,10 +2,11 @@
   (:require
    [schema.core :as s]
    [schemallic.predicates.malli :refer [literal-collection?]]
-   [schemallic.types.malli :refer [MalliLiteral MalliObj]]
+   [schemallic.types.malli :refer [MalliLiteral MalliObject]]
    [schemallic.types.schema :refer [SchemaLiteral]]))
 
-(s/defn combine-branches [b]
+(s/defn combine-branches :- MalliObject
+  [b :- MalliObject]
   "Combines a sequence of Malli schema branches into a single schema.
    - If empty, returns [:any].
    - If one element, returns that element directly.
@@ -38,13 +39,13 @@
     (throw (ex-info "Unsupported literal value"
                     {:value v :type (type v)}))))
 
-(s/defn unwrap-primitives :- MalliObj
+(s/defn unwrap-primitives :- MalliObject
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.
      
    This function traverses Malli schemas and unwraps primitive type vectors like [:string] 
    to just :string when they appear nested within other schema structures, but preserves 
    them at the top level to maintain valid Malli schema format."
-  [malli-schema :- MalliObj]
+  [malli-schema :- MalliObject]
   (letfn [(walk [s depth]
             (cond
               ;; Map: process values

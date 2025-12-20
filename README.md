@@ -31,6 +31,34 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 - **`s/pre-cond`** - Polymorphic dispatch not needed for basic validation
 - **`s/protocol`** - Protocol validation beyond scope
 
+## General map
+
+```
+┌───────────────┐
+│    Core       │ <- Types, predicates, core functions
+└───────┬───────┘
+        │
+┌───────▼───────┐
+│   Generators  │ <- Primitives, keys, values, orchestration
+└───────┬───────┘
+        │
+┌───────▼───────┐
+│   Converter   │ <- schema->malli translation
+└───────┬───────┘
+        │
+┌───────▼───────┐
+│   Interop     │ <- runtime & schema/Malli bridging
+└───────┬───────┘
+        │
+┌───────▼───────┐
+│   Helpers     │ <- registry, runtime/compile validation
+└───────┬───────┘
+        │
+┌───────▼──────────┐
+│   Tests/Fixtures │ <- functional, performance, valid/invalid
+└──────────────────┘
+```
+
 ## Usage
 
 ```clojure
@@ -56,7 +84,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Testing
 
-```bash
+```
 lein test
 ```
 
