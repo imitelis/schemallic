@@ -8,7 +8,7 @@
                                                       random-inst
                                                       random-keyword random-num
                                                       random-pred
-                                                      random-primitive random-set
+                                                      random-set
                                                       random-str
                                                       random-symbol]]))
 
@@ -23,7 +23,7 @@
   "Generates a random s/constrained schema with a random predicate and optional name"
   [random-value depth random-schema]
   (let [inner-schema (random-value (dec depth) random-schema)
-        pred         (random-pred)
+        pred         random-pred
         include-name? (< (rand) 0.4)
         pred-name    (when include-name?
                        (rand-nth [(random-str 4)
@@ -68,7 +68,7 @@
   (let [n (+ 1 (rand-int 3))
         pairs (mapcat
                (fn [_]
-                 [(random-pred)
+                 [random-pred
                   (random-value (dec depth) random-schema)])
                (range n))
         include-else? (< (rand) 0.5)
@@ -96,10 +96,8 @@
   (let [elem-schema (random-value (dec depth) random-schema)]
     [elem-schema]))
 
-(s/defn random-map-of
-  "Generates a random map-of schema with primitive keys and random values"
-  [random-value depth random-schema]
-  (let [k-schema (random-primitive)
+(s/defn random-map-of [random-value depth random-schema]
+  (let [k-schema (random-pred)
         v-schema (random-value (dec depth) random-schema)]
     {k-schema v-schema}))
 
@@ -107,7 +105,7 @@
   "Generates a random map schema or s/Str if depth exhausted"
   [depth random-schema]
   (if (pos? depth)
-    {(random-primitive) (random-schema (dec depth) random-schema)}
+    (random-schema (dec depth))
     s/Str))
 
 (s/defn random-value
@@ -115,7 +113,7 @@
   [depth random-schema]
   (let [choice (rand-nth [:pred :cond-pre :constrained :eq :enum :maybe :conditional :fn :re :vector :map-of :map])]
     (cond
-      (= choice :pred) (random-primitive)
+      (= choice :pred) (random-pred)
       (= choice :cond-pre) (random-cond-pre random-value depth random-schema)
       (= choice :constrained) (random-constrained random-value depth random-schema)
       (= choice :eq) (random-eq)

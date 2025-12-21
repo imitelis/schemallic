@@ -1,15 +1,13 @@
 (ns schemallic.generator.primitive-generators-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.core :as s]
-   [schemallic.generator.primitive-generators :refer [fn-preds
+   [schemallic.generator.primitive-generators :refer [prim-preds
                                                       random-atomic-value
                                                       random-bool random-fn
                                                       random-inst
                                                       random-keyword
-                                                      random-pred
-                                                      random-primitive
-                                                      random-set random-symbol]])
+                                                      random-pred random-set
+                                                      random-symbol]])
   (:import
    [java.util Date]
    [schema.core Predicate]))
@@ -56,18 +54,11 @@
     (let [v (random-atomic-value)]
       (is (some? v) "random-atomic-value should return a non-nil value"))))
 
-(deftest random-primitive-test
-  (testing "random-primitive function"
-    (testing "Returns one of the valid primitive schema types"
-      (let [v (random-primitive)]
-        (is (some #{v} [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any])
-            "random-primitive should return a valid primitive type")))))
-
 (deftest random-pred-test
   (testing "random-pred function"
-    (testing "Returns a predicate function from fn-preds"
+    (testing "Returns a predicate function from prim-preds"
       (let [p (random-pred)]
-        (is (some #{p} fn-preds) "random-pred should return a function from fn-preds")))))
+        (is (some #{p} prim-preds) "random-pred should return a function from prim-preds")))))
 
 (deftest random-fn-test
   (testing "random-fn function"

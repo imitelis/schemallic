@@ -9,6 +9,10 @@
           (map char (range 65 91))    ; A-Z
           (map char (range 48 58))))  ; 0-9
 
+(def prim-preds
+  "List of primitive Schema predicates used for generating random schemas"
+  [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any])
+
 (def fn-preds
   "Collection of common function predicates for testing"
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
@@ -68,17 +72,12 @@
     (random-set)
     nil]))
 
-(s/defn random-primitive
-  "Returns a random primitive schema type (Str, Int, Num, Bool, Keyword, Symbol, Uuid, Any)"
-  []
-  (rand-nth [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any]))
-
 (s/defn random-pred
-  "Returns a random predicate function from fn-preds"
+  "Returns a random primitive predicate from prim-preds"
   []
-  (rand-nth fn-preds))
+  (rand-nth prim-preds))
 
 (s/defn random-fn
   "Returns a random schema function predicate (s/pred)"
   []
-  (s/pred (random-pred)))
+  (s/pred (rand-nth fn-preds)))

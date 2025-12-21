@@ -1,11 +1,11 @@
 (ns schemallic.generator.core
   (:require
    [schema.core :as s]
-   [schemallic.generative.key-generators :refer [maybe-optional-key random-key]]
-   [schemallic.generative.value-generators :refer [random-value]]))
+   [schemallic.generator.key-generators :refer [maybe-optional-key random-key]]
+   [schemallic.generator.value-generators :refer [random-value]]))
 
-;; Generate a random Schema with specified key count and depth
 (s/defn random-schema
+  "Generates a random schema map with given number of keys and depth"
   ([]
    (random-schema 5 3))
   ([num-keys]
