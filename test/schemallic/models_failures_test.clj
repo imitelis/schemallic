@@ -6,6 +6,6 @@
 
 (deftest models-failures-conversion-test
   (testing "schema->malli failures conversion"
-    (doseq [[label failure-schema] failures-sample]
+    (doseq [[label schema] failures-sample]
       (testing (str "Checking: " label)
-        (is (thrown? Exception (schema->malli failure-schema)))))))
+        (is (thrown? Exception (schema->malli schema)))))))

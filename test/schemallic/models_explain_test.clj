@@ -7,9 +7,9 @@
 
 (deftest models-data-explain-test
   (testing "Valid and invalid data against converted models using explain"
-    (doseq [[label spec-schema valid-data invalid-data] models-data-sample]
-      (let [malli-schema (schema->malli spec-schema)]
+    (doseq [[label schema valid-data invalid-data] models-data-sample]
+      (let [malli (schema->malli schema)]
         (testing (str "Valid data: " label)
-          (is (nil? (s/explain malli-schema valid-data))))
+          (is (nil? (s/explain malli valid-data))))
         (testing (str "Invalid data: " label)
-          (is (some? (s/explain malli-schema invalid-data))))))))
+          (is (some? (s/explain malli invalid-data))))))))

@@ -7,7 +7,7 @@
 ;; You must not remove this notice, or any other, from this software.
 
 (ns schemallic.core
-  (:refer-clojure :exclude [defn Inst])
+  (:refer-clojure :exclude [defn Inst type])
   (:require
    [malli.core :as m]
    [schema.core :as s]
@@ -184,6 +184,18 @@
    (random-schema num-keys depth)))
 
 ;; Malli wrappers
+(clojure.core/defn form
+  "Returns a Malli-style validation result for a schema.core schema and value."
+  [schema]
+  (let [malli (schema->malli schema)]
+    (m/form malli)))
+
+(clojure.core/defn type
+  "Returns a Malli-style schema type for a schema.core schema."
+  [schema]
+  (let [malli (schema->malli schema)]
+    (m/type malli)))
+
 (clojure.core/defn validate
   "Validates a value against a given schema. Returns true if the value conforms, false otherwise."
   [schema value]
@@ -195,9 +207,3 @@
   [schema value]
   (let [malli (schema->malli schema)]
     (m/explain malli value)))
-
-(clojure.core/defn form
-  "Returns a Malli-style validation result for a schema.core schema and value."
-  [schema]
-  (let [malli (schema->malli schema)]
-    (m/form malli)))
