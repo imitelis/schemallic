@@ -17,6 +17,7 @@
     (is (literal-value? false))
     (is (literal-value? :keyword))
     (is (literal-value? 'symbol))
+    (is (literal-value? (Date.)))
     (is (literal-value? nil)))
 
   (testing "Detects collections of literals"
@@ -33,7 +34,6 @@
     (is (not (literal-value? [{:a (m/schema [:map [:x int?]])}]))))
 
   (testing "Rejects non-literal, non-schema objects"
-    (is (not (literal-value? (Date.))))
     (is (not (literal-value? (Object.))))))
 
 (deftest literal-collection?-test
@@ -41,7 +41,8 @@
     (is (true? (literal-collection? [1 2 3])))
     (is (true? (literal-collection? {:a 1 :b 2})))
     (is (true? (literal-collection? #{:a :b})))
-    (is (true? (literal-collection? '(foo bar)))))
+    (is (true? (literal-collection? '(foo bar))))
+    (is (true? (literal-collection? #{:x #inst "2020"}))))
 
   (testing "nested literal collections"
     (is (true? (literal-collection?
@@ -49,8 +50,7 @@
 
   (testing "non-literal values inside"
     (is (false? (literal-collection? [1 (atom 2)])))
-    (is (false? (literal-collection? {:a (fn [] 1)})))
-    (is (false? (literal-collection? #{:x #inst "2020"}))))
+    (is (false? (literal-collection? {:a (fn [] 1)}))))
 
   (testing "schema objects inside should be rejected"
     (is (false? (literal-collection? [(s/eq s/Num)])))

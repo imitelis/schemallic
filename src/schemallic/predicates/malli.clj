@@ -1,6 +1,7 @@
 (ns schemallic.predicates.malli
   (:require
    [schema.core :as s]
+   [schemallic.predicates.schema :refer [atomic-value?]]
    [schemallic.types.malli :refer [MalliObject]]))
 
 (declare literal-collection?)
@@ -10,12 +11,7 @@
    or a nested literal collection. Rejects anything that is a Schema object."
   [x :- MalliObject]
   (and (not (s/Schema x))
-       (or (string? x)
-           (number? x)
-           (boolean? x)
-           (keyword? x)
-           (symbol? x)
-           (nil? x)
+       (or (atomic-value? x)
            (and (coll? x) (literal-collection? x)))))
 
 (s/defn literal-collection? :- s/Bool

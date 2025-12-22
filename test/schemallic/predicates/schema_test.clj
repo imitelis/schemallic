@@ -2,7 +2,38 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.predicates.schema :refer [valid-element?]]))
+   [schemallic.predicates.schema :refer [atomic-value? valid-element?]])
+  (:import [java.util Date UUID]))
+
+(deftest atomic-value?-test
+  (testing "strings are atomic"
+    (is (atomic-value? "hello")))
+
+  (testing "numbers are atomic"
+    (is (atomic-value? 42))
+    (is (atomic-value? 3.14))
+    (is (atomic-value? 0N)))
+
+  (testing "booleans are atomic"
+    (is (atomic-value? true))
+    (is (atomic-value? false)))
+
+  (testing "keywords and symbols are atomic"
+    (is (atomic-value? :kw))
+    (is (atomic-value? 'sym)))
+
+  (testing "UUID and inst are atomic"
+    (is (atomic-value? (UUID/randomUUID)))
+    (is (atomic-value? (Date.))))
+
+  (testing "sets and nil are atomic"
+    (is (atomic-value? #{1 2 3}))
+    (is (atomic-value? nil)))
+
+  (testing "collections that are not atomic return false"
+    (is (not (atomic-value? [1 2 3])))
+    (is (not (atomic-value? '(1 2 3))))
+    (is (not (atomic-value? {:a 1})))))
 
 (deftest valid-element?-test
   (testing "Keywords are valid"

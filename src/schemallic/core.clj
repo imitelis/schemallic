@@ -17,7 +17,8 @@
    [schemallic.helpers.runtime-validation :refer [arg-validation-form
                                                   parse-args parse-return-type
                                                   return-validation-form]]
-   [schemallic.helpers.schema-flag :refer [apply-flag]]
+   [schemallic.helpers.schema-clopen :refer [maybe-clopen]]
+   [schemallic.helpers.schema-meta :refer [attach-meta]]
    [schemallic.helpers.schema-registry :refer [store-schema]]))
 
 ;; Schema primitives
@@ -110,30 +111,48 @@
 (defmacro def
   "Define a named schema by converting a Schema.core schema to Malli format.
 
-   - Converts the schema to Malli format and resolves references to other schemas.
-   - Registers the schema for future use (supports recursion and cross-references).
-   - Defines a var with the converted Malli schema.
-   
-   Example:
+   This macro does several things:
+   1. Converts the provided Schema.core schema to a Malli-compatible schema
+      (via `store-schema`), resolving references to other schemas.
+   2. Applies optional 'closed' map logic via metadata:
+      - ^:closed → applies `apply-clopen-flag` to make the map closed.
+      - ^:open   → explicitly open map (optional; open is default).
+      - No metadata → open map by default.
+   3. Attaches metadata from the original schema to the final Malli schema value.
+   4. Attaches metadata to the Var itself, allowing `(meta User)` to retrieve schema info.
+   5. Defines the Var with `:schemallic/schema` meta for tracking the original schema.
+
+   Example usage:
      (def User {:id Int :name Str})
      (def Post {:author User :content Str})
-   
-   Map openness/closedness is controlled via metadata:
-   - ^:closed → [:map {:closed true} ...]  ; closed map
-   - ^:open   → [:map {:closed false} ...] ; explicitly open map (optional, open is default)
-   - No metadata → [:map [:key1 :int] [:key2 :str]] ; open map by default"
+
+   Notes:
+   - Works for nested schemas and recursive references.
+   - Metadata is preserved both on the value and the Var.
+   - Open/closed map behavior is determined solely by metadata.
+
+   Parameters:
+   - name   : symbol to define the Var.
+   - schema : map representing the schema (Schema.core style)."
   [name schema]
-  (let [lit `(quote ~schema)
-        meta-map (meta name)
-        closed? (:closed meta-map)]
-    `(let [raw-schema# (store-schema '~name ~schema)
-           result# (if (and ~closed?
-                            (vector? raw-schema#)
-                            (= (first raw-schema#) :map))
-                     (apply-flag raw-schema#)
-                     raw-schema#)]
-       (def ~(with-meta name {:schemallic/schema lit})
-         result#))))
+  (let [lit `(quote ~schema)]
+    `(let [schema-val# ~schema
+           schema-meta# (meta schema-val#)
+           raw-schema# (store-schema '~name schema-val#)
+           result# (maybe-clopen '~name raw-schema#)]
+
+       ;; Attach the schemallic/schema meta to track the original Schema.core form
+       (def ~(with-meta name {:schemallic/schema lit}) result#)
+
+       ;; Attach metadata from the original schema to the Var
+       (attach-meta #'~name schema-val# result#)
+
+       ;; Merge any original value metadata into the Var itself
+       (when schema-meta#
+         (alter-meta! #'~name merge schema-meta#))
+
+       ;; Return the Var
+       #'~name)))
 
 (defmacro defn
   "Define a function with Schemallic type annotations using Malli validation.

@@ -8,7 +8,7 @@
                                                   random-enum random-eq
                                                   random-map random-map-of
                                                   random-maybe random-re
-                                                  random-value random-vector]]
+                                                  random-schema-value random-vector]]
    [schemallic.utils.generator :refer [stub-gen]])
   (:import
    [java.util.regex Pattern]
@@ -83,10 +83,10 @@
         (is (or (= schema1 :stub) (= schema1 s/Str)))
         (is (= schema2 s/Str))))))
 
-(deftest random-value-test
-  (testing "random-value"
+(deftest random-schema-value-test
+  (testing "random-schema-value"
     (testing "Generates a random schema value from any constructor"
-      (let [schema (random-value 3 stub-gen)]
+      (let [schema (random-schema-value 3 stub-gen)]
         (is (or
              (map? schema)
              (vector? schema)

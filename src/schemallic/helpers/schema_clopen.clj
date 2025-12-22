@@ -1,6 +1,6 @@
-(ns schemallic.helpers.schema-flag)
+(ns schemallic.helpers.schema-clopen)
 
-(defn apply-flag
+(defn apply-clopen-flag
   "Adds a :closed flag to a Malli :map schema based on :closed or :open metadata.
    - ^:closed → {:closed true}
    - ^:open   → {:closed false} (optional, open is default)
@@ -21,4 +21,13 @@
                          schema
                          (into [:map] entries)))]
       new-schema)
+    schema))
+
+(defn maybe-clopen
+  "Apply `apply-clopen-flag` if the Var has :closed metadata and the schema is a map."
+  [var-name schema]
+  (if (and (:closed (meta var-name))
+           (vector? schema)
+           (= (first schema) :map))
+    (apply-clopen-flag schema)
     schema))
