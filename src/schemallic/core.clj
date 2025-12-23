@@ -12,7 +12,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.generator.core :refer [random-schema]]
+   [schemallic.generator.core :refer [random-edn random-schema]]
    [schemallic.helpers.compile-validation :refer [validate-output]]
    [schemallic.helpers.runtime-validation :refer [arg-validation-form
                                                   parse-args parse-return-type
@@ -201,6 +201,17 @@
    (gen-schema num-keys 3))
   ([num-keys depth]
    (random-schema num-keys depth)))
+
+(clojure.core/defn gen-edn
+  "Generate a random EDN map with keyword keys and depth-safe nested values.
+   
+   Can be called with 0 or 1 arguments:
+   - 0 args: defaults to depth 3
+   - 1 arg: specifies maximum depth"
+  ([]
+   (gen-edn 3))
+  ([depth]
+   (random-edn depth)))
 
 ;; Malli wrappers
 (clojure.core/defn form

@@ -1,14 +1,14 @@
 (ns schemallic.models-meta-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.generator.core :refer [random-edn]]))
+   [schemallic.core :refer [gen-edn]]
+   [schemallic.fixtures.models.core :refer [models-sample]]))
 
 (deftest schema-models-meta-test
   (testing "Attach random EDN as metadata to existing schemas"
     (doseq [[label schema _] models-sample]
       (testing (str "Testing " label)
-        (let [md (random-edn 2)
+        (let [md (gen-edn 2)
               schema-with-meta (with-meta schema md)]
           (is (= (meta schema-with-meta) md)
               "Metadata matches generated EDN")

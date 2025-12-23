@@ -26,12 +26,14 @@
                 [(maybe-optional-key k)
                  (random-schema-value (dec depth) random-schema)])))))))
 
-(defn random-edn
+(s/defn random-edn
   "Generate a random EDN map with keyword keys and depth-safe nested values."
-  [depth]
-  (if (<= depth 0)
-    {}
-    (into {}
-          (repeatedly (+ 1 (rand-int 5))
-                      #(vector (random-key)
-                               (random-edn-value (dec depth)))))))
+  ([]
+   (random-edn 3))
+  ([depth]
+   (if (<= depth 0)
+     {}
+     (into {}
+           (repeatedly (+ 1 (rand-int 5))
+                       #(vector (random-key)
+                                (random-edn-value (dec depth))))))))

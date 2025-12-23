@@ -22,9 +22,9 @@
                 (cond
                   (or (vector? x) (set? x))
                   (if (empty? x) 1 (inc (apply max (map max-depth x))))
-  
+
                   (map? x)
                   (if (empty? x) 1 (inc (apply max (map max-depth (vals x)))))
-  
+
                   :else 1))]
         (is (<= (max-depth val) (+ 1 depth)))))))
