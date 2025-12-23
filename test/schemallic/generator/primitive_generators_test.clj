@@ -7,7 +7,8 @@
                                                       random-inst
                                                       random-keyword
                                                       random-pred random-set
-                                                      random-symbol]])
+                                                      random-symbol]]
+   [schemallic.predicates.schema :refer [atomic-value?]])
   (:import
    [java.util Date]
    [schema.core Predicate]))
@@ -52,7 +53,7 @@
 (deftest random-atomic-value-test
   (testing "random-atomic-value function"
     (let [v (random-atomic-value)]
-      (is (some? v) "random-atomic-value should return a non-nil value"))))
+      (is (atomic-value? v) "random-atomic-value should return a valid atomic value"))))
 
 (deftest random-pred-test
   (testing "random-pred function"

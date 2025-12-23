@@ -1,14 +1,14 @@
-(ns schemallic.generator.value-generators-test
+(ns schemallic.generator.schema-generators-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.generator.value-generators :refer [random-cond-pre
-                                                  random-conditional
-                                                  random-constrained
-                                                  random-enum random-eq
-                                                  random-map random-map-of
-                                                  random-maybe random-re
-                                                  random-schema-value random-vector]]
+   [schemallic.generator.schema-generators :refer [random-cond-pre
+                                                   random-conditional
+                                                   random-constrained
+                                                   random-enum random-eq
+                                                   random-map random-map-of
+                                                   random-maybe random-re
+                                                   random-schema-value random-vector]]
    [schemallic.utils.generator :refer [stub-gen]])
   (:import
    [java.util.regex Pattern]

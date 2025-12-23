@@ -1,4 +1,4 @@
-(ns schemallic.generator.value-generators
+(ns schemallic.generator.schema-generators
   (:require
    [schema.core :as s]
    [schemallic.generator.primitive-generators :refer [alpha-chars
@@ -94,7 +94,9 @@
   (let [elem-schema (random-value (dec depth) random-schema)]
     [elem-schema]))
 
-(s/defn random-map-of [random-value depth random-schema]
+(s/defn random-map-of
+  "Generates a random map-of schema"
+  [random-value depth random-schema]
   (let [k-schema (random-pred)
         v-schema (random-value (dec depth) random-schema)]
     {k-schema v-schema}))
@@ -109,17 +111,23 @@
 (s/defn random-schema-value
   "Generates a random schema value using available schema constructors"
   [depth random-schema]
-  (let [choice (rand-nth [:pred :cond-pre :constrained :eq :enum :maybe :conditional :fn :re :vector :map-of :map])]
-    (cond
-      (= choice :pred) (random-pred)
-      (= choice :cond-pre) (random-cond-pre random-schema-value depth random-schema)
-      (= choice :constrained) (random-constrained random-schema-value depth random-schema)
-      (= choice :eq) (random-eq)
-      (= choice :enum) (random-enum)
-      (= choice :maybe) (random-maybe random-schema-value depth random-schema)
-      (= choice :conditional) (random-conditional random-schema-value depth random-schema)
-      (= choice :fn) (random-fn)
-      (= choice :re) (random-re)
-      (= choice :vector) (random-vector random-schema-value depth random-schema)
-      (= choice :map-of) (random-map-of random-schema-value depth random-schema)
-      (= choice :map) (random-map depth random-schema))))
+  (if (<= depth 0)
+    (rand-nth [(random-pred)
+               (random-eq)
+               (random-enum)
+               (random-fn)
+               (random-re)])
+    (let [choice (rand-nth [:pred :cond-pre :constrained :eq :enum :maybe :conditional :fn :re :vector :map-of :map])]
+      (case choice
+        :pred (random-pred)
+        :cond-pre (random-cond-pre random-schema-value depth random-schema)
+        :constrained (random-constrained random-schema-value depth random-schema)
+        :eq (random-eq)
+        :enum (random-enum)
+        :maybe (random-maybe random-schema-value depth random-schema)
+        :conditional (random-conditional random-schema-value depth random-schema)
+        :fn (random-fn)
+        :re (random-re)
+        :vector (random-vector random-schema-value depth random-schema)
+        :map-of (random-map-of random-schema-value depth random-schema)
+        :map (random-map depth random-schema)))))

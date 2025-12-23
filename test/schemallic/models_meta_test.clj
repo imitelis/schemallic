@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.generator.edn-generators :refer [random-edn]]))
+   [schemallic.generator.core :refer [random-edn]]))
 
 (deftest schema-models-meta-test
   (testing "Attach random EDN as metadata to existing schemas"
