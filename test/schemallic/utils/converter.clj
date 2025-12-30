@@ -4,6 +4,8 @@
    [schemallic.types.malli :refer [MalliObject]])
   (:import [java.util.regex Pattern]))
 
+(defn dummy-fn [] 42)
+
 (s/defn malli= :- s/Bool
   ([a b] (malli= a b 0))
   ([a :- MalliObject
