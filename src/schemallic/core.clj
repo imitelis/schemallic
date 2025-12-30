@@ -205,13 +205,16 @@
 (clojure.core/defn gen-edn
   "Generate a random EDN map with keyword keys and depth-safe nested values.
    
-   Can be called with 0 or 1 arguments:
-   - 0 args: defaults to depth 3
-   - 1 arg: specifies maximum depth"
+   Can be called with 0, 1, or 2 arguments:
+   - 0 args: defaults to 5 keys, depth 3
+   - 1 arg: number of keys, default depth 3
+   - 2 args: number of keys and depth"
   ([]
-   (gen-edn 3))
-  ([depth]
-   (random-edn depth)))
+   (gen-edn 5 3))
+  ([num-keys]
+   (gen-edn num-keys 3))
+  ([num-keys depth]
+   (random-edn num-keys depth)))
 
 ;; Malli wrappers
 (clojure.core/defn form

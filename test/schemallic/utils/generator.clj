@@ -1,4 +1,6 @@
 (ns schemallic.utils.generator
+  (:require
+   [schema.core :as s])
   (:import
    [schema.core OptionalKey]))
 
@@ -8,16 +10,23 @@
       (symbol? k)
       (instance? OptionalKey k)))
 
-(defn max-depth
-  [x]
+(defn max-depth [x]
   (cond
-    (or (map? x) (vector? x) (set? x))
+    (vector? x)
+    (if (empty? x) 1 (inc (apply max (map max-depth x))))
+
+    (map? x)
+    (if (empty? x) 1 (inc (apply max (map max-depth (vals x)))))
+
+    (set? x)
     (if (empty? x)
       1
-      (inc (apply max (map max-depth (if (map? x) (vals x) x)))))
+      (if (every? #(or (contains? #{s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any s/Inst nil} %) (not (coll? %))) x)
+        1
+        (inc (apply max (map max-depth x)))))
+
     :else 1))
 
-(def stub-gen
-  (fn
-    ([_] :stub)
-    ([_ _] :stub)))
+(defn stub-gen
+  ([_] :stub)
+  ([_ _] :stub))

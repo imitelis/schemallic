@@ -4,15 +4,22 @@
    [schemallic.generator.primitive-generators :refer [random-atomic-value]]))
 
 (defn random-edn-value
-  "Generate a random EDN value, possibly nested, depth-safe."
+  "Generate a random EDN value, depth-safe.
+   - depth <= 0: only atomic values
+   - depth == 1: only collections of atomic values
+   - depth > 1: collections can contain nested collections"
   [depth]
-  (if (<= depth 0)
+  (cond
+    (<= depth 0)
     (random-atomic-value)
-    (let [atomic [(random-atomic-value)]
-          nested (when (> depth 1)
-                   [(vec (repeatedly (rand-int 4) #(random-edn-value (dec depth))))
-                    (set (repeatedly (rand-int 4) #(random-edn-value (dec depth))))
-                    (into {} (repeatedly (rand-int 4)
-                                         #(vector (random-key)
-                                                  (random-edn-value (dec depth)))))])]
-      (rand-nth (concat atomic nested)))))
+
+    (= depth 1)
+    (random-atomic-value)
+
+    :else
+    (let [gen-child #(random-edn-value (dec depth))
+          n (+ 1 (rand-int 3))
+          vec-val (vec (repeatedly n gen-child))
+          map-val (into {} (repeatedly n #(vector (random-key) (gen-child))))
+          set-val (set (repeatedly n random-atomic-value))]
+      (rand-nth [(random-atomic-value) vec-val map-val set-val]))))
