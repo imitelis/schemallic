@@ -5,7 +5,7 @@
 
 (deftest functions-defn-validation-test
   (testing "Valid and invalid functions against defn macros"
-    (doseq [[name valid invalid] functions-sample]
+    (doseq [[name valid invalid] @functions-sample]
       (testing (str "Should compile: " name)
         (is (try
               (eval valid)

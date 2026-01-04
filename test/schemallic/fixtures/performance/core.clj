@@ -3,7 +3,8 @@
    [schemallic.fixtures.performance.schema :as s]))
 
 (def performance-sample
-  [;; Performance schemas
-   ["SmallSchema" s/small-schema 10]
-   ["MediumSchema" s/medium-schema 100]
-   ["LargeSchema" s/large-schema 1000]])
+  (delay
+   [;; Performance schemas
+    ["SmallSchema" s/small-schema 10]
+    ["MediumSchema" s/medium-schema 100]
+    ["LargeSchema" s/large-schema 1000]]))

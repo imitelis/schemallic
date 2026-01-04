@@ -6,6 +6,6 @@
 
 (deftest schema-models-type-test
   (testing "Checking malli.core/type for converted schemas"
-    (doseq [[label _ malli expected-type] models-sample]
+    (doseq [[label _ malli expected-type] @models-sample]
       (testing (str "Checking type for: " label)
         (is (= expected-type (s/type malli)))))))

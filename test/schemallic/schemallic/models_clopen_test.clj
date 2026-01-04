@@ -7,7 +7,7 @@
 
 (deftest schema-models-clopen-test
   (testing "schema->malli clopen flag in def macro"
-    (doseq [[label schema _] models-sample]
+    (doseq [[label schema _] @models-sample]
       (testing label
         (when (map-schema? schema)
           (testing "Can be forced ^:closed"

@@ -6,7 +6,7 @@
 
 (deftest schema-models-meta-test
   (testing "Attach random EDN as metadata to existing schemas"
-    (doseq [[label schema _] models-sample]
+    (doseq [[label schema _] @models-sample]
       (testing (str "Testing " label)
         (let [md (gen-edn 2)
               schema-with-meta (with-meta schema md)]

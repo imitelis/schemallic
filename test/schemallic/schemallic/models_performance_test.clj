@@ -6,7 +6,7 @@
 
 (deftest models-performance-conversion-test
   (testing "schema->malli execution time within expected threshold"
-    (doseq [[label schema max-ms] performance-sample]
+    (doseq [[label schema max-ms] @performance-sample]
       (testing (str "Schema: " label)
         (let [elapsed (timed-schema->malli schema)]
           (is (< elapsed max-ms)

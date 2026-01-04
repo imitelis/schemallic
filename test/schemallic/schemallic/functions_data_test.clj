@@ -5,7 +5,7 @@
 
 (deftest functions-data-validation-test
   (testing "Valid and invalid function executions with test data"
-    (doseq [[name func valid-input expected-output _] functions-data-sample]
+    (doseq [[name func valid-input expected-output _] @functions-data-sample]
       (testing (str "Valid execution: " name)
         (try
           (let [actual-output (if (vector? valid-input)

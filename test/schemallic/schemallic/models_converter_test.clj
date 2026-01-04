@@ -6,6 +6,6 @@
 
 (deftest schema-models-conversion-test
   (testing "schema->malli conversion in def macro"
-    (doseq [[label schema malli-schema _] models-sample]
+    (doseq [[label schema malli-schema _] @models-sample]
       (testing (str "Checking: " label)
         (is (malli= malli-schema schema))))))
