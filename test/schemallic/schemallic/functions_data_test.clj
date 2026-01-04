@@ -1,4 +1,4 @@
-(ns schemallic.functions-data-test
+(ns schemallic.schemallic.functions-data-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.functions-data.core :refer [functions-data-sample]]))

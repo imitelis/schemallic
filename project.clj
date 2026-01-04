@@ -13,7 +13,19 @@
   :repl-options {:init-ns schemallic.core}
   :aliases {"lint"          ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
             "lint-fix"      ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
-            "clj-kondo"     ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]}
+            "clj-kondo"     ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
+            "converter"     ["test" ":converter"]
+            "generator"     ["test" ":generator"]
+            "helpers"       ["test" ":helpers"]
+            "interop"       ["test" ":interop"]
+            "predicates"    ["test" ":predicates"]
+            "schemallic"    ["test" ":schemallic"]}
+  :test-selectors {:converter  (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
+                   :generator  (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
+                   :helpers    (fn [m] (.contains (str (:ns m)) "schemallic.helpers"))
+                   :interop    (fn [m] (.contains (str (:ns m)) "schemallic.interop"))
+                   :predicates (fn [m] (.contains (str (:ns m)) "schemallic.predicates"))
+                   :schemallic (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
   :plugins [[lein-shell "0.5.0"  :exclusions [org.clojure/clojure]]
             [lein-kibit "0.1.8"  :exclusions [org.clojure/clojure]]
             [lein-nsorg "0.3.0"  :exclusions [org.clojure/clojure]]

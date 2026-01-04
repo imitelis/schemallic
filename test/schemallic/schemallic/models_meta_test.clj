@@ -1,4 +1,4 @@
-(ns schemallic.models-meta-test
+(ns schemallic.schemallic.models-meta-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :refer [gen-edn]]

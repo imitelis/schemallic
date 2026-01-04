@@ -1,4 +1,4 @@
-(ns schemallic.models-explain-test
+(ns schemallic.schemallic.models-explain-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]

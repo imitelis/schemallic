@@ -1,4 +1,4 @@
-(ns schemallic.models-performance-test
+(ns schemallic.schemallic.models-performance-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.performance.core :refer [performance-sample]]

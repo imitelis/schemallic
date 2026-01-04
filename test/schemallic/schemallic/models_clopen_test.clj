@@ -1,4 +1,4 @@
-(ns schemallic.models-clopen-test
+(ns schemallic.schemallic.models-clopen-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]

@@ -1,4 +1,4 @@
-(ns schemallic.models-form-test
+(ns schemallic.schemallic.models-form-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
