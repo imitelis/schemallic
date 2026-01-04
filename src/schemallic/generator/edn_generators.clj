@@ -18,7 +18,7 @@
 
     :else
     (let [gen-child #(random-edn-value (dec depth))
-          n (+ 1 (rand-int 3))
+          n (inc (rand-int 3))
           vec-val (vec (repeatedly n gen-child))
           map-val (into {} (repeatedly n #(vector (random-key) (gen-child))))
           set-val (set (repeatedly n random-atomic-value))]

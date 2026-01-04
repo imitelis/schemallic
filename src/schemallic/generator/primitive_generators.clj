@@ -1,7 +1,9 @@
 (ns schemallic.generator.primitive-generators
   (:require
+   [clojure.string :as string]
    [schema.core :as s])
-  (:import [java.util Date]))
+  (:import
+   [java.util Date]))
 
 (def alpha-chars
   "Sequence of characters a-z, A-Z, and 0-9 for random string generation"
@@ -29,7 +31,7 @@
   "Generates a random string of length n (default 3)"
   ([] (random-str 3))
   ([n]
-   (apply str (repeatedly n #(rand-nth alpha-chars)))))
+   (string/join (repeatedly n #(rand-nth alpha-chars)))))
 
 (s/defn random-keyword
   "Generates a random keyword of length n (default 3)"

@@ -166,7 +166,7 @@
       (is (nil? (validate-output 'test-fn ["string"] nil arg-specs))))
 
     (testing "List expressions are not validated (function calls, etc.)"
-      (is (nil? (validate-output 'test-fn ['(+ 1 2)] 's/Str arg-specs)))
+      (is (nil? (validate-output 'test-fn ['(inc 2)] 's/Str arg-specs)))
       (is (nil? (validate-output 'test-fn ['(str "hello")] 's/Int arg-specs))))
 
     (testing "Empty body"

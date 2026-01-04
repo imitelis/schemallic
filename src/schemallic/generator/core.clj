@@ -16,8 +16,8 @@
    (if (<= depth 0)
      (random-schema-value 0 random-schema)
      (let [n (if (pos? num-keys)
-               (+ 1 (rand-int num-keys))
-               (+ 1 (rand-int 5)))
+               (inc (rand-int num-keys))
+               (inc (rand-int 5)))
            ks (repeatedly n random-key)]
        (into {}
              (concat
@@ -26,27 +26,6 @@
               (for [k (rest ks)]
                 [(maybe-optional-key k)
                  (random-schema-value (dec depth) random-schema)])))))))
-
-#_(s/defn random-edn
-    "Generate a random EDN map with keyword keys and depth-safe nested values.
-   Optionally takes number of keys and depth."
-    ([]
-     (random-edn 3 3))
-    ([num-keys]
-     (random-edn num-keys 3))
-    ([num-keys depth]
-     (if (<= depth 0)
-       (random-edn-value 0)
-       (let [n (if (pos? num-keys)
-                 (+ 1 (rand-int num-keys))
-                 (+ 1 (rand-int 5)))
-             ks (repeatedly n random-key)]
-         (into {}
-               (concat
-                [[(first ks)
-                  (random-edn num-keys (dec depth))]]
-                (for [k (rest ks)]
-                  [k (random-edn-value (dec depth))])))))))
 
 (s/defn random-edn
   "Generate a random EDN map with keyword keys and depth-safe nested values."
@@ -58,8 +37,8 @@
    (if (<= depth 0)
      (random-edn-value 0)
      (let [n (if (pos? num-keys)
-               (+ 1 (rand-int num-keys))
-               (+ 1 (rand-int 5)))
+               (inc (rand-int num-keys))
+               (inc (rand-int 5)))
            ks (repeatedly n random-key)]
        (into {}
              (for [k ks]

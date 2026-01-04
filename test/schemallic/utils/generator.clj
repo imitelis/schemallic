@@ -63,7 +63,7 @@
       (= depth 1) :atomic
       :else
       (let [child #(random-edn-at-depth (dec depth))
-            n (+ 1 (safe-rand-int 2))
+            n (inc (safe-rand-int 2))
             vec-val (vec (repeatedly n child))
             map-val (into {} (repeatedly n #(vector :k (child))))
             set-val (set (repeatedly n (constantly :atomic)))]
@@ -77,7 +77,7 @@
       (= d 1) :atomic
       :else
       (let [child #(random-schema-at-depth (dec d) g)
-            n (+ 1 (safe-rand-int 2))
+            n (inc (safe-rand-int 2))
             vec-val (vec (repeatedly n child))
             map-val (into {} (repeatedly n #(vector :k (child))))
             set-val (set (repeatedly n (constantly :atomic)))]

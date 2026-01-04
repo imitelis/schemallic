@@ -1,5 +1,6 @@
 (ns schemallic.generator.schema-generators
   (:require
+   [clojure.string :as string]
    [schema.core :as s]
    [schemallic.generator.primitive-generators :refer [alpha-chars
                                                       random-atomic-value
@@ -42,14 +43,14 @@
   (let [type-choice (rand-nth [:string :number :boolean :keyword :symbol :uuid :inst :set])
         count (+ 2 (rand-int 4))
         gen-fn (case type-choice
-                 :string  #(random-str)
-                 :number  #(random-num)
-                 :boolean #(random-bool)
-                 :keyword #(random-keyword)
-                 :symbol  #(random-symbol)
-                 :uuid    #(random-uuid)
-                 :inst    #(random-inst)
-                 :set     #(random-set))]
+                 :string  random-str
+                 :number  random-num
+                 :boolean random-bool
+                 :keyword random-keyword
+                 :symbol  random-symbol
+                 :uuid    random-uuid
+                 :inst    random-inst
+                 :set     random-set)]
     (apply s/enum
            (take count
                  (distinct
@@ -63,7 +64,7 @@
 (s/defn random-conditional
   "Generates a random s/conditional schema with predicates and optional else branch"
   [random-value depth random-schema]
-  (let [n (+ 1 (rand-int 3))
+  (let [n (inc (rand-int 3))
         pairs (mapcat
                (fn [_]
                  [random-pred
@@ -86,7 +87,7 @@
         group #(if (< (rand) 0.3)
                  (str "(" (piece) ")")
                  (piece))]
-    (re-pattern (apply str (repeatedly n group)))))
+    (re-pattern (string/join (repeatedly n group)))))
 
 (s/defn random-vector
   "Generates a random vector schema"

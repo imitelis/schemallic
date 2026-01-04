@@ -75,8 +75,8 @@
            (parse-return-type '(:-)))))
 
   (testing "Ignores :- when not in first position"
-    (is (= [nil '([:- :int] (+ 1 2))]
-           (parse-return-type '([:- :int] (+ 1 2))))))
+    (is (= [nil '([:- :int] (inc 2))]
+           (parse-return-type '([:- :int] (inc 2))))))
 
   (testing "Preserves original args when no return type is present"
     (let [args '([x y] (* x y))]
@@ -139,31 +139,31 @@
 
 (deftest return-validation-form-test
   (testing "Generates a let form wrapping the body"
-    (let [form (return-validation-form 'my-fn 'MySchema '((+ 1 2)))]
+    (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]
       (is (seq? form))
       (is (= 'clojure.core/let (first form)))))
 
   (testing "Introduces a gensymmed result binding"
-    (let [form (return-validation-form 'my-fn 'MySchema '((+ 1 2)))
+    (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))
           bindings (second form)]
       (is (vector? bindings))
       (is (= 2 (count bindings)))))
 
   (testing "Validates result using m/validate"
-    (let [form (return-validation-form 'my-fn 'MySchema '((+ 1 2)))]
+    (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]
       (is (some #(= 'malli.core/validate %) (tree-seq coll? seq form)))))
 
   (testing "Returns result on successful validation"
-    (let [form (return-validation-form 'my-fn 'MySchema '((+ 1 2)))]
+    (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]
       (is (some #(= 'if %) (tree-seq coll? seq form)))))
 
   (testing "Throws ex-info on validation failure"
-    (let [form (return-validation-form 'my-fn 'MySchema '((+ 1 2)))]
+    (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]
       (is (some #(= 'throw %) (tree-seq coll? seq form)))
       (is (some #(= 'clojure.core/ex-info %) (tree-seq coll? seq form)))))
 
   (testing "Error metadata contains expected keys"
-    (let [form (return-validation-form 'my-fn 'MySchema '((+ 1 2)))
+    (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))
           nodes (set (tree-seq coll? seq form))]
       (is (contains? nodes :function))
       (is (contains? nodes :value))

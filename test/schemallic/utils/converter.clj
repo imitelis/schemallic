@@ -1,8 +1,10 @@
 (ns schemallic.utils.converter
   (:require
+   [clojure.string :as string]
    [schema.core :as s]
    [schemallic.types.malli :refer [MalliObject]])
-  (:import [java.util.regex Pattern]))
+  (:import
+   [java.util.regex Pattern]))
 
 (defn dummy-fn [] 42)
 
@@ -11,7 +13,7 @@
   ([a :- MalliObject
     b :- MalliObject
     depth :- s/Int]
-   (let [indent (apply str (repeat depth "  "))
+   (let [indent (string/join (repeat depth "  "))
          print-debug (fn [& args]
                        (apply println indent args))]
      (cond

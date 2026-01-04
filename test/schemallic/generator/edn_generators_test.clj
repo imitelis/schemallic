@@ -21,5 +21,5 @@
       (let [depth 3]
         (doseq [_ (range 10)]
           (let [val (random-edn-at-depth depth)]
-            (is (<= (max-depth val) (+ 1 depth))
+            (is (<= (max-depth val) (inc depth))
                 (str "Max depth exceeded: " (max-depth val) " for value " val))))))))
