@@ -8,10 +8,11 @@
                                                    random-enum random-eq
                                                    random-map random-map-of
                                                    random-maybe random-re
-                                                   random-schema-value random-vector]]
-   [schemallic.utils.generator :refer [stub-gen]])
+                                                   random-schema-value
+                                                   random-vector]]
+   [schemallic.utils.generator :refer [max-depth random-schema-at-depth
+                                       stub-gen valid-schema-value?]])
   (:import
-   [java.util Random]
    [java.util.regex Pattern]
    [schema.core
     ConditionalSchema
@@ -84,43 +85,16 @@
         (is (or (= schema1 :stub) (= schema1 s/Str)))
         (is (= schema2 s/Str))))))
 
-#_(deftest random-schema-value-test
+(deftest random-schema-value-test
   (testing "random-schema-value"
     (testing "Generates a random schema value from any constructor"
       (let [schema (random-schema-value 3 stub-gen)]
-        (is (or
-             (map? schema)
-             (vector? schema)
-             (fn? schema)
-             (instance? Pattern schema)
-             (= schema s/Str)
-             (= schema s/Int)
-             (= schema s/Num)
-             (= schema s/Bool)
-             (= schema s/Keyword)
-             (= schema s/Symbol)
-             (= schema s/Uuid)
-             (= schema s/Inst)
-             (= schema s/Any)))))))
+        (is (valid-schema-value? schema)
+            (str "Schema did not match expected types: " schema))))
 
-#_(deftest random-schema-value-test
-  (testing "random-schema-value"
-    (testing "Generates a random schema value from any constructor"
-      (let [rand-num (Random. 123)]
-        (with-redefs [rand (fn [] (.nextDouble rand-num))
-                      rand-int (fn [n] (.nextInt rand-num n))]
-          (let [schema (random-schema-value 3 stub-gen)]
-            (is (or
-                 (map? schema)
-                 (vector? schema)
-                 (fn? schema)
-                 (instance? Pattern schema)
-                 (= schema s/Str)
-                 (= schema s/Int)
-                 (= schema s/Num)
-                 (= schema s/Bool)
-                 (= schema s/Keyword)
-                 (= schema s/Symbol)
-                 (= schema s/Uuid)
-                 (= schema s/Inst)
-                 (= schema s/Any)))))))))
+    (testing "Respect depth in schema generation"
+      (let [depth 3]
+        (doseq [_ (range 10)]
+          (let [val (random-schema-at-depth depth nil)]
+            (is (<= (max-depth val) (+ 1 depth))
+                (str "Max depth exceeded: " (max-depth val) " for value " val))))))))

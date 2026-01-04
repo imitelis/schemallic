@@ -109,7 +109,10 @@
     s/Str))
 
 (s/defn random-schema-value
-  "Generates a random schema value using available schema constructors"
+  "Generates a random schema value using available schema constructors, with controlled depth.
+   - depth <= 0: Generates atomic values (e.g., predicates, enums, etc.)
+   - depth == 1: Generates schemas that are collections of atomic values (e.g., maps, vectors)
+   - depth > 1: Generates schemas that may contain nested collections (e.g., nested maps, vectors, conditionals)"
   [depth random-schema]
   (if (<= depth 0)
     (rand-nth [(random-pred)
@@ -120,12 +123,16 @@
     (let [choice (rand-nth [:pred :cond-pre :constrained :eq :enum :maybe :conditional :fn :re :vector :map-of :map])]
       (case choice
         :pred (random-pred)
-        :cond-pre (random-cond-pre random-schema-value depth random-schema)
+        :cond-pre (if (> depth 1)
+                    (random-cond-pre random-schema-value depth random-schema)
+                    (random-eq))
         :constrained (random-constrained random-schema-value depth random-schema)
         :eq (random-eq)
         :enum (random-enum)
         :maybe (random-maybe random-schema-value depth random-schema)
-        :conditional (random-conditional random-schema-value depth random-schema)
+        :conditional (if (> depth 1)
+                       (random-conditional random-schema-value depth random-schema)
+                       (random-eq))
         :fn (random-fn)
         :re (random-re)
         :vector (random-vector random-schema-value depth random-schema)
