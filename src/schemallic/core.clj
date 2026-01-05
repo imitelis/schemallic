@@ -208,7 +208,6 @@
                                                   parse-args parse-return-type
                                                   return-validation-form]]
    [schemallic.helpers.schema-clopen :refer [maybe-clopen]]
-   [schemallic.helpers.schema-meta :refer [attach-meta]]
    [schemallic.helpers.schema-registry :refer [store-schema]]))
 
 ;; Schema primitives
@@ -353,20 +352,19 @@
     `(let [schema-val# ~schema
            schema-meta# (meta schema-val#)
            raw-schema# (store-schema '~name schema-val#)
-           result# (maybe-clopen '~name raw-schema#)]
+           result# (maybe-clopen '~name raw-schema#)
+           final-result# (cond-> result#
+                           schema-meta# (with-meta schema-meta#))]
 
        ;; Attach the schemallic/schema meta to track the original Schema.core form
-       (def ~(with-meta name {:schemallic/schema lit}) result#)
-
-       ;; Attach metadata from the original schema to the Var
-       (attach-meta #'~name schema-val# result#)
+       (def ~(with-meta name {:schemallic/schema lit}) final-result#)
 
        ;; Merge any original value metadata into the Var itself
        (when schema-meta#
          (alter-meta! #'~name merge schema-meta#))
 
        ;; Return the Var
-       #'~name)))
+       final-result#)))
 
 (defmacro defn
   "Define a function with Schema.core type annotations using Malli validation.

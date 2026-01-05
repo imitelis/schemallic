@@ -2,8 +2,6 @@
   (:require
    [schemallic.core :as s]))
 
-(s/def age 12)
-
 (s/defn bool->str :- s/Str
   ([b :- s/Bool]
    (if b "true" "false"))
@@ -62,3 +60,11 @@
 (between? 0 1 10)
 (between? 7 10)
 (between? -1 10)
+
+(s/def Person
+  (with-meta
+    {:name s/Str
+     :age s/Int}
+    {:doc "A simple schema for a person"}))
+
+(meta Person)

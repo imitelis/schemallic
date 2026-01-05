@@ -6,7 +6,7 @@
   :dependencies [[org.clojure/clojure "1.11.1"]
                  [prismatic/schema    "1.4.1"]
                  [metosin/malli       "0.17.0"]]
-  :main schemallic.core
+  ;; :main schemallic.core
   :aot :all
   :target-path "target/%s"
   :uberjar-name "schemallic.jar"

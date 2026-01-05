@@ -8,9 +8,9 @@
   (testing "Attach random EDN as metadata to existing schemas"
     (doseq [[label schema _] @models-sample]
       (testing (str "Testing " label)
-        (let [md (gen-edn 2)
-              schema-with-meta (with-meta schema md)]
-          (is (= (meta schema-with-meta) md)
+        (let [metadata (gen-edn 2)
+              schema-with-meta (with-meta schema metadata)]
+          (is (= (meta schema-with-meta) metadata)
               "Metadata matches generated EDN")
           (when (map? schema)
             (is (= (set (keys schema))
