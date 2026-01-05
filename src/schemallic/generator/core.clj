@@ -1,11 +1,10 @@
 (ns schemallic.generator.core
   (:require
-   [schema.core :as s]
    [schemallic.generator.edn-generators :refer [random-edn-value]]
    [schemallic.generator.key-generators :refer [maybe-optional-key random-key]]
    [schemallic.generator.schema-generators :refer [random-schema-value]]))
 
-(s/defn random-schema
+(defn random-schema
   "Generates a random schema map with given number of keys and depth.
    Optionally takes number of keys and depth."
   ([]
@@ -27,7 +26,7 @@
                 [(maybe-optional-key k)
                  (random-schema-value (dec depth) random-schema)])))))))
 
-(s/defn random-edn
+(defn random-edn
   "Generate a random EDN map with keyword keys and depth-safe nested values."
   ([]
    (random-edn 3 3))
