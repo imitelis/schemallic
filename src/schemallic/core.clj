@@ -13,7 +13,8 @@
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.generator.core :refer [random-edn random-schema]]
-   [schemallic.helpers.compile-validation :refer [validate-output]]
+   [schemallic.helpers.compile-validation :refer [detect-arities
+                                                  validate-output]]
    [schemallic.helpers.runtime-validation :refer [arg-validation-form
                                                   parse-args parse-return-type
                                                   return-validation-form]]
@@ -166,26 +167,28 @@
        [a :- Num]
        (>= a 0))"
   [fn-name & args]
-  (let [[return-type remaining-args] (parse-return-type args)
-        [arg-vec & body] remaining-args
-        arg-specs (parse-args arg-vec)
-        arg-names (mapv :name arg-specs)]
+  ;; ... rest of implementation
+  (let [[return-type forms] (parse-return-type args)
+        arities (detect-arities forms)]
 
-    ;; Compile-time validation
-    (validate-output fn-name body return-type arg-specs)
+    ;; Process each arity directly in the macro
+    `(clojure.core/defn ~fn-name
+       ~@(for [[arg-vec & body] arities]
+           (let [arg-specs (parse-args arg-vec)
+                 arg-names (mapv :name arg-specs)]
 
-    ;; Run-time argument validation
-    (let [arg-validations (map arg-validation-form arg-specs)
-          body (if return-type
-                 [(return-validation-form fn-name return-type body)]
-                 body)]
+             ;; Compile-time validation happens here
+             (validate-output fn-name body return-type arg-specs)
 
-      ;; The actual function
-      `(clojure.core/defn ~fn-name ~arg-names
-         ~@arg-validations
-         ~@body))))
+             ;; Build body with run-time argument validation
+             (let [validated-body (concat
+                                   (map arg-validation-form arg-specs)
+                                   (if return-type
+                                     [(return-validation-form fn-name return-type body)]
+                                     body))]
+               `(~arg-names ~@validated-body)))))))
 
-;; Schemallic generator
+;; Schemallic generators
 (clojure.core/defn gen-schema
   "Generates a random schema map with a specified number of keys and depth.
    Each key can be optionally wrapped with s/optional-key, and values are

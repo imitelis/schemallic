@@ -14,56 +14,54 @@
    [schema.core Predicate]))
 
 (deftest random-keyword-test
-  (testing "random-keyword function"
-    (testing "Generates a keyword of default length"
-      (let [k (random-keyword)]
-        (is (keyword? k))
-        (is (= 3 (count (name k))))))
-    (testing "Generates a keyword of custom length"
-      (let [k (random-keyword 5)]
-        (is (keyword? k))
-        (is (= 5 (count (name k))))))))
+  (testing "Generates a keyword of default length"
+    (let [k (random-keyword)]
+      (is (keyword? k))
+      (is (= 3 (count (name k))))))
+
+  (testing "Generates a keyword of custom length"
+    (let [k (random-keyword 5)]
+      (is (keyword? k))
+      (is (= 5 (count (name k)))))))
 
 (deftest random-symbol-test
-  (testing "random-symbol function"
-    (testing "Generates a symbol of default length"
-      (let [s (random-symbol)]
-        (is (symbol? s))
-        (is (= 3 (count (name s))))))
-    (testing "Generates a symbol of custom length"
-      (let [s (random-symbol 5)]
-        (is (symbol? s))
-        (is (= 5 (count (name s))))))))
+  (testing "Generates a symbol of default length"
+    (let [s (random-symbol)]
+      (is (symbol? s))
+      (is (= 3 (count (name s))))))
+
+  (testing "Generates a symbol of custom length"
+    (let [s (random-symbol 5)]
+      (is (symbol? s))
+      (is (= 5 (count (name s)))))))
 
 (deftest random-bool-test
-  (testing "random-bool function"
+  (testing "Returns a boolean value"
     (let [b (random-bool)]
       (is (boolean? b) "random-bool should return true or false"))))
 
 (deftest random-inst-test
-  (testing "random-inst function"
+  (testing "Returns a java.util.Date instance"
     (let [i (random-inst)]
-      (is (instance? Date i)))))
+      (is (instance? Date i) "random-inst should return a Date instance"))))
 
 (deftest random-set-test
-  (testing "random-set function"
+  (testing "Returns either a set or nil"
     (let [s (random-set)]
       (is (or (set? s) (nil? s)) "random-set should return a set or nil"))))
 
 (deftest random-atomic-value-test
-  (testing "random-atomic-value function"
+  (testing "Returns a valid atomic value"
     (let [v (random-atomic-value)]
       (is (atomic-value? v) "random-atomic-value should return a valid atomic value"))))
 
 (deftest random-pred-test
-  (testing "random-pred function"
-    (testing "Returns a predicate function from prim-preds"
-      (let [p (random-pred)]
-        (is (some #{p} prim-preds) "random-pred should return a function from prim-preds")))))
+  (testing "Returns a predicate function from prim-preds"
+    (let [p (random-pred)]
+      (is (some #{p} prim-preds) "random-pred should return a function from prim-preds"))))
 
 (deftest random-fn-test
-  (testing "random-fn function"
-    (testing "Returns a schema s/pred wrapping a valid predicate"
-      (let [f (random-fn)]
-        (is (instance? Predicate f)
-            "random-fn should return an s/pred")))))
+  (testing "Returns a schema s/pred wrapping a valid predicate"
+    (let [f (random-fn)]
+      (is (instance? Predicate f)
+          "random-fn should return an s/pred"))))

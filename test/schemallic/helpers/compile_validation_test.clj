@@ -1,12 +1,13 @@
 (ns schemallic.helpers.compile-validation-test
-  (:require [clojure.test :refer [deftest is testing]]
-            [schemallic.helpers.compile-validation :refer [check-custom
-                                                           check-mismatch
-                                                           check-primitive
-                                                           compile-error
-                                                           validate-output]])
-  (:import [clojure.lang ExceptionInfo]
-           [java.util Date]))
+  (:require
+   [clojure.test :refer [deftest is testing]]
+   [schemallic.helpers.compile-validation :refer [check-custom check-mismatch
+                                                  check-primitive
+                                                  compile-error detect-arities
+                                                  validate-output]])
+  (:import
+   [clojure.lang ExceptionInfo]
+   [java.util Date]))
 
 (deftest compile-error-test
   (testing "Basic compile error"
@@ -135,6 +136,25 @@
 
     (testing "No error for symbols not in arg-specs"
       (is (nil? (check-mismatch 'test-fn 'unknown-param 's/Int arg-specs))))))
+
+(deftest detect-arities-test
+  (testing "Single-arity function forms"
+    (let [forms ['[a b] '(+ a b)]]
+      (is (= (detect-arities forms)
+             [forms])
+          "Single arity should be wrapped in a vector")))
+
+  (testing "Multi-arity function forms"
+    (let [forms '([a] (inc a)
+                      [a b] (+ a b))]
+      (is (= (detect-arities forms)
+             [forms])
+          "Multi-arity should be wrapped in a vector")))
+
+  (testing "Empty forms"
+    (is (= (detect-arities [])
+           [])
+        "Empty forms should return empty vector")))
 
 (deftest validate-output-test
   (let [arg-specs [{:name 'x :type 's/Int}

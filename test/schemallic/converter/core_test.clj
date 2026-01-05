@@ -14,77 +14,76 @@
    [schemallic.utils.converter :refer [dummy-fn]]))
 
 (deftest valid-element?-test
-  (testing "valid-element? correctly identifies schema elements"
+  (testing "Correctly identifies schema elements"
     (is (true? (valid-element? s/Int)))
     (is (false? (valid-element? "not-a-schema")))))
 
-(deftest s->m-type-dispatch
+(deftest s->m-test
   (testing "Dispatches to the right handler based on type"
-    ;; Predicate
+     ;; Predicate
     (let [p (s/pred odd?)]
       (is (= :handled-pred (with-redefs [handle-pred (fn [_] :handled-pred)]
                              (s->m p)))))
 
-    ;; Constrained
+     ;; Constrained
     (let [c (s/constrained s/Int pos?)]
       (is (= :handled-constrained (with-redefs [handle-constrained (fn [_ _] :handled-constrained)]
                                     (s->m c)))))
 
-    ;; EqSchema
+     ;; EqSchema
     (let [e (s/eq 42)]
       (is (= :handled-eq (with-redefs [handle-eq (fn [_] :handled-eq)]
                            (s->m e)))))
 
-    ;; EnumSchema
+     ;; EnumSchema
     (let [en (s/enum :a :b)]
       (is (= :handled-enum (with-redefs [handle-enum (fn [_] :handled-enum)]
                              (s->m en)))))
 
-    ;; Maybe
+     ;; Maybe
     (let [m (s/maybe s/Int)]
       (is (= :handled-maybe (with-redefs [handle-maybe (fn [_ _] :handled-maybe)]
                               (s->m m)))))
 
-    ;; ConditionalSchema
+     ;; ConditionalSchema
     (let [cs (s/conditional odd? s/Int even? s/Str)]
       (is (= :handled-cond (with-redefs [handle-conditional (fn [_ _] :handled-cond)]
                              (s->m cs)))))
 
-    ;; Function
+     ;; Function
     (is (= :handled-fn (with-redefs [handle-fn (fn [_] :handled-fn)]
                          (s->m dummy-fn))))
 
-    ;; Regex
+     ;; Regex
     (let [r #"foo"]
       (is (= :handled-re (with-redefs [handle-re (fn [_] :handled-re)]
                            (s->m r)))))
 
-    ;; Single-element set
+     ;; Single-element set
     (let [st #{s/Int}]
       (is (= :handled-set (with-redefs [handle-set (fn [_ _] :handled-set)]
                             (s->m st)))))
 
-    ;; Vector
+     ;; Vector
     (let [v [s/Int s/Str]]
       (is (= :handled-vector (with-redefs [handle-vector (fn [_ _] :handled-vector)]
                                (s->m v)))))
 
-    ;; Map-of
+     ;; Map-of
     (let [mo {s/Int s/Str}]
       (is (= :handled-map-of (with-redefs [handle-map-of (fn [_ _] :handled-map-of)]
                                (s->m mo)))))
 
-    ;; Map
+     ;; Map
     (let [m {:a s/Int}]
       (is (= :handled-map (with-redefs [handle-map (fn [_ _] :handled-map)]
                             (s->m m)))))))
 
-(deftest s->m-literal-fallback
-  (testing "Falls back to literal->malli for unhandled literals"
-    (is (= :handled-literal (with-redefs [literal->malli (fn [_] :handled-literal)]
-                              (s->m 42))))))
+(testing "Falls back to literal->malli for unhandled literals"
+  (is (= :handled-literal (with-redefs [literal->malli (fn [_] :handled-literal)]
+                            (s->m 42)))))
 
-(deftest schema->malli-wrapper
+(deftest schema->malli-test
   (testing "Wraps primitive keywords in vector"
     (is (= [:= :int] (schema->malli :int))))
 

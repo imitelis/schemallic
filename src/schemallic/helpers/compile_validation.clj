@@ -87,6 +87,13 @@
       (when-not (= param-type return-type)
         (compile-error fn-name last-expr return-type :parameter-type param-type)))))
 
+(defn detect-arities
+  "Detect if the function has single or multiple arities and normalize to a sequence of arities"
+  [forms]
+  (if (vector? (first forms))
+    [forms]
+    forms))
+
 (defn validate-output
   "Perform compile-time validation of return type using a plain map registry"
   [fn-name body return-type arg-specs]
