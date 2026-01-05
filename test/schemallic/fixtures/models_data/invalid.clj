@@ -208,9 +208,7 @@
                                           :env [{:name "DB_HOST" :value "postgres.prod"} {:name "DB_PORT" :value "5432"}]}]
                             :imagePullSecrets [{:name "registry-secret"}]}}}})
 
-
 ;; Function predicates
-
 
 (def fn-custom [123 nil true {} []])
 (def fn-number [-1 0 -3.5 nil "42"])

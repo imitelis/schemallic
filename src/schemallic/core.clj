@@ -318,24 +318,24 @@
   
    Usage Examples:
    ;; Define reusable schemas (type aliases)
-   (def User {:id Int :name Str :email Str})
-   (def Post {:author User :content Str :created Inst})
+   (s/def User {:id s/Int :name s/Str :email s/Str})
+   (s/def Post {:author User :content s/Str :created s/Inst})
      
    ;; Use in function definitions  
-   (defn create-user :- User
-     [name :- Str email :- Str]
+   (s/defn create-user :- User
+     [name :- s/Str email :- s/Str]
      {:id (rand-int 1000) :name name :email email})
   
    ;; Closed vs open maps
-   (def ^:closed StrictUser {:id Int :name Str})     ; No extra keys allowed
-   (def ^:open FlexibleUser {:id Int :name Str})     ; Extra keys allowed (default)
+   (s/def ^:closed StrictUser {:id s/Int :name s/Str})     ; No extra keys allowed
+   (s/def ^:open FlexibleUser {:id s/Int :name s/Str})     ; Extra keys allowed (default)
   
    Compare with schema.core/def:
    ;; schema.core/def (creates validated variable)
    (s/def username :- s/Str \"john\")  ; Variable with type and value
-     
+   
    ;; schemallic/def (creates schema definition)  
-   (def Username s/Str)                ; Reusable schema type
+   (s/def Username s/Str)                ; Reusable schema type
   
    Features:
    - Works with nested and recursive schema references
@@ -383,20 +383,20 @@
   
    Examples:
    ;; Basic function with validation
-   (defn add-numbers :- Num
-     [x :- Num y :- Num]
+   (s/defn add-numbers :- s/Num
+     [x :- s/Num y :- s/Num]
      (+ x y))
   
    ;; Function with complex schemas
-   (defn create-user :- {:id Int :name Str}
-     [name :- Str age :- Int]
+   (s/defn create-user :- {:id s/Int :name s/Str}
+     [name :- s/Str age :- s/Int]
      {:id (rand-int 1000) :name name :age age})
   
    ;; Multi-arity functions (all arities share same return schema)
-   (defn greet :- Str
-     ([name :- Str] 
+   (s/defn greet :- s/Str
+     ([name :- s/Str] 
       (str \"Hello \" name))
-     ([first :- Str last :- Str]
+     ([first :- s/Str last :- s/Str]
       (str \"Hello \" first \" \" last)))
   
    Key Differences from schema.core/defn:

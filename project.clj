@@ -7,13 +7,14 @@
                  [prismatic/schema    "1.4.1"]
                  [metosin/malli       "0.20.0"]]
   ;; :main schemallic.core
-  :aot :all
+  ;; :aot :all
   :target-path "target/%s"
   :uberjar-name "schemallic.jar"
   :repl-options {:init-ns schemallic.core}
   :aliases {"lint"       ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
             "lint-fix"   ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
             "clj-kondo"  ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
+            "ancient"    ["ancient" ":all"]
             "converter"  ["test" ":converter"]
             "generator"  ["test" ":generator"]
             "helpers"    ["test" ":helpers"]
@@ -26,10 +27,10 @@
                    :interop    (fn [m] (.contains (str (:ns m)) "schemallic.interop"))
                    :predicates (fn [m] (.contains (str (:ns m)) "schemallic.predicates"))
                    :schemallic (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
-  :plugins [[lein-ancient "0.7.0" :exclusions [org.clojure/clojure]]
-            [lein-shell "0.5.0"   :exclusions [org.clojure/clojure]]
-            [lein-kibit "0.1.11"   :exclusions [org.clojure/clojure]]
-            [lein-nsorg "0.3.0"   :exclusions [org.clojure/clojure]]
-            [lein-cljfmt "0.9.2"  :exclusions [org.clojure/clojure]]]
-  :profiles {:uberjar {:aot :all
+  :profiles {:dev {:plugins [[lein-ancient "0.7.0" :exclusions [org.clojure/clojure]] 
+                             [lein-cljfmt "0.9.2"  :exclusions [org.clojure/clojure]]
+                             [lein-kibit "0.1.11"  :exclusions [org.clojure/clojure]]
+                             [lein-nsorg "0.3.0"   :exclusions [org.clojure/clojure]]
+                             [lein-shell "0.5.0"   :exclusions [org.clojure/clojure]]]}
+             :uberjar {:aot :all
                        :jvm-opts ["-Dclojure.compiler.direct-linking=true"]}})

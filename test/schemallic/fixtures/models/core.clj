@@ -5,167 +5,167 @@
 
 (def models-sample
   (delay
-   [;; Primitive types
-    ["PrimStr" s/PrimStr m/PrimStr :string]
-    ["PrimInt" s/PrimInt m/PrimInt :int]
-    ["PrimNum" s/PrimNum m/PrimNum :float]
-    ["PrimBool" s/PrimBool m/PrimBool :boolean]
-    ["PrimSymbol" s/PrimSymbol m/PrimSymbol :symbol]
-    ["PrimKeyword" s/PrimKeyword m/PrimKeyword :keyword]
-    ["PrimUuid" s/PrimUuid m/PrimUuid :uuid]
-    ["PrimAny" s/PrimAny m/PrimAny :any]
+    [;; Primitive types
+     ["PrimStr" s/PrimStr m/PrimStr :string]
+     ["PrimInt" s/PrimInt m/PrimInt :int]
+     ["PrimNum" s/PrimNum m/PrimNum :float]
+     ["PrimBool" s/PrimBool m/PrimBool :boolean]
+     ["PrimSymbol" s/PrimSymbol m/PrimSymbol :symbol]
+     ["PrimKeyword" s/PrimKeyword m/PrimKeyword :keyword]
+     ["PrimUuid" s/PrimUuid m/PrimUuid :uuid]
+     ["PrimAny" s/PrimAny m/PrimAny :any]
 
-    ;; Basic predicates
-    ["PredPositiveInt" s/PredPositiveInt m/PredPositiveInt :fn]
-    ["PredNonEmptyString" s/PredNonEmptyString m/PredNonEmptyString :fn]
-    ["PredLongString" s/PredLongString m/PredLongString :fn]
-    ["PredEvenNumber" s/PredEvenNumber m/PredEvenNumber :fn]
-    ["PredValidEmail" s/PredValidEmail m/PredValidEmail :fn]
+     ;; Basic predicates
+     ["PredPositiveInt" s/PredPositiveInt m/PredPositiveInt :fn]
+     ["PredNonEmptyString" s/PredNonEmptyString m/PredNonEmptyString :fn]
+     ["PredLongString" s/PredLongString m/PredLongString :fn]
+     ["PredEvenNumber" s/PredEvenNumber m/PredEvenNumber :fn]
+     ["PredValidEmail" s/PredValidEmail m/PredValidEmail :fn]
 
-    ;; Nested predicates
-    ["PredUser" s/PredUser m/PredUser :map]
-    ["PredUserScores" s/PredUserScores m/PredUserScores :map]
-    ["PredCoordinate" s/PredCoordinate m/PredCoordinate :map]
-    ["PredVectorOfBoundedInts" s/PredVectorOfBoundedInts m/PredVectorOfBoundedInts :vector]
-    ["PredProduct" s/PredProduct m/PredProduct :map]
+     ;; Nested predicates
+     ["PredUser" s/PredUser m/PredUser :map]
+     ["PredUserScores" s/PredUserScores m/PredUserScores :map]
+     ["PredCoordinate" s/PredCoordinate m/PredCoordinate :map]
+     ["PredVectorOfBoundedInts" s/PredVectorOfBoundedInts m/PredVectorOfBoundedInts :vector]
+     ["PredProduct" s/PredProduct m/PredProduct :map]
 
-    ;; Complex predicates
-    ["PredUserProfile" s/PredUserProfile m/PredUserProfile :map]
-    ["PredGameCharacter" s/PredGameCharacter m/PredGameCharacter :map]
-    ["PredApiEndpoint" s/PredApiEndpoint m/PredApiEndpoint :map]
-    ["PredOrderItem" s/PredOrderItem m/PredOrderItem :map]
-    ["PredComplexOrder" s/PredComplexOrder m/PredComplexOrder :map]
+     ;; Complex predicates
+     ["PredUserProfile" s/PredUserProfile m/PredUserProfile :map]
+     ["PredGameCharacter" s/PredGameCharacter m/PredGameCharacter :map]
+     ["PredApiEndpoint" s/PredApiEndpoint m/PredApiEndpoint :map]
+     ["PredOrderItem" s/PredOrderItem m/PredOrderItem :map]
+     ["PredComplexOrder" s/PredComplexOrder m/PredComplexOrder :map]
 
-    ;; Basic cond-pre
-    ["CondPreIntOrC" s/CondPreIntOrC m/CondPreIntOrC :or]
-    ["CondPreAMapOrCMap" s/CondPreAMapOrCMap m/CondPreAMapOrCMap :or]
+     ;; Basic cond-pre
+     ["CondPreIntOrC" s/CondPreIntOrC m/CondPreIntOrC :or]
+     ["CondPreAMapOrCMap" s/CondPreAMapOrCMap m/CondPreAMapOrCMap :or]
 
-    ;; Nested cond-pre
-    ["CondPreIdl" s/CondPreIdk m/CondPreIdk :or]
-    ["CondPreUsername" s/CondPreUsername m/CondPreUsername :or]
-    ["CondPrePet" s/CondPrePet m/CondPrePet :or]
-    ["CondPreMixed" s/CondPreMixed m/CondPreMixed :or]
-    ["CondPreProfile" s/CondPreProfile m/CondPreProfile :or]
+     ;; Nested cond-pre
+     ["CondPreIdl" s/CondPreIdk m/CondPreIdk :or]
+     ["CondPreUsername" s/CondPreUsername m/CondPreUsername :or]
+     ["CondPrePet" s/CondPrePet m/CondPrePet :or]
+     ["CondPreMixed" s/CondPreMixed m/CondPreMixed :or]
+     ["CondPreProfile" s/CondPreProfile m/CondPreProfile :or]
 
-    ;; Complex cond-pre
-    ["CondPreUserSettings" s/CondPreUserSettings m/CondPreUserSettings :or]
-    ["CondPreGameStats" s/CondPreGameStats m/CondPreGameStats :or]
-    ["CondPreApiRoute" s/CondPreApiRoute m/CondPreApiRoute :or]
-    ["CondPreOrderEntry" s/CondPreOrderEntry m/CondPreOrderEntry :or]
-    ["CondPreTransactionRecord" s/CondPreTransactionRecord m/CondPreTransactionRecord :or]
+     ;; Complex cond-pre
+     ["CondPreUserSettings" s/CondPreUserSettings m/CondPreUserSettings :or]
+     ["CondPreGameStats" s/CondPreGameStats m/CondPreGameStats :or]
+     ["CondPreApiRoute" s/CondPreApiRoute m/CondPreApiRoute :or]
+     ["CondPreOrderEntry" s/CondPreOrderEntry m/CondPreOrderEntry :or]
+     ["CondPreTransactionRecord" s/CondPreTransactionRecord m/CondPreTransactionRecord :or]
 
-    ;; Literal schemas
-    ["LitString" s/LitString m/LitString :=]
-    ["LitNumber" s/LitNumber m/LitNumber :=]
-    ["LitBoolean" s/LitBoolean m/LitBoolean :=]
-    ["LitKeyword" s/LitKeyword m/LitKeyword :=]
-    ["LitSymbol" s/LitSymbol m/LitSymbol :=]
-    ["LitUuid" s/LitUuid m/LitUuid :=]
-    ["LitInst" s/LitInst m/LitInst :=]
-    ["LitInstDate" s/LitInstDate m/LitInstDate :=]
-    ["LitInstDateTime" s/LitInstDateTime m/LitInstDateTime :=]
-    ["LitNil" s/LitNil m/LitNil :nil]
-    ["LitVector" s/LitVector m/LitVector :fn]
-    ["LitSet" s/LitSet m/LitSet :fn]
-    ["LitMap" s/LitMap m/LitMap :fn]
-    ["LitEmptyVector" s/LitEmptyVector m/LitEmptyVector :fn]
-    ["LitEmptySet" s/LitEmptySet m/LitEmptySet :fn]
-    ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap :fn]
-    ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap :fn]
+     ;; Literal schemas
+     ["LitString" s/LitString m/LitString :=]
+     ["LitNumber" s/LitNumber m/LitNumber :=]
+     ["LitBoolean" s/LitBoolean m/LitBoolean :=]
+     ["LitKeyword" s/LitKeyword m/LitKeyword :=]
+     ["LitSymbol" s/LitSymbol m/LitSymbol :=]
+     ["LitUuid" s/LitUuid m/LitUuid :=]
+     ["LitInst" s/LitInst m/LitInst :=]
+     ["LitInstDate" s/LitInstDate m/LitInstDate :=]
+     ["LitInstDateTime" s/LitInstDateTime m/LitInstDateTime :=]
+     ["LitNil" s/LitNil m/LitNil :nil]
+     ["LitVector" s/LitVector m/LitVector :fn]
+     ["LitSet" s/LitSet m/LitSet :fn]
+     ["LitMap" s/LitMap m/LitMap :fn]
+     ["LitEmptyVector" s/LitEmptyVector m/LitEmptyVector :fn]
+     ["LitEmptySet" s/LitEmptySet m/LitEmptySet :fn]
+     ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap :fn]
+     ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap :fn]
 
-    ;; Mixed literals
-    ["LitMixedMap" s/LitMixedMap m/LitMixedMap :fn]
-    ["LitMixedVector" s/LitMixedVector m/LitMixedVector :fn]
-    ["LitMixedSet" s/LitMixedSet m/LitMixedSet :fn]
-    ["LitMixedTuple" s/LitMixedTuple m/LitMixedTuple :fn]
+     ;; Mixed literals
+     ["LitMixedMap" s/LitMixedMap m/LitMixedMap :fn]
+     ["LitMixedVector" s/LitMixedVector m/LitMixedVector :fn]
+     ["LitMixedSet" s/LitMixedSet m/LitMixedSet :fn]
+     ["LitMixedTuple" s/LitMixedTuple m/LitMixedTuple :fn]
 
-    ;; Nested literals
-    ["LitConfig" s/LitConfig m/LitConfig :fn]
-    ["LitDbConnection" s/LitDbConnection m/LitDbConnection :fn]
-    ["LitJsonLike" s/LitJsonLike m/LitJsonLike :fn]
+     ;; Nested literals
+     ["LitConfig" s/LitConfig m/LitConfig :fn]
+     ["LitDbConnection" s/LitDbConnection m/LitDbConnection :fn]
+     ["LitJsonLike" s/LitJsonLike m/LitJsonLike :fn]
 
-    ;; Definite basic
-    ["DefUserRole" s/DefUserRole m/DefUserRole :map]
-    ["DefApiConfig" s/DefApiConfig m/DefApiConfig :map]
-    ["DefDatabaseConnection" s/DefDatabaseConnection m/DefDatabaseConnection :map]
-    ["DefGameSettings" s/DefGameSettings m/DefGameSettings :map]
-    ["DefPaymentMethod" s/DefPaymentMethod m/DefPaymentMethod :map]
+     ;; Definite basic
+     ["DefUserRole" s/DefUserRole m/DefUserRole :map]
+     ["DefApiConfig" s/DefApiConfig m/DefApiConfig :map]
+     ["DefDatabaseConnection" s/DefDatabaseConnection m/DefDatabaseConnection :map]
+     ["DefGameSettings" s/DefGameSettings m/DefGameSettings :map]
+     ["DefPaymentMethod" s/DefPaymentMethod m/DefPaymentMethod :map]
 
-    ;; Definite nested
-    ["DefDockerConfig" s/DefDockerConfig m/DefDockerConfig :map]
-    ["DefCloudFunction" s/DefCloudFunction m/DefCloudFunction :map]
-    ["DefKubernetesDeployment" s/DefKubernetesDeployment m/DefKubernetesDeployment :map]
+     ;; Definite nested
+     ["DefDockerConfig" s/DefDockerConfig m/DefDockerConfig :map]
+     ["DefCloudFunction" s/DefCloudFunction m/DefCloudFunction :map]
+     ["DefKubernetesDeployment" s/DefKubernetesDeployment m/DefKubernetesDeployment :map]
 
-    ;; Function predicates
-    ["FnCustom" s/FnCustom m/FnCustom :fn]
-    ["FnNumber" s/FnNumber m/FnNumber :fn]
-    ["FnCollection" s/FnCollection m/FnCollection :fn]
+     ;; Function predicates
+     ["FnCustom" s/FnCustom m/FnCustom :fn]
+     ["FnNumber" s/FnNumber m/FnNumber :fn]
+     ["FnCollection" s/FnCollection m/FnCollection :fn]
 
-    ;; Basic constrained
-    ["ConstPositiveInt" s/ConstPositiveInt m/ConstPositiveInt :and]
-    ["ConstNonEmptyString" s/ConstNonEmptyString m/ConstNonEmptyString :and]
-    ["ConstLongString" s/ConstLongString m/ConstLongString :and]
-    ["ConstMaybeString" s/ConstMaybeString m/ConstMaybeString :and]
+     ;; Basic constrained
+     ["ConstPositiveInt" s/ConstPositiveInt m/ConstPositiveInt :and]
+     ["ConstNonEmptyString" s/ConstNonEmptyString m/ConstNonEmptyString :and]
+     ["ConstLongString" s/ConstLongString m/ConstLongString :and]
+     ["ConstMaybeString" s/ConstMaybeString m/ConstMaybeString :and]
 
-    ;; Nested constrained
-    ["ConstVectorOfPosInts" s/ConstVectorOfPosInts m/ConstVectorOfPosInts :vector]
-    ["ConstStrictIncreasingVector" s/ConstStrictIncreasingVector m/ConstStrictIncreasingVector :and]
-    ["ConstCoordinate" s/ConstCoordinate m/ConstCoordinate :and]
-    ["ConstUserWithMinAge" s/ConstUserWithMinAge m/ConstUserWithMinAge :map]
-    ["ConstCoordinateContainer" s/ConstCoordinateContainer m/ConstCoordinateContainer :map]
-    ["ConstUserScores" s/ConstUserScores m/ConstUserScores :map]
-    ["ConstUserNickname" s/ConstUserNickname m/ConstUserNickname :map]
-    ["ConstVectorOfBoundedInts" s/ConstVectorOfBoundedInts m/ConstVectorOfBoundedInts :vector]
-    ["ConstOptionalProfile" s/ConstOptionalProfile m/ConstOptionalProfile :map]
-    ["ConstProfileWithTuples" s/ConstProfileWithTuples m/ConstProfileWithTuples :map]
+     ;; Nested constrained
+     ["ConstVectorOfPosInts" s/ConstVectorOfPosInts m/ConstVectorOfPosInts :vector]
+     ["ConstStrictIncreasingVector" s/ConstStrictIncreasingVector m/ConstStrictIncreasingVector :and]
+     ["ConstCoordinate" s/ConstCoordinate m/ConstCoordinate :and]
+     ["ConstUserWithMinAge" s/ConstUserWithMinAge m/ConstUserWithMinAge :map]
+     ["ConstCoordinateContainer" s/ConstCoordinateContainer m/ConstCoordinateContainer :map]
+     ["ConstUserScores" s/ConstUserScores m/ConstUserScores :map]
+     ["ConstUserNickname" s/ConstUserNickname m/ConstUserNickname :map]
+     ["ConstVectorOfBoundedInts" s/ConstVectorOfBoundedInts m/ConstVectorOfBoundedInts :vector]
+     ["ConstOptionalProfile" s/ConstOptionalProfile m/ConstOptionalProfile :map]
+     ["ConstProfileWithTuples" s/ConstProfileWithTuples m/ConstProfileWithTuples :map]
 
-    ;; Basic schemas
-    ["PredVal" s/PredVal m/PredVal :fn]
-    ["CondPreVal" s/CondPreVal m/CondPreVal :or]
-    ["ConstrainedVal" s/ConstrainedVal m/ConstrainedVal :and]
-    ["EqVal" s/EqVal m/EqVal :=]
-    ["EnumVal" s/EnumVal m/EnumVal :enum]
-    ["MaybeVal" s/MaybeVal m/MaybeVal :maybe]
-    ["ConditionalVal" s/ConditionalVal m/ConditionalVal :or]
-    ["SetVal" s/SetVal m/SetVal :set]
-    ["NestedSetVal" s/NestedSetVal m/NestedSetVal :set]
-    ["VectorVal" s/VectorVal m/VectorVal :vector]
-    ["NestedVectorVal" s/NestedVectorVal m/NestedVectorVal :vector]
-    ["TupleVal" s/TupleVal m/TupleVal :tuple]
-    ["NestedTupleVal" s/NestedTupleVal m/NestedTupleVal :tuple]
-    ["MapOfVal" s/MapOfVal m/MapOfVal :map-of]
-    ["NestedMapOfVal" s/NestedMapOfVal m/NestedMapOfVal :map-of]
-    ["MapVal" s/MapVal m/MapVal :map]
-    ["NestedMapVal" s/NestedMapVal m/NestedMapVal :map]
-    ["FnVal" s/FnVal m/FnVal :fn]
-    ["RegexVal" s/RegexVal m/RegexVal :re]
+     ;; Basic schemas
+     ["PredVal" s/PredVal m/PredVal :fn]
+     ["CondPreVal" s/CondPreVal m/CondPreVal :or]
+     ["ConstrainedVal" s/ConstrainedVal m/ConstrainedVal :and]
+     ["EqVal" s/EqVal m/EqVal :=]
+     ["EnumVal" s/EnumVal m/EnumVal :enum]
+     ["MaybeVal" s/MaybeVal m/MaybeVal :maybe]
+     ["ConditionalVal" s/ConditionalVal m/ConditionalVal :or]
+     ["SetVal" s/SetVal m/SetVal :set]
+     ["NestedSetVal" s/NestedSetVal m/NestedSetVal :set]
+     ["VectorVal" s/VectorVal m/VectorVal :vector]
+     ["NestedVectorVal" s/NestedVectorVal m/NestedVectorVal :vector]
+     ["TupleVal" s/TupleVal m/TupleVal :tuple]
+     ["NestedTupleVal" s/NestedTupleVal m/NestedTupleVal :tuple]
+     ["MapOfVal" s/MapOfVal m/MapOfVal :map-of]
+     ["NestedMapOfVal" s/NestedMapOfVal m/NestedMapOfVal :map-of]
+     ["MapVal" s/MapVal m/MapVal :map]
+     ["NestedMapVal" s/NestedMapVal m/NestedMapVal :map]
+     ["FnVal" s/FnVal m/FnVal :fn]
+     ["RegexVal" s/RegexVal m/RegexVal :re]
 
-    ;; Nested schemas
-    ["PersonAge" s/PersonAge m/PersonAge :or]
-    ["Animal" s/Animal m/Animal :map]
-    ["Employee" s/Employee m/Employee :map]
-    ["OrderItem" s/OrderItem m/OrderItem :tuple]
-    ["Order" s/Order m/Order :map]
-    ["Project" s/Project m/Project :map]
-    ["Grade" s/Grade m/Grade :or]
-    ["Course" s/Course m/Course :map]
-    ["Student" s/Student m/Student :map]
+     ;; Nested schemas
+     ["PersonAge" s/PersonAge m/PersonAge :or]
+     ["Animal" s/Animal m/Animal :map]
+     ["Employee" s/Employee m/Employee :map]
+     ["OrderItem" s/OrderItem m/OrderItem :tuple]
+     ["Order" s/Order m/Order :map]
+     ["Project" s/Project m/Project :map]
+     ["Grade" s/Grade m/Grade :or]
+     ["Course" s/Course m/Course :map]
+     ["Student" s/Student m/Student :map]
 
-    ;; Function complex
-    ["ConfigValidator" s/ConfigValidator m/ConfigValidator :map]
-    ["UserProfile" s/UserProfile m/UserProfile :map]
-    ["APIEndpoint" s/APIEndpoint m/APIEndpoint :map]
-    ["GameEntity" s/GameEntity m/GameEntity :map]
-    ["WorkflowStep" s/WorkflowStep m/WorkflowStep :map]
+     ;; Function complex
+     ["ConfigValidator" s/ConfigValidator m/ConfigValidator :map]
+     ["UserProfile" s/UserProfile m/UserProfile :map]
+     ["APIEndpoint" s/APIEndpoint m/APIEndpoint :map]
+     ["GameEntity" s/GameEntity m/GameEntity :map]
+     ["WorkflowStep" s/WorkflowStep m/WorkflowStep :map]
 
-    ;; Medium complex
-    ["Product" s/Product m/Product :map]
-    ["APIConfig" s/APIConfig m/APIConfig :map]
-    ["Post" s/Post m/Post :map]
-    ["Leaderboard" s/Leaderboard m/Leaderboard :map]
-    ["IoTDevice" s/IoTDevice m/IoTDevice :map]
+     ;; Medium complex
+     ["Product" s/Product m/Product :map]
+     ["APIConfig" s/APIConfig m/APIConfig :map]
+     ["Post" s/Post m/Post :map]
+     ["Leaderboard" s/Leaderboard m/Leaderboard :map]
+     ["IoTDevice" s/IoTDevice m/IoTDevice :map]
 
-    ;; Ultra complex
-    ["GameCharacter" s/GameCharacter m/GameCharacter :map]
-    ["Company" s/Company m/Company :map]
-    ["Experiment" s/Experiment m/Experiment :map]]))
+     ;; Ultra complex
+     ["GameCharacter" s/GameCharacter m/GameCharacter :map]
+     ["Company" s/Company m/Company :map]
+     ["Experiment" s/Experiment m/Experiment :map]]))

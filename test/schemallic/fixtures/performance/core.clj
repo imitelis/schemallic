@@ -4,7 +4,7 @@
 
 (def performance-sample
   (delay
-   [;; Performance schemas
-    ["SmallSchema" s/small-schema 10]
-    ["MediumSchema" s/medium-schema 100]
-    ["LargeSchema" s/large-schema 1000]]))
+    [;; Performance schemas
+     ["SmallSchema" s/small-schema 10]
+     ["MediumSchema" s/medium-schema 100]
+     ["LargeSchema" s/large-schema 1000]]))
