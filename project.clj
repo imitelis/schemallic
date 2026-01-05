@@ -1,5 +1,5 @@
 (defproject schemallic "0.1.0-SNAPSHOT"
-  :description "FIXME: write description"
+  :description "A semantic bridge between schema.core and malli.core."
   :url "http://example.com/FIXME"
   :license {:name "Eclipse Public License 1.0"
             :url "https://opensource.org/license/epl-1-0/"}

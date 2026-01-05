@@ -2,20 +2,13 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.handlers :refer [handle-cond-pre
-                                          handle-conditional
-                                          handle-constrained
-                                          handle-enum
-                                          handle-eq
-                                          handle-fn
-                                          handle-map
-                                          handle-map-of
-                                          handle-maybe
-                                          handle-pred
-                                          handle-re
-                                          handle-set
+   [schemallic.converter.handlers :refer [handle-cond-pre handle-conditional
+                                          handle-constrained handle-enum
+                                          handle-eq handle-fn handle-map
+                                          handle-map-of handle-maybe
+                                          handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.converter.helpers :refer [combine-branches]]))
+   [schemallic.interop.malli :refer [combine-branches]]))
 
 (deftest handle-pred-test
   (testing "Converts predicate to [:fn predicate]"
@@ -138,12 +131,12 @@
   (testing "Single branch"
     (with-redefs [combine-branches (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional identity {:preds-and-schemas [[:p :s]]})
-             :s))))
+             [:or :s]))))
 
   (testing "Empty branches"
     (with-redefs [combine-branches (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional identity {:preds-and-schemas []})
-             [:any]))))
+             [:or]))))
 
   (testing "Multiple branches"
     (with-redefs [combine-branches (fn [xs] (into [:or] xs))]

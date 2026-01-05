@@ -7,6 +7,195 @@
 ;; You must not remove this notice, or any other, from this software.
 
 (ns schemallic.core
+  "A semantic bridge between schema.core and malli.core.
+  
+   Schemallic allows you to write schemas using the elegant schema.core syntax
+   while seamlessly integrating with the rich Malli ecosystem, including Reitit
+   middlewares, coercion, and advanced validation features.
+  
+   Why Schemallic?
+   - Love schema.core's clean, readable syntax
+   - Need Malli's ecosystem (Reitit, coercion, middlewares)
+   - Want seamless interoperability between both worlds
+   - Desire better performance and error messages from Malli
+  
+   The Bridge Concept:
+   Write your schemas in schema.core syntax → Schemallic converts to Malli → 
+   Use with Reitit middleware, Malli coercion, and the full Malli ecosystem
+  
+   ## Quick Start
+  
+   ;; Replace your schema.core require
+   (require '[schemallic.core :as s])
+  
+   ;; Define schemas with familiar syntax
+   (s/def User {:id s/Int :name s/Str :email s/Str})
+     
+   ;; Enhanced function validation
+   (s/defn create-user :- User
+     [name :- s/Str email :- s/Str]
+     {:id (rand-int 1000) :name name :email email})
+  
+   ;; Use with Malli ecosystem immediately
+   (s/validate User {:id 1 :name \"John\" :email \"john@example.com\"})
+   (s/explain User {:id \"invalid\" :name \"John\" :email \"john@example.com\"})
+  
+   ## Available Schema Primitives
+  
+   Basic Types:
+   - s/Int       ; Any integral number
+   - s/Str       ; A string
+   - s/Num       ; Any number  
+   - s/Bool      ; Boolean true or false
+   - s/Keyword   ; A keyword
+   - s/Symbol    ; A symbol
+   - s/Inst      ; A representation of #inst
+   - s/Uuid      ; A representation of #uuid
+   - s/Any       ; Any value, including nil
+  
+   Collection Types:
+   - [s/Str]           ; Vector of strings
+   - #{s/Int}          ; Set of integers
+   - {:key s/Str}      ; Map with string values
+   - [s/Int s/Str]     ; Tuple (vector with specific types in order)
+   - {s/Keyword s/Num} ; Map with keyword keys and number values
+  
+   Schema Combinators:
+   - s/pred         ; Schema predicate validator
+   - s/eq           ; A value that must be (= v)
+   - s/maybe        ; A value that can be nil or satisfy schema
+   - s/enum         ; A value from a set of options
+   - s/cond-pre     ; Conditional schema with preconditions
+   - s/constrained  ; Schema with post-condition
+   - s/conditional  ; Conditional schema with predicates
+   - s/optional-key ; Optional key in a map
+  
+   Collections + Combinators:
+   - [(s/maybe s/Str)]           ; Vector of optional strings
+   - #{(s/enum :red :blue)}      ; Set of color keywords
+   - [(s/constrained s/Int pos?)] ; Vector of positive integers
+   - {s/Keyword (s/maybe s/Num)} ; Map with optional number values
+   - [User Address]              ; Tuple of custom schemas
+   - #{(s/conditional string? s/Str keyword? s/Keyword)} ; Set of mixed types
+  
+   ## Core Macros
+  
+   Schema Definition:
+   (s/def User {:id s/Int :name s/Str})          ; Define reusable schemas
+   (s/def ^:closed Strict {:id s/Int})           ; Closed map (no extra keys)
+   (s/def ^:open Flexible {:id s/Int})           ; Open map (extra keys OK)
+  
+   Enhanced Function Definition:
+   (s/defn add :- s/Num [x :- s/Num y :- s/Num]  ; Always validated
+     (+ x y))
+  
+   (s/defn greet :- s/Str                        ; Multi-arity support
+     ([name :- s/Str] (str \"Hello \" name))
+     ([first :- s/Str last :- s/Str] (str \"Hello \" first \" \" last)))
+  
+   ## Data Generation
+  
+   Random Schema Generation:
+   (s/gen-schema)           ; 5 keys, depth 3 (default)
+   (s/gen-schema 3)         ; 3 keys, depth 3
+   (s/gen-schema 3 2)       ; 3 keys, depth 2
+  
+   Random EDN Data Generation:
+   (s/gen-edn)              ; 5 keys, depth 3 (default)
+   (s/gen-edn 4)            ; 4 keys, depth 3
+   (s/gen-edn 4 1)          ; 4 keys, depth 1
+  
+   ## Malli Integration Functions
+  
+   Schema Introspection:
+   (s/form User)            ; Get Malli form of schema
+   (s/type User)            ; Get Malli type of schema
+  
+   Validation & Explanation:
+   (s/validate User data)   ; true/false validation
+   (s/explain User data)    ; Detailed error explanation (nil if valid)
+  
+   ## Reitit Integration Example
+  
+   (require '[reitit.ring :as ring]
+            '[reitit.coercion.malli :as malli-coercion]
+            '[reitit.ring.middleware.coercion :as coercion])
+  
+   ;; Define your schemas with schema.core syntax
+   (s/def CreateUserRequest {:name s/Str :email s/Str})
+   (s/def UserResponse {:id s/Int :name s/Str :email s/Str})
+  
+   ;; Use directly in Reitit routes
+   (def routes
+     [[\"/api\"
+       [\"/users\" {:post {:parameters {:body CreateUserRequest}
+                          :responses {200 {:body UserResponse}}
+                          :handler create-user-handler}}]]])
+  
+   (def app
+     (ring/ring-handler
+       (ring/router routes
+         {:data {:coercion malli-coercion/coercion
+                :middleware [coercion/coerce-request-middleware
+                            coercion/coerce-response-middleware]}})))
+  
+   ## Complete Example
+  
+   ;; Schema definitions
+   (s/def Address {:street s/Str :city s/Str :zip s/Int})
+   (s/def Person {:name s/Str 
+                  :age s/Int 
+                  :address Address
+                  (s/optional-key :email) s/Str})
+   
+   ;; Schema with metadata
+   (s/def User
+     (with-meta
+       {:id s/Int
+        :name s/Str}
+       {:doc \"User model\"
+        :version 1
+        :owner :auth}))
+
+   (meta User)
+   ;; => {:doc \"User model\", :version 1, :owner :auth}
+  
+   ;; Function with validation
+   (s/defn create-person :- Person
+     [name :- s/Str age :- s/Int address :- Address]
+     {:name name :age age :address address})
+  
+   ;; Validation examples
+   (def valid-address {:street \"123 Main St\" :city \"Boston\" :zip 12345})
+   (def person (create-person \"John\" 30 valid-address))
+  
+   (s/validate Person person)                    ; => true
+   (s/explain Person {:name 123 :age \"invalid\"}) ; => detailed error map
+  
+   ;; Generate test data
+   (s/gen-edn 3 2)  ; => {:key1 \"value\" :key2 [1 2 3] :key3 {:nested true}}
+  
+   ## Key Features
+  
+   - 100% schema.core syntax compatibility
+   - Automatic Malli conversion under the hood
+   - Enhanced function validation with better errors
+   - Seamless Reitit middleware integration
+   - Compile-time validation and optimization
+   - Built-in random data generation for testing
+   - Direct access to Malli ecosystem functions
+   - Support for closed/open map semantics
+   - Full preservation of schema metadata
+  
+   ## Best Practices
+  
+   - Use s/def for reusable schema definitions
+   - Use s/defn for functions that need validation
+   - Use s/validate for quick true/false checks
+   - Use s/explain for detailed error analysis
+   - Use s/gen-* functions for generating test data
+   - Leverage s/optional-key for flexible map schemas
+   - Use ^:closed metadata for strict map validation"
   (:refer-clojure :exclude [defn Inst type])
   (:require
    [malli.core :as m]
@@ -111,30 +300,54 @@
 ;; Schemallic macros
 (defmacro def
   "Define a named schema by converting a Schema.core schema to Malli format.
-
-   This macro does several things:
-   1. Converts the provided Schema.core schema to a Malli-compatible schema
-      (via `store-schema`), resolving references to other schemas.
-   2. Applies optional 'closed' map logic via metadata:
-      - ^:closed → applies `apply-clopen-flag` to make the map closed.
-      - ^:open   → explicitly open map (optional; open is default).
-      - No metadata → open map by default.
-   3. Attaches metadata from the original schema to the final Malli schema value.
-   4. Attaches metadata to the Var itself, allowing `(meta User)` to retrieve schema info.
-   5. Defines the Var with `:schemallic/schema` meta for tracking the original schema.
-
-   Example usage:
-     (def User {:id Int :name Str})
-     (def Post {:author User :content Str})
-
-   Notes:
-   - Works for nested schemas and recursive references.
-   - Metadata is preserved both on the value and the Var.
-   - Open/closed map behavior is determined solely by metadata.
-
+  
+   IMPORTANT: This is different from schema.core/def!
+   - schema.core/def creates a validated variable with an initial value
+   - schemallic.core/def creates a reusable schema definition (like a type alias)
+  
+   This macro converts Schema.core schemas to Malli format and registers them
+   for use in other schema definitions and function validations.
+  
+   What it does:
+   1. Converts the provided Schema.core schema to Malli format
+   2. Registers the schema for recursive/nested references
+   3. Applies closed/open map behavior based on metadata:
+      - ^:closed → creates a closed map schema
+      - ^:open   → creates an open map schema (default)
+   4. Preserves original schema metadata on both value and Var
+   5. Adds :schemallic/schema metadata for tooling support
+  
+   Usage Examples:
+   ;; Define reusable schemas (type aliases)
+   (def User {:id Int :name Str :email Str})
+   (def Post {:author User :content Str :created Inst})
+     
+   ;; Use in function definitions  
+   (defn create-user :- User
+     [name :- Str email :- Str]
+     {:id (rand-int 1000) :name name :email email})
+  
+   ;; Closed vs open maps
+   (def ^:closed StrictUser {:id Int :name Str})     ; No extra keys allowed
+   (def ^:open FlexibleUser {:id Int :name Str})     ; Extra keys allowed (default)
+  
+   Compare with schema.core/def:
+   ;; schema.core/def (creates validated variable)
+   (s/def username :- s/Str \"john\")  ; Variable with type and value
+     
+   ;; schemallic/def (creates schema definition)  
+   (def Username s/Str)                ; Reusable schema type
+  
+   Features:
+   - Works with nested and recursive schema references
+   - Supports both Schema.core and Malli type mixing  
+   - Metadata preservation for tooling integration
+   - Compile-time schema registration and validation
+   - Compatible with existing Schema.core syntax
+  
    Parameters:
-   - name   : symbol to define the Var.
-   - schema : map representing the schema (Schema.core style)."
+   - name   : Symbol for the schema definition
+   - schema : Schema definition (Schema.core or mixed format)"
   [name schema]
   (let [lit `(quote ~schema)]
     `(let [schema-val# ~schema
@@ -156,16 +369,75 @@
        #'~name)))
 
 (defmacro defn
-  "Define a function with Schemallic type annotations using Malli validation.
-
-   - Preserves the familiar schema.core/defn interface.
-   - Converts schema.core type hints to Malli schemas.
-   - Performs both compile-time and run-time validation.
-
-   Example:
-     (defn my-pos-func :- Bool
-       [a :- Num]
-       (>= a 0))"
+  "Define a function with Schema.core type annotations using Malli validation.
+  
+   Like schema.core/defn, but with enhanced validation and error reporting via Malli.
+   Preserves the familiar schema.core/defn interface while providing:
+   - Compile-time schema validation and error detection
+   - Runtime argument and return value validation using Malli
+   - Better error messages with detailed validation explanations
+   - Support for both Schema.core and Malli schema types
+  
+   Syntax (identical to schema.core/defn):
+   (defn function-name :- ReturnSchema
+     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+     (function-body))
+  
+   Examples:
+   ;; Basic function with validation
+   (defn add-numbers :- Num
+     [x :- Num y :- Num]
+     (+ x y))
+  
+   ;; Function with complex schemas
+   (defn create-user :- {:id Int :name Str}
+     [name :- Str age :- Int]
+     {:id (rand-int 1000) :name name :age age})
+  
+   ;; Multi-arity functions (all arities share same return schema)
+   (defn greet :- Str
+     ([name :- Str] 
+      (str \"Hello \" name))
+     ([first :- Str last :- Str]
+      (str \"Hello \" first \" \" last)))
+  
+   Key Differences from schema.core/defn:
+   - Uses Malli for validation (faster, better errors)
+   - Performs compile-time validation to catch errors early
+   - Provides detailed validation failure explanations
+   - Always validates (no need for with-fn-validation)
+  
+   Schema Types Supported:
+   - All schema.core types: Int, Str, Num, Bool, etc.
+   - Complex schemas: maps, vectors, sets, custom predicates
+   - Nested and recursive schema references
+  
+   Validation Behavior:
+   - Arguments are validated on function entry
+   - Return values are validated before function exit  
+   - Validation failures throw ExceptionInfo with detailed explanations
+   - Validation overhead is minimal for valid inputs
+  
+   Limitations:
+   - Return schema must be on function name (like schema.core/defn)
+   - Schema metadata only processed on top-level arguments
+   - Limited destructuring support (same as schema.core/defn)
+   - No final attr-map support on multi-arity functions
+  
+   Compile-time Validation:
+   - Detects type mismatches between parameters and return values
+   - Warns about potential schema validation issues
+   - Catches arity and destructuring problems early
+  
+   Runtime Validation:
+   - Validates all function arguments against their schemas
+   - Validates return value against declared return schema
+   - Provides detailed error messages on validation failure
+  
+   Error Handling:
+   - Argument validation: 'Argument validation failed: <details>'
+   - Return validation: 'Return value validation failed: <details>'
+   - Includes expected vs actual values and Malli explanations"
   [fn-name & args]
   ;; ... rest of implementation
   (let [[return-type forms] (parse-return-type args)
