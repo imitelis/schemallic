@@ -577,3 +577,92 @@
   '(s/defn create-set-value :- m/SetVal
      [items :- {:id s/Int :name s/Str}]
      [1 2 3]))
+
+;; Multi-arity functions
+(def multi-print-greet
+  '(s/defn multi-print-greet :- s/Bool
+     ([name :- s/Str]
+      (multi-print-greet name "Hello"))
+
+     ([name :- s/Str greeting :- s/Str]
+      (str greeting ", " name))))
+
+(def multi-print-bool
+  '(s/defn multi-print-bool :- s/Int
+     ([b :- s/Bool]
+      (if b "true" "false"))
+
+     ([b :- s/Bool prefix :- s/Str]
+      (str prefix (if b "true" "false")))))
+
+(def multi-in-between
+  '(s/defn multi-in-between :- s/Bool
+     ([x :- s/Str min :- s/Str max :- s/Str]
+      (<= min x max))
+
+     ([x :- s/Str max :- s/Str]
+      (multi-in-between x 0 max))))
+
+(def multi-log-message
+  '(s/defn multi-log-message :- nil
+     ([msg :- s/Str]
+      (println "[INFO]" msg))
+
+     ([level :- s/Str msg :- s/Str]
+      (println "[" level "]" msg))
+
+     ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any}]
+      (println "[" level "]" msg "| context:" context))
+
+     ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any} & tags :- [s/Keyword]]
+      (println "[" level "]" msg "| context:" context "| tags:" tags))))
+
+(def multi-duration-in-seconds
+  '(s/defn multi-duration-in-seconds :- s/Num
+     ([seconds :- s/Num]
+      seconds)
+
+     ([minutes :- s/Num seconds :- s/Num]
+      (+ (* 60 minutes) seconds))
+
+     ([hours :- s/Num minutes :- s/Num seconds :- s/Num]
+      (+ (* 3600 hours) (* 60 minutes) seconds))))
+
+;; Nested multi-arity
+(def multi-validate-conforms
+  '(s/defn multi-validate-conforms :- s/Num
+     ([value :- s/Int]
+      (int? value))
+
+     ([value :- s/Str min-length :- s/Int]
+      (and (string? value) (>= (count value) min-length)))))
+
+(def multi-prepare-course
+  '(s/defn multi-prepare-course :- m/Employee
+     ([course :- m/APIConfig]
+      (-> course
+          (update :credits #(if (int? %) % 3))
+          (update :instructor #(or % "TBA"))))
+
+     ([course :- m/APIConfig instructor :- s/Str]
+      (-> course
+          (assoc :instructor instructor)
+          multi-prepare-course))
+
+     ([course :- m/APIConfig instructor :- s/Str credits :- s/Int]
+      (-> course
+          (assoc :instructor instructor
+                 :credits credits)
+          multi-prepare-course))))
+
+(def multi-handle-animal
+  '(s/defn multi-handle-animal :- m/Company
+     ([animal :- s/Bool]
+      (str "Handling " (:type animal) " named " (:name animal)))
+
+     ([animal :- s/Bool action :- s/Keyword]
+      (str "Performing " (name action) " on " (:type animal) " " (:name animal)))
+
+     ([animal :- s/Bool action :- s/Keyword duration :- s/Int]
+      (str "Performing " (name action) " on " (:type animal) " " (:name animal)
+           " for " duration " minutes"))))

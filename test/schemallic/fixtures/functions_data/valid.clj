@@ -392,7 +392,9 @@
 
 (def createCondPreGameStatsInputs [#uuid "123e4567-e89b-12d3-a456-426614174000" 15 ["achievement1"] {:sword {:damage 10}}])
 (def createCondPreGameStatsOutput
-  {:player {:id #uuid "123e4567-e89b-12d3-a456-426614174000" :level 15 :achievements ["achievement1"]}
+  {:player {:id #uuid "123e4567-e89b-12d3-a456-426614174000"
+            :level 15
+            :achievements ["achievement1"]}
    :inventory {:sword {:damage 10}}})
 
 (def createCondPreApiRouteInputs ["https://api.test.com" :post u/api-handler true [:admin :user]])
@@ -405,13 +407,18 @@
 
 (def createCondPreOrderEntryInputs ["prod-001" 99.99 2 0.1 ["tag1" "tag2"]])
 (def createCondPreOrderEntryOutput
-  {:product {:id "prod-001" :price 99.99 :quantity 2}
+  {:product {:id "prod-001"
+             :price 99.99
+             :quantity 2}
    :discount 0.1
    :tags ["tag1" "tag2"]})
 
 (def createCondPreTransactionRecordInputs ["txn-001" 99.99 "USD" #inst "2024-01-01T12:00:00.000-00:00" :completed ["note1"]])
 (def createCondPreTransactionRecordOutput
-  {:transaction {:id "txn-001" :amount 99.99 :currency "USD" :timestamp #inst "2024-01-01T12:00:00.000-00:00"}
+  {:transaction {:id "txn-001"
+                 :amount 99.99
+                 :currency "USD"
+                 :timestamp #inst "2024-01-01T12:00:00.000-00:00"}
    :status :completed
    :notes ["note1"]})
 
@@ -442,7 +449,8 @@
    :name "Laptop"
    :category :electronics
    :price 999.99
-   :availability {:in_stock 10 :warehouse :east}
+   :availability {:in_stock 10
+                  :warehouse :east}
    :tags #{:featured :sale}
    :metadata {:created #inst "2024-01-01T00:00:00.000-00:00"
               :updated nil
@@ -499,7 +507,8 @@
   {:type :dog
    :name "Buddy"
    :age 5
-   :owner {:name "Alice Smith" :phone "555-1234"}})
+   :owner {:name "Alice Smith"
+           :phone "555-1234"}})
 
 (def createStudentInputs
   [1
@@ -542,7 +551,9 @@
 (def createConfigValidatorOutput
   {:service_name 'user-service
    :port 8080
-   :db_config {:host "localhost" :port 5432 :ssl :required}
+   :db_config {:host "localhost"
+               :port 5432
+               :ssl :required}
    :auth_fn nil
    :log_level :info})
 
@@ -633,18 +644,33 @@
     :audits {#inst "2024-12-01" {:firm "AuditCo" :findings ["all good"]}}}])
 (def createCompanyOutput
   {:headquarters
-   {:address {:street "1 Main St" :city "NYC" :country "US"}
-    :contacts {:phone "123-456" :email "ceo@example.com" :fax "123-789"}}
+   {:address {:street "1 Main St"
+              :city "NYC"
+              :country "US"}
+    :contacts {:phone "123-456"
+               :email "ceo@example.com"
+               :fax "123-789"}}
    :departments
    {"Engineering"
-    {:manager {:id #uuid "550e8400-e29b-41d4-a716-446655440000" :profile {:name "Alice" :credentials #{:phd}}}
+    {:manager {:id #uuid "550e8400-e29b-41d4-a716-446655440000"
+               :profile {:name "Alice"
+                         :credentials #{:phd}}}
      :employees
      [{:id #uuid "660e8400-e29b-41d4-a716-446655440000"
-       :role {:type :dev :skills #{:clojure :java} :projects ["project1"]}
-       :compensation {:base 1000.0 :bonus 100.0 :equity #{:stock}}}]}}
+       :role {:type :dev
+              :skills #{:clojure :java}
+              :projects ["project1"]}
+       :compensation {:base 1000.0
+                      :bonus 100.0
+                      :equity #{:stock}}}]}}
    :financial
-   {:quarters {1 {:revenue 10000.0 :expenses {:ops 500.0} :investments [{:type :stock :symbol "AAPL" :shares 10}]}}
-    :audits {#inst "2024-12-01T00:00:00.000-00:00" {:firm "AuditCo" :findings ["all good"]}}}})
+   {:quarters {1 {:revenue 10000.0
+                  :expenses {:ops 500.0}
+                  :investments [{:type :stock
+                                 :symbol "AAPL"
+                                 :shares 10}]}}
+    :audits {#inst "2024-12-01T00:00:00.000-00:00" {:firm "AuditCo"
+                                                    :findings ["all good"]}}}})
 
 (def createPostInputs
   [#uuid "550e8400-e29b-41d4-a716-446655440000"
@@ -654,9 +680,17 @@
    #inst "2024-12-01T00:00:00.000-00:00"])
 (def createPostOutput
   {:id #uuid "550e8400-e29b-41d4-a716-446655440000"
-   :author {:username "alice123" :display_name "Alice" :verified false :follower_count 0}
-   :content {:text "This is my first post" :mentions [] :hashtags #{} :media nil}
-   :engagement {:likes 0 :shares 0 :comments_enabled true}
+   :author {:username "alice123"
+            :display_name "Alice"
+            :verified false
+            :follower_count 0}
+   :content {:text "This is my first post"
+             :mentions []
+             :hashtags #{}
+             :media nil}
+   :engagement {:likes 0
+                :shares 0
+                :comments_enabled true}
    :visibility :public
    :created_at #inst "2024-12-01T00:00:00.000-00:00"
    :expires_at nil})
@@ -695,22 +729,38 @@
   {:game_id "BATTLE_ROYALE_2024"
    :season 2024
    :entries
-   [{:player {:id #uuid "11111111-1111-1111-1111-111111111111" :username "Alice_01" :rank_tier :gold}
+   [{:player {:id #uuid "11111111-1111-1111-1111-111111111111"
+              :username "Alice_01"
+              :rank_tier :gold}
      :stats
      {:matches_played 120
       :wins 18
       :kills 340
-      :score_breakdown {:placement 1200 :eliminations 680 :survival_time 950}}
+      :score_breakdown {:placement 1200
+                        :eliminations 680
+                        :survival_time 950}}
      :achievements #{:hundred_kills :first_win}
-     :rating {:value 2150 :confidence 0.95 :tier :master}
+     :rating {:value 2150
+              :confidence 0.95
+              :tier :master}
      :last_active #inst "2024-11-15T12:30:00.000-00:00"}
-    {:player {:id #uuid "22222222-2222-2222-2222-222222222222" :username "Bob-77" :rank_tier :silver}
+    {:player {:id #uuid "22222222-2222-2222-2222-222222222222"
+              :username "Bob-77"
+              :rank_tier :silver}
      :stats
-     {:matches_played 80 :wins 5 :kills 140 :score_breakdown {:placement 600 :eliminations 280 :survival_time 500}}
+     {:matches_played 80
+      :wins 5
+      :kills 140
+      :score_breakdown {:placement 600
+                        :eliminations 280
+                        :survival_time 500}}
      :achievements #{:survivor}
      :rating 1875
      :last_active #inst "2024-11-14T18:10:00.000-00:00"}]
-   :metadata {:updated_at #inst "2024-11-16T00:00:00.000-00:00" :version "1.2" :region :eu :mode :solo}})
+   :metadata {:updated_at #inst "2024-11-16T00:00:00.000-00:00"
+              :version "1.2"
+              :region :eu
+              :mode :solo}})
 
 ;; Ultra complex
 (def createGameCharacterInputs
@@ -722,9 +772,15 @@
    nil])
 (def createGameCharacterOutput
   {:id #uuid "123e4567-e89b-12d3-a456-426614174000"
-   :profile {:username "Gandalf" :level 10 :class :mage}
-   :stats {:intelligence 10 :mana 50 :spells #{:heal :fireball}}
-   :inventory {:weapon {:name "Staff" :damage 12 :enchantments #{:fire}}}
+   :profile {:username "Gandalf"
+             :level 10
+             :class :mage}
+   :stats {:intelligence 10
+           :mana 50
+           :spells #{:heal :fireball}}
+   :inventory {:weapon {:name "Staff"
+                        :damage 12
+                        :enchantments #{:fire}}}
    :guild nil})
 
 (def createExperimentInputs
@@ -760,22 +816,36 @@
    :metadata
    {:title "Supervised Learning Study"
     :researchers
-    [{:name "Alice" :institution "MIT" :credentials #{:postdoc :phd}}
-     {:name "Bob" :institution "Stanford" :credentials #{:masters}}]
-    :funding {:source :government :amount 50000.0}}
+    [{:name "Alice"
+      :institution "MIT"
+      :credentials #{:postdoc :phd}}
+     {:name "Bob"
+      :institution "Stanford"
+      :credentials #{:masters}}]
+    :funding {:source :government
+              :amount 50000.0}}
    :methodology
    {:phases
     [{:name "Data Collection"
       :duration 60
-      :equipment {:sensor {:category :measurement :precision 0.01 :calibration #inst "2025-12-16T00:00:00.000-00:00"}}
+      :equipment {:sensor {:category :measurement
+                           :precision 0.01
+                           :calibration #inst "2025-12-16T00:00:00.000-00:00"}}
       :procedures
       [{:steps ["Step 1" "Step 2"]
-        :parameters {:temperature 37.0 :note "Handle with care" :pressures [1.0 2.0 3.0]}}]}]
+        :parameters {:temperature 37.0
+                     :note "Handle with care"
+                     :pressures [1.0 2.0 3.0]}}]}]
     :controls {"control-1" {:variables #{:temp :humidity}}}}
    :results
    {"experiment-1"
-    {:datasets [{:format :csv :size 1024 :analysis {:method "t-test" :confidence 0.95 :p_value 0.05}}]
-     :visualizations {:chart-1 {:type :chart :data_points 100}}}}})
+    {:datasets [{:format :csv
+                 :size 1024
+                 :analysis {:method "t-test"
+                            :confidence 0.95
+                            :p_value 0.05}}]
+     :visualizations {:chart-1 {:type :chart
+                                :data_points 100}}}}})
 
 (def createIotDeviceInputs
   [#uuid "fa120cf6-7109-45a6-b8e0-b2c593893f10"
@@ -799,13 +869,23 @@
   {:device_id #uuid "fa120cf6-7109-45a6-b8e0-b2c593893f10"
    :model "SENSOR_PRO_V3"
    :firmware "1.2.3"
-   :location {:building "Main HQ" :floor 1 :coordinates {:lat 40.7128 :lng -74.006} :zone :office}
+   :location {:building "Main HQ"
+              :floor 1
+              :coordinates {:lat 40.7128 :lng -74.006}
+              :zone :office}
    :sensors
-   {:temperature {:unit :celsius :range {:min -40 :max 85} :precision 0.1}
-    :humidity {:unit :percent :calibration_date #inst "2023-10-13T18:10:00.000-00:00"}
-    :motion {:sensitivity :high :detection_range 10}}
-   :network {:protocol :wifi :security {:encryption :aes256 :certificate "-----BEGIN CERTIFICATE-----..."}}
-   :status {:uptime 3600 :last_heartbeat #inst "2023-10-13T18:10:00.000-00:00"}})
+   {:temperature {:unit :celsius
+                  :range {:min -40 :max 85}
+                  :precision 0.1}
+    :humidity {:unit :percent
+               :calibration_date #inst "2023-10-13T18:10:00.000-00:00"}
+    :motion {:sensitivity :high
+             :detection_range 10}}
+   :network {:protocol :wifi
+             :security {:encryption :aes256
+                        :certificate "-----BEGIN CERTIFICATE-----..."}}
+   :status {:uptime 3600
+            :last_heartbeat #inst "2023-10-13T18:10:00.000-00:00"}})
 
 ;; Parameter types
 (def intParamToStringInput 123)
@@ -856,13 +936,19 @@
 (def complexParamCreateGameEntityOutput
   {:entity_type 'player
    :id #uuid "123e4567-e89b-12d3-a456-426614174000"
-   :position {:x 10 :y 20 :z 5}
-   :properties {:health 100 :mana 50 :name "Hero"}
+   :position {:x 10
+              :y 20
+              :z 5}
+   :properties {:health 100
+                :mana 50
+                :name "Hero"}
    :behavior
    {:ai_fn ai-fn
     :trigger_condition 'on_interaction
     :state {:state-name :idle :hp 100}}
-   :metadata {:creator 'system :version "1.0" :tags #{'multiplayer 'adventure}}})
+   :metadata {:creator 'system
+              :version "1.0"
+              :tags #{'multiplayer 'adventure}}})
 
 ;; Collection types
 (def createMapValueInput [[{:age 21 :name "Alice"}]])
@@ -873,3 +959,104 @@
 
 (def createSetValueInput {:id 1 :name "Test"})
 (def createSetValueOutput #{"Test"})
+
+;; Multi-arity functions
+(def multiPrintGreetInput1 ["Alice"])
+(def multiPrintGreetOutput1 "Hello, Alice")
+(def multiPrintGreetInput2 ["Alice" "Hey"])
+(def multiPrintGreetOutput2 "Hey, Alice")
+
+(def multiPrintBoolInput1 [true])
+(def multiPrintBoolOutput1 "true")
+(def multiPrintBoolInput2 [false])
+(def multiPrintBoolOutput2 "false")
+(def multiPrintBoolInput3 [true "Result: "])
+(def multiPrintBoolOutput3 "Result: true")
+(def multiPrintBoolInput4 [false "Status: "])
+(def multiPrintBoolOutput4 "Status: false")
+
+(def multiInBetweenInput1 [5 1 10])
+(def multiInBetweenOutput1 true)
+(def multiInBetweenInput2 [15 10])
+(def multiInBetweenOutput2 false)
+(def multiInBetweenInput3 [0 1 10])
+(def multiInBetweenOutput3 false)
+(def multiInBetweenInput4 [10 1 10])
+(def multiInBetweenOutput4 true)
+
+(def multiLogMessageInput1 ["Hello"])
+(def multiLogMessageOutput1 "[INFO] Hello")
+(def multiLogMessageInput2 ["WARN" "Low disk space"])
+(def multiLogMessageOutput2 "[WARN] Low disk space")
+(def multiLogMessageInput3 ["ERROR" "Failed request" {:status 500 :service "api"}])
+(def multiLogMessageOutput3 "[ERROR] Failed request | context: {:status 500, :service \"api\"}")
+(def multiLogMessageInput4 ["DEBUG" "Processing item" {:id 42} [:fast :retry]])
+(def multiLogMessageOutput4 "[DEBUG] Processing item | context: {:id 42} | tags: [:fast :retry]")
+
+(def multiDurationInSecondsInput1 [45])
+(def multiDurationInSecondsOutput1 45)
+(def multiDurationInSecondsInput2 [2 30])
+(def multiDurationInSecondsOutput2 150)
+(def multiDurationInSecondsInput3 [1 2 3])
+(def multiDurationInSecondsOutput3 3723)
+(def multiDurationInSecondsInput4 [2 15 20])
+(def multiDurationInSecondsOutput4 8120)
+
+;; Nested multi-arity
+(def multiValidateConformsInput1 [5])
+(def multiValidateConformsOutput1 true)
+(def multiValidateConformsInput2 ["hello" 3])
+(def multiValidateConformsOutput2 true)
+
+(def multiPrepareCourseInput1
+  [{:code "CS101"
+    :title "Intro to CS"
+    :credits 4
+    :instructor "Alice"}])
+(def multiPrepareCourseOutput1
+  {:code "CS101"
+   :title "Intro to CS"
+   :credits 4
+   :instructor "Alice"})
+(def multiPrepareCourseInput2
+  [{:code "CS101"
+    :title "Intro to CS"
+    :credits 4
+    :instructor nil}
+   "Bob"])
+(def multiPrepareCourseOutput2
+  {:code "CS101"
+   :title "Intro to CS"
+   :credits 4
+   :instructor "Bob"})
+(def multiPrepareCourseInput3
+  [{:code "CS101"
+    :title "Intro to CS"
+    :credits 4
+    :instructor nil}
+   "Bob"
+   5])
+(def multiPrepareCourseOutput3
+  {:code "CS101"
+   :title "Intro to CS"
+   :credits 5
+   :instructor "Bob"})
+(def multiPrepareCourseInput4
+  [{:code "MATH200"
+    :title "Linear Algebra"
+    :credits 2
+    :instructor nil}])
+(def multiPrepareCourseOutput4
+  {:code "MATH200"
+   :title "Linear Algebra"
+   :credits 2
+   :instructor "TBA"})
+
+(def multiHandleAnimalInput1 [{:type :dog :name "Rex" :age 5 :owner nil}])
+(def multiHandleAnimalOutput1 "Handling :dog named Rex")
+(def multiHandleAnimalInput2 [{:type :cat :name "Milo" :age nil :owner nil} :feed])
+(def multiHandleAnimalOutput2 "Performing feed on :cat Milo")
+(def multiHandleAnimalInput3 [{:type :bird :name "Kiwi" :age 2 :owner {:name "Ana" :phone "123"}} :play 30])
+(def multiHandleAnimalOutput3 "Performing play on :bird Kiwi for 30 minutes")
+(def multiHandleAnimalInput4 [{:type :bird :name "Fuzz" :age 4 :owner {:name "Darwin" :phone "321"}} :dance 20])
+(def multiHandleAnimalOutput4 "Performing dance on :bird Fuzz for 20 minutes")

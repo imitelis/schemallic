@@ -157,4 +157,16 @@
      ;; Collection types
      ["CreateMapValue" v/create-map-value i/create-map-value]
      ["CreateVectorValue" v/create-vector-value i/create-vector-value]
-     ["CreateSetValue" v/create-set-value i/create-set-value]]))
+     ["CreateSetValue" v/create-set-value i/create-set-value]
+
+     ;; Multi-arity functions
+     ["MultiPrintGreet" v/multi-print-greet i/multi-print-greet]
+     ["MultiPrintBool" v/multi-print-bool i/multi-print-bool]
+     ["MultiInBetween" v/multi-in-between i/multi-in-between]
+     ["MultiLogMessage" v/multi-log-message i/multi-log-message]
+     ["MultiDurationInSeconds" v/multi-duration-in-seconds i/multi-duration-in-seconds]
+
+     ;; Nested multi-arity
+     ["MultiValidateConforms" v/multi-validate-conforms i/multi-validate-conforms]
+     ["MultiPrepareCourse" v/multi-prepare-course i/multi-prepare-course]
+     ["MultiHandleAnimal" v/multi-handle-animal i/multi-handle-animal]]))

@@ -940,3 +940,84 @@
 (s/defn create-set-value :- m/SetVal
   [items :- {:id s/Int :name s/Str}]
   #{(:name items)})
+
+;; Multi-arity functions
+(s/defn multi-print-greet :- s/Str
+  ([name :- s/Str]
+   (multi-print-greet name "Hello"))
+
+  ([name :- s/Str greeting :- s/Str]
+   (str greeting ", " name)))
+
+(s/defn multi-print-bool :- s/Str
+  ([b :- s/Bool]
+   (if b "true" "false"))
+
+  ([b :- s/Bool prefix :- s/Str]
+   (str prefix (if b "true" "false"))))
+
+(s/defn multi-in-between :- s/Bool
+  ([x :- s/Int min :- s/Int max :- s/Int]
+   (<= min x max))
+
+  ([x :- s/Int max :- s/Int]
+   (multi-in-between x 0 max)))
+
+(s/defn multi-log-message :- s/Str
+  ([msg :- s/Str]
+   (str "[INFO] " msg))
+
+  ([level :- s/Str msg :- s/Str]
+   (str "[" level "] " msg))
+
+  ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any}]
+   (str "[" level "] " msg " | context: " context))
+
+  ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any} & tags :- [s/Keyword]]
+   (str "[" level "] " msg " | context: " context " | tags: " tags)))
+
+(s/defn multi-duration-in-seconds :- s/Int
+  ([seconds :- s/Int]
+   seconds)
+
+  ([minutes :- s/Int seconds :- s/Int]
+   (+ (* 60 minutes) seconds))
+
+  ([hours :- s/Int minutes :- s/Int seconds :- s/Int]
+   (+ (* 3600 hours) (* 60 minutes) seconds)))
+
+;; Nested multi-arity
+(s/defn  multi-validate-conforms :- s/Bool
+  ([value :- s/Int]
+   (int? value))
+
+  ([value :- s/Str min-length :- s/Int]
+   (and (string? value) (>= (count value) min-length))))
+
+(s/defn multi-prepare-course :- m/Course
+  ([course :- m/Course]
+   (-> course
+       (update :credits #(if (int? %) % 3))
+       (update :instructor #(or % "TBA"))))
+
+  ([course :- m/Course instructor :- s/Str]
+   (-> course
+       (assoc :instructor instructor)
+       multi-prepare-course))
+
+  ([course :- m/Course instructor :- s/Str credits :- s/Int]
+   (-> course
+       (assoc :instructor instructor
+              :credits credits)
+       multi-prepare-course)))
+
+(s/defn multi-handle-animal :- s/Str
+  ([animal :- m/Animal]
+   (str "Handling " (:type animal) " named " (:name animal)))
+
+  ([animal :- m/Animal action :- s/Keyword]
+   (str "Performing " (name action) " on " (:type animal) " " (:name animal)))
+
+  ([animal :- m/Animal action :- s/Keyword duration :- s/Int]
+   (str "Performing " (name action) " on " (:type animal) " " (:name animal)
+        " for " duration " minutes")))

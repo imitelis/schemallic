@@ -161,3 +161,63 @@
 (def createMapValueInput "not-vector")
 (def createVectorValueInput "not-int")
 (def createSetValueInput "not-map")
+
+;; Multi-arity functions
+(def multiPrintGreetInput1 [false])
+(def multiPrintGreetInput2 ["Alice" true])
+
+(def multiPrintBoolInput1 ["not-a-boolean"])
+(def multiPrintBoolInput2 [123])
+(def multiPrintBoolInput3 [true 123])
+(def multiPrintBoolInput4 [nil "prefix"])
+
+(def multiInBetweenInput1 ["not-a-number" 1 10])
+(def multiInBetweenInput2 [5 "not-a-number" 10])
+(def multiInBetweenInput3 [5 1 "not-a-number"])
+(def multiInBetweenInput4 ["not-a-number" 10])
+
+(def multiLogMessageInput1 [42])
+(def multiLogMessageInput2 ["INFO" 123])
+(def multiLogMessageInput3 ["ERROR" "Message" {:status "not-a-number"}])
+(def multiLogMessageInput4 ["DEBUG" "Message" {:id 1} "not-a-keyword"])
+
+(def multiDurationInSecondsInput1 ["not-a-number"])
+(def multiDurationInSecondsInput2 [1 "not-a-number"])
+(def multiDurationInSecondsInput3 [1 2 "not-a-number"])
+(def multiDurationInSecondsInput4 [1 2 3 4])
+
+;; Nested multi-arity
+(def multiValidateConformsInput1 [-1])
+(def multiValidateConformsInput2 ["hi" 5])
+
+(def multiPrepareCourseInput1
+  [{:code "CS101"
+    :title "Intro to CS"
+    :credits "4"
+    :instructor "Alice"}])
+(def multiPrepareCourseInput2
+  [{:code "CS101"
+    :title "Intro to CS"
+    :credits 4
+    :instructor nil}
+   42])
+(def multiPrepareCourseInput3
+  [{:code "CS101"
+    :title "Intro to CS"
+    :credits 4
+    :instructor "Alice"}
+   "Bob"
+   "5"])
+(def multiPrepareCourseInput4
+  [{:code "CS101"
+    :title "Intro to CS"
+    :credits 4
+    :instructor "Alice"}
+   "Bob"
+   5
+   7])
+
+(def multiHandleAnimalInput1 [{:type :lion :name "Simba"}])
+(def multiHandleAnimalInput2 [{:type :dog}])
+(def multiHandleAnimalInput3 [{:type :cat :name "Milo"} :walk 10 :extra])
+(def multiHandleAnimalInput4 [{:type :fish :name "Glob" :age 1 :owner {:name "Darwin" :phone "321"}} :dance 20])

@@ -163,4 +163,36 @@
      ;; Collection types 
      ["createMapValue" f/create-map-value v/createMapValueInput v/createMapValueOutput i/createMapValueInput]
      ["createVectorValue" f/create-vector-value v/createVectorValueInput v/createVectorValueOutput i/createVectorValueInput]
-     ["createSetValue" f/create-set-value v/createSetValueInput v/createSetValueOutput i/createSetValueInput]]))
+     ["createSetValue" f/create-set-value v/createSetValueInput v/createSetValueOutput i/createSetValueInput]
+
+     ;; Multi-arity functions
+     ["multiPrintGreet1" f/multi-print-greet v/multiPrintGreetInput1 v/multiPrintGreetOutput1 i/multiPrintGreetInput1 i/multiPrintGreetInput2]
+     ["multiPrintGreet2" f/multi-print-greet v/multiPrintGreetInput2 v/multiPrintGreetOutput2 i/multiPrintGreetInput1 i/multiPrintGreetInput2]
+     ["multiPrintBool1" f/multi-print-bool v/multiPrintBoolInput1 v/multiPrintBoolOutput1 i/multiPrintBoolInput1]
+     ["multiPrintBool2" f/multi-print-bool v/multiPrintBoolInput2 v/multiPrintBoolOutput2 i/multiPrintBoolInput2]
+     ["multiPrintBool3" f/multi-print-bool v/multiPrintBoolInput3 v/multiPrintBoolOutput3 i/multiPrintBoolInput3]
+     ["multiPrintBool4" f/multi-print-bool v/multiPrintBoolInput4 v/multiPrintBoolOutput4 i/multiPrintBoolInput4]
+     ["multiInBetween1" f/multi-in-between v/multiInBetweenInput1 v/multiInBetweenOutput1 i/multiInBetweenInput1]
+     ["multiInBetween2" f/multi-in-between v/multiInBetweenInput2 v/multiInBetweenOutput2 i/multiInBetweenInput2]
+     ["multiInBetween3" f/multi-in-between v/multiInBetweenInput3 v/multiInBetweenOutput3 i/multiInBetweenInput3]
+     ["multiInBetween4" f/multi-in-between v/multiInBetweenInput4 v/multiInBetweenOutput4 i/multiInBetweenInput4]
+     ["multiLogMessage1" f/multi-log-message v/multiLogMessageInput1 v/multiLogMessageOutput1 i/multiLogMessageInput1 i/multiLogMessageInput2]
+     ["multiLogMessage2" f/multi-log-message v/multiLogMessageInput2 v/multiLogMessageOutput2 i/multiLogMessageInput1 i/multiLogMessageInput2]
+     ["multiLogMessage3" f/multi-log-message v/multiLogMessageInput3 v/multiLogMessageOutput3 i/multiLogMessageInput3]
+     ["multiLogMessage4" f/multi-log-message v/multiLogMessageInput4 v/multiLogMessageOutput4 i/multiLogMessageInput4]
+     ["multiDurationInSeconds1" f/multi-duration-in-seconds v/multiDurationInSecondsInput1 v/multiDurationInSecondsOutput1 i/multiDurationInSecondsInput1]
+     ["multiDurationInSeconds2" f/multi-duration-in-seconds v/multiDurationInSecondsInput2 v/multiDurationInSecondsOutput2 i/multiDurationInSecondsInput2]
+     ["multiDurationInSeconds3" f/multi-duration-in-seconds v/multiDurationInSecondsInput3 v/multiDurationInSecondsOutput3 i/multiDurationInSecondsInput3]
+     ["multiDurationInSeconds4" f/multi-duration-in-seconds v/multiDurationInSecondsInput4 v/multiDurationInSecondsOutput4 i/multiDurationInSecondsInput4]
+
+     ;; Nested multi-arity
+     ["multiValidateConforms1" f/multi-validate-conforms v/multiValidateConformsInput1 v/multiValidateConformsOutput1 i/multiValidateConformsInput1]
+     ["multiValidateConforms2" f/multi-validate-conforms v/multiValidateConformsInput2 v/multiValidateConformsOutput2 i/multiValidateConformsInput2]
+     ["multiPrepareCourse1" f/multi-prepare-course v/multiPrepareCourseInput1 v/multiPrepareCourseOutput1 i/multiPrepareCourseInput1]
+     ["multiPrepareCourse2" f/multi-prepare-course v/multiPrepareCourseInput2 v/multiPrepareCourseOutput2 i/multiPrepareCourseInput2]
+     ["multiPrepareCourse3" f/multi-prepare-course v/multiPrepareCourseInput3 v/multiPrepareCourseOutput3 i/multiPrepareCourseInput3]
+     ["multiPrepareCourse4" f/multi-prepare-course v/multiPrepareCourseInput4 v/multiPrepareCourseOutput4 i/multiPrepareCourseInput4]
+     ["multiHandleAnimal1" f/multi-handle-animal v/multiHandleAnimalInput1 v/multiHandleAnimalOutput1 i/multiHandleAnimalInput1]
+     ["multiHandleAnimal2" f/multi-handle-animal v/multiHandleAnimalInput2 v/multiHandleAnimalOutput2 i/multiHandleAnimalInput2]
+     ["multiHandleAnimal3" f/multi-handle-animal v/multiHandleAnimalInput3 v/multiHandleAnimalOutput3 i/multiHandleAnimalInput3]
+     ["multiHandleAnimal4" f/multi-handle-animal v/multiHandleAnimalInput4 v/multiHandleAnimalOutput4 i/multiHandleAnimalInput4]]))
