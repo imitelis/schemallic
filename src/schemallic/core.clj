@@ -203,12 +203,14 @@
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.generator.core :refer [random-edn random-schema]]
    [schemallic.helpers.compile-validation :refer [detect-arities
-                                                  validate-output]]
+                                                  schema-def-expansion
+                                                  schema-def-form?
+                                                  validate-output
+                                                  validated-var-expansion
+                                                  validated-var-form?]]
    [schemallic.helpers.runtime-validation :refer [arg-validation-form
                                                   parse-args parse-return-type
-                                                  return-validation-form]]
-   [schemallic.helpers.schema-clopen :refer [maybe-clopen]]
-   [schemallic.helpers.schema-registry :refer [store-schema]]))
+                                                  return-validation-form]]))
 
 ;; Schema primitives
 (def Int
@@ -298,14 +300,11 @@
 
 ;; Schemallic macros
 (defmacro def
-  "Define a named schema by converting a Schema.core schema to Malli format.
-  
-   IMPORTANT: This is different from schema.core/def!
-   - schema.core/def creates a validated variable with an initial value
-   - schemallic.core/def creates a reusable schema definition (like a type alias)
-  
-   This macro converts Schema.core schemas to Malli format and registers them
-   for use in other schema definitions and function validations.
+  "Define a named schema OR create a validated variable with Schema.core type annotations.
+
+   This macro supports two forms:
+   1. Schema definitions (like type aliases)
+   2. Validated variables with initial values (like schema.core/def)
   
    What it does:
    1. Converts the provided Schema.core schema to Malli format
@@ -315,56 +314,81 @@
       - ^:open   → creates an open map schema (default)
    4. Preserves original schema metadata on both value and Var
    5. Adds :schemallic/schema metadata for tooling support
-  
-   Usage Examples:
-   ;; Define reusable schemas (type aliases)
+
+   Two Usage Patterns:
+   
+   ## 1. Schema Definitions (Reusable Types)
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def Post {:author User :content s/Str :created s/Inst})
-     
-   ;; Use in function definitions  
+   
+   ## 2. Validated Variables (Runtime Validation)
+   (s/def username :- s/Str \"john\")           ; Creates validated variable
+   (s/def config :- {:port s/Int} {:port 3000}) ; Validates map structure
+   
+   ## Schema Features
+   
+   Closed vs Open Maps:
+   (s/def ^:closed StrictUser {:id s/Int :name s/Str})     ; No extra keys allowed
+   (s/def ^:open FlexibleUser {:id s/Int :name s/Str})     ; Extra keys allowed (default)
+   
+   Use in Function Definitions:
    (s/defn create-user :- User
      [name :- s/Str email :- s/Str]
      {:id (rand-int 1000) :name name :email email})
-  
-   ;; Closed vs open maps
-   (s/def ^:closed StrictUser {:id s/Int :name s/Str})     ; No extra keys allowed
-   (s/def ^:open FlexibleUser {:id s/Int :name s/Str})     ; Extra keys allowed (default)
-  
-   Compare with schema.core/def:
-   ;; schema.core/def (creates validated variable)
-   (s/def username :- s/Str \"john\")  ; Variable with type and value
    
-   ;; schemallic/def (creates schema definition)  
-   (s/def Username s/Str)                ; Reusable schema type
+   ## Validation Behavior
+   
+   For validated variables (name :- schema value):
+   - Initial value is validated against schema at definition time
+   - Validation failures throw ExceptionInfo with detailed explanations
+   - Shows original Schema.core syntax in error messages
+   - Uses Malli for fast, accurate validation under the hood
+  
+   For schema definitions (name schema):
+   - Creates reusable schema that can be referenced by other schemas
+   - Applies closed/open map semantics based on metadata
+   - Registers schema in internal registry for recursive references
+
+   ## Error Messages
+   
+   Validation errors show the original Schema.core syntax:
+   Expected: [:map [:name :string] [:port :int]]
+   Actual value: {:name \"test\", :port \"not-a-number\"}
+   Validation errors:
+     - Value at path [:port] should be an integer, got: \"not-a-number\"
   
    Features:
+   - 100% compatible with Schema.core syntax
    - Works with nested and recursive schema references
    - Supports both Schema.core and Malli type mixing  
    - Metadata preservation for tooling integration
    - Compile-time schema registration and validation
-   - Compatible with existing Schema.core syntax
+   - Runtime validation for variables with initial values
   
-   Parameters:
-   - name   : Symbol for the schema definition
-   - schema : Schema definition (Schema.core or mixed format)"
-  [name schema]
-  (let [lit `(quote ~schema)]
-    `(let [schema-val# ~schema
-           schema-meta# (meta schema-val#)
-           raw-schema# (store-schema '~name schema-val#)
-           result# (maybe-clopen '~name raw-schema#)
-           final-result# (cond-> result#
-                           schema-meta# (with-meta schema-meta#))]
+   Syntax:
+   (def name schema)              ; Define reusable schema
+   (def name :- schema value)     ; Define validated variable"
+  [& args]
+  (cond
+      ;; Case: (def name :- schema value) - Validated variable
+    (validated-var-form? args)
+    (let [[name _ schema value] args]
+      (validated-var-expansion name schema value))
 
-       ;; Attach the schemallic/schema meta to track the original Schema.core form
-       (def ~(with-meta name {:schemallic/schema lit}) final-result#)
+      ;; Case: (def name schema) - Schema definition 
+    (schema-def-form? args)
+    (let [[name schema] args]
+      (schema-def-expansion name schema))
 
-       ;; Merge any original value metadata into the Var itself
-       (when schema-meta#
-         (alter-meta! #'~name merge schema-meta#))
-
-       ;; Return the Var
-       final-result#)))
+    :else
+    (let [arg-count (count args)
+          msg (str "Invalid def syntax: got " arg-count " arguments.\n"
+                   "Expected either (def name schema) or (def name :- schema value).\n"
+                   "Provided: " (pr-str args))]
+      (throw (ex-info msg
+                      {:args args
+                       :arg-count arg-count
+                       :expected "Either (def name schema) or (def name :- schema value)"})))))
 
 (defmacro defn
   "Define a function with Schema.core type annotations using Malli validation.
