@@ -19,13 +19,13 @@
             "generator"  ["test" ":generator"]
             "helpers"    ["test" ":helpers"]
             "interop"    ["test" ":interop"]
-            "predicates" ["test" ":predicates"]
+            "validators" ["test" ":validators"]
             "schemallic" ["test" ":schemallic"]}
   :test-selectors {:converter  (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
                    :generator  (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
                    :helpers    (fn [m] (.contains (str (:ns m)) "schemallic.helpers"))
                    :interop    (fn [m] (.contains (str (:ns m)) "schemallic.interop"))
-                   :predicates (fn [m] (.contains (str (:ns m)) "schemallic.predicates"))
+                   :validators (fn [m] (.contains (str (:ns m)) "schemallic.validators"))
                    :schemallic (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
   :profiles {:dev {:plugins [[lein-ancient "0.7.0" :exclusions [org.clojure/clojure]] 
                              [lein-cljfmt "0.9.2"  :exclusions [org.clojure/clojure]]

@@ -9,7 +9,7 @@
                                           handle-vector]]
    [schemallic.interop.malli :refer [literal->malli]]
    [schemallic.interop.schema :refer [schema->type]]
-   [schemallic.predicates.schema :refer [valid-element?]]
+   [schemallic.validators.schema :refer [valid-element?]]
    [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaObject]])
   (:import

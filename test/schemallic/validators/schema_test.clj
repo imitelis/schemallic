@@ -1,8 +1,8 @@
-(ns schemallic.predicates.schema-test
+(ns schemallic.validators.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.predicates.schema :refer [atomic-value? valid-element?]])
+   [schemallic.validators.schema :refer [atomic-value? valid-element?]])
   (:import [java.util Date UUID]))
 
 (deftest atomic-value?-test

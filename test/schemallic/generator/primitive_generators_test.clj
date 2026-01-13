@@ -8,7 +8,7 @@
                                                       random-keyword
                                                       random-pred random-set
                                                       random-symbol]]
-   [schemallic.predicates.schema :refer [atomic-value?]])
+   [schemallic.validators.schema :refer [atomic-value?]])
   (:import
    [java.util Date]
    [schema.core Predicate]))

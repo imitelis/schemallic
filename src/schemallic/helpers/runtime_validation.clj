@@ -3,7 +3,7 @@
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.interop.malli :refer [unwrap-primitives]]
-   [schemallic.predicates.malli :refer [malli-schema?]]))
+   [schemallic.validators.malli :refer [malli-schema?]]))
 
 (defn parse-args
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str]"
