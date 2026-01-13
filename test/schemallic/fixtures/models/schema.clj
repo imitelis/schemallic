@@ -755,3 +755,33 @@
    :metadata ExperimentMetadata
    :methodology MethodologySpec
    :results ResultsSpec})
+
+;; Closed schemas
+(s/def ^:closed ClosedUser
+  {:name s/Str
+   :age s/Int})
+
+(s/def ^:closed ClosedCompany
+  {:name s/Str
+   :employees [{:id s/Int :name s/Str :role s/Keyword}]
+   :headquarters {:city s/Str :country s/Str}})
+
+(s/def ^:closed ClosedConfig
+  {:database {:host s/Str :port s/Int}
+   :api {:version s/Str :timeout s/Int}
+   :features #{s/Keyword}})
+
+;; Open schemas
+(s/def ^:open OpenUser
+  {:name s/Str
+   :email s/Str})
+
+(s/def ^:open OpenProject
+  {:id s/Int
+   :name s/Str
+   :team {:lead s/Str :members [s/Str]}})
+
+(s/def ^:open OpenOrder
+  {:order_id s/Str
+   :customer {:name s/Str}
+   :items [{:product s/Str :price s/Num}]})

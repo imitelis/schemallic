@@ -2,9 +2,9 @@
   (:require
    [clojure.string :as string]
    [malli.core :as m]
+   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.helpers.schema-clopen :refer [maybe-clopen]]
-   [schemallic.helpers.schema-registry :refer [store-schema]]
-   [schemallic.converter.core :refer [schema->malli]]))
+   [schemallic.helpers.schema-registry :refer [store-schema]]))
 
 (def ^:private inner-registry (atom {}))
 
