@@ -10,8 +10,8 @@
                                           handle-pred handle-re handle-set
                                           handle-vector]]
    [schemallic.interop.malli :refer [literal->malli]]
-   [schemallic.validators.schema :refer [valid-element?]]
-   [schemallic.utils.converter :refer [dummy-fn]]))
+   [schemallic.utils.converter :refer [dummy-fn]]
+   [schemallic.validators.schema :refer [valid-element?]]))
 
 (deftest valid-element?-test
   (testing "Correctly identifies schema elements"

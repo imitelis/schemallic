@@ -1,7 +1,7 @@
 (ns schemallic.helpers.schema-clopen-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.helpers.schema-clopen :refer [apply-clopen-flag maybe-clopen]]))
+   [schemallic.helpers.schema-clopen :refer [apply-clopen-flag maybe-apply-clopen]]))
 
 (deftest apply-clopen-flag-test
   (testing "Adds :closed true when marked closed"
@@ -28,7 +28,7 @@
     (is (= (apply-clopen-flag :some-keyword)
            :some-keyword))))
 
-(deftest maybe-clopen-test
+(deftest maybe-apply-clopen-test
   (let [ClosedMap (intern *ns* 'ClosedMap
                           (with-meta [:map [:a :int] [:b :string]]
                             {:closed true}))
@@ -41,19 +41,19 @@
                           [:map [:c :int]])]
 
     (testing "Closed map should be processed by apply-clopen-flag"
-      (is (= (maybe-clopen ClosedMap @ClosedMap)
+      (is (= (maybe-apply-clopen ClosedMap @ClosedMap)
              (apply-clopen-flag @ClosedMap))))
 
     (testing "Open map should not be modified"
-      (is (= (maybe-clopen OpenMap @OpenMap)
+      (is (= (maybe-apply-clopen OpenMap @OpenMap)
              @OpenMap)))
 
     (testing "Non-map schema should not be modified"
-      (is (= (maybe-clopen NonMap @NonMap)
+      (is (= (maybe-apply-clopen NonMap @NonMap)
              @NonMap)))
 
     (testing "Map with no metadata should not be modified"
-      (is (= (maybe-clopen NoMeta @NoMeta)
+      (is (= (maybe-apply-clopen NoMeta @NoMeta)
              @NoMeta)))))
 
 

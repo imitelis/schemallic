@@ -202,15 +202,14 @@
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.generator.core :refer [random-edn random-schema]]
-   [schemallic.helpers.compile-validation :refer [detect-arities
-                                                  schema-def-expansion
-                                                  schema-def-form?
-                                                  validate-output
-                                                  validated-var-expansion
-                                                  validated-var-form?]]
-   [schemallic.helpers.runtime-validation :refer [arg-validation-form
-                                                  parse-args parse-return-type
-                                                  return-validation-form]]))
+   [schemallic.helpers.def-detect :refer [schema-def-form? validated-var-form?]]
+   [schemallic.helpers.def-expand :refer [schema-def-expansion
+                                          validated-var-expansion]]
+   [schemallic.helpers.defn-check :refer [check-return-type]]
+   [schemallic.helpers.defn-form :refer [arg-validation-form
+                                         normalize-arities-form
+                                         return-validation-form]]
+   [schemallic.helpers.defn-parse :refer [parse-args-type parse-return-type]]))
 
 ;; Schema primitives
 (def Int
@@ -370,12 +369,12 @@
    (def name :- schema value)     ; Define validated variable"
   [& args]
   (cond
-      ;; Case: (def name :- schema value) - Validated variable
+    ;; Case: (def name :- schema value) - Validated variable
     (validated-var-form? args)
     (let [[name _ schema value] args]
       (validated-var-expansion name schema value))
 
-      ;; Case: (def name schema) - Schema definition 
+    ;; Case: (def name schema) - Schema definition
     (schema-def-form? args)
     (let [[name schema] args]
       (schema-def-expansion name schema))
@@ -463,16 +462,16 @@
   [fn-name & args]
   ;; ... rest of implementation
   (let [[return-type forms] (parse-return-type args)
-        arities (detect-arities forms)]
+        arities (normalize-arities-form forms)]
 
     ;; Process each arity directly in the macro
     `(clojure.core/defn ~fn-name
        ~@(for [[arg-vec & body] arities]
-           (let [arg-specs (parse-args arg-vec)
+           (let [arg-specs (parse-args-type arg-vec)
                  arg-names (mapv :name arg-specs)]
 
              ;; Compile-time validation happens here
-             (validate-output fn-name body return-type arg-specs)
+             (check-return-type fn-name body return-type arg-specs)
 
              ;; Build body with run-time argument validation
              (let [validated-body (concat

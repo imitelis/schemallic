@@ -23,7 +23,7 @@
       new-schema)
     schema))
 
-(defn maybe-clopen
+(defn maybe-apply-clopen
   "Apply `apply-clopen-flag` if the Var has :closed metadata and the schema is a map."
   [var-name schema]
   (if (and (:closed (meta var-name))

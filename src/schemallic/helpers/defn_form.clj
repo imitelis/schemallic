@@ -1,30 +1,18 @@
-(ns schemallic.helpers.runtime-validation
+(ns schemallic.helpers.defn-form
   (:require
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.interop.malli :refer [unwrap-primitives]]
    [schemallic.validators.malli :refer [malli-schema?]]))
 
-(defn parse-args
-  "Parse typed arguments from vector like [x :- s/Int y :- s/Str]"
-  [arg-vec]
-  (loop [remaining arg-vec
-         specs []]
-    (if (< (count remaining) 3)
-      specs
-      (let [[name arrow type & rest] remaining]
-        (if (= arrow :-)
-          (recur rest (conj specs {:name name :type type}))
-          (recur (drop 1 remaining) specs))))))
+(defn normalize-arities-form
+  "Detect if the function has single or multiple arities and normalize to a sequence of arities"
+  [forms]
+  (if (vector? (first forms))
+    [forms]
+    forms))
 
-(defn parse-return-type
-  "Detects and extracts the optional return type from a Schemallic-style arg list."
-  [args]
-  (if (and (>= (count args) 2) (= :- (first args)))
-    [(second args) (drop 2 args)]
-    [nil args]))
-
-(defn convert-to-malli
+(defn schema->malli-form
   "Converts a schema type to a Malli schema if it isn’t already one."
   [schema-type]
   (if (malli-schema? schema-type)
@@ -34,7 +22,7 @@
 (defn arg-validation-form
   "Generates a runtime Malli validation form for a single function argument."
   [{:keys [name type]}]
-  (let [malli-schema (convert-to-malli type)]
+  (let [malli-schema (schema->malli-form type)]
     `(when-not (m/validate ~malli-schema ~name)
        (throw (ex-info (str "Argument validation failed: " '~name " is not a valid " '~type)
                        {:argument '~name
@@ -46,7 +34,7 @@
 (defn return-validation-form
   "Generates a runtime Malli validation form for a function’s return value."
   [fn-name return-type body]
-  (let [malli-schema (convert-to-malli return-type)]
+  (let [malli-schema (schema->malli-form return-type)]
     `(let [result# (do ~@body)]
        (if (m/validate ~malli-schema result#)
          result#

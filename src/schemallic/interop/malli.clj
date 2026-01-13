@@ -1,9 +1,9 @@
 (ns schemallic.interop.malli
   (:require
    [schema.core :as s]
-   [schemallic.validators.malli :refer [literal-collection?]]
    [schemallic.types.malli :refer [MalliLiteral MalliObject]]
-   [schemallic.types.schema :refer [SchemaLiteral]]))
+   [schemallic.types.schema :refer [SchemaLiteral]]
+   [schemallic.validators.malli :refer [literal-collection?]]))
 
 (s/defn combine-branches :- MalliObject
   [b :- MalliObject]
