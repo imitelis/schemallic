@@ -2,11 +2,7 @@
   (:require
    [schemallic.core :as s]))
 
-(s/def User :- s/Str "not-an-int")
-
-(s/form User)
-
-#_(s/def Shape (with-meta
+(s/def Shape (with-meta
                  {:type s/Str
                   :coordinates [s/Int]}
                  {:doc "DSUUF"}))

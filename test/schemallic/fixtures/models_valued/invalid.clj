@@ -34,11 +34,17 @@
       :skills #{:clojure}
       :salary -1000}))
 
-(def game-character
-  '(s/def game-character :- c/GameCharacter
-     {:username "warrior123"
-      :level "forty-five"
-      :class :warrior}))
+(def student
+  '(s/def student :- c/Student
+     {:id "123"
+      :info {:name 456
+             :email "not-an-email"
+             :year 5}
+      :courses {"Math101" {:code "M101" :title "Calculus I"}
+                "CS102" "Intro"}
+      :grades {"Math101" {:score 95, :letter "A"}
+               "CS102" 102}
+      :gpa "3.5"}))
 
 ;; Closed schemas
 (def closed-user
