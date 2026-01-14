@@ -3,9 +3,9 @@
    [schemallic.core :as s]))
 
 (s/def Shape (with-meta
-                 {:type s/Str
-                  :coordinates [s/Int]}
-                 {:doc "DSUUF"}))
+               {:type s/Str
+                :coordinates [s/Int]}
+               {:doc "DSUUF"}))
 
 #_(meta Shape)
 

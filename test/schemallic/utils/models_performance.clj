@@ -1,4 +1,4 @@
-(ns schemallic.utils.performance
+(ns schemallic.utils.models-performance
   (:require
    [schemallic.converter.core :refer [schema->malli]]))
 

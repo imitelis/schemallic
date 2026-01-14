@@ -2,8 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.utils.clopen :refer [closed? force-closed force-open
-                                    map-schema?]]))
+   [schemallic.utils.models-clopen :refer [closed? force-closed force-open
+                                           map-schema?]]))
 
 (deftest schema-models-clopen-test
   (testing "schema->malli clopen flag in def macro"

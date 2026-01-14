@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.utils.form :refer [sanitize]]))
+   [schemallic.utils.models-form :refer [sanitize]]))
 
 (deftest schema-models-form-test
   (testing "s/form returns the expected Malli form for each schema (soft check)"
