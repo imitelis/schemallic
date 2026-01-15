@@ -7,10 +7,10 @@
 
 (deftest validated-var-expansion-test
   (testing "validated-var-expansion produces correct def form"
-    (let [name 'x
+    (let [var-sym 'x
           schema 's/Int
           value 42
-          form (validated-var-expansion name schema value)]
+          form (validated-var-expansion var-sym schema value)]
 
       (testing "Form should be a list (seq)"
         (is (seq? form)))
@@ -25,7 +25,7 @@
         (let [def-form (last form)
               def-name (second def-form)]
           (is (= 'def (first def-form)))
-          (is (= name (if (symbol? def-name) def-name (symbol (name def-name)))))))
+          (is (= var-sym def-name))))
 
       (testing "Def symbol has schemallic metadata"
         (let [def-form (last form)

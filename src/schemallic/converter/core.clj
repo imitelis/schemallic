@@ -25,7 +25,6 @@
     Schema]))
 
 (s/defn s->m :- MalliObject
-  [s :- SchemaObject]
   "Converts Schema objects to their Malli equivalents using pattern matching
    Handles primitive types, composite structures, and falls back to literal conversion
    
@@ -33,6 +32,7 @@
    then optional wrappers (Maybe, Conditional), then bare functions & regexes,
    followed by collections (Set, Vector, Map), and finally literal fallbacks.
    This ensures wrapped or nested schemas are converted correctly before generic checks."
+  [s :- SchemaObject]
   (or
    ;; === Malli schemas ===
    ;; Return malli schema as it is
@@ -103,9 +103,9 @@
      :else (literal->malli s))))
 
 (s/defn schema->malli :- MalliObject
-  [s :- SchemaObject]
   "Converts a Schema object to its equivalent Malli schema representation
    Wraps bare types in vectors and provides detailed error information on failure"
+  [s :- SchemaObject]
   (try
     (let [m (s->m s)]
       ;; Wrap top-level bare types in vector

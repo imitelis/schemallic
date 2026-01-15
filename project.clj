@@ -31,6 +31,8 @@
                              [lein-cljfmt "0.9.2"  :exclusions [org.clojure/clojure]]
                              [lein-kibit "0.1.11"  :exclusions [org.clojure/clojure]]
                              [lein-nsorg "0.3.0"   :exclusions [org.clojure/clojure]]
-                             [lein-shell "0.5.0"   :exclusions [org.clojure/clojure]]]}
+                             [lein-shell "0.5.0"   :exclusions [org.clojure/clojure]]
+                             [jonase/eastwood "1.4.3" :exclusions [org.clojure/clojure]]]
+                   :eastwood {:exclude-linters    [:unused-ret-vals :constant-test :deprecations]}}
              :uberjar {:aot :all
                        :jvm-opts ["-Dclojure.compiler.direct-linking=true"]}})

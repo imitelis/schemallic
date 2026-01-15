@@ -24,8 +24,8 @@
   []
   (if (< (rand) 0.5)
     (rand-int 10000)
-    (let [f (* (rand) 1000)]
-      (/ (Math/round (* f 1000)) 1000.0))))
+    (let [f (* (rand) 1000.0)]
+      (/ (Math/round (double (* f 1000.0))) 1000.0))))
 
 (s/defn random-str
   "Generates a random string of length n (default 3)"
@@ -53,7 +53,9 @@
 (s/defn random-inst
   "Generates a random Date within ~1e9 ms of the current time"
   []
-  (Date. (+ (.getTime (Date.)) (rand-int 1000000000))))
+  (Date.
+   (+ (System/currentTimeMillis)
+      (long (rand-int 1000000000)))))
 
 (s/defn random-set
   "Generates a random set containing one schema type or nil"

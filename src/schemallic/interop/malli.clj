@@ -6,23 +6,23 @@
    [schemallic.validators.malli :refer [literal-collection?]]))
 
 (s/defn combine-branches :- MalliObject
-  [b :- MalliObject]
   "Combines a sequence of Malli schema branches into a single schema.
    - If empty, returns [:any].
    - If one element, returns that element directly.
    - Otherwise, wraps them in [:or]."
+  [b :- MalliObject]
   (cond
     (empty? b) [:any]
     (= 1 (count b)) (first b)
     :else (into [:or] b)))
 
 (s/defn literal->malli :- MalliLiteral
-  [v :- SchemaLiteral]
   "Convert EDN scalar literals to Malli literal-equality schemas.
      
    Non-EDN values (instants, dates, files, collections, records, etc.) are rejected.
    Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil).
    Pure literal collections are converted to equality predicates."
+  [v :- SchemaLiteral]
   (cond
     (or (string? v)
         (number? v)
