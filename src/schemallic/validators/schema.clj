@@ -7,10 +7,12 @@
 
 (s/defn atomic-value? :- s/Bool
   "Returns true if `v` is an atomic EDN value.
+   
    Atomic values include:
    - primitive types: string, integer, float, number, boolean
    - Clojure identifiers: keyword, symbol
    - other EDN atomic types: UUID, instants, sets, or nil
+   
    Returns false for collections like vectors, maps, or lists."
   [v :- SchemaObject]
   (or (string? v)

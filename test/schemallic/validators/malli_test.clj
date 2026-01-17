@@ -6,7 +6,8 @@
    [schemallic.validators.malli :refer [literal-collection?
                                         literal-value?
                                         malli-schema?]])
-  (:import [java.util Date]))
+  (:import
+   [java.util Date]))
 
 (deftest literal-value?-test
   (testing "Detects basic literal values"
