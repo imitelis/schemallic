@@ -51,6 +51,7 @@
                                          "should be " (malli-schema-message schema)
                                          ", got: " (pr-str value))))
                              (join "\n")))]
+
     (str "Schema validation failed for variable '" var-name "'.\n"
          "Expected: " (pr-str original-schema) "\n"
          "Actual value: " (pr-str value) "\n"

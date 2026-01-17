@@ -13,9 +13,37 @@
           (recur (drop 1 remaining) specs))))))
 
 (defn parse-return-type
-  "Detects and extracts the optional return type from a Schemallic-style arg list."
-  [args]
-  (if (and (>= (count args) 2) (= :- (first args)))
-    [(second args) (drop 2 args)]
-    [nil args]))
+  "Parse return type annotation and separate it from function forms.
+   Now handles optional docstring.
+   
+   Examples:
+   (parse-return-type '(:- s/Int [x] (+ x 1)))
+   ;; => [s/Int '([x] (+ x 1))]
+   
+   (parse-return-type '(:- s/Int \"Adds one\" [x] (+ x 1)))
+   ;; => [s/Int '(\"Adds one\" [x] (+ x 1))]
+   
+   (parse-return-type '(\"Just a docstring\" [x] (+ x 1)))
+   ;; => [nil '(\"Adds one\" [x] (+ x 1))]"
+  [forms]
+  (cond
+    ;; Case: (:- ReturnType "docstring" [args] body...)
+    (and (>= (count forms) 3)
+         (= :- (first forms))
+         (string? (nth forms 2)))
+    [(second forms) (drop 2 forms)]  ; Include docstring in remaining forms
+
+    ;; Case: (:- ReturnType [args] body...)
+    (and (>= (count forms) 2)
+         (= :- (first forms)))
+    [(second forms) (drop 2 forms)]
+
+    ;; Case: ("docstring" [args] body...)
+    (and (>= (count forms) 1)
+         (string? (first forms)))
+    [nil forms]  ; No return type, but keep docstring
+
+    ;; Case: ([args] body...)
+    :else
+    [nil forms]))
 

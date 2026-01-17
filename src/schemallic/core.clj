@@ -336,20 +336,25 @@
    - Return validation: 'Return value validation failed: <details>'
    - Includes expected vs actual values and Malli explanations"
   [fn-name & args]
-  ;; ... rest of implementation
   (let [[return-type forms] (parse-return-type args)
-        arities (normalize-arities-form forms)]
+        ;; Extract docstring if present
+        [docstring remaining-forms] (if (and (seq forms)
+                                             (string? (first forms)))
+                                      [(first forms) (rest forms)]
+                                      [nil forms])
+        arities (normalize-arities-form remaining-forms)]
 
-    ;; Process each arity directly in the macro
+    ;; Build the function with optional docstring
     `(clojure.core/defn ~fn-name
+       ~@(when docstring [docstring])  ; Add docstring if present
        ~@(for [[arg-vec & body] arities]
            (let [arg-specs (parse-args-type arg-vec)
                  arg-names (mapv :name arg-specs)]
 
-             ;; Compile-time validation happens here
+             ;; Compile-time validation
              (check-return-type fn-name body return-type arg-specs)
 
-             ;; Build body with run-time argument validation
+             ;; Build validated body
              (let [validated-body (concat
                                    (map arg-validation-form arg-specs)
                                    (if return-type
