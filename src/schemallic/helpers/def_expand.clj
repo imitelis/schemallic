@@ -3,8 +3,8 @@
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.helpers.def-error :refer [format-validation-error]]
-   [schemallic.helpers.schema-clopen :refer [maybe-apply-clopen]]
-   [schemallic.helpers.schema-registry :refer [store-schema]]))
+   [schemallic.helpers.def-clopen :refer [maybe-apply-clopen]]
+   [schemallic.helpers.def-registry :refer [store-schema]]))
 
 (defn validated-var-expansion
   "Generate expansion for validated variable case: (def name :- schema value)"

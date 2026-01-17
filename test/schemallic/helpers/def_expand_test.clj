@@ -53,8 +53,8 @@
                    (require '[schema.core :as ~'s])
                    (require '[malli.core :as ~'m])
                    (require '[schemallic.converter.core :refer [~'schema->malli]])
-                   (require '[schemallic.helpers.schema-registry])
-                   (require '[schemallic.helpers.schema-clopen])
+                   (require '[schemallic.helpers.def-registry])
+                   (require '[schemallic.helpers.def-clopen])
                    ~form)))
 
         (is (some? (resolve name)) "Schema variable should be created")

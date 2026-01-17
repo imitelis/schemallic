@@ -5,15 +5,15 @@
    [schemallic.core :as s]
    [schemallic.fixtures.models.schema :as c]))
 
-#_(s/def Shape
+(s/def Shape
     "asadasd"
     (with-meta
       {:type s/Str
        :coordinates [s/Int]}
       {:doc "DSUUF"}))
 
-#_(Shape)
-#_(meta Shape)
+(Shape)
+(meta Shape)
 
 #_(s/form Shape)
 

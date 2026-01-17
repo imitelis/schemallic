@@ -1,4 +1,4 @@
-(ns schemallic.helpers.schema-registry
+(ns schemallic.helpers.def-registry
   (:require
    [clojure.walk :as walk]
    [schemallic.converter.core :refer [schema->malli]]
