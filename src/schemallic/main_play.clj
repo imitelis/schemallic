@@ -1,12 +1,18 @@
 (ns schemallic.main-play
   (:require
-   [schemallic.core :as s]))
+   [clojure.test.check.generators :as tcg]
+   [malli.generator :as mg]
+   [schemallic.core :as s]
+   [schemallic.fixtures.models.schema :as c]))
 
-(s/def Shape (with-meta
-               {:type s/Str
-                :coordinates [s/Int]}
-               {:doc "DSUUF"}))
+#_(s/def Shape
+    "asadasd"
+    (with-meta
+      {:type s/Str
+       :coordinates [s/Int]}
+      {:doc "DSUUF"}))
 
+#_(Shape)
 #_(meta Shape)
 
 #_(s/form Shape)
@@ -33,3 +39,8 @@
                        :age 12}}
      :size 5000
      :shape :nope})
+
+#_((def gen (mg/generator c/GameCharacter))
+   (def valid-char (tcg/generate gen))
+
+   (s/validate c/GameCharacter valid-char))

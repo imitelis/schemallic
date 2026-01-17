@@ -1,8 +1,12 @@
 (ns schemallic.generator.core
   (:require
+   [clojure.test.check.generators :refer [generate]]
+   [malli.generator :refer [generator]]
    [schemallic.generator.edn-generators :refer [random-edn-value]]
    [schemallic.generator.key-generators :refer [maybe-optional-key random-key]]
-   [schemallic.generator.schema-generators :refer [random-schema-value]]))
+   [schemallic.generator.schema-generators :refer [random-schema-value]])
+  (:import
+   [clojure.lang ExceptionInfo]))
 
 (defn random-schema
   "Generates a random schema map with given number of keys and depth.
@@ -42,3 +46,21 @@
        (into {}
              (for [k ks]
                [k (random-edn-value (dec depth))]))))))
+
+(defn random-data
+  "Generate a single random value that conforms to the given Malli schema."
+  [schema]
+  (generate (generator schema)))
+
+(defn generatable?
+  [schema]
+  (try
+    (random-data schema)
+    true
+    (catch ExceptionInfo e
+      (let [t (:type (ex-data e))]
+        (when-not (#{:malli.generator/no-generator
+                     :test-chuck-not-available}
+                   t)
+          (throw e))
+        false))))

@@ -201,7 +201,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.generator.core :refer [random-edn random-schema]]
+   [schemallic.generator.core :refer [random-data random-edn random-schema]]
    [schemallic.helpers.def-detect :refer [schema-def-form? validated-var-form?]]
    [schemallic.helpers.def-expand :refer [schema-def-expansion
                                           validated-var-expansion]]
@@ -511,6 +511,20 @@
    (gen-edn num-keys 3))
   ([num-keys depth]
    (random-edn num-keys depth)))
+
+(clojure.core/defn gen-data
+  "Generate a single random value that conforms to a Schemallic schema.
+
+   This is a thin wrapper around `random-data`, provided for consistency
+   with other generators such as `gen-schema` and `gen-edn`.
+
+   Can be called with 0 or 1 arguments:
+   - 0 args: uses a default schema (`any?`)
+   - 1 arg: a Schemallic schema used to generate a conforming value"
+  ([]
+   (gen-data any?))
+  ([schema]
+   (random-data schema)))
 
 ;; Malli wrappers
 (clojure.core/defn form

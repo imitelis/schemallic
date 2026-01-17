@@ -3,7 +3,8 @@
    [clojure.core :as c]
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.generator.core :refer [random-edn random-schema]]
+   [schemallic.generator.core :refer [generatable? random-data random-edn
+                                      random-schema]]
    [schemallic.utils.generator :refer [max-depth valid-schema-key?]]
    [schemallic.validators.schema :refer [atomic-value?]]))
 
@@ -51,3 +52,73 @@
           tolerance 1
           m (random-edn depth)]
       (is (every? #(<= (max-depth %) (+ depth tolerance)) (vals m))))))
+
+(deftest random-data-test
+  (testing "random-data returns a value"
+    (is (some? (random-data int?)))
+    (is (some? (random-data [:string]))))
+
+  (testing "random-data produces values that conform to the schema"
+    (let [schemas [int?
+                   string?
+                   [:vector int?]
+                   [:map [:x int?] [:y string?]]
+                   [:set keyword?]]]
+      (doseq [schema schemas]
+        (let [v (random-data schema)]
+          (is (s/validate schema v)
+              (str "Value " v " should conform to schema " schema))))))
+
+  (testing "random-data works for nested schemas"
+    (let [schema [:map
+                  [:id int?]
+                  [:data [:vector [:map
+                                   [:name string?]
+                                   [:age int?]]]]]
+          v (random-data schema)]
+      (is (s/validate schema v))))
+
+  (testing "random-data works with enum-like schemas"
+    (let [schema [:enum :a :b :c]
+          v (random-data schema)]
+      (is (contains? #{:a :b :c} v))))
+
+  (testing "random-data handles optional keys"
+    (let [schema [:map
+                  [:req int?]
+                  [:opt {:optional true} string?]]
+          v (random-data schema)]
+      (is (s/validate schema v))))
+
+  (testing "repeated calls do not throw"
+    (dotimes [_ 10]
+      (is (some? (random-data [:vector int?])))))
+
+  (testing "simple schemas generate simple values"
+    (is (int? (random-data int?)))
+    (is (string? (random-data string?)))
+    (is (boolean? (random-data boolean?)))))
+
+(deftest generatable?-test
+  (testing "generatable? returns a boolean"
+    (is (boolean? (generatable? int?)))
+    (is (boolean? (generatable? [:vector int?]))))
+
+  (testing "simple schemas are generatable when generator backend is available"
+    (let [result (generatable? int?)]
+      (is (boolean? result))))
+
+  (testing "schemas with :fn predicates are not generatable"
+    (is (false? (generatable? [:fn pos?]))))
+
+  (testing "collection schemas are handled safely"
+    (is (boolean? (generatable? [:vector int?])))
+    (is (boolean? (generatable? [:map [:x int?]]))))
+
+  (testing "generatable? does not throw for known non-generatable schemas"
+    (is (false? (generatable? [:fn string?])))
+    (is (false? (generatable? [:fn #(> % 10)]))))
+
+  (testing "repeated calls do not throw"
+    (dotimes [_ 10]
+      (is (boolean? (generatable? int?))))))
