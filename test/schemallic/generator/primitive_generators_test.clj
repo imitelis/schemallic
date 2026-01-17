@@ -3,37 +3,51 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.generator.primitive-generators :refer [prim-preds
                                                       random-atomic-value
-                                                      random-bool random-fn
+                                                      random-bool
+                                                      random-float
+                                                      random-fn
                                                       random-inst
+                                                      random-integer
                                                       random-keyword
-                                                      random-pred random-set
+                                                      random-pred
+                                                      random-set
+                                                      random-string
                                                       random-symbol]]
    [schemallic.validators.schema :refer [atomic-value?]])
   (:import
    [java.util Date]
    [schema.core Predicate]))
 
+(deftest random-integer-test
+  (testing "Generates a random integer with 1–5 digits"
+    (let [n (random-integer)]
+      (is (integer? n))
+      (is (<= 0 (abs n) 99999)))))
+
+(deftest random-float-test
+  (testing "Generates a random float with integer part 1–5 digits"
+    (let [f (random-float)
+          int-part (int (abs f))]
+      (is (float? f))
+      (is (<= 0 int-part 99999)))))
+
+(deftest random-string-test
+  (testing "Generates a random string of length 1–7"
+    (let [s (random-string)]
+      (is (string? s))
+      (is (<= 1 (count s) 7)))))
+
 (deftest random-keyword-test
-  (testing "Generates a keyword of default length"
+  (testing "Generates a keyword of default random length"
     (let [k (random-keyword)]
       (is (keyword? k))
-      (is (= 3 (count (name k))))))
-
-  (testing "Generates a keyword of custom length"
-    (let [k (random-keyword 5)]
-      (is (keyword? k))
-      (is (= 5 (count (name k)))))))
+      (is (<= 1 (count (name k)) 7)))))
 
 (deftest random-symbol-test
-  (testing "Generates a symbol of default length"
+  (testing "Generates a symbol of default random length"
     (let [s (random-symbol)]
       (is (symbol? s))
-      (is (= 3 (count (name s))))))
-
-  (testing "Generates a symbol of custom length"
-    (let [s (random-symbol 5)]
-      (is (symbol? s))
-      (is (= 5 (count (name s)))))))
+      (is (<= 1 (count (name s)) 7)))))
 
 (deftest random-bool-test
   (testing "Returns a boolean value"

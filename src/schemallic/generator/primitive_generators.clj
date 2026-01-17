@@ -1,6 +1,6 @@
 (ns schemallic.generator.primitive-generators
   (:require
-   [clojure.string :as string]
+   [clojure.string :refer [join]]
    [schema.core :as s])
   (:import
    [java.util Date]))
@@ -19,31 +19,38 @@
   "Collection of common function predicates for testing"
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
 
-(s/defn random-num
-  "Generates a random integer or float"
+(s/defn random-integer
+  "Generates a random integer with 1..5 digits equally likely, positive or negative."
   []
-  (if (< (rand) 0.5)
-    (rand-int 10000)
-    (let [f (* (rand) 1000.0)]
-      (/ (Math/round (double (* f 1000.0))) 1000.0))))
+  (let [len (rand-nth (range 1 6))
+        min (if (= len 1) 0 (long (Math/pow 10 (dec len))))
+        max (dec (long (Math/pow 10 len)))
+        n (+ min (rand-int (inc (- max min))))
+        sign (rand-nth [1 -1])]
+    (* sign n)))
 
-(s/defn random-str
-  "Generates a random string of length n (default 3)"
-  ([] (random-str 3))
-  ([n]
-   (string/join (repeatedly n #(rand-nth alpha-chars)))))
+(s/defn random-float
+  "Generates a random float with integer part 1..5 digits equally likely."
+  []
+  (let [int-part (random-integer)
+        frac (/ (rand-int 1000) 1000.0)]
+    (+ int-part frac)))
+
+(s/defn random-string
+  "Generates a random string of length 1..7 equally likely."
+  []
+  (let [len (rand-nth (range 1 8))]
+    (join (repeatedly len #(rand-nth alpha-chars)))))
 
 (s/defn random-keyword
-  "Generates a random keyword of length n (default 3)"
-  ([] (random-keyword 3))
-  ([n]
-   (keyword (random-str n))))
+  "Generates a random keyword of length 1..7 equally likely."
+  []
+  (keyword (random-string)))
 
 (s/defn random-symbol
-  "Generates a random symbol of length n (default 3)"
-  ([] (random-symbol 3))
-  ([n]
-   (symbol (random-str n))))
+  "Generates a random symbol of length 1..7 equally likely."
+  []
+  (symbol (random-string)))
 
 (s/defn random-bool
   "Generates a random boolean"
@@ -51,11 +58,13 @@
   (rand-nth [true false]))
 
 (s/defn random-inst
-  "Generates a random Date within ~1e9 ms of the current time"
+  "Generates a random java.util.Date within ±10 years of now."
   []
-  (Date.
-   (+ (System/currentTimeMillis)
-      (long (rand-int 1000000000)))))
+  (let [years 10
+        ms-per-year (* 365 24 60 60 1000)
+        range-ms (* years ms-per-year)
+        offset (long (- (* (rand 2) range-ms) range-ms))]
+    (Date. (+ (System/currentTimeMillis) offset))))
 
 (s/defn random-set
   "Generates a random set containing one schema type or nil"
@@ -63,11 +72,12 @@
   (rand-nth [#{s/Str} #{s/Int} #{s/Num} #{s/Bool} #{s/Keyword} #{s/Symbol} #{s/Uuid} #{s/Inst} #{s/Any} #{nil}]))
 
 (s/defn random-atomic-value
-  "Generates a random atomic value (string, number, bool, keyword, symbol, uuid, inst, set, or nil)"
+  "Generates a random atomic value (string, integer, float, bool, keyword, symbol, uuid, inst, set, or nil)"
   []
   (rand-nth
-   [(random-str)
-    (random-num)
+   [(random-string)
+    (random-integer)
+    (random-float)
     (random-bool)
     (random-keyword)
     (random-symbol)

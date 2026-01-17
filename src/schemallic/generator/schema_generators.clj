@@ -1,14 +1,18 @@
 (ns schemallic.generator.schema-generators
   (:require
-   [clojure.string :as string]
+   [clojure.string :refer [join]]
    [schema.core :as s]
    [schemallic.generator.primitive-generators :refer [alpha-chars
                                                       random-atomic-value
-                                                      random-bool random-fn
+                                                      random-bool
+                                                      random-float
+                                                      random-fn
                                                       random-inst
+                                                      random-integer
                                                       random-keyword
-                                                      random-num random-pred
-                                                      random-set random-str
+                                                      random-pred
+                                                      random-set
+                                                      random-string
                                                       random-symbol]]))
 
 (s/defn random-cond-pre
@@ -25,9 +29,9 @@
         pred         random-pred
         include-name? (< (rand) 0.4)
         pred-name    (when include-name?
-                       (rand-nth [(random-str 4)
-                                  (keyword (random-str 4))
-                                  (symbol (random-str 4))]))]
+                       (rand-nth [(random-string)
+                                  (keyword (random-string))
+                                  (symbol (random-string))]))]
     (if pred-name
       (s/constrained inner-schema pred pred-name)
       (s/constrained inner-schema pred))))
@@ -40,11 +44,12 @@
 (s/defn random-enum
   "Generates a random s/enum schema with 2–5 distinct values of random type"
   []
-  (let [type-choice (rand-nth [:string :number :boolean :keyword :symbol :uuid :inst :set])
+  (let [type-choice (rand-nth [:string :int :number :boolean :keyword :symbol :uuid :inst :set])
         count (+ 2 (rand-int 4))
         gen-fn (case type-choice
-                 :string  random-str
-                 :number  random-num
+                 :string  random-string
+                 :int     random-integer
+                 :number  random-float
                  :boolean random-bool
                  :keyword random-keyword
                  :symbol  random-symbol
@@ -72,7 +77,7 @@
                (range n))
         include-else? (< (rand) 0.5)
         else-symbol   (when include-else?
-                        (symbol (random-str 4)))]
+                        (symbol (random-string)))]
     (if include-else?
       (apply s/conditional (concat pairs [else-symbol]))
       (apply s/conditional pairs))))
@@ -87,7 +92,7 @@
         group #(if (< (rand) 0.3)
                  (str "(" (piece) ")")
                  (piece))]
-    (re-pattern (string/join (repeatedly n group)))))
+    (re-pattern (join (repeatedly n group)))))
 
 (s/defn random-vector
   "Generates a random vector schema"

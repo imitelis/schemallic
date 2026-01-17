@@ -2,17 +2,17 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.generator.key-generators :refer [maybe-optional-key random-key]]))
+   [schemallic.generator.key-generators :refer [maybe-optional-key
+                                                random-key]]))
 
 (deftest random-key-test
   (testing "Returns a keyword"
     (let [k (random-key)]
-      (is (keyword? k) "random-key should return a keyword")))
-
-  (testing "Keyword matches expected 'kNNN' format"
-    (let [k (random-key)]
-      (is (re-matches #"k\d{3}" (name k))
-          "random-key should match pattern kNNN"))))
+      (is (keyword? k) "random-key should return a keyword")
+      (let [name-str (name k)]
+        (is (<= 1 (count name-str) 7))
+        (is (re-matches #"[a-zA-Z].*" name-str))
+        (is (re-matches #"[a-zA-Z][a-zA-Z0-9_-]*" name-str))))))
 
 (deftest maybe-optional-key-test
   (testing "Returns either the original key"

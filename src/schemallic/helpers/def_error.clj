@@ -1,6 +1,6 @@
 (ns schemallic.helpers.def-error
   (:require
-   [clojure.string :as string]
+   [clojure.string :refer [join]]
    [malli.core :as m]))
 
 (defn malli-schema-message
@@ -50,7 +50,7 @@
                                                   "Value ")
                                          "should be " (malli-schema-message schema)
                                          ", got: " (pr-str value))))
-                             (string/join "\n")))]
+                             (join "\n")))]
     (str "Schema validation failed for variable '" var-name "'.\n"
          "Expected: " (pr-str original-schema) "\n"
          "Actual value: " (pr-str value) "\n"

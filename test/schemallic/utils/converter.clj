@@ -1,6 +1,6 @@
 (ns schemallic.utils.converter
   (:require
-   [clojure.string :as string]
+   [clojure.string :refer [join]]
    [schema.core :as s]
    [schemallic.types.malli :refer [MalliObject]])
   (:import
@@ -13,7 +13,7 @@
   ([a :- MalliObject
     b :- MalliObject
     depth :- s/Int]
-   (let [indent (string/join (repeat depth "  "))
+   (let [indent (join (repeat depth "  "))
          print-debug (fn [& args]
                        (apply println indent args))]
      (cond
