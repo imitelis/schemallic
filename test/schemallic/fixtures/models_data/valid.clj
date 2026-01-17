@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.models-data.valid
   (:require
    [schema.core :as s]
-   [schemallic.utils.models :refer [instant]]))
+   [schemallic.utils.fixtures.models :refer [instant]]))
 
 ;; Primitive types
 (def prim-str "hello world")

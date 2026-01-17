@@ -1,4 +1,4 @@
-(ns schemallic.utils.models-form
+(ns schemallic.utils.malli.models-form
   (:require
    [clojure.walk :as walk])
   (:import [java.util.regex Pattern]))

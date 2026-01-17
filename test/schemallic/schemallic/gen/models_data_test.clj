@@ -5,7 +5,7 @@
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.gen :as g]
-   [schemallic.utils.models-data :refer [generatable?]]))
+   [schemallic.utils.gen.models-data :refer [generatable?]]))
 
 (deftest models-data-generated-validation-test
 

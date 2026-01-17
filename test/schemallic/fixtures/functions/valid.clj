@@ -2,7 +2,7 @@
   (:require
    [schemallic.core :as s]
    [schemallic.fixtures.models.schema :as m]
-   [schemallic.utils.models :as u]))
+   [schemallic.utils.fixtures.models :as u]))
 
 ;; Primitive types
 (s/defn bool-to-string :- s/Str

@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
    [schemallic.malli :as m]
-   [schemallic.utils.models-form :refer [sanitize]]))
+   [schemallic.utils.malli.models-form :refer [sanitize]]))
 
 (deftest schema-models-form-test
 

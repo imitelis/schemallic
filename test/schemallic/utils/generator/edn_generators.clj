@@ -1,6 +1,6 @@
-(ns schemallic.utils.edn-generators
+(ns schemallic.utils.generator.edn-generators
   (:require
-   [schemallic.utils.generator :refer [create-rand-int]]))
+   [schemallic.utils.generator.core :refer [create-rand-int]]))
 
 (defn random-edn-at-depth
   [depth]

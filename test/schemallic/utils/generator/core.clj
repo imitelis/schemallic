@@ -1,4 +1,4 @@
-(ns schemallic.utils.generator
+(ns schemallic.utils.generator.core
   (:require
    [schema.core :as s])
   (:import

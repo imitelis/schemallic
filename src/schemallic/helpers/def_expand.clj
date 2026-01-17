@@ -2,8 +2,8 @@
   (:require
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.helpers.def-error :refer [format-validation-error]]
    [schemallic.helpers.def-clopen :refer [maybe-apply-clopen]]
+   [schemallic.helpers.def-error :refer [format-validation-error]]
    [schemallic.helpers.def-registry :refer [store-schema]]))
 
 (defn validated-var-expansion

@@ -2,7 +2,7 @@
   (:require
    [schemallic.core :as s]
    [schemallic.fixtures.models.schema :as c]
-   [schemallic.utils.models-valued :refer [mk-def]]))
+   [schemallic.utils.core.models-valued :refer [mk-def]]))
 
 ;; Basic primitives
 (def bas-str (mk-def 'bas-str s/Str "hello world"))

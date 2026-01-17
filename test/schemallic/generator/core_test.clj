@@ -6,7 +6,7 @@
    [schemallic.generator.core :refer [random-data
                                       random-edn
                                       random-schema]]
-   [schemallic.utils.generator :refer [max-depth valid-schema-key?]]
+   [schemallic.utils.generator.core :refer [max-depth valid-schema-key?]]
    [schemallic.validators.schema :refer [atomic-value?]]))
 
 (deftest random-schema-test
@@ -54,7 +54,7 @@
           tolerance 1
           m (random-edn depth)]
       (is (every? #(<= (max-depth %) (+ depth tolerance)) (vals m)))))
-  
+
   (testing "Repeated calls do not throw"
     (dotimes [_ 10]
       (is (map? (random-edn 3 2))))))
