@@ -1060,3 +1060,35 @@
 (def multiHandleAnimalOutput3 "Performing play on :bird Kiwi for 30 minutes")
 (def multiHandleAnimalInput4 [{:type :bird :name "Fuzz" :age 4 :owner {:name "Darwin" :phone "321"}} :dance 20])
 (def multiHandleAnimalOutput4 "Performing dance on :bird Fuzz for 20 minutes")
+
+;; Doc primitive
+(def docAddInput1 [2 3])
+(def docAddOutput1 5)
+(def docAddInput2 [10 -4])
+(def docAddOutput2 6)
+
+(def docGreetInput1 ["Alice"])
+(def docGreetOutput1 "Hello Alice")
+(def docGreetInput2 ["John" "Doe"])
+(def docGreetOutput2 "Hello John Doe")
+
+(def docFormatNameInput1 ["Lara"])
+(def docFormatNameOutput1 "Lara")
+(def docFormatNameInput2 ["Lara" "Marie" "Croft"])
+(def docFormatNameOutput2 "Lara Marie Croft")
+
+(def docCalculateTotalInput1 [100.0])
+(def docCalculateTotalOutput1 100.0)
+(def docCalculateTotalInput2 [100.0 0.2 10.0])
+(def docCalculateTotalOutput2 108.0)
+
+;; Doc nested
+(def docCreateAnimalInput1 [:dog "Buddy"])
+(def docCreateAnimalOutput1 {:type :dog :name "Buddy" :age nil :owner nil})
+(def docCreateAnimalInput2 [:cat "Luna" 3 "Eva" "555"])
+(def docCreateAnimalOutput2 {:type :cat :name "Luna" :age 3 :owner {:name "Eva" :phone "555"}})
+
+(def docCreatePredUserProfileInput1 [25 "a@test.com" #inst "2026-01-25T19:03:23.229-00:00"])
+(def docCreatePredUserProfileOutput1 {:user {:age 25 :email "a@test.com" :scores [85]} :meta {:active true :created #inst "2026-01-25T19:03:23.229-00:00"}})
+(def docCreatePredUserProfileInput2 [30 "b@test.com" [90 95] false #inst "2026-01-25T19:03:23.236-00:00"])
+(def docCreatePredUserProfileOutput2 {:user {:age 30 :email "b@test.com" :scores [90 95]} :meta {:active false :created #inst "2026-01-25T19:03:23.236-00:00"}})

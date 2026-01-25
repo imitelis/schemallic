@@ -221,3 +221,23 @@
 (def multiHandleAnimalInput2 [{:type :dog}])
 (def multiHandleAnimalInput3 [{:type :cat :name "Milo"} :walk 10 :extra])
 (def multiHandleAnimalInput4 [{:type :fish :name "Glob" :age 1 :owner {:name "Darwin" :phone "321"}} :dance 20])
+
+;; Doc primitive
+(def docAddInput1 ["2" 3])
+(def docAddInput2 [1 2 3])
+
+(def docGreetInput1 [42])
+(def docGreetInput2 ["John" 99])
+
+(def docFormatNameInput1 [nil])
+(def docFormatNameInput2 ["Lara" 10 "Croft"])
+
+(def docCalculateTotalInput1 ["100"])
+(def docCalculateTotalInput2 [100 "0.2" 10])
+
+;; Doc nested
+(def docCreateAnimalInput1 [:fish "Nemo"])
+(def docCreateAnimalInput2 [:dog "Max" "old"])
+
+(def docCreatePredUserProfileInput1 ["25" "a@test.com"])
+(def docCreatePredUserProfileInput2 [30 "b@test.com" ["high" "low"]])

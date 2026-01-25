@@ -169,4 +169,14 @@
      ;; Nested multi-arity
      ["MultiValidateConforms" v/multi-validate-conforms i/multi-validate-conforms]
      ["MultiPrepareCourse" v/multi-prepare-course i/multi-prepare-course]
-     ["MultiHandleAnimal" v/multi-handle-animal i/multi-handle-animal]]))
+     ["MultiHandleAnimal" v/multi-handle-animal i/multi-handle-animal]
+
+     ;; Doc primtive
+     ["DocAdd" v/doc-add i/doc-add]
+     ["DocGreet" v/doc-greet i/doc-greet]
+     ["DocFormatName" v/doc-format-name i/doc-format-name]
+     ["DocCalculateTotal" v/doc-calculate-total i/doc-calculate-total]
+
+     ;; Doc nested
+     ["DocCreateAnimal" v/doc-create-animal i/doc-create-animal]
+     ["DocCreatePredUserProfile" v/doc-create-pred-user-profile i/doc-create-pred-user-profile]]))

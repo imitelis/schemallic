@@ -195,4 +195,20 @@
      ["multiHandleAnimal1" f/multi-handle-animal v/multiHandleAnimalInput1 v/multiHandleAnimalOutput1 i/multiHandleAnimalInput1]
      ["multiHandleAnimal2" f/multi-handle-animal v/multiHandleAnimalInput2 v/multiHandleAnimalOutput2 i/multiHandleAnimalInput2]
      ["multiHandleAnimal3" f/multi-handle-animal v/multiHandleAnimalInput3 v/multiHandleAnimalOutput3 i/multiHandleAnimalInput3]
-     ["multiHandleAnimal4" f/multi-handle-animal v/multiHandleAnimalInput4 v/multiHandleAnimalOutput4 i/multiHandleAnimalInput4]]))
+     ["multiHandleAnimal4" f/multi-handle-animal v/multiHandleAnimalInput4 v/multiHandleAnimalOutput4 i/multiHandleAnimalInput4]
+
+     ;; 
+     ["docAdd1" f/doc-add v/docAddInput1 v/docAddOutput1 i/docAddInput1]
+     ["docAdd2" f/doc-add v/docAddInput2 v/docAddOutput2 i/docAddInput2]
+     ["docGreet1" f/doc-greet v/docGreetInput1 v/docGreetOutput1 i/docGreetInput1]
+     ["docGreet2" f/doc-greet v/docGreetInput2 v/docGreetOutput2 i/docGreetInput2]
+     ["docFormatName1" f/doc-format-name v/docFormatNameInput1 v/docFormatNameOutput1 i/docFormatNameInput1]
+     ["docFormatName2" f/doc-format-name v/docFormatNameInput2 v/docFormatNameOutput2 i/docFormatNameInput2]
+     ["docCalculateTotal1" f/doc-calculate-total v/docCalculateTotalInput1 v/docCalculateTotalOutput1 i/docCalculateTotalInput1]
+     ["docCalculateTotal2" f/doc-calculate-total v/docCalculateTotalInput2 v/docCalculateTotalOutput2 i/docCalculateTotalInput2]
+
+     ;; 
+     ["docCreateAnimal1" f/doc-create-animal v/docCreateAnimalInput1 v/docCreateAnimalOutput1 i/docCreateAnimalInput1]
+     ["docCreateAnimal2" f/doc-create-animal v/docCreateAnimalInput2 v/docCreateAnimalOutput2 i/docCreateAnimalInput2]
+     ["docCreatePredUserProfile1" f/doc-create-pred-user-profile v/docCreatePredUserProfileInput1 v/docCreatePredUserProfileOutput1 i/docCreatePredUserProfileInput1]
+     ["docCreatePredUserProfile2" f/doc-create-pred-user-profile v/docCreatePredUserProfileInput2 v/docCreatePredUserProfileOutput2 i/docCreatePredUserProfileInput2]]))

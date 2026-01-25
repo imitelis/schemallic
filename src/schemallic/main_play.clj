@@ -1,5 +1,5 @@
 (ns schemallic.main-play
-  (:require
+  #_(:require
    [clojure.test.check.generators :as tcg]
    [malli.generator :as mg]
    [schemallic.core :as s]
@@ -40,37 +40,3 @@
                        :age 12}}
      :size 5000
      :shape :nope})
-
-;; Single arity with docstring
-(s/defn add :- s/Num
-  "Adds two numbers together"
-  [x :- s/Num y :- s/Num]
-  (+ x y))
-
-(add 2.0 1.2)
-
-;; Multi-arity with docstring  
-(s/defn greet :- s/Str
-  "Greets a person with optional formatting"
-  ([name :- s/Str]
-   (str "Hello " name))
-  ([first :- s/Str last :- s/Str]
-   (str "Hello " first " " last)))
-
-(greet "Alice")
-(greet "Alice" "Smith")
-
-;; Without docstring (still works)
-(s/defn multiply :- s/Num
-  [x :- s/Num y :- s/Num]
-  (* x y))
-
-(multiply 2.0 5.6)
-
-;; Without return type but with docstring
-(s/defn log-message
-  "Logs a message to stdout"
-  [msg :- s/Str]
-  (println msg))
-
-(log-message "This is a test log.")

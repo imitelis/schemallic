@@ -27,12 +27,14 @@
                    :interop    (fn [m] (.contains (str (:ns m)) "schemallic.interop"))
                    :validators (fn [m] (.contains (str (:ns m)) "schemallic.validators"))
                    :schemallic (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
-  :profiles {:dev {:plugins [[lein-ancient "0.7.0" :exclusions [org.clojure/clojure]] 
-                             [lein-cljfmt "0.9.2"  :exclusions [org.clojure/clojure]]
-                             [lein-kibit "0.1.11"  :exclusions [org.clojure/clojure]]
-                             [lein-nsorg "0.3.0"   :exclusions [org.clojure/clojure]]
-                             [lein-shell "0.5.0"   :exclusions [org.clojure/clojure]]
-                             [jonase/eastwood "1.4.3" :exclusions [org.clojure/clojure]]]
-                   :eastwood {:exclude-linters    [:unused-ret-vals :constant-test :deprecations]}}
+  :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]
+                             [lein-cljfmt     "0.9.2"]
+                             [lein-kibit      "0.1.11"]
+                             [lein-nsorg      "0.3.0"]
+                             [lein-shell      "0.5.0"]
+                             [jonase/eastwood "1.4.3"]]
+                   :eastwood {:exclude-linters    [:constant-test 
+                                                   :deprecations
+                                                   :unused-ret-vals]}}
              :uberjar {:aot :all
                        :jvm-opts ["-Dclojure.compiler.direct-linking=true"]}})

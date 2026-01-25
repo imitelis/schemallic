@@ -1021,3 +1021,72 @@
   ([animal :- m/Animal action :- s/Keyword duration :- s/Int]
    (str "Performing " (name action) " on " (:type animal) " " (:name animal)
         " for " duration " minutes")))
+
+;; Doc primitive
+(s/defn doc-add :- s/Int
+  "Adds two numbers together"
+  [x :- s/Int y :- s/Int]
+  (+ x y))
+
+(s/defn doc-greet :- s/Str
+  "Greets a person with optional formatting"
+  ([name :- s/Str]
+   (str "Hello " name))
+  ([first :- s/Str last :- s/Str]
+   (str "Hello " first " " last)))
+
+(s/defn doc-format-name :- s/Str
+  "Formats a person's name in various ways"
+  ([first :- s/Str]
+   first)
+  ([first :- s/Str last :- s/Str]
+   (str first " " last))
+  ([first :- s/Str middle :- s/Str last :- s/Str]
+   (str first " " middle " " last)))
+
+(s/defn doc-calculate-total :- s/Num
+  "Calculates total with optional tax and discount"
+  ([price :- s/Num]
+   price)
+  ([price :- s/Num tax-rate :- s/Num]
+   (* price (+ 1 tax-rate)))
+  ([price :- s/Num tax-rate :- s/Num discount :- s/Num]
+   (* (- price discount) (+ 1 tax-rate))))
+
+;; Doc nested
+(s/defn doc-create-animal :- m/Animal
+  "Creates an animal with flexible parameters"
+  ([type :- (s/enum :dog :cat :bird) name :- s/Str]
+   {:type type :name name :age nil :owner nil})
+
+  ([type :- (s/enum :dog :cat :bird) name :- s/Str age :- s/Int]
+   {:type type :name name :age age :owner nil})
+
+  ([type :- (s/enum :dog :cat :bird) name :- s/Str age :- s/Int owner-name :- s/Str owner-phone :- s/Str]
+   {:type type
+    :name name
+    :age age
+    :owner {:name owner-name :phone owner-phone}}))
+
+(s/defn doc-create-pred-user-profile :- m/PredUserProfile
+  "Creates a validated user profile with flexible parameters"
+  ([age :- s/Int email :- s/Str created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores [85]}
+    :meta {:active true
+           :created created}})
+
+  ([age :- s/Int email :- s/Str scores :- [s/Int] created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores scores}
+    :meta {:active true
+           :created created}})
+
+  ([age :- s/Int email :- s/Str scores :- [s/Int] active :- s/Bool created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores scores}
+    :meta {:active active
+           :created created}}))

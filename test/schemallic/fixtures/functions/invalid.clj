@@ -666,3 +666,85 @@
      ([animal :- s/Bool action :- s/Keyword duration :- s/Int]
       (str "Performing " (name action) " on " (:type animal) " " (:name animal)
            " for " duration " minutes"))))
+
+;; Doc primitive
+(def doc-add
+  '(s/defn doc-add :- s/Str
+     "Adds two numbers together"
+     [x :- s/Num y :- s/Num]
+     "not-a-number"))
+
+(def doc-greet
+  '(s/defn doc-greet :- s/Int
+     "Greets a person with optional formatting"
+     ([name :- s/Str]
+      123)
+     ([first :- s/Str last :- s/Str]
+      false)))
+
+(def doc-format-name
+  '(s/defn doc-format-name :- s/Bool
+     "Formats a person's name in various ways"
+     ([first :- s/Str]
+      42)
+     ([first :- s/Str last :- s/Str]
+      [1 2 3])
+     ([first :- s/Str middle :- s/Str last :- s/Str]
+      {:not "string"})))
+
+(def doc-calculate-total
+  '(s/defn doc-calculate-total :- s/Str
+     "Calculates total with optional tax and discount"
+     ([price :- s/Num]
+      "not-number")
+     ([price :- s/Num tax-rate :- s/Num]
+      {:invalid "result"})
+     ([price :- s/Num tax-rate :- s/Num discount :- s/Num]
+      [1 2 3])))
+
+;; Doc nested
+(def doc-create-animal
+  '(s/defn doc-create-animal :- m/Employee
+     "Creates an animal with flexible parameters"
+     ([type :- (s/enum :dog :cat :bird) name :- s/Str]
+      {:type "invalid-type" :name 123 :age "not-int" :owner "not-map"})
+
+     ([type :- (s/enum :dog :cat :bird) name :- s/Str age :- s/Int]
+      {:type :invalid :name false :age "not-int" :owner 42})
+
+     ([type :- (s/enum :dog :cat :bird) name :- s/Str age :- s/Int owner-name :- s/Str owner-phone :- s/Str]
+      {:type 123
+       :name [1 2 3]
+       :age "not-int"
+       :owner {:name 456 :phone false}})))
+
+(def doc-create-pred-user-profile
+  '(s/defn doc-create-pred-user-profile :- m/Product
+     "Creates a validated user profile with flexible parameters"
+     ([age :- s/Int email :- s/Str]
+      {:user {:age "not-int"
+              :email 123
+              :scores "not-vector"}
+       :meta {:active "not-bool"
+              :created "not-date"}})
+
+     ([age :- s/Int email :- s/Str scores :- [s/Int]]
+      {:user {:age false
+              :email {:not "string"}
+              :scores 42}
+       :meta {:active [1 2 3]
+              :created "invalid-date"}})
+
+     ([age :- s/Int email :- s/Str scores :- [s/Int] active :- s/Bool]
+      {:user {:age "not-int"
+              :email false
+              :scores "not-vector"}
+       :meta {:active 123
+              :created []}})
+
+     ([age :- s/Int email :- s/Str scores :- [s/Int] active :- s/Bool created :- inst?]
+      {:user {:age {:not "int"}
+              :email [1 2 3]
+              :scores false}
+       :meta {:active "not-bool"
+              :created 456}})))
