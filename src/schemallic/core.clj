@@ -19,15 +19,15 @@
    ## Quick Start
 
    (require '[schemallic.core :as s]
-            '[schemallic.malli :as sm])
+            '[schemallic.compat :as c])
 
    ;; Validate data against schemas
-   (sm/validate User {:id 1 :name \"John\" :email \"john@example.com\"})  ; => true
-   (sm/explain User {:id \"invalid\" :name \"John\"})                      ; => error details
+   (c/validate User {:id 1 :name \"John\" :email \"john@example.com\"})  ; => true
+   (c/explain User {:id \"invalid\" :name \"John\"})                      ; => error details
 
    ;; Introspect schemas
-   (sm/form User)            ; Get Malli form representation
-   (sm/type User)            ; Get Malli type information
+   (c/form User)            ; Get Malli form representation
+   (c/type User)            ; Get Malli type information
 
    ## Validation Functions
 
@@ -71,9 +71,9 @@
 
    ## Best Practices
 
-   - Use sm/validate for quick true/false checks
-   - Use sm/explain for detailed error analysis in development
-   - Leverage sm/form for runtime schema introspection
+   - Use c/validate for quick true/false checks
+   - Use c/explain for detailed error analysis in development
+   - Leverage c/form for runtime schema introspection
    - Use with Reitit coercion for automatic request/response validation"
   (:refer-clojure :exclude [defn Inst])
   (:require

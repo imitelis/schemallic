@@ -1,8 +1,8 @@
-(ns schemallic.schemallic.malli.models-type-test
+(ns schemallic.schemallic.compat.models-type-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.malli :as m]))
+   [schemallic.compat :as c]))
 
 (deftest schema-models-type-test
 
@@ -10,4 +10,4 @@
     (doseq [[label _ malli expected-type] @models-sample]
 
       (testing (str "Checking type for: " label)
-        (is (= expected-type (m/type malli)))))))
+        (is (= expected-type (c/type malli)))))))
