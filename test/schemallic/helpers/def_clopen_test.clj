@@ -118,5 +118,3 @@
           result (maybe-apply-clopen closed-map-var @closed-map-var)]
       (is (= result [:map {:closed true} [:field :string]])
           "Should apply closed flag when metadata is present"))))
-
-

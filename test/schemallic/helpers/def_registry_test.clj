@@ -72,8 +72,8 @@
     (reset! @(ns-resolve 'schemallic.helpers.def-registry 'inner-registry) {})
     (store-schema 'User {:id int? :name string?})
     (let [result (store-schema 'UserGroup {:users ['User] :admin 'User :metadata {:created inst?}})]
-      (is (m/validate result {:users [{:id 1 :name "user1"}] 
-                              :admin {:id 2 :name "admin"} 
+      (is (m/validate result {:users [{:id 1 :name "user1"}]
+                              :admin {:id 2 :name "admin"}
                               :metadata {:created #inst "2025-01-25"}}))))
 
   (testing "Empty schemas"

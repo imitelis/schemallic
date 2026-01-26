@@ -77,29 +77,29 @@
   (testing "Multiple error paths"
     (let [explanation {:errors [{:path [:user :id] :value "invalid" :schema :int}
                                 {:path [:user :name] :value nil :schema :string}
-                                {:path [] :value {} :schema :map}]}]
-      (let [msg (format-validation-error 'test-var {:user {:id :int :name :string}} {} explanation)]
-        (is (re-find #"path \[:user :id\]" msg))
-        (is (re-find #"path \[:user :name\]" msg))
-        (is (re-find #"Value should be" msg)))))
+                                {:path [] :value {} :schema :map}]}
+          msg (format-validation-error 'test-var {:user {:id :int :name :string}} {} explanation)]
+      (is (re-find #"path \[:user :id\]" msg))
+      (is (re-find #"path \[:user :name\]" msg))
+      (is (re-find #"Value should be" msg))))
 
   (testing "Empty path errors"
-    (let [explanation {:errors [{:path [] :value "wrong-type" :schema :int}]}]
-      (let [msg (format-validation-error 'x :int "wrong-type" explanation)]
-        (is (re-find #"Value should be an integer" msg))
-        (is (not (re-find #"path \[\]" msg)) "Empty path should not show path prefix"))))
+    (let [explanation {:errors [{:path [] :value "wrong-type" :schema :int}]}
+          msg (format-validation-error 'x :int "wrong-type" explanation)]
+      (is (re-find #"Value should be an integer" msg))
+      (is (not (re-find #"path \[\]" msg)) "Empty path should not show path prefix")))
 
   (testing "Complex nested schema names"
-    (let [explanation {:errors [{:path [:config :database :port] :value "not-int" :schema :int}]}]
-      (let [msg (format-validation-error 'config-var {:config {:database {:port :int}}} {} explanation)]
-        (is (re-find #"path \[:config :database :port\]" msg)))))
+    (let [explanation {:errors [{:path [:config :database :port] :value "not-int" :schema :int}]}
+          msg (format-validation-error 'config-var {:config {:database {:port :int}}} {} explanation)]
+      (is (re-find #"path \[:config :database :port\]" msg))))
 
   (testing "No errors in explanation"
-    (let [explanation {:errors []}]
-      (let [msg (format-validation-error 'var-name :string 42 explanation)]
-        (is (re-find #"Schema validation failed" msg))
-        (is (re-find #"Expected: :string" msg))
-        (is (not (re-find #"Validation errors:\n" msg)) "Should not show validation errors section when no errors"))))
+    (let [explanation {:errors []}
+          msg (format-validation-error 'var-name :string 42 explanation)]
+      (is (re-find #"Schema validation failed" msg))
+      (is (re-find #"Expected: :string" msg))
+      (is (not (re-find #"Validation errors:\n" msg)) "Should not show validation errors section when no errors")))
 
   (testing "nil explanation"
     (let [msg (format-validation-error 'test nil "value" nil)]
@@ -107,4 +107,3 @@
       (is (re-find #"Expected: nil" msg))
       (is (re-find #"Actual value: \"value\"" msg))
       (is (not (re-find #"Validation errors:" msg))))))
-

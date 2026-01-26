@@ -79,3 +79,67 @@
     (let [args '([x y] (* x y))]
       (is (= [nil args]
              (parse-return-type args))))))
+
+(deftest parse-return-type-edge-cases-test
+  (testing "Multiple docstrings (only first is treated as docstring)"
+    (is (= [nil '("first-doc" "second-doc" [x] (+ x 1))]
+           (parse-return-type '("first-doc" "second-doc" [x] (+ x 1))))))
+
+  (testing "Return type with docstring and complex forms"
+    (is (= ['ComplexType '("A complex function" [a b c] (complex-operation a b c) (finalize-result))]
+           (parse-return-type '(:- ComplexType "A complex function" [a b c] (complex-operation a b c) (finalize-result))))))
+
+  (testing "Nested data structures as return types"
+    (is (= ['{:user {:id s/Int} :meta s/Any} '([user-data] {:user user-data :meta {}})]
+           (parse-return-type '(:- {:user {:id s/Int} :meta s/Any} [user-data] {:user user-data :meta {}})))))
+
+  (testing "Vector return types"
+    (is (= ['[s/Str] '([items] (map str items))]
+           (parse-return-type '(:- [s/Str] [items] (map str items))))))
+
+  (testing "Qualified symbol return types"
+    (is (= ['my.ns/CustomType '([data] (my.ns/transform data))]
+           (parse-return-type '(:- my.ns/CustomType [data] (my.ns/transform data))))))
+
+  (testing "Edge case: only :- symbol"
+    (is (= [nil '(:-)]
+           (parse-return-type '(:-))))))
+
+(deftest parse-args-type-edge-cases-test
+  (testing "Arguments with destructuring (parses but may not be supported elsewhere)"
+    (is (= [{:name '{:keys [a b]} :type 'MyMap}]
+           (parse-args-type '[{:keys [a b]} :- MyMap]))))
+
+  (testing "Very long argument lists"
+    (is (= [{:name 'a :type 's/Int}
+            {:name 'b :type 's/Str}
+            {:name 'c :type 's/Bool}
+            {:name 'd :type 's/Keyword}]
+           (parse-args-type '[a :- s/Int b :- s/Str c :- s/Bool d :- s/Keyword]))))
+
+  (testing "Mixed arrow symbols (only :- should work)"
+    (is (= [{:name 'b :type 's/Str}]
+           (parse-args-type '[a -> s/Int b :- s/Str c <- s/Bool]))))
+
+  (testing "Arguments with metadata"
+    (is (= [{:name 'x :type 's/Int}]
+           (parse-args-type '[^:meta x :- s/Int]))))
+
+  (testing "Nil and empty collections in type position"
+    (is (= [{:name 'x :type 'nil}
+            {:name 'y :type '[]}
+            {:name 'z :type '#{}}]
+           (parse-args-type '[x :- nil y :- [] z :- #{}]))))
+
+  (testing "Function types and complex expressions"
+    (is (= [{:name 'fn-arg :type '(fn [x] x)}
+            {:name 'expr-arg :type '(constantly 42)}]
+           (parse-args-type '[fn-arg :- (fn [x] x) expr-arg :- (constantly 42)]))))
+
+  (testing "Argument names that are keywords or other non-symbols (parsed as-is)"
+    (is (= [{:name ':keyword :type 's/Str}] (parse-args-type '[:keyword :- s/Str])))  ; Keywords as arg names are parsed
+    (is (= [{:name '42 :type 's/Int}] (parse-args-type '[42 :- s/Int]))))      ; Numbers as arg names are parsed
+
+  (testing "Recovery from malformed sections"
+    (is (= [{:name 'valid :type 's/Str}]
+           (parse-args-type '[invalid-section valid :- s/Str])))))
