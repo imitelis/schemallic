@@ -29,5 +29,5 @@
   (if (and (:closed (meta var-name))
            (vector? schema)
            (= (first schema) :map))
-    (apply-clopen-flag schema)
+    (apply-clopen-flag schema :closed? true)
     schema))

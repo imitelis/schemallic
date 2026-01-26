@@ -42,8 +42,9 @@
 (defn format-validation-error
   "Format error message showing original Schema.core schema, not Malli"
   [var-name original-schema value explanation]
-  (let [error-details (when explanation
-                        (->> (:errors explanation)
+  (let [errors (when explanation (:errors explanation))
+        error-details (when (and errors (seq errors))
+                        (->> errors
                              (map (fn [{:keys [path value schema]}]
                                     (str "  - " (if (seq path)
                                                   (str "Value at path " (pr-str path) " ")

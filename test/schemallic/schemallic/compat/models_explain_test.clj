@@ -1,9 +1,9 @@
 (ns schemallic.schemallic.compat.models-explain-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [schemallic.compat :as c]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.fixtures.models-data.core :refer [models-data-sample]]
-   [schemallic.compat :as c]))
+   [schemallic.fixtures.models-data.core :refer [models-data-sample]]))
 
 (deftest models-data-explain-test
 

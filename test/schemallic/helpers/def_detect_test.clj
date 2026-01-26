@@ -1,7 +1,10 @@
 (ns schemallic.helpers.def-detect-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.helpers.def-detect :refer [schema-def-form? validated-var-form?]]))
+   [schemallic.helpers.def-detect :refer [regular-def-with-docstring?
+                                          schema-def-form?
+                                          validated-var-form?
+                                          validated-var-with-docstring?]]))
 
 (deftest validated-var-form?-test
   (testing "Valid validated-var forms"
@@ -26,3 +29,87 @@
         "Validated-var form should not be considered a schema-def form")
     (is (false? (schema-def-form? ['my-schema])))
     (is (false? (schema-def-form? [])))))
+
+(deftest validated-var-with-docstring?-test
+  (testing "Valid validated-var-with-docstring forms"
+    (is (true?
+         (validated-var-with-docstring?
+          ['my-var ':- 's/Int "a docstring" 42]))
+        "Should detect (def name :- schema \"docstring\" value) form"))
+
+  (testing "Invalid validated-var-with-docstring forms"
+    (is (false?
+         (validated-var-with-docstring?
+          ['my-var ':- 's/Int 42]))
+        "Missing docstring should not be considered valid")
+
+    (is (false?
+         (validated-var-with-docstring?
+          ['my-var ':- 's/Int "docstring"]))
+        "Missing value should not be considered valid")
+
+    (is (false?
+         (validated-var-with-docstring?
+          ['my-var 's/Int "docstring" 42]))
+        "Missing :- should not be considered valid")
+
+    (is (false?
+         (validated-var-with-docstring?
+          ['my-var ':- 's/Int 42 "docstring"]))
+        "Docstring in wrong position should not be considered valid")
+
+    (is (false?
+         (validated-var-with-docstring? [])))))
+
+(deftest regular-def-with-docstring?-test
+  (testing "Valid regular def with docstring forms"
+    (is (true?
+         (regular-def-with-docstring?
+          ['my-var "a docstring" 42]))
+        "Should detect (def name \"docstring\" value) form"))
+
+  (testing "Invalid regular def with docstring forms"
+    (is (false?
+         (regular-def-with-docstring?
+          ['my-var 42]))
+        "Missing docstring should not be considered valid")
+
+    (is (false?
+         (regular-def-with-docstring? ['my-var 's/Int 42]))
+        "Second element must be a string")
+
+    (is (false?
+         (regular-def-with-docstring?
+          ['my-var "docstring" 42 99]))
+        "Extra elements should not be considered valid")
+
+    (is (false?
+         (regular-def-with-docstring? [])))))
+
+(deftest edge-cases-and-boundary-conditions-test
+  (testing "Edge cases for validated-var-form?"
+    (is (false? (validated-var-form? nil)) "nil should return false")
+    (is (false? (validated-var-form? ['name ':- 'schema 'value 'extra 'args])) "Too many args should return false")
+    (is (true? (validated-var-form? ['name ':- 'schema "docstring" 'value])) "5-arg form with docstring should be valid")
+    (is (false? (validated-var-form? ['name 'not-colon 'schema 'value])) "Wrong separator should return false"))
+
+  (testing "Edge cases for schema-def-form?"
+    (is (false? (schema-def-form? nil)) "nil should return false")
+    (is (false? (schema-def-form? ['single-arg])) "Single arg should return false")
+    (is (false? (schema-def-form? ['name 'schema 'extra])) "Three args should return false"))
+
+  (testing "Edge cases for validated-var-with-docstring?"
+    (is (false? (validated-var-with-docstring? nil)) "nil should return false")
+    (is (false? (validated-var-with-docstring? ['name ':- 'schema 42 'value])) "Non-string docstring should return false")
+    (is (false? (validated-var-with-docstring? ['name 'wrong ':- 'schema "doc"])) "Wrong position of :- should return false"))
+
+  (testing "Edge cases for regular-def-with-docstring?"
+    (is (false? (regular-def-with-docstring? nil)) "nil should return false")
+    (is (false? (regular-def-with-docstring? ['name 42 'value])) "Non-string docstring should return false")
+    (is (false? (regular-def-with-docstring? ['name "doc"])) "Missing value should return false"))
+
+  (testing "Interaction between detection functions"
+    (let [args ['name "docstring" 'value]]
+      (is (true? (regular-def-with-docstring? args)) "Should be detected as regular def with docstring")
+      (is (false? (validated-var-form? args)) "Should not be detected as validated var")
+      (is (false? (schema-def-form? args)) "Should not be detected as schema def"))))

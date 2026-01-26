@@ -1,8 +1,8 @@
 (ns schemallic.schemallic.compat.models-form-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.fixtures.models.core :refer [models-sample]]
    [schemallic.compat :as c]
+   [schemallic.fixtures.models.core :refer [models-sample]]
    [schemallic.utils.malli.models-form :refer [sanitize]]))
 
 (deftest schema-models-form-test

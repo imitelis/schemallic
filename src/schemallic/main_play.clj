@@ -1,42 +1,92 @@
 (ns schemallic.main-play
-  #_(:require
+  (:require
    [clojure.test.check.generators :as tcg]
    [malli.generator :as mg]
    [schemallic.core :as s]
    [schemallic.fixtures.models.schema :as c]))
 
-#_(s/def Shape
-    "asadasd"
-    (with-meta
-      {:type s/Str
-       :coordinates [s/Int]}
-      {:doc "DSUUF"}))
+;; Testing def with docstrings
+(s/def user-config :- {:port s/Int :host s/Str}
+  "Application configuration with port and host settings"
+  {:port 3000 :host "localhost"})
 
-#_(Shape)
+(s/def max-retries :- s/Int
+  "Maximum number of retry attempts for failed operations"
+  5)
 
-#_(meta Shape)
+(s/def api-endpoints :- [s/Str]
+  "List of available API endpoints for the service"
+  ["/users" "/posts" "/comments"])
 
-#_(s/form Shape)
+(s/def database-url :- s/Str
+  "Connection string for the primary database"
+  "postgresql://localhost:5432/myapp")
 
-#_(s/def starting-shape :- Shape
-    {:type "123"
-     :coordinates [23.1 45]})
+;; Check that the docstrings are accessible
+(println "user-config docstring:" (-> #'user-config meta :doc))
+(println "max-retries docstring:" (-> #'max-retries meta :doc))
 
-#_(s/def ^:closed Employer
+;; Testing all possible def variations
+
+;; 1. Regular def without typing (just value)
+(s/def simple-value 42)
+
+;; 2. Regular def with docstring (no typing)  
+(s/def timeout-ms
+  "Request timeout in milliseconds"
+  5000)
+
+;; 3. Regular def with metadata and docstring
+(s/def ^{:author "me" :version "1.0"} cache-size
+  "Maximum number of items in cache"
+  1000)
+
+;; 4. Schema definitions (with metadata)
+(s/def ^:closed StrictUser {:id s/Int :name s/Str})
+(s/def ^:open FlexibleUser {:id s/Int :name s/Str :email s/Str})
+
+StrictUser
+
+;; 5. Schema with with-meta and docstring in metadata
+(s/def UserProfile
+  (with-meta
+    {:id s/Int
+     :profile {:name s/Str :age s/Int}
+     :preferences {:theme s/Str}}
+    {:doc "Complete user profile schema with nested data"}))
+
+UserProfile
+
+(meta UserProfile)
+
+;; 6. Typed variables with all combinations
+(s/def typed-simple :- s/Int 100)
+
+(s/def typed-with-doc :- s/Str
+  "A configuration string value"
+  "production")
+
+(s/def ^{:env "prod"} typed-with-meta :- {:host s/Str :port s/Int}
+  "Database connection configuration"
+  {:host "localhost" :port 5432})
+
+;; 7. Complex nested schemas
+(s/def Address {:street s/Str :city s/Str :zip s/Str})
+
+(s/def Company
+  (with-meta
     {:name s/Str
-     :industry {:age s/Int
-                :size s/Int
-                :info {:name s/Str}}
-     :size s/Int
-     :shape Shape})
+     :employees [UserProfile]
+     :headquarters Address}
+    {:doc "Company schema with nested user profiles and address"}))
 
-#_(println "Malli form:" (s/form Employer))
-
-#_(s/def an-employer :- Employer
-    {:name "Initech"
-     :industry {:age 12
-                :size 12
-                :info {:name "hey"
-                       :age 12}}
-     :size 5000
-     :shape :nope})
+;; Test accessing all metadata and docstrings
+(println "\nTesting metadata access:")
+(println "simple-value:" simple-value)
+(println "timeout-ms:" timeout-ms "doc:" (-> #'timeout-ms meta :doc))
+(println "cache-size doc:" (-> #'cache-size meta :doc))
+(println "cache-size author:" (-> #'cache-size meta :author))
+(println "UserProfile doc from schema meta:" (-> UserProfile meta :doc))
+(println "typed-with-doc:" typed-with-doc "doc:" (-> #'typed-with-doc meta :doc))
+(println "typed-with-meta env:" (-> #'typed-with-meta meta :env))
+(println "Company doc:" (-> Company meta :doc))

@@ -78,8 +78,12 @@
   (:refer-clojure :exclude [defn Inst])
   (:require
    [schema.core :as s]
-   [schemallic.helpers.def-detect :refer [schema-def-form? validated-var-form?]]
-   [schemallic.helpers.def-expand :refer [schema-def-expansion
+   [schemallic.helpers.def-detect :refer [regular-def-with-docstring?
+                                          schema-def-form?
+                                          validated-var-form?
+                                          validated-var-with-docstring?]]
+   [schemallic.helpers.def-expand :refer [regular-def-expansion
+                                          schema-def-expansion
                                           validated-var-expansion]]
    [schemallic.helpers.defn-check :refer [check-return-type]]
    [schemallic.helpers.defn-form :refer [arg-validation-form
@@ -202,7 +206,7 @@
    
    ## Schema Features
    
-   Closed vs Open Maps:
+   Closed vs Open Schemas:
    (s/def ^:closed StrictUser {:id s/Int :name s/Str})     ; No extra keys allowed
    (s/def ^:open FlexibleUser {:id s/Int :name s/Str})     ; Extra keys allowed (default)
    
@@ -245,12 +249,22 @@
    (def name :- schema value)     ; Define validated variable"
   [& args]
   (cond
+    ;; Case: (def name :- schema "docstring" value) - Validated variable with docstring
+    (validated-var-with-docstring? args)
+    (let [[name _ schema docstring value] args]
+      (validated-var-expansion name schema docstring value))
+
     ;; Case: (def name :- schema value) - Validated variable
     (validated-var-form? args)
     (let [[name _ schema value] args]
       (validated-var-expansion name schema value))
 
-    ;; Case: (def name schema) - Schema definition
+    ;; Case: (def name "docstring" value) - Regular def with docstring (takes precedence over schema-def-with-docstring)
+    (regular-def-with-docstring? args)
+    (let [[name docstring value] args]
+      (regular-def-expansion name docstring value))
+
+    ;; Case: (def name schema) - Schema definition (default for 2-arg forms)
     (schema-def-form? args)
     (let [[name schema] args]
       (schema-def-expansion name schema))
@@ -258,12 +272,18 @@
     :else
     (let [arg-count (count args)
           msg (str "Invalid def syntax: got " arg-count " arguments.\n"
-                   "Expected either (def name schema) or (def name :- schema value).\n"
+                   "Supported forms:\n"
+                   "  (def name schema)                    ; Schema definition\n"
+                   "  (def name \"docstring\" value)         ; Regular variable with docstring\n"
+                   "  (def name :- schema value)           ; Validated variable\n"
+                   "  (def name :- schema \"docstring\" value) ; Validated variable with docstring\n"
+                   "Schema definitions with docstrings should use with-meta:\n"
+                   "  (def UserSchema (with-meta {:id s/Int} {:doc \"A user schema\"}))\n"
                    "Provided: " (pr-str args))]
       (throw (ex-info msg
                       {:args args
                        :arg-count arg-count
-                       :expected "Either (def name schema) or (def name :- schema value)"})))))
+                       :expected "One of the supported def forms"})))))
 
 (defmacro defn
   "Define a function with Schema.core type annotations using Malli validation.
