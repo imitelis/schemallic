@@ -65,7 +65,6 @@
     (reset! @(ns-resolve 'schemallic.helpers.def-registry 'inner-registry) {})
     (let [result (store-schema 'WithMissing {:ref 'NonExistent :value int?})]
       (is (some? result))
-      ;; The symbol should remain but still create a valid schema structure
       (is (some? (get-schema 'WithMissing)))))
 
   (testing "Complex nested data structures"
@@ -102,5 +101,4 @@
     (let [retrieved1 (get-schema 'ReadOnly)
           retrieved2 (get-schema 'ReadOnly)]
       (is (= retrieved1 retrieved2))
-      ;; Verify it's the same reference (should be from registry)
       (is (identical? retrieved1 retrieved2)))))

@@ -7,8 +7,8 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.interop.malli :refer [literal->malli]]
-   [schemallic.interop.schema :refer [schema->type]]
+   [schemallic.transformers.malli :refer [literal->malli]]
+   [schemallic.transformers.schema :refer [schema->type]]
    [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaObject]]
    [schemallic.validators.schema :refer [valid-element?]])

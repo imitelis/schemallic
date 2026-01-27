@@ -1,4 +1,4 @@
-(ns schemallic.interop.schema
+(ns schemallic.transformers.schema
   (:require
    [schema.core :as s]
    [schemallic.types.schema :refer [SchemaTypeResult SchemaTypes]]))

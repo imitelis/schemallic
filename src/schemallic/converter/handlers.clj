@@ -1,7 +1,7 @@
 (ns schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.interop.malli :refer [combine-branches]]))
+   [schemallic.transformers.malli :refer [branches->malli]]))
 
 (s/defn handle-pred
   "Converts Schema predicate to Malli :fn schema.
@@ -54,7 +54,7 @@
   "Converts Schema conditional to Malli or schema.
    Extracts schemas from predicate-schema pairs and combines them with [:or]."
   [func schema]
-  (combine-branches
+  (branches->malli
    (map (comp func second) (:preds-and-schemas schema))))
 
 (s/defn handle-fn

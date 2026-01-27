@@ -91,5 +91,3 @@
               {:price 29.99}]
       :shipping_address "123 Main St"
       :payment_method :credit_card}))
-
-

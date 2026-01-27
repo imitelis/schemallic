@@ -2,7 +2,7 @@
   (:require
    [clojure.walk :as walk]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.interop.malli :refer [unwrap-primitives]]))
+   [schemallic.transformers.malli :refer [primitives->malli]]))
 
 (def ^:private inner-registry (atom {}))
 
@@ -17,7 +17,7 @@
                        x))
                    schema)
         m     (schema->malli processed)
-        final (unwrap-primitives m)]
+        final (primitives->malli m)]
     (swap! inner-registry assoc name final)
     final))
 

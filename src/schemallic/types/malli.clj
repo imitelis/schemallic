@@ -16,4 +16,3 @@
 
 (def MalliPrimitiveKeywords
   #{:string :int :boolean :number :keyword :symbol :uuid :any :nil})
-

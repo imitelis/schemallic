@@ -1,20 +1,20 @@
-(ns schemallic.interop.malli-test
+(ns schemallic.transformers.malli-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.interop.malli :refer [combine-branches
-                                     literal->malli
-                                     unwrap-primitives]])
+   [schemallic.transformers.malli :refer [branches->malli
+                                          literal->malli
+                                          primitives->malli]])
   (:import [java.io File]
            [java.util Date]))
 
-(deftest combine-branches-test
+(deftest branches->malli-test
   (testing "Empty vector returns [:any]"
-    (is (= (combine-branches []) [:any])))
+    (is (= (branches->malli []) [:any])))
   (testing "Single-element vector returns the element itself"
-    (is (= (combine-branches [:int]) :int)))
+    (is (= (branches->malli [:int]) :int)))
   (testing "Multiple elements are combined into [:or ...]"
-    (is (= (combine-branches [:int :string :boolean])
+    (is (= (branches->malli [:int :string :boolean])
            [:or :int :string :boolean]))))
 
 (deftest literal->malli-test
@@ -42,55 +42,55 @@
     (is (thrown? Exception (literal->malli (atom 42))))
     (is (thrown? Exception (literal->malli (fn [x] (* x 2)))))))
 
-(deftest unwrap-primitives-test
+(deftest primitives->malli-test
   (testing "Top-level single-element primitive should remain"
-    (is (= (unwrap-primitives [:string])
+    (is (= (primitives->malli [:string])
            [:string])))
 
   (testing "Nested map value single-element primitive should unwrap"
-    (is (= (unwrap-primitives [:map [:name [:string]]])
+    (is (= (primitives->malli [:map [:name [:string]]])
            [:map [:name :string]])))
 
   (testing "Nested maps deeper"
-    (is (= (unwrap-primitives
+    (is (= (primitives->malli
             [:map [:user [:map [:id [:int]] [:name [:string]]]]])
            [:map [:user [:map [:id :int] [:name :string]]]])))
 
   (testing "Map-of unwrapping"
-    (is (= (unwrap-primitives [:map-of :keyword [:string]])
+    (is (= (primitives->malli [:map-of :keyword [:string]])
            [:map-of :keyword :string])))
 
   (testing "Vector of primitives"
-    (is (= (unwrap-primitives [:vector [:string]])
+    (is (= (primitives->malli [:vector [:string]])
            [:vector :string])))
 
   (testing "Tuple with single-element primitives"
-    (is (= (unwrap-primitives [:tuple [:int] [:boolean]])
+    (is (= (primitives->malli [:tuple [:int] [:boolean]])
            [:tuple :int :boolean])))
 
   (testing "Set of single-element primitives"
-    (is (= (unwrap-primitives [:set [:int]])
+    (is (= (primitives->malli [:set [:int]])
            [:set :int])))
 
   (testing "Nested tuples and vectors"
-    (is (= (unwrap-primitives
+    (is (= (primitives->malli
             [:vector [:tuple [:boolean] [:string]]])
            [:vector [:tuple :boolean :string]])))
 
   (testing "Maybe unwrapping"
-    (is (= (unwrap-primitives [:maybe [:string]])
+    (is (= (primitives->malli [:maybe [:string]])
            [:maybe :string])))
 
   (testing "Or unwrapping"
-    (is (= (unwrap-primitives [:or [:string] [:int]])
+    (is (= (primitives->malli [:or [:string] [:int]])
            [:or :string :int])))
 
   (testing "And unwrapping"
-    (is (= (unwrap-primitives [:and [:string] [:int]])
+    (is (= (primitives->malli [:and [:string] [:int]])
            [:and :string :int])))
 
   (testing "Combination of nested structures"
-    (is (= (unwrap-primitives
+    (is (= (primitives->malli
             [:map
              [:user [:map [:id [:int]] [:name [:string]]]]
              [:roles [:vector [:string]]]

@@ -8,7 +8,7 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.interop.malli :refer [combine-branches]]))
+   [schemallic.transformers.malli :refer [branches->malli]]))
 
 (deftest handle-pred-test
   (testing "Converts predicate to [:fn predicate]"
@@ -124,22 +124,22 @@
 
 (deftest handle-conditional-test
   (testing "Extracts schemas and combines with [:or ...]"
-    (with-redefs [combine-branches (fn [xs] (into [:or] xs))]
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional identity {:preds-and-schemas [[:p1 :s1] [:p2 :s2]]})
              [:or :s1 :s2]))))
 
   (testing "Single branch"
-    (with-redefs [combine-branches (fn [xs] (into [:or] xs))]
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional identity {:preds-and-schemas [[:p :s]]})
              [:or :s]))))
 
   (testing "Empty branches"
-    (with-redefs [combine-branches (fn [xs] (into [:or] xs))]
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional identity {:preds-and-schemas []})
              [:or]))))
 
   (testing "Multiple branches"
-    (with-redefs [combine-branches (fn [xs] (into [:or] xs))]
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional identity {:preds-and-schemas [[:p1 :s1] [:p2 :s2] [:p3 :s3]]})
              [:or :s1 :s2 :s3])))))
 

@@ -2,7 +2,7 @@
   (:require
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.interop.malli :refer [unwrap-primitives]]
+   [schemallic.transformers.malli :refer [primitives->malli]]
    [schemallic.validators.malli :refer [malli-schema?]]))
 
 (defn normalize-arities-form
@@ -54,7 +54,7 @@
     ;; not at macro expansion time.
     `(-> ~schema-type
          schema->malli
-         unwrap-primitives)))
+         primitives->malli)))
 
 (defn arg-validation-form
   "Generates a runtime Malli validation form for a single function argument."
