@@ -11,22 +11,22 @@
   :target-path "target/%s"
   :uberjar-name "schemallic.jar"
   :repl-options {:init-ns schemallic.core}
-  :aliases {"lint"       ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
-            "lint-fix"   ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
-            "clj-kondo"  ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
-            "ancient"    ["ancient" ":all"]
-            "converter"  ["test" ":converter"]
-            "generator"  ["test" ":generator"]
-            "helpers"    ["test" ":helpers"]
-            "interop"    ["test" ":interop"]
-            "validators" ["test" ":validators"]
-            "schemallic" ["test" ":schemallic"]}
-  :test-selectors {:converter  (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
-                   :generator  (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
-                   :helpers    (fn [m] (.contains (str (:ns m)) "schemallic.helpers"))
-                   :interop    (fn [m] (.contains (str (:ns m)) "schemallic.interop"))
-                   :validators (fn [m] (.contains (str (:ns m)) "schemallic.validators"))
-                   :schemallic (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
+  :aliases {"lint"         ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
+            "lint-fix"     ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
+            "clj-kondo"    ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
+            "ancient"      ["ancient" ":all"]
+            "converter"    ["test" ":converter"]
+            "generator"    ["test" ":generator"]
+            "transformers" ["test" ":transformers"]
+            "internals"    ["test" ":internals"]
+            "validators"   ["test" ":validators"]
+            "schemallic"   ["test" ":schemallic"]}
+  :test-selectors {:converter    (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
+                   :generator    (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
+                   :internals    (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
+                   :transformers (fn [m] (.contains (str (:ns m)) "schemallic.transformers"))
+                   :validators   (fn [m] (.contains (str (:ns m)) "schemallic.validators"))
+                   :schemallic   (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
   :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]
                              [lein-cljfmt     "0.9.2"]
                              [lein-kibit      "0.1.11"]
