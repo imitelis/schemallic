@@ -1,4 +1,4 @@
-(ns schemallic.helpers.def-error
+(ns schemallic.internals.def-error
   (:require
    [clojure.string :refer [join]]
    [malli.core :as m]))

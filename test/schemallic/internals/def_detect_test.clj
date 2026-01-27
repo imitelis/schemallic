@@ -1,10 +1,10 @@
-(ns schemallic.helpers.def-detect-test
+(ns schemallic.internals.def-detect-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.helpers.def-detect :refer [regular-def-with-docstring?
-                                          schema-def-form?
-                                          validated-var-form?
-                                          validated-var-with-docstring?]]))
+   [schemallic.internals.def-detect :refer [regular-def-with-docstring?
+                                            schema-def-form?
+                                            validated-var-form?
+                                            validated-var-with-docstring?]]))
 
 (deftest validated-var-form?-test
   (testing "Valid validated-var forms"

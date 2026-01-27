@@ -1,11 +1,11 @@
-(ns schemallic.helpers.defn-form-test
+(ns schemallic.internals.defn-form-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.helpers.defn-form :refer [arg-validation-form
-                                         normalize-arities-form
-                                         return-validation-form
-                                         schema->malli-form]]))
+   [schemallic.internals.defn-form :refer [arg-validation-form
+                                           normalize-arities-form
+                                           return-validation-form
+                                           schema->malli-form]]))
 
 (deftest normalize-arities-form-test
   (testing "Single-arity function forms"

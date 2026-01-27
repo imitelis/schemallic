@@ -1,10 +1,10 @@
-(ns schemallic.helpers.def-expand-test
+(ns schemallic.internals.def-expand-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.helpers.def-expand :refer [regular-def-expansion
-                                          schema-def-expansion
-                                          validated-var-expansion]]))
+   [schemallic.internals.def-expand :refer [regular-def-expansion
+                                            schema-def-expansion
+                                            validated-var-expansion]]))
 
 (deftest validated-var-expansion-test
   (testing "validated-var-expansion produces correct def form"
@@ -59,7 +59,7 @@
                    (require '[schema.core :as ~'s])
                    (require '[malli.core :as ~'m])
                    (require '[schemallic.converter.core :refer [~'schema->malli]])
-                   (require '[schemallic.helpers.def-error :refer [~'format-validation-error]])
+                   (require '[schemallic.internals.def-error :refer [~'format-validation-error]])
                    ~form)))
 
         (is (= 10 (var-get (resolve name)))))))
@@ -78,7 +78,7 @@
                       (require '[schema.core :as ~'s])
                       (require '[malli.core :as ~'m])
                       (require '[schemallic.converter.core :refer [~'schema->malli]])
-                      (require '[schemallic.helpers.def-error :refer [~'format-validation-error]])
+                      (require '[schemallic.internals.def-error :refer [~'format-validation-error]])
                       ~form))))))))
 
 (deftest schema-def-expansion-test
@@ -99,8 +99,8 @@
                    (require '[schema.core :as ~'s])
                    (require '[malli.core :as ~'m])
                    (require '[schemallic.converter.core :refer [~'schema->malli]])
-                   (require '[schemallic.helpers.def-registry])
-                   (require '[schemallic.helpers.def-clopen])
+                   (require '[schemallic.internals.def-registry])
+                   (require '[schemallic.internals.def-clopen])
                    ~form)))
 
         (is (some? (resolve name)) "Schema variable should be created")
@@ -126,8 +126,8 @@
                    (require '[schema.core :as ~'s])
                    (require '[malli.core :as ~'m])
                    (require '[schemallic.converter.core :refer [~'schema->malli]])
-                   (require '[schemallic.helpers.def-registry])
-                   (require '[schemallic.helpers.def-clopen])
+                   (require '[schemallic.internals.def-registry])
+                   (require '[schemallic.internals.def-clopen])
                    ~form)))
 
         (is (some? (resolve name)) "Schema variable should be created")
@@ -155,8 +155,8 @@
                    (require '[schema.core :as ~'s])
                    (require '[malli.core :as ~'m])
                    (require '[schemallic.converter.core :refer [~'schema->malli]])
-                   (require '[schemallic.helpers.def-registry])
-                   (require '[schemallic.helpers.def-clopen])
+                   (require '[schemallic.internals.def-registry])
+                   (require '[schemallic.internals.def-clopen])
                    ~form)))
 
         (is (some? (resolve name)) "Schema variable should be created")
@@ -236,8 +236,8 @@
                    (require '[schema.core :as ~'s])
                    (require '[malli.core :as ~'m])
                    (require '[schemallic.converter.core :refer [~'schema->malli]])
-                   (require '[schemallic.helpers.def-registry])
-                   (require '[schemallic.helpers.def-clopen])
+                   (require '[schemallic.internals.def-registry])
+                   (require '[schemallic.internals.def-clopen])
                    ~form)))
 
         (is (some? (resolve name))))))

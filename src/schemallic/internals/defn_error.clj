@@ -1,4 +1,4 @@
-(ns schemallic.helpers.defn-error)
+(ns schemallic.internals.defn-error)
 
 (defn compile-validation-error
   "Create a compile-time validation error"

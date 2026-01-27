@@ -1,4 +1,4 @@
-(ns schemallic.helpers.defn-parse)
+(ns schemallic.internals.defn-parse)
 
 (defn parse-args-type
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str]"

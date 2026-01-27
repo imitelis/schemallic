@@ -1,10 +1,10 @@
-(ns schemallic.helpers.def-expand
+(ns schemallic.internals.def-expand
   (:require
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.helpers.def-clopen :refer [maybe-apply-clopen]]
-   [schemallic.helpers.def-error :refer [format-validation-error]]
-   [schemallic.helpers.def-registry :refer [store-schema]]))
+   [schemallic.internals.def-clopen :refer [maybe-apply-clopen]]
+   [schemallic.internals.def-error :refer [format-validation-error]]
+   [schemallic.internals.def-registry :refer [store-schema]]))
 
 (defn validated-var-expansion
   "Generate expansion for validated variable case: (def name :- schema value) or (def name :- schema \"docstring\" value)"

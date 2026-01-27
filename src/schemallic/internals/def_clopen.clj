@@ -1,4 +1,4 @@
-(ns schemallic.helpers.def-clopen)
+(ns schemallic.internals.def-clopen)
 
 (defn apply-clopen-flag
   "Adds a :closed flag to a Malli :map schema based on :closed or :open metadata.

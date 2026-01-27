@@ -1,8 +1,8 @@
-(ns schemallic.helpers.def-error-test
+(ns schemallic.internals.def-error-test
   (:require [clojure.test :refer [deftest is testing]]
             [malli.core :as m]
-            [schemallic.helpers.def-error :refer [format-validation-error
-                                                  malli-schema-message]]))
+            [schemallic.internals.def-error :refer [format-validation-error
+                                                    malli-schema-message]]))
 
 (deftest malli-schema-message-test
   (testing "Basic types"
