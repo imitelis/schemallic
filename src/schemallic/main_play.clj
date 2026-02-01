@@ -10,6 +10,8 @@
   "Application configuration with port and host settings"
   {:port 3000 :host "localhost"})
 
+user-config
+
 (s/def max-retries :- s/Int
   "Maximum number of retry attempts for failed operations"
   5)
@@ -41,11 +43,15 @@
   "Maximum number of items in cache"
   1000)
 
+cache-size
+
 ;; 4. Schema definitions (with metadata)
 (s/def ^:closed StrictUser {:id s/Int :name s/Str})
+
 (s/def ^:open FlexibleUser {:id s/Int :name s/Str :email s/Str})
 
 StrictUser
+FlexibleUser
 
 ;; 5. Schema with with-meta and docstring in metadata
 (s/def UserProfile
@@ -90,3 +96,47 @@ UserProfile
 (println "typed-with-doc:" typed-with-doc "doc:" (-> #'typed-with-doc meta :doc))
 (println "typed-with-meta env:" (-> #'typed-with-meta meta :env))
 (println "Company doc:" (-> Company meta :doc))
+
+(s/def aUser
+  {:id s/Uuid
+   :credentials {:username s/Str :password-hash s/Str}
+   :profile {:name s/Str :email s/Str}})
+
+;; Combine both approaches!
+(s/def ^{:env "production" :critical true} UserAccount
+  "Critical user account schema for production"
+  (with-meta
+    {:id s/Uuid
+     :credentials {:username s/Str :password-hash s/Str}
+     :profile {:name s/Str :email s/Str}}
+    {:doc "Schema defines user account structure with credentials"
+     :examples [{:id #uuid "123e4567-e89b-12d3-a456-426614174000"
+                 :credentials {:username "alice" :password-hash "hashed"}
+                 :profile {:name "Alice Smith" :email "alice@example.com"}}]
+     :validation-rules ["Password hash required" "Email must be valid"]}))
+
+UserAccount
+
+;; Access variable metadata
+(-> #'UserAccount meta :env)                ; "production"
+(-> #'UserAccount meta :doc)                ; "Critical user account schema..."
+
+;; Access schema metadata  
+(-> UserAccount meta :doc)                  ; "Schema defines user account..."
+(-> UserAccount meta :examples)            ; Vector of example data
+(-> UserAccount meta :validation-rules)    ; Vector of rules
+
+(s/def UserProfile
+  (with-meta
+    {:id s/Int :profile {:name s/Str :age s/Int}}
+    {:doc "Complete user profile schema"}))
+UserProfile
+
+(s/def UserAccount
+  (with-meta
+    {:id s/Uuid :profile {:name "borger" :age s/Int}}
+    {:doc "..." :examples [:nopers]}))
+UserAccount
+
+(meta UserProfile)     ; {:doc "Complete user profile schema"}
+(meta UserAccount)

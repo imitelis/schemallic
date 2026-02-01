@@ -168,4 +168,14 @@
      ;; Ultra complex
      ["GameCharacter" s/GameCharacter m/GameCharacter :map]
      ["Company" s/Company m/Company :map]
-     ["Experiment" s/Experiment m/Experiment :map]]))
+     ["Experiment" s/Experiment m/Experiment :map]
+
+     ;; Closed schemas
+     ["ClosedUser" s/ClosedUser m/ClosedUser :map]
+     ["ClosedCompany" s/ClosedCompany m/ClosedCompany :map]
+     ["ClosedConfig" s/ClosedConfig m/ClosedConfig :map]
+
+     ;; Open schemas
+     ["OpenUser" s/OpenUser m/OpenUser :map]
+     ["OpenProject" s/OpenProject m/OpenProject :map]
+     ["OpenOrder" s/OpenOrder m/OpenOrder :map]]))

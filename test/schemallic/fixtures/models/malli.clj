@@ -901,3 +901,39 @@
    [:metadata ExperimentMetadata]
    [:methodology MethodologySpec]
    [:results ResultsSpec]])
+
+;; Closed schemas
+(def ClosedUser
+  [:map {:closed true}
+   [:name :string]
+   [:age :int]])
+
+(def ClosedCompany
+  [:map {:closed true}
+   [:name :string]
+   [:employees [:vector [:map [:id :int] [:name :string] [:role :keyword]]]]
+   [:headquarters [:map [:city :string] [:country :string]]]])
+
+(def ClosedConfig
+  [:map {:closed true}
+   [:database [:map [:host :string] [:port :int]]]
+   [:api [:map [:version :string] [:timeout :int]]]
+   [:features [:set :keyword]]])
+
+;; Open schemas
+(def OpenUser
+  [:map
+   [:name :string]
+   [:email :string]])
+
+(def OpenProject
+  [:map
+   [:id :int]
+   [:name :string]
+   [:team [:map [:lead :string] [:members [:vector :string]]]]])
+
+(def OpenOrder
+  [:map
+   [:order_id :string]
+   [:customer [:map [:name :string]]]
+   [:items [:vector [:map [:product :string] [:price :float]]]]])
