@@ -924,7 +924,7 @@
 (def OpenUser
   [:map
    [:name :string]
-   [:email :string]])
+   [:age :int]])
 
 (def OpenProject
   [:map
@@ -937,3 +937,72 @@
    [:order_id :string]
    [:customer [:map [:name :string]]]
    [:items [:vector [:map [:product :string] [:price :float]]]]])
+
+;; Meta schema schemas
+(def MetaSchemaProfile
+  [:map
+   [:username :string]
+   [:age :int]
+   [:active :boolean]])
+
+(def MetaSchemaProduct
+  [:map
+   [:name :string]
+   [:category [:enum :books :clothing :electronics]]
+   [:price :float]
+   [:discount [:maybe :float]]])
+
+(def MetaSchemaApiResponse
+  [:map
+   [:status :int]
+   [:success :boolean]
+   [:data :any]
+   [:errors [:maybe [:vector :string]]]
+   [:meta [:map [:request_id :string] [:duration :float]]]])
+
+;; Meta vars schemas
+(def MetaVarProfile
+  [:map
+   [:username :string]
+   [:age :int]
+   [:active :boolean]])
+
+(def MetaVarUser
+  [:map
+   [:id :uuid]
+   [:credentials [:map [:username :string] [:password-hash :string]]]
+   [:profile [:map [:name :string] [:email :string]]]
+   [:roles [:set [:enum :admin :user :guest]]]])
+
+(def MetaVarTransaction
+  [:map
+   [:id :string]
+   [:amount :float]
+   [:currency [:enum "EUR" "GBP" "USD"]]
+   [:timestamp inst?]
+   [:parties [:map [:sender :string] [:receiver :string]]]])
+
+;; Meta mixed schemas
+(def MetaMixedProfile
+  [:map
+   [:username :string]
+   [:age :int]
+   [:active :boolean]])
+
+(def MetaMixedOrder
+  [:map
+   [:order_id :string]
+   [:customer [:map [:name :string] [:email :string]]]
+   [:items [:vector [:map [:product :string] [:quantity :int] [:price :float]]]]
+   [:status [:enum :processing :pending :delivered :shipped]]
+   [:total :float]])
+
+(def MetaMixedNotification
+  [:map
+   [:id :uuid]
+   [:type [:enum :email :push :webhook :sms]]
+   [:recipient :string]
+   [:content [:map [:subject :string] [:body :string]]]
+   [:priority [:enum :urgent :normal :high :low]]
+   [:scheduled_at [:maybe inst?]]
+   [:delivery_status [:enum :delivered :sent :queued :failed]]])

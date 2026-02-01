@@ -178,4 +178,19 @@
      ;; Open schemas
      ["OpenUser" s/OpenUser m/OpenUser :map]
      ["OpenProject" s/OpenProject m/OpenProject :map]
-     ["OpenOrder" s/OpenOrder m/OpenOrder :map]]))
+     ["OpenOrder" s/OpenOrder m/OpenOrder :map]
+
+     ;; Meta schema schemas
+     ["MetaSchemaProfile" s/MetaSchemaProfile m/MetaSchemaProfile :map]
+     ["MetaSchemaProduct" s/MetaSchemaProduct m/MetaSchemaProduct :map]
+     ["MetaSchemaApiResponse" s/MetaSchemaApiResponse m/MetaSchemaApiResponse :map]
+
+     ;; Meta var schemas
+     ["MetaVarProfile" s/MetaVarProfile m/MetaVarProfile :map]
+     ["MetaVarUser" s/MetaVarUser m/MetaVarUser :map]
+     ["MetaVarTransaction" s/MetaVarTransaction m/MetaVarTransaction :map]
+
+     ;; Meta mixed schemas
+     ["MetaMixedProfile" s/MetaMixedProfile m/MetaMixedProfile :map]
+     ["MetaMixedOrder" s/MetaMixedOrder m/MetaMixedOrder :map]
+     ["MetaMixedNotification" s/MetaMixedNotification m/MetaMixedNotification :map]]))

@@ -774,7 +774,7 @@
 ;; Open schemas
 (s/def ^:open OpenUser
   {:name s/Str
-   :email s/Str})
+   :age s/Int})
 
 (s/def ^:open OpenProject
   {:id s/Int
@@ -785,3 +785,133 @@
   {:order_id s/Str
    :customer {:name s/Str}
    :items [{:product s/Str :price s/Num}]})
+
+;; Meta schema schemas
+(s/def MetaSchemaProfile
+  (with-meta
+    {:username s/Str
+     :age s/Int
+     :active s/Bool}
+    {:doc "User profile without a docstring in def"}))
+
+(s/def MetaSchemaProduct
+  (with-meta
+    {:name s/Str
+     :category (s/enum :electronics :books :clothing)
+     :price s/Num
+     :discount (s/maybe s/Num)}
+    {:doc "Product schema with category validation"
+     :version "1.0"
+     :author "product-team"}))
+
+(s/def MetaSchemaApiResponse
+  (with-meta
+    {:status s/Int
+     :success s/Bool
+     :data s/Any
+     :errors (s/maybe [s/Str])
+     :meta {:request_id s/Str
+            :duration s/Num}}
+    {:doc "Standard API response format"
+     :examples [{:status 200 :success true :data {:users []}}]
+     :version "2.1"}))
+
+;; Meta vars schemas
+(s/def
+  ^{:author "me" :version "1.0"}
+  MetaVarProfile
+  {:username s/Str
+   :age s/Int
+   :active s/Bool})
+
+(s/def
+  ^{:author "auth-team" :version "2.0" :critical true}
+  MetaVarUser
+  {:id s/Uuid
+   :credentials {:username s/Str :password-hash s/Str}
+   :profile {:name s/Str :email s/Str}
+   :roles #{(s/enum :admin :user :guest)}})
+
+(s/def
+  ^{:team "data" :reviewed true :security-level "high"}
+  MetaVarTransaction
+  {:id s/Str
+   :amount s/Num
+   :currency (s/enum "USD" "EUR" "GBP")
+   :timestamp s/Inst
+   :parties {:sender s/Str :receiver s/Str}})
+
+;; Meta mixed schemas
+(s/def
+  ^{:author "me" :version "1.0"}
+  MetaMixedProfile
+  (with-meta
+    {:username s/Str
+     :age s/Int
+     :active s/Bool}
+    {:doc "User profile without a docstring in def"}))
+
+(s/def
+  ^{:team "orders" :priority "high" :last-updated "2024-01-15"}
+  MetaMixedOrder
+  (with-meta
+    {:order_id s/Str
+     :customer {:name s/Str :email s/Str}
+     :items [{:product s/Str :quantity s/Int :price s/Num}]
+     :status (s/enum :pending :processing :shipped :delivered)
+     :total s/Num}
+    {:doc "Complete order schema with customer and items"
+     :examples [{:order_id "ORD-001" :total 99.99}]
+     :validation-notes "Ensure total matches sum of item prices"}))
+
+(s/def
+  ^{:service "notifications" :env "prod" :owner "platform-team"}
+  MetaMixedNotification
+  (with-meta
+    {:id s/Uuid
+     :type (s/enum :email :sms :push :webhook)
+     :recipient s/Str
+     :content {:subject s/Str :body s/Str}
+     :priority (s/enum :low :normal :high :urgent)
+     :scheduled_at (s/maybe s/Inst)
+     :delivery_status (s/enum :queued :sent :delivered :failed)}
+    {:doc "Notification system message schema"
+     :schema-version "3.2"
+     :backwards-compatible ["3.0" "3.1"]
+     :migration-notes "Added delivery_status field in v3.2"}))
+
+;; Comm schemas
+#_(s/def CommProfile
+    "Simple user profile with basic validation"
+    {:username s/Str
+     :age s/Int
+     :active s/Bool})
+
+#_(s/def CommProduct
+    "Product with enum and optional fields"
+    {:name s/Str
+     :category (s/enum :electronics :books :clothing)
+     :price s/Num
+     :discount (s/maybe s/Num)})
+
+#_(s/def CommEvent
+    {:id s/Uuid
+     :type (s/enum :login :logout :purchase :error)
+     :timestamp s/Inst
+     :data (s/conditional
+            #(= (:type %) :purchase) {:amount s/Num :item s/Str}
+            #(= (:type %) :error) {:message s/Str :code s/Int})})
+
+#_(s/def CommTask
+    {:title (s/constrained s/Str #(> (count %) 3))
+     :priority (s/enum :low :medium :high)
+     :completed s/Bool
+     :tags #{s/Keyword}})
+
+#_(s/def CommApiResponse
+    {:status s/Int
+     :success s/Bool
+     :data s/Any
+     :errors (s/maybe [s/Str])
+     :meta {:request_id s/Str
+            :duration s/Num}})
