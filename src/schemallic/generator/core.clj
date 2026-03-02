@@ -2,9 +2,9 @@
   (:require
    [clojure.test.check.generators :refer [generate]]
    [malli.generator :refer [generator]]
-   [schemallic.generator.edn-generators :refer [random-edn-value]]
-   [schemallic.generator.key-generators :refer [maybe-optional-key random-key]]
-   [schemallic.generator.schema-generators :refer [random-schema-value]]))
+   [schemallic.generator.edn :refer [random-edn-value]]
+   [schemallic.generator.key :refer [maybe-optional-key random-key]]
+   [schemallic.generator.schema :refer [random-schema-value]]))
 
 (defn random-schema
   "Generates a random schema map with given number of keys and depth.

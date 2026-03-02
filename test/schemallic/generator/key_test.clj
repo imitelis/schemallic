@@ -1,9 +1,9 @@
-(ns schemallic.generator.key-generators-test
+(ns schemallic.generator.key-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.generator.key-generators :refer [maybe-optional-key
-                                                random-key]]))
+   [schemallic.generator.key :refer [maybe-optional-key
+                                     random-key]]))
 
 (deftest random-key-test
   (testing "Returns a keyword"

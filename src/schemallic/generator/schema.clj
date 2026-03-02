@@ -1,19 +1,19 @@
-(ns schemallic.generator.schema-generators
+(ns schemallic.generator.schema
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
-   [schemallic.generator.primitive-generators :refer [alpha-chars
-                                                      random-atomic-value
-                                                      random-bool
-                                                      random-float
-                                                      random-fn
-                                                      random-inst
-                                                      random-integer
-                                                      random-keyword
-                                                      random-pred
-                                                      random-set
-                                                      random-string
-                                                      random-symbol]]))
+   [schemallic.generator.primitive :refer [alpha-chars
+                                           random-atomic-value
+                                           random-bool
+                                           random-float
+                                           random-fn
+                                           random-inst
+                                           random-integer
+                                           random-keyword
+                                           random-pred
+                                           random-set
+                                           random-string
+                                           random-symbol]]))
 
 (s/defn random-cond-pre
   "Generates a random s/cond-pre schema with multiple alternatives"

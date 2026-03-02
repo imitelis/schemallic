@@ -1,4 +1,4 @@
-(ns schemallic.generator.primitive-generators
+(ns schemallic.generator.primitive
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s])

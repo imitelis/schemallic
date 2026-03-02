@@ -1,18 +1,18 @@
-(ns schemallic.generator.schema-generators-test
+(ns schemallic.generator.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.generator.schema-generators :refer [random-cond-pre
-                                                   random-conditional
-                                                   random-constrained
-                                                   random-enum random-eq
-                                                   random-map random-map-of
-                                                   random-maybe random-re
-                                                   random-schema-value
-                                                   random-vector]]
+   [schemallic.generator.schema :refer [random-cond-pre
+                                        random-conditional
+                                        random-constrained
+                                        random-enum random-eq
+                                        random-map random-map-of
+                                        random-maybe random-re
+                                        random-schema-value
+                                        random-vector]]
    [schemallic.utils.generator.core :refer [max-depth]]
-   [schemallic.utils.generator.schema-generators :refer [random-schema-at-depth stub-gen
-                                                         valid-schema-value?]])
+   [schemallic.utils.generator.schema :refer [random-schema-at-depth stub-gen 
+                                              valid-schema-value?]])
   (:import
    [java.util.regex Pattern]
    [schema.core

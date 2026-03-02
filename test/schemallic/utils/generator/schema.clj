@@ -1,4 +1,4 @@
-(ns schemallic.utils.generator.schema-generators
+(ns schemallic.utils.generator.schema
   (:require
    [schema.core :as s]
    [schemallic.utils.generator.core :refer [create-rand-int]])

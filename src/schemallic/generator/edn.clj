@@ -1,8 +1,8 @@
-(ns schemallic.generator.edn-generators
+(ns schemallic.generator.edn
   (:require
    [schema.core :as s]
-   [schemallic.generator.key-generators :refer [random-key]]
-   [schemallic.generator.primitive-generators :refer [random-atomic-value]]))
+   [schemallic.generator.key :refer [random-key]]
+   [schemallic.generator.primitive :refer [random-atomic-value]]))
 
 (s/defn random-edn-value
   "Generate a random EDN value, depth-safe.
