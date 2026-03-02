@@ -3,6 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.internals.def-detect :refer [regular-def-with-docstring?
                                             schema-def-form?
+                                            schema-def-with-docstring?
                                             validated-var-form?
                                             validated-var-with-docstring?]]))
 
@@ -86,6 +87,53 @@
     (is (false?
          (regular-def-with-docstring? [])))))
 
+(deftest schema-def-with-docstring?-test
+  (testing "Valid schema-def-with-docstring forms"
+    (is (true?
+         (schema-def-with-docstring?
+          ['User "A user schema" {:id 's/Int}]))
+        "Should detect map schema with docstring")
+
+    (is (true?
+         (schema-def-with-docstring?
+          ['User "Vector schema" ['s/Int]]))
+        "Should detect vector schema with docstring")
+
+    (is (true?
+         (schema-def-with-docstring?
+          ['User "Set schema" #{'s/Int}]))
+        "Should detect set schema with docstring"))
+
+  (testing "Invalid schema-def-with-docstring forms"
+    (is (false?
+         (schema-def-with-docstring?
+          ['User {:id 's/Int}]))
+        "Missing docstring should not be valid")
+
+    (is (false?
+         (schema-def-with-docstring?
+          ['User "Docstring only"]))
+        "Missing schema should not be valid")
+
+    (is (false?
+         (schema-def-with-docstring?
+          ['User "Docstring" 42]))
+        "Non-schema third argument should not be valid")
+
+    (is (false?
+         (schema-def-with-docstring?
+          ['User ':- 's/Int "Doc" 42]))
+        "Validated-var form should not be considered schema-def-with-docstring")
+
+    (is (false?
+         (schema-def-with-docstring?
+          ['User "Doc" {:id 's/Int} 'extra]))
+        "Extra elements should not be considered valid")
+
+    (is (false?
+         (schema-def-with-docstring? nil))
+        "nil should return false")))
+
 (deftest edge-cases-and-boundary-conditions-test
   (testing "Edge cases for validated-var-form?"
     (is (false? (validated-var-form? nil)) "nil should return false")
@@ -112,4 +160,15 @@
     (let [args ['name "docstring" 'value]]
       (is (true? (regular-def-with-docstring? args)) "Should be detected as regular def with docstring")
       (is (false? (validated-var-form? args)) "Should not be detected as validated var")
-      (is (false? (schema-def-form? args)) "Should not be detected as schema def"))))
+      (is (false? (schema-def-form? args)) "Should not be detected as schema def")))
+
+  (testing "Interaction with other detection functions"
+    (let [args ['User "A schema" {:id 's/Int}]]
+      (is (true? (schema-def-with-docstring? args))
+          "Should detect as schema-def-with-docstring")
+      (is (false? (regular-def-with-docstring? args))
+          "Should not be detected as regular def with docstring")
+      (is (false? (validated-var-form? args))
+          "Should not be detected as validated var")
+      (is (false? (schema-def-form? args))
+          "Should not be detected as 2-arg schema def"))))

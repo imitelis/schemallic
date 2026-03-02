@@ -86,3 +86,7 @@
     (symbol? v) (= v 'auto)
     (fn? v) true
     :else false))
+
+(defn longer-than-3?
+  [s]
+  (> (count s) 3))

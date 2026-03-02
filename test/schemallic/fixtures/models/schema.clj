@@ -881,37 +881,40 @@
      :migration-notes "Added delivery_status field in v3.2"}))
 
 ;; Comm schemas
-#_(s/def CommProfile
-    "Simple user profile with basic validation"
-    {:username s/Str
-     :age s/Int
-     :active s/Bool})
+(s/def CommProfile
+  "Simple user profile with basic validation"
+  {:username s/Str
+   :age s/Int
+   :active s/Bool})
 
-#_(s/def CommProduct
-    "Product with enum and optional fields"
-    {:name s/Str
-     :category (s/enum :electronics :books :clothing)
-     :price s/Num
-     :discount (s/maybe s/Num)})
+(s/def CommProduct
+  "Product with enum and optional fields"
+  {:name s/Str
+   :category (s/enum :electronics :books :clothing)
+   :price s/Num
+   :discount (s/maybe s/Num)})
 
-#_(s/def CommEvent
-    {:id s/Uuid
-     :type (s/enum :login :logout :purchase :error)
-     :timestamp s/Inst
-     :data (s/conditional
-            #(= (:type %) :purchase) {:amount s/Num :item s/Str}
-            #(= (:type %) :error) {:message s/Str :code s/Int})})
+(s/def CommEvent
+  "Event with conditional data based on type"
+  {:id s/Uuid
+   :type (s/enum :login :logout :purchase :error)
+   :timestamp s/Inst
+   :data (s/conditional
+          #(= (:type %) :purchase) {:amount s/Num :item s/Str}
+          #(= (:type %) :error) {:message s/Str :code s/Int})})
 
-#_(s/def CommTask
-    {:title (s/constrained s/Str #(> (count %) 3))
-     :priority (s/enum :low :medium :high)
-     :completed s/Bool
-     :tags #{s/Keyword}})
+(s/def CommTask
+  "Task with constrained title and tags"
+  {:title (s/constrained s/Str u/longer-than-3?)
+   :priority (s/enum :low :medium :high)
+   :completed s/Bool
+   :tags #{s/Keyword}})
 
-#_(s/def CommApiResponse
-    {:status s/Int
-     :success s/Bool
-     :data s/Any
-     :errors (s/maybe [s/Str])
-     :meta {:request_id s/Str
-            :duration s/Num}})
+(s/def CommApiResponse
+  "Standard API response format with metadata"
+  {:status s/Int
+   :success s/Bool
+   :data s/Any
+   :errors (s/maybe [s/Str])
+   :meta {:request_id s/Str
+          :duration s/Num}})

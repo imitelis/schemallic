@@ -1006,3 +1006,38 @@
    [:priority [:enum :urgent :normal :high :low]]
    [:scheduled_at [:maybe inst?]]
    [:delivery_status [:enum :delivered :sent :queued :failed]]])
+
+;; Comm schemas
+(def CommProfile
+  [:map
+   [:username :string]
+   [:age :int]
+   [:active :boolean]])
+
+(def CommProduct
+  [:map
+   [:name :string]
+   [:category [:enum :books :clothing :electronics]]
+   [:price :float] [:discount [:maybe :float]]])
+
+(def CommEvent
+  [:map
+   [:id :uuid]
+   [:type [:enum :logout :purchase :login :error]]
+   [:timestamp inst?]
+   [:data [:or [:map [:amount :float] [:item :string]] [:map [:message :string] [:code :int]]]]])
+
+(def CommTask
+  [:map
+   [:title [:and :string [:fn u/longer-than-3?]]]
+   [:priority [:enum :medium :high :low]]
+   [:completed :boolean]
+   [:tags [:set :keyword]]])
+
+(def CommApiResponse
+  [:map
+   [:status :int]
+   [:success :boolean]
+   [:data :any]
+   [:errors [:maybe [:vector :string]]]
+   [:meta [:map [:request_id :string] [:duration :float]]]])

@@ -23,4 +23,17 @@
   "Check if args represent a regular def with docstring: (def name \"docstring\" value)"
   [args]
   (and (= 3 (count args))
-       (string? (second args))))
+       (string? (second args))
+       (not (or (map? (nth args 2))
+                (vector? (nth args 2))
+                (set? (nth args 2))))))
+
+(defn schema-def-with-docstring?
+  "Check if args represent a schema definition with docstring:
+   (def name \"docstring\" schema)"
+  [args]
+  (and (= 3 (count args))
+       (string? (second args))
+       (or (map? (nth args 2))
+           (vector? (nth args 2))
+           (set? (nth args 2)))))

@@ -80,6 +80,7 @@
    [schema.core :as s]
    [schemallic.internals.def-detect :refer [regular-def-with-docstring?
                                             schema-def-form?
+                                            schema-def-with-docstring?
                                             validated-var-form?
                                             validated-var-with-docstring?]]
    [schemallic.internals.def-expand :refer [regular-def-expansion
@@ -249,22 +250,31 @@
    (def name :- schema value)     ; Define validated variable"
   [& args]
   (cond
-    ;; Case: (def name :- schema "docstring" value) - Validated variable with docstring
+
+    ;; Case: (def name :- schema "docstring" value)
     (validated-var-with-docstring? args)
     (let [[name _ schema docstring value] args]
       (validated-var-expansion name schema docstring value))
 
-    ;; Case: (def name :- schema value) - Validated variable
+    ;; Case: (def name :- schema value)
     (validated-var-form? args)
     (let [[name _ schema value] args]
       (validated-var-expansion name schema value))
 
-    ;; Case: (def name "docstring" value) - Regular def with docstring (takes precedence over schema-def-with-docstring)
+    ;; Case: (def name "docstring" schema)
+    (schema-def-with-docstring? args)
+    (let [[name docstring schema] args]
+      `(def ~name
+         (with-meta
+           ~(schema-def-expansion name schema)
+           {:doc ~docstring})))
+
+    ;; Case: (def name "docstring" value)
     (regular-def-with-docstring? args)
     (let [[name docstring value] args]
       (regular-def-expansion name docstring value))
 
-    ;; Case: (def name schema) - Schema definition (default for 2-arg forms)
+    ;; Case: (def name schema)
     (schema-def-form? args)
     (let [[name schema] args]
       (schema-def-expansion name schema))

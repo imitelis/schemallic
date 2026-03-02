@@ -193,4 +193,11 @@
      ;; Meta mixed schemas
      ["MetaMixedProfile" s/MetaMixedProfile m/MetaMixedProfile :map]
      ["MetaMixedOrder" s/MetaMixedOrder m/MetaMixedOrder :map]
-     ["MetaMixedNotification" s/MetaMixedNotification m/MetaMixedNotification :map]]))
+     ["MetaMixedNotification" s/MetaMixedNotification m/MetaMixedNotification :map]
+
+     ;; Comm schemas
+     ["CommProfile" s/CommProfile m/CommProfile :map]
+     ["CommProduct" s/CommProduct m/CommProduct :map]
+     ["CommEvent" s/CommEvent m/CommEvent :map]
+     ["CommTask" s/CommTask m/CommTask :map]
+     ["CommApiResponse" s/CommApiResponse m/CommApiResponse :map]]))
