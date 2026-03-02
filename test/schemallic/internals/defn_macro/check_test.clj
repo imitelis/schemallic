@@ -1,10 +1,10 @@
-(ns schemallic.internals.defn-check-test
+(ns schemallic.internals.defn-macro.check-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.internals.defn-check :refer [check-collection-type
-                                            check-mismatch-type
-                                            check-primitive-type
-                                            check-return-type]])
+   [schemallic.internals.defn-macro.check :refer [check-collection-type
+                                                  check-mismatch-type
+                                                  check-primitive-type
+                                                  check-return-type]])
   (:import
    [clojure.lang ExceptionInfo]
    [java.util Date]))

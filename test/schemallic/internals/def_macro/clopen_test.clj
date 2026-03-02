@@ -1,7 +1,8 @@
-(ns schemallic.internals.def-clopen-test
+(ns schemallic.internals.def-macro.clopen-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.internals.def-clopen :refer [apply-clopen-flag maybe-apply-clopen]]))
+   [schemallic.internals.def-macro.clopen :refer [apply-clopen-flag
+                                                  maybe-apply-clopen]]))
 
 (deftest apply-clopen-flag-test
   (testing "Adds :closed true when marked closed"

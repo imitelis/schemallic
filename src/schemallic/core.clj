@@ -78,19 +78,20 @@
   (:refer-clojure :exclude [defn Inst])
   (:require
    [schema.core :as s]
-   [schemallic.internals.def-detect :refer [regular-def-with-docstring?
-                                            schema-def-form?
-                                            schema-def-with-docstring?
-                                            validated-var-form?
-                                            validated-var-with-docstring?]]
-   [schemallic.internals.def-expand :refer [regular-def-expansion
-                                            schema-def-expansion
-                                            validated-var-expansion]]
-   [schemallic.internals.defn-check :refer [check-return-type]]
-   [schemallic.internals.defn-form :refer [arg-validation-form
-                                           normalize-arities-form
-                                           return-validation-form]]
-   [schemallic.internals.defn-parse :refer [parse-args-type parse-return-type]]))
+   [schemallic.internals.def-macro.detect :refer [regular-def-with-docstring?
+                                                  schema-def-form?
+                                                  schema-def-with-docstring?
+                                                  validated-var-form?
+                                                  validated-var-with-docstring?]]
+   [schemallic.internals.def-macro.expand :refer [regular-def-expansion
+                                                  schema-def-expansion
+                                                  validated-var-expansion]]
+   [schemallic.internals.defn-macro.check :refer [check-return-type]]
+   [schemallic.internals.defn-macro.form :refer [arg-validation-form
+                                                 normalize-arities-form
+                                                 return-validation-form]]
+   [schemallic.internals.defn-macro.parse :refer [parse-args-type
+                                                  parse-return-type]]))
 
 ;; Schema primitives
 (def Int

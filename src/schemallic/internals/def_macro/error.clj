@@ -1,4 +1,4 @@
-(ns schemallic.internals.def-error
+(ns schemallic.internals.def-macro.error
   (:require
    [clojure.string :refer [join]]
    [malli.core :as m]))
@@ -7,7 +7,7 @@
   "Convert Malli schema or raw schema vector to human-readable message"
   [schema]
   (cond
-    ;; Malli schema object → get its form and recurse
+    ;; Malli schema object -> get its form and recurse
     (satisfies? m/Schema schema)
     (recur (m/form schema))
 
@@ -22,6 +22,7 @@
                        " to " (malli-schema-message v)))
         :map    "a map with the required structure"
         :enum   (str "one of " (pr-str args))
+
         ;; fallback for unknown vectors
         (str schema)))
 

@@ -1,7 +1,7 @@
-(ns schemallic.internals.defn-error-test
+(ns schemallic.internals.defn-macro.error-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.internals.defn-error :refer [compile-validation-error]])
+   [schemallic.internals.defn-macro.error :refer [compile-validation-error]])
   (:import
    [clojure.lang ExceptionInfo]))
 

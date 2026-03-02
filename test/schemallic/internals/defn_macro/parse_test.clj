@@ -1,7 +1,7 @@
-(ns schemallic.internals.defn-parse-test
+(ns schemallic.internals.defn-macro.parse-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.internals.defn-parse :refer [parse-args-type parse-return-type]]))
+   [schemallic.internals.defn-macro.parse :refer [parse-args-type parse-return-type]]))
 
 (deftest parse-args-type-test
   (testing "Empty argument vector"

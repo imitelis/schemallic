@@ -1,4 +1,4 @@
-(ns schemallic.internals.defn-form
+(ns schemallic.internals.defn-macro.form
   (:require
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]

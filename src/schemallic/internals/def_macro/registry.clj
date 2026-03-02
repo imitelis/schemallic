@@ -1,4 +1,4 @@
-(ns schemallic.internals.def-registry
+(ns schemallic.internals.def-macro.registry
   (:require
    [clojure.walk :as walk]
    [schemallic.converter.core :refer [schema->malli]]

@@ -1,4 +1,4 @@
-(ns schemallic.internals.def-detect)
+(ns schemallic.internals.def-macro.detect)
 
 (defn validated-var-form?
   "Check if args represent a validated variable form: (def name :- schema value) or (def name :- schema \"docstring\" value)"

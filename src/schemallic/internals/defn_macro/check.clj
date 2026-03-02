@@ -1,6 +1,6 @@
-(ns schemallic.internals.defn-check
+(ns schemallic.internals.defn-macro.check
   (:require
-   [schemallic.internals.defn-error :refer [compile-validation-error]]))
+   [schemallic.internals.defn-macro.error :refer [compile-validation-error]]))
 
 (def ^:private inner-registry (atom {}))
 

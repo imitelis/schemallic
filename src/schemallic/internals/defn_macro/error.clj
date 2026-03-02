@@ -1,4 +1,4 @@
-(ns schemallic.internals.defn-error)
+(ns schemallic.internals.defn-macro.error)
 
 (defn compile-validation-error
   "Create a compile-time validation error"

@@ -11,7 +11,7 @@
                                         random-schema-value
                                         random-vector]]
    [schemallic.utils.generator.core :refer [max-depth]]
-   [schemallic.utils.generator.schema :refer [random-schema-at-depth stub-gen 
+   [schemallic.utils.generator.schema :refer [random-schema-at-depth stub-gen
                                               valid-schema-value?]])
   (:import
    [java.util.regex Pattern]
