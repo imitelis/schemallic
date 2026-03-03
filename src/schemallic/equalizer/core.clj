@@ -2,6 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.equalizer.debug :refer [make-debug-printer]]
+   [schemallic.equalizer.loose :refer [enum-schema-equiv? map-schema-equiv?]]
    [schemallic.equalizer.recursive :refer [collection-equal? map-schema-equal?
                                            regex-schema-equal? vector-equal?]]
    [schemallic.equalizer.schema :refer [enum-schema? map-schema? regex-schema?]]
@@ -11,7 +12,6 @@
   (:import
    [java.util.regex Pattern]))
 
-;; Main equality function
 (s/defn malli-equal? :- s/Bool
   "Compares two Malli schemas for structural equality using Malli vector notation.
      
@@ -59,3 +59,30 @@
        ;; Fallback
        :else
        (value-equal? a b print-debug)))))
+
+(s/defn malli-equiv? :- s/Bool
+  "Compares two Malli schemas for compatibility/equivalence, allowing extra fields.
+   
+   More permissive than malli-equal?:
+   - Maps: Allows extra keys in either schema
+   - Enums: Allows extra values in either schema  
+   - Other types: Falls back to strict equality"
+  ([a b] (malli-equiv? a b 0))
+  ([a :- MalliObject
+    b :- MalliObject
+    depth :- s/Int]
+   (let [print-debug (make-debug-printer depth)]
+     (cond
+       ;; Same logic as malli-equal?, but...
+
+       ;; Maps - loose comparison
+       (and (map-schema? a) (map-schema? b))
+       (map-schema-equiv? a b depth print-debug malli-equiv?)
+
+       ;; Enums - loose comparison  
+       (and (enum-schema? a) (enum-schema? b))
+       (enum-schema-equiv? a b print-debug)
+
+       ;; Everything else - malli-equal?
+       :else
+       (malli-equal? a b depth)))))

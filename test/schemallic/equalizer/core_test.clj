@@ -1,8 +1,9 @@
 (ns schemallic.equalizer.core-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.core :refer [malli-equal?]]
+   [schemallic.equalizer.core :refer [malli-equal? malli-equiv?]]
    [schemallic.equalizer.debug :refer [make-debug-printer]]
+   [schemallic.equalizer.loose :refer [enum-schema-equiv? map-schema-equiv?]]
    [schemallic.equalizer.recursive :refer [collection-equal? map-schema-equal?
                                            regex-schema-equal? vector-equal?]]
    [schemallic.equalizer.simple :refer [enum-schema-equal? regex-equal?
@@ -296,3 +297,268 @@
 
         (is (true? (malli-equal? nested-1 nested-2)))
         (is (false? (malli-equal? nested-1 nested-3)))))))
+
+(deftest malli-equiv?-dispatch-test
+  (testing "Dispatches to the right handler based on type"
+    ;; Pattern objects - malli-equal?
+    (let [p1 #"test"
+          p2 #"test"]
+      (is (= :handled-equal (with-redefs [malli-equal? (fn [_ _ _] :handled-equal)]
+                              (malli-equiv? p1 p2)))))
+
+    ;; Functions - malli-equal?
+    (let [f1 (fn [x] x)
+          f2 (fn [y] y)]
+      (is (= :handled-equal (with-redefs [malli-equal? (fn [_ _ _] :handled-equal)]
+                              (malli-equiv? f1 f2)))))
+
+    ;; Regex schemas - malli-equal?
+    (let [rs1 [:re #"test"]
+          rs2 [:re #"test"]]
+      (is (= :handled-equal (with-redefs [malli-equal? (fn [_ _ _] :handled-equal)]
+                              (malli-equiv? rs1 rs2)))))
+
+    ;; Map schemas - malli-equiv?
+    (let [ms1 [:map [:key :value]]
+          ms2 [:map [:key :value]]]
+      (is (= :handled-map-equiv (with-redefs [map-schema-equiv? (fn [_ _ _ _ _] :handled-map-equiv)]
+                                  (malli-equiv? ms1 ms2)))))
+
+    ;; Enum schemas - malli-equiv?
+    (let [es1 [:enum :a :b]
+          es2 [:enum :a :b]]
+      (is (= :handled-enum-equiv (with-redefs [enum-schema-equiv? (fn [_ _ _] :handled-enum-equiv)]
+                                   (malli-equiv? es1 es2)))))
+
+    ;; Vectors - malli-equal?
+    (let [v1 [:tuple :int :str]
+          v2 [:tuple :int :str]]
+      (is (= :handled-equal (with-redefs [malli-equal? (fn [_ _ _] :handled-equal)]
+                              (malli-equiv? v1 v2)))))
+
+    ;; Collections - malli-equal?
+    (let [c1 '(:int :str)
+          c2 '(:int :str)]
+      (is (= :handled-equal (with-redefs [malli-equal? (fn [_ _ _] :handled-equal)]
+                              (malli-equiv? c1 c2)))))
+
+    ;; Fallback - malli-equal?
+    (is (= :handled-equal (with-redefs [malli-equal? (fn [_ _ _] :handled-equal)]
+                            (malli-equiv? 42 42))))))
+
+(deftest malli-equiv?-parameters-test
+  (testing "Passes correct parameters to handler functions"
+    ;; Test map-schema-equiv?
+    (let [call-args (atom [])
+          mock-map-schema-equiv? (fn [a b depth debug-fn equiv-fn]
+                                   (swap! call-args conj [a b depth (fn? debug-fn) (fn? equiv-fn)])
+                                   true)
+          ms1 [:map [:key1 :int]]
+          ms2 [:map [:key1 :int] [:key2 :str]]]
+      (with-redefs [map-schema-equiv? mock-map-schema-equiv?]
+        (malli-equiv? ms1 ms2 3))
+      (let [[arg-a arg-b arg-depth has-debug-fn has-equiv-fn] (first @call-args)]
+        (is (= ms1 arg-a))
+        (is (= ms2 arg-b))
+        (is (= 3 arg-depth))
+        (is (true? has-debug-fn))
+        (is (true? has-equiv-fn))))
+
+    ;; Test enum-schema-equiv?
+    (let [call-args (atom [])
+          mock-enum-schema-equiv? (fn [a b debug-fn]
+                                    (swap! call-args conj [a b (fn? debug-fn)])
+                                    true)
+          es1 [:enum :x :y]
+          es2 [:enum :x :y :z]]
+      (with-redefs [enum-schema-equiv? mock-enum-schema-equiv?]
+        (malli-equiv? es1 es2 7))
+      (let [[arg-a arg-b has-debug-fn] (first @call-args)]
+        (is (= es1 arg-a))
+        (is (= es2 arg-b))
+        (is (true? has-debug-fn))))
+
+    ;; Test delegation to malli-equal?
+    (let [call-args (atom [])
+          mock-malli-equal? (fn [a b depth]
+                              (swap! call-args conj [a b depth])
+                              true)
+          p1 #"test"
+          p2 #"test"]
+      (with-redefs [malli-equal? mock-malli-equal?]
+        (malli-equiv? p1 p2 5))
+      (let [[arg-a arg-b arg-depth] (first @call-args)]
+        (is (= (str arg-a) (str p1)))
+        (is (= (str arg-b) (str p2)))
+        (is (= 5 arg-depth))))))
+
+(deftest malli-equiv?-depth-test
+  (testing "Uses provided depth parameter"
+    (let [call-args (atom [])
+          mock-fn (fn [_ _ depth _ _]
+                    (swap! call-args conj depth)
+                    true)]
+      (with-redefs [map-schema-equiv? mock-fn]
+        (malli-equiv? [:map [:key :val]] [:map [:key :val]] 8))
+      (is (= [8] @call-args))))
+
+  (testing "Defaults to depth 0 when not provided"
+    (let [call-args (atom [])
+          mock-fn (fn [_ _ depth _ _]
+                    (swap! call-args conj depth)
+                    true)]
+      (with-redefs [map-schema-equiv? mock-fn]
+        (malli-equiv? [:map [:key :val]] [:map [:key :val]]))
+      (is (= [0] @call-args))))
+
+  (testing "Debug printer is created with correct depth"
+    (let [debug-depths (atom [])
+          original-make-debug-printer make-debug-printer
+          mock-make-debug-printer (fn [depth]
+                                    (swap! debug-depths conj depth)
+                                    (original-make-debug-printer depth))]
+      (with-redefs [make-debug-printer mock-make-debug-printer]
+        (malli-equiv? [:enum :a] [:enum :a :b] 15))
+      (is (= [15] @debug-depths)))))
+
+(deftest malli-equiv?-actual-equivalence-test
+  (testing "Map schema equivalence - extra keys allowed"
+    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+      (is (true? (malli-equiv? [:map [:id :int] [:name :str]]
+                               [:map [:id :int] [:name :str] [:email :str]])))
+
+      (is (true? (malli-equiv? [:map [:id :int] [:name :str] [:active :bool]]
+                               [:map [:id :int] [:name :str]])))
+
+      (is (false? (malli-equiv? [:map [:id :int]]
+                                [:map [:id :str]])))
+
+      (is (true? (malli-equiv? [:map [:completely-different :key]]
+                               [:map [:totally-other :key]])))))
+
+  (testing "Enum schema equivalence - extra values allowed"
+    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+      (is (true? (malli-equiv? [:enum :admin :user]
+                               [:enum :admin :user :guest])))
+
+      (is (true? (malli-equiv? [:enum :admin :user :guest :moderator]
+                               [:enum :admin :user])))
+
+      (is (false? (malli-equiv? [:enum :a :b]
+                                [:enum :c :d])))
+
+      (is (false? (malli-equiv? [:enum :a :b :c]
+                                [:enum :b :c :d])))))
+
+  (testing "Non-schema types delegate to strict equality"
+    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+      (is (true? (malli-equiv? #"test" #"test")))
+      (is (false? (malli-equiv? #"test" #"different")))
+
+      (is (true? (malli-equiv? inc dec)))
+
+      (is (true? (malli-equiv? 42 42)))
+      (is (false? (malli-equiv? 42 43)))
+
+      (is (true? (malli-equiv? [1 2 3] [1 2 3])))
+      (is (false? (malli-equiv? [1 2] [1 2 3])))
+
+      (is (true? (malli-equiv? '(1 2 3) '(1 2 3))))
+      (is (false? (malli-equiv? '(1 2) '(1 2 3)))))))
+
+(deftest malli-equiv?-precedence-test
+  (testing "Loose schema predicates take precedence over strict equality"
+    (let [map-equiv-calls (atom 0)
+          equal-calls (atom 0)]
+      (with-redefs [map-schema-equiv? (fn [& _] (swap! map-equiv-calls inc) true)
+                    malli-equal? (fn [& _] (swap! equal-calls inc) true)]
+        (malli-equiv? [:map [:key :value]] [:map [:key :value]]))
+      (is (= 1 @map-equiv-calls))
+      (is (= 0 @equal-calls)))
+
+    (let [enum-equiv-calls (atom 0)
+          equal-calls (atom 0)]
+      (with-redefs [enum-schema-equiv? (fn [& _] (swap! enum-equiv-calls inc) true)
+                    malli-equal? (fn [& _] (swap! equal-calls inc) true)]
+        (malli-equiv? [:enum :a :b] [:enum :a :b]))
+      (is (= 1 @enum-equiv-calls))
+      (is (= 0 @equal-calls)))
+
+    (let [equal-calls (atom 0)]
+      (with-redefs [malli-equal? (fn [& _] (swap! equal-calls inc) true)]
+        (malli-equiv? [:re #"test"] [:re #"test"])
+        (malli-equiv? [1 2 3] [1 2 3])
+        (malli-equiv? '(1 2 3) '(1 2 3))
+        (malli-equiv? 42 42))
+      (is (= 4 @equal-calls)))))
+
+(deftest malli-equiv?-recursion-test
+  (testing "Recursive equivalence function is passed correctly"
+    (let [equiv-fn-calls (atom [])
+          mock-map-schema-equiv? (fn [_ _ _ _ equiv-fn]
+                                   (swap! equiv-fn-calls conj (equiv-fn :test-a :test-b 99))
+                                   true)]
+      (with-redefs [map-schema-equiv? mock-map-schema-equiv?
+                    malli-equal? (fn [a b _] (and (= a :test-a) (= b :test-b)))]
+        (malli-equiv? [:map [:a :x]] [:map [:a :y]]))
+      (is (= [true] @equiv-fn-calls)))))
+
+(deftest malli-equiv?-vs-malli-equal?-comparison-test
+  (testing "Direct comparison of strict vs loose behavior"
+    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+      (let [map1 [:map [:id :int] [:name :str]]
+            map2 [:map [:id :int] [:name :str] [:email :str]]]
+        (is (false? (malli-equal? map1 map2)))
+        (is (true? (malli-equiv? map1 map2))))
+
+      (let [enum1 [:enum :admin :user]
+            enum2 [:enum :admin :user :guest]]
+        (is (false? (malli-equal? enum1 enum2)))
+        (is (true? (malli-equiv? enum1 enum2))))
+
+      (let [schema [:map [:id :int] [:name [:re #"^[A-Za-z]+$"]] [:role [:enum :admin :user]]]]
+        (is (true? (malli-equal? schema schema)))
+        (is (true? (malli-equiv? schema schema))))
+
+      (is (= (malli-equal? [1 2 3] [1 2 3])
+             (malli-equiv? [1 2 3] [1 2 3])))
+      (is (= (malli-equal? #"test" #"different")
+             (malli-equiv? #"test" #"different")))
+      (is (= (malli-equal? 42 43)
+             (malli-equiv? 42 43))))))
+
+(deftest malli-equiv?-complex-scenarios-test
+  (testing "Complex nested schema equivalence"
+    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+      (let [schema1 [:map
+                     [:user [:map [:id :int] [:profile [:map [:name :str]]]]]
+                     [:settings [:map [:theme :str]]]]
+            schema2 [:map
+                     [:user [:map [:id :int] [:email :str] [:profile [:map [:name :str] [:bio :str]]]]]
+                     [:settings [:map [:theme :str] [:lang :keyword]]]
+                     [:metadata [:map [:created :inst]]]]]
+        (is (true? (malli-equiv? schema1 schema2))))
+
+      (let [schema1 [:map
+                     [:role [:enum :admin :user]]
+                     [:permissions [:map [:read :bool]]]]
+            schema2 [:map
+                     [:role [:enum :admin :user :guest]]
+                     [:permissions [:map [:read :bool] [:write :bool]]]]]
+        (is (true? (malli-equiv? schema1 schema2))))
+
+      (let [schema1 [:map [:role [:enum :admin :user]]]
+            schema2 [:map [:role [:re #"admin|user"]]]]
+        (is (false? (malli-equiv? schema1 schema2))))))
+
+  (testing "Edge cases for equivalence"
+    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+      (is (true? (malli-equiv? [:map] [:map [:extra :key]])))
+      (is (false? (malli-equiv? [:enum] [:enum :value])))
+
+      (is (true? (malli-equiv? [:map [:single :key]]
+                               [:map [:single :key] [:extra1 :val1] [:extra2 :val2]])))
+      (is (true? (malli-equiv? [:enum :single] [:enum :single :extra1 :extra2])))
+
+      (is (true? (malli-equiv? nil nil)))
+      (is (false? (malli-equiv? nil [:map]))))))

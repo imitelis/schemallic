@@ -23,6 +23,7 @@
             "validators"   ["test" ":validators"]
             "schemallic"   ["test" ":schemallic"]}
   :test-selectors {:converter    (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
+                   :equalizer    (fn [m] (.contains (str (:ns m)) "schemallic.equalizer"))
                    :generator    (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
                    :internals    (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
                    :transformers (fn [m] (.contains (str (:ns m)) "schemallic.transformers"))
