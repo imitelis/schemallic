@@ -1,4 +1,4 @@
-(ns schemallic.compat
+(ns schemallic.malli
   "Malli ecosystem integration and validation for Schemallic schemas.
 
    This module bridges Schemallic schemas with the Malli ecosystem, providing
