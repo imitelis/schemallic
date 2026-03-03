@@ -10,7 +10,6 @@
 
 (deftest malli-equal?-dispatch-test
   (testing "Dispatches to the right handler based on type"
-
     ;; Pattern objects
     (let [p1 #"test"
           p2 #"test"]
@@ -58,7 +57,6 @@
 
 (deftest malli-equal?-parameters-test
   (testing "Passes correct parameters to handler functions"
-
     ;; Test regex-equal?
     (let [call-args (atom [])
           mock-regex-equal? (fn [a b debug-fn]

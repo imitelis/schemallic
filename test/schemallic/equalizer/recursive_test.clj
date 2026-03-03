@@ -9,8 +9,8 @@
   (testing "Delegates to equality function with incremented depth"
     (let [call-args (atom [])
           mock-equal-fn (fn [a b depth]
-                       (swap! call-args conj [a b depth])
-                       true)
+                          (swap! call-args conj [a b depth])
+                          true)
           schema-a [:re #"test"]
           schema-b [:re #"test"]]
       (is (true? (regex-schema-equal? schema-a schema-b 5 mock-equal-fn)))
@@ -23,8 +23,8 @@
   (testing "Extracts pattern from second position"
     (let [call-args (atom [])
           mock-equal-fn (fn [a b depth]
-                       (swap! call-args conj [a b depth])
-                       false)
+                          (swap! call-args conj [a b depth])
+                          false)
           schema-a [:re #"foo"]
           schema-b [:re #"bar"]]
       (is (false? (regex-schema-equal? schema-a schema-b 0 mock-equal-fn)))
@@ -62,8 +62,8 @@
   (testing "Calls equality function with incremented depth"
     (let [call-args (atom [])
           mock-equal-fn (fn [a b depth]
-                       (swap! call-args conj [a b depth])
-                       true)
+                          (swap! call-args conj [a b depth])
+                          true)
           debug-fn (fn [& _] nil)]
       (vector-equal? [:a :b] [:x :y] 3 debug-fn mock-equal-fn)
       (is (= 2 (count @call-args)))
@@ -104,8 +104,8 @@
   (testing "Calls equality function with incremented depth"
     (let [call-args (atom [])
           mock-equal-fn (fn [a b depth]
-                       (swap! call-args conj [a b depth])
-                       true)
+                          (swap! call-args conj [a b depth])
+                          true)
           debug-fn (fn [& _] nil)]
       (collection-equal? '(:a :b) '(:x :y) 2 debug-fn mock-equal-fn)
       (is (= 2 (count @call-args)))
@@ -147,8 +147,8 @@
   (testing "Same keys with unequal values"
     (let [call-count (atom 0)
           mock-equal-fn (fn [& _]
-                       (swap! call-count inc)
-                       (= @call-count 1))
+                          (swap! call-count inc)
+                          (= @call-count 1))
           debug-fn (fn [& _] nil)
           fields-a [[:key1 :int] [:key2 :str]]
           fields-b [[:key1 :int] [:key2 :bool]]]
@@ -162,8 +162,8 @@
   (testing "Calls equality function with incremented depth"
     (let [call-args (atom [])
           mock-equal-fn (fn [a b depth]
-                       (swap! call-args conj [a b depth])
-                       true)
+                          (swap! call-args conj [a b depth])
+                          true)
           debug-fn (fn [& _] nil)
           fields-a [[:key1 :int]]
           fields-b [[:key1 :str]]]
@@ -243,8 +243,8 @@
   (testing "Depth parameter is correctly passed and incremented"
     (let [depths (atom [])
           mock-equal-fn (fn [_ _ depth]
-                       (swap! depths conj depth)
-                       true)
+                          (swap! depths conj depth)
+                          true)
           debug-fn (fn [& _] nil)]
 
       (regex-schema-equal? [:re #"a"] [:re #"b"] 10 mock-equal-fn)
