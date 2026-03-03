@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.models.malli
   (:require
    [schema.core :as s]
-   [schemallic.utils.fixtures.models :as u]))
+   [schemallic.fixtures.utils.models :as u]))
 
 ;; Primitive types
 (def PrimStr [:string])

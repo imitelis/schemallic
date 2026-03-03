@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.models-data.valid
   (:require
    [schema.core :as s]
-   [schemallic.utils.fixtures.models :refer [instant]]))
+   [schemallic.fixtures.utils.models :as u]))
 
 ;; Primitive types
 (def prim-str "hello world")
@@ -111,7 +111,7 @@
   {:transaction {:id "txn-001"
                  :amount 150
                  :currency "USD"
-                 :timestamp (instant)}
+                 :timestamp (u/instant)}
    :status :completed
    :notes ["Payment received" "Processed"]})
 
@@ -284,7 +284,7 @@
   {:name "E-commerce Platform"
    :type {:framework :react :backend :node}
    :team #{"alice" "bob" "charlie"}
-   :deadline (instant)})
+   :deadline (u/instant)})
 
 (def grade 85.5)
 
@@ -330,7 +330,7 @@
    :metadata {:description "User description"
               :score 95
               :flag 'valid}
-   :created_at (instant)
+   :created_at (u/instant)
    :validator_fn string?})
 
 (def api-endpoint
@@ -382,8 +382,8 @@
    :price 199.99
    :availability {:in_stock 50 :warehouse :east}
    :tags #{:new :featured :bestseller}
-   :metadata {:created (instant)
-              :updated (instant)
+   :metadata {:created (u/instant)
+              :updated (u/instant)
               :validation_fn pos?
               :image_pattern "https://example.com/image.jpg"}})
 
@@ -428,7 +428,7 @@
                 :shares 7
                 :comments_enabled true}
    :visibility :public
-   :created_at (instant)
+   :created_at (u/instant)
    :expires_at nil})
 
 (def leaderboard
@@ -447,8 +447,8 @@
               :rating {:value 2150
                        :confidence 0.95
                        :tier :master}
-              :last_active (instant)}]
-   :metadata {:updated_at (instant)
+              :last_active (u/instant)}]
+   :metadata {:updated_at (u/instant)
               :version "1.0"
               :region :na
               :mode :solo}})
@@ -465,14 +465,14 @@
                            :range {:min -40 :max 85}
                            :precision 0.1}
              :humidity {:unit :percent
-                        :calibration_date (instant)}
+                        :calibration_date (u/instant)}
              :motion {:sensitivity :medium
                       :detection_range 10}}
    :network {:protocol :wifi
              :security {:encryption :aes256
                         :certificate "-----BEGIN CERTIFICATE-----\nMIIC..."}}
    :status {:uptime 86400
-            :last_heartbeat (instant)}})
+            :last_heartbeat (u/instant)}})
 
 ;; Ultra complex
 (def game-character
@@ -489,8 +489,8 @@
                :potion {:effect "Healing"
                         :duration 30}}
    :guild {:name "Knights of Honor"
-           :members {"alice" {:role :leader :joined (instant)}
-                     "bob" {:role :officer :joined (instant)}}}})
+           :members {"alice" {:role :leader :joined (u/instant)}
+                     "bob" {:role :officer :joined (u/instant)}}}})
 
 (def company
   {:headquarters {:address {:street "1 Corporate Blvd"
@@ -518,9 +518,9 @@
    :financial {:quarters {2023 {:revenue 2000000.0
                                 :expenses {:salaries 800000.0 :office 200000.0}
                                 :investments [{:symbol "AAPL" :shares 100}
-                                              {:issuer "US Treasury" :maturity (instant)}]}}
-               :audits {(instant) {:firm "Big4 Auditors"
-                                   :findings ["No major issues"]}}}})
+                                              {:issuer "US Treasury" :maturity (u/instant)}]}}
+               :audits {(u/instant) {:firm "Big4 Auditors"
+                                     :findings ["No major issues"]}}}})
 
 (def experiment
   {:id "EXP-2024-001"

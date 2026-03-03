@@ -1,7 +1,7 @@
-(ns schemallic.utils.generator.schema
+(ns schemallic.generator.utils.schema
   (:require
    [schema.core :as s]
-   [schemallic.utils.generator.core :refer [create-rand-int]])
+   [schemallic.generator.utils.core :refer [create-rand-int]])
   (:import
    [java.util.regex Pattern]))
 

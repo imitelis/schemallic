@@ -10,8 +10,9 @@
                                         random-maybe random-re
                                         random-schema-value
                                         random-vector]]
-   [schemallic.utils.generator.core :refer [max-depth]]
-   [schemallic.utils.generator.schema :refer [random-schema-at-depth stub-gen
+   [schemallic.generator.utils.core :refer [max-depth]]
+   [schemallic.generator.utils.schema :refer [random-schema-at-depth
+                                              stub-gen
                                               valid-schema-value?]])
   (:import
    [java.util.regex Pattern]

@@ -6,7 +6,7 @@
    [schemallic.generator.core :refer [random-data
                                       random-edn
                                       random-schema]]
-   [schemallic.utils.generator.core :refer [max-depth valid-schema-key?]]
+   [schemallic.generator.utils.core :refer [max-depth valid-schema-key?]]
    [schemallic.validators.schema :refer [atomic-value?]]))
 
 (deftest random-schema-test
