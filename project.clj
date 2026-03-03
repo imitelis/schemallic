@@ -16,6 +16,7 @@
             "clj-kondo"    ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
             "ancient"      ["ancient" ":all"]
             "converter"    ["test" ":converter"]
+            "equalizer"    ["test" ":equalizer"]
             "generator"    ["test" ":generator"]
             "transformers" ["test" ":transformers"]
             "internals"    ["test" ":internals"]

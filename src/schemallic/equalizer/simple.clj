@@ -10,28 +10,28 @@
   "Compares two Pattern objects by their string representations"
   [a :- Pattern
    b :- Pattern
-   print-debug :- (s/pred fn?)]
+   debug-fn :- (s/pred fn?)]
   (let [result (= (str a) (str b))]
     (if result
       true
-      (debug-mismatch print-debug "Regex mismatch:" a b))))
+      (debug-mismatch debug-fn "Regex mismatch:" a b))))
 
 (s/defn enum-schema-equal? :- s/Bool
   "Compares two enum schemas by checking if their value sets are equal"
   [a :- MalliObject
    b :- MalliObject
-   print-debug :- (s/pred fn?)]
+   debug-fn :- (s/pred fn?)]
   (let [result (= (set (rest a)) (set (rest b)))]
     (if result
       true
-      (debug-mismatch print-debug "Enum mismatch:" a b))))
+      (debug-mismatch debug-fn "Enum mismatch:" a b))))
 
 (s/defn value-equal? :- s/Bool
   "Compares two values using simple equality (=)"
   [a :- MalliObject
    b :- MalliObject
-   print-debug :- (s/pred fn?)]
+   debug-fn :- (s/pred fn?)]
   (let [result (= a b)]
     (if result
       true
-      (debug-mismatch print-debug "Value mismatch:" a b))))
+      (debug-mismatch debug-fn "Value mismatch:" a b))))
