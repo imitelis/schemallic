@@ -1,7 +1,7 @@
 (ns schemallic.schemallic.core.models-conversion-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.core :refer [malli=]]
+   [schemallic.equalizer.core :refer [malli-equal?]]
    [schemallic.fixtures.models.core :refer [models-sample]]))
 
 (deftest schema-models-conversion-test
@@ -10,4 +10,4 @@
     (doseq [[label schema malli-schema _] @models-sample]
 
       (testing (str "Checking: " label)
-        (is (malli= malli-schema schema))))))
+        (is (malli-equal? malli-schema schema))))))

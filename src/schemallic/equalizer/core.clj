@@ -1,80 +1,61 @@
 (ns schemallic.equalizer.core
   (:require
-   [clojure.string :refer [join]]
    [schema.core :as s]
+   [schemallic.equalizer.debug :refer [make-debug-printer]]
+   [schemallic.equalizer.recursive :refer [collection-equal? map-schema-equal?
+                                           regex-schema-equal? vector-equal?]]
+   [schemallic.equalizer.schema :refer [enum-schema? map-schema? regex-schema?]]
+   [schemallic.equalizer.simple :refer [enum-schema-equal? regex-equal?
+                                        value-equal?]]
    [schemallic.types.malli :refer [MalliObject]])
   (:import
    [java.util.regex Pattern]))
 
-(s/defn malli= :- s/Bool
-  ([a b] (malli= a b 0))
+;; Main equality function
+(s/defn malli-equal? :- s/Bool
+  "Compares two Malli schemas for structural equality using Malli vector notation.
+     
+   Dispatches to specialized comparison functions based on Malli schema types:
+    - Pattern objects: Direct regex comparison  
+    - Malli schemas: Type-specific equality ([:re ...], [:enum ...], [:map ...])
+    - Collections: Recursive element-wise comparison with depth tracking
+    - Primitive values: Simple equality check
+     
+   Uses depth parameter for debugging indentation and infinite recursion prevention."
+  ([a b] (malli-equal? a b 0))
   ([a :- MalliObject
     b :- MalliObject
     depth :- s/Int]
-   (let [indent (join (repeat depth "  "))
-         print-debug (fn [& args]
-                       (apply println indent args))]
+   (let [print-debug (make-debug-printer depth)]
      (cond
-       ;; regex case
-       (and (instance? Pattern a)
-            (instance? Pattern b))
-       (let [res (= (str a) (str b))]
-         (when-not res (print-debug "Regex mismatch:" a b))
-         res)
+       ;; Patterns
+       (and (instance? Pattern a) (instance? Pattern b))
+       (regex-equal? a b print-debug)
 
-       ;; function case
-       (and (fn? a) (fn? b)) true
+       ;; Functions
+       (and (fn? a) (fn? b))
+       true
 
-       ;; :re vector
-       (and (vector? a) (vector? b)
-            (= :re (first a)) (= :re (first b)))
-       (malli= (second a) (second b) (inc depth))
+       ;; Regex
+       (and (regex-schema? a) (regex-schema? b))
+       (regex-schema-equal? a b depth malli-equal?)
 
-       ;; :enum vector
-       (and (vector? a) (vector? b)
-            (= :enum (first a)) (= :enum (first b)))
-       (let [res (= (set (rest a)) (set (rest b)))]
-         (when-not res (print-debug "Enum mismatch:" a b))
-         res)
+       ;; Enums
+       (and (enum-schema? a) (enum-schema? b))
+       (enum-schema-equal? a b print-debug)
 
-       ;; :map vector
-       (and (vector? a) (vector? b)
-            (= :map (first a)) (= :map (first b)))
-       (let [fields-a (rest a)
-             fields-b (rest b)
-             keys-a (map first fields-a)
-             keys-b (map first fields-b)]
-         (cond
-           (not= (set keys-a) (set keys-b))
-           (do (print-debug "Different map keys:" (set keys-a) (set keys-b))
-               false)
+       ;; Maps
+       (and (map-schema? a) (map-schema? b))
+       (map-schema-equal? a b depth print-debug malli-equal?)
 
-           :else
-           (every? (fn [k]
-                     (let [fa (second (first (filter #(= (first %) k) fields-a)))
-                           fb (second (first (filter #(= (first %) k) fields-b)))]
-                       (if (malli= fa fb (inc depth))
-                         true
-                         (do (print-debug "Mismatch at key:" k)
-                             false))))
-                   keys-a)))
-
-       ;; generic vector
+       ;; Vectors
        (and (vector? a) (vector? b))
-       (let [res (and (= (count a) (count b))
-                      (every? true? (map #(malli= %1 %2 (inc depth)) a b)))]
-         (when-not res (print-debug "Vector mismatch:" a b))
-         res)
+       (vector-equal? a b depth print-debug malli-equal?)
 
-       ;; generic collection
+       ;; Collections
        (and (coll? a) (coll? b))
-       (let [res (and (= (count a) (count b))
-                      (every? true? (map #(malli= %1 %2 (inc depth)) a b)))]
-         (when-not res (print-debug "Coll mismatch:" a b))
-         res)
+       (collection-equal? a b depth print-debug malli-equal?)
 
-       ;; fallback
+       ;; Fallback
        :else
-       (let [res (= a b)]
-         (when-not res (print-debug "Value mismatch:" a b))
-         res)))))
+       (value-equal? a b print-debug)))))

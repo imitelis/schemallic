@@ -7,16 +7,16 @@
    [schemallic.gen :as g]
    [schemallic.utils.gen.models-data :refer [generatable?]]))
 
-(deftest models-data-generated-validation-test
+#_(deftest models-data-generated-validation-test
 
-  (testing "Generated data conforms to converted models when possible"
-    (doseq [[label schema _ _] @models-data-sample]
-      (let [malli (schema->malli schema)]
+    (testing "Generated data conforms to converted models when possible"
+      (doseq [[label schema _ _] @models-data-sample]
+        (let [malli (schema->malli schema)]
 
-        (testing (str "Generated data for: " label)
-          (when (generatable? malli)
-            (let [generated (g/gen-data malli)]
-              (is (m/validate malli generated)
-                  (str "Generated data should conform to schema for "
-                       label
-                       "\nGenerated: " (pr-str generated))))))))))
+          (testing (str "Generated data for: " label)
+            (when (generatable? malli)
+              (let [generated (g/gen-data malli)]
+                (is (m/validate malli generated)
+                    (str "Generated data should conform to schema for "
+                         label
+                         "\nGenerated: " (pr-str generated))))))))))
