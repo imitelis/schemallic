@@ -1,8 +1,8 @@
 (ns schemallic.schemallic.malli.models-type-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.malli :as m]
-   [schemallic.fixtures.models.core :refer [models-sample]]))
+   [schemallic.fixtures.models.core :refer [models-sample]]
+   [schemallic.malli :as m]))
 
 (deftest schema-models-type-test
 

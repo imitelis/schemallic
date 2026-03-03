@@ -1,12 +1,10 @@
-(ns schemallic.utils.converter
+(ns schemallic.equalizer.core
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
    [schemallic.types.malli :refer [MalliObject]])
   (:import
    [java.util.regex Pattern]))
-
-(defn dummy-fn [] 42)
 
 (s/defn malli= :- s/Bool
   ([a b] (malli= a b 0))
