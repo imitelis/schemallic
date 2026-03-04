@@ -42,9 +42,9 @@
       :name (:name req) 
       :email (:email req)})
 
-   ;; 4. Use with validation and coercion libraries
+   ;; 4. Use with validation and coercion modules
    (require '[schemallic.malli :as m])
-   (m/validate User current-user)                    ; => true
+   (m/validate User current-user)                      ; => true
    (m/explain User {:id \"invalid\"})                  ; => detailed errors
 
    ## Reitit Integration
@@ -70,22 +70,7 @@
    - Seamless Reitit middleware compatibility
    - Advanced coercion capabilities
    - JSON Schema generation
-   - OpenAPI integration
-
-   ## Error Messages
-
-   Validation errors show clear path information:
-   {:schema [:map [:name :string] [:email :string]]
-    :value {:name 123 :email \"test@example.com\"}
-    :errors [{:path [:name] :in [:name] 
-             :message \"should be a string\"}]}
-
-   ## Best Practices
-
-   - Use c/validate for quick true/false checks
-   - Use c/explain for detailed error analysis in development
-   - Leverage c/form for runtime schema introspection
-   - Use with Reitit coercion for automatic request/response validation"
+   - OpenAPI integration"
   (:refer-clojure :exclude [defn Inst])
   (:require
    [schema.core :as s]
@@ -189,6 +174,15 @@
 (def optional-key
   "An optional key in a map"
   s/optional-key)
+
+;; Schema convenience function macro
+(def =>
+  "(macro)
+   
+   Convenience macro for defining function schemas with a single arity; like =>*, but there is no vector around the 
+   argument schemas for this arity.
+   "
+  s/=>)
 
 ;; Schemallic macros
 (defmacro def
@@ -379,7 +373,6 @@
    - Includes expected vs actual values and Malli explanations"
   [fn-name & args]
   (let [[return-type forms] (parse-return-type args)
-        ;; Extract docstring if present
         [docstring remaining-forms] (if (and (seq forms)
                                              (string? (first forms)))
                                       [(first forms) (rest forms)]
@@ -388,7 +381,7 @@
 
     ;; Build the function with optional docstring
     `(clojure.core/defn ~fn-name
-       ~@(when docstring [docstring])  ; Add docstring if present
+       ~@(when docstring [docstring])
        ~@(for [[arg-vec & body] arities]
            (let [arg-specs (parse-args-type arg-vec)
                  arg-names (mapv :name arg-specs)]
