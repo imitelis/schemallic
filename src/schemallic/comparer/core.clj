@@ -30,31 +30,27 @@
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond
-       ;; Patterns
-       (and (instance? Pattern a) (instance? Pattern b))
-       (regex-equal? a b print-debug)
-
-       ;; Functions
+       ;; Simple/Atomic comparisons
        (and (fn? a) (fn? b))
        true
 
-       ;; Regex
-       (and (regex-schema? a) (regex-schema? b))
-       (regex-schema-equal? a b depth malli-equal?)
+       (and (instance? Pattern a) (instance? Pattern b))
+       (regex-equal? a b print-debug)
 
-       ;; Enums
+       ;; Schema-specific comparisons
        (and (enum-schema? a) (enum-schema? b))
        (enum-schema-equal? a b print-debug)
 
-       ;; Maps
+       (and (regex-schema? a) (regex-schema? b))
+       (regex-schema-equal? a b depth print-debug malli-equal?)
+
+       ;; Complex/Recursive comparisons
        (and (map-schema? a) (map-schema? b))
        (map-schema-equal? a b depth print-debug malli-equal?)
 
-       ;; Vectors
        (and (vector? a) (vector? b))
        (vector-equal? a b depth print-debug malli-equal?)
 
-       ;; Collections
        (and (coll? a) (coll? b))
        (collection-equal? a b depth print-debug malli-equal?)
 

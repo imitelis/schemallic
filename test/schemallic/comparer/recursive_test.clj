@@ -8,12 +8,13 @@
 (deftest regex-schema-equal?-test
   (testing "Delegates to equality function with incremented depth"
     (let [call-args (atom [])
+          debug-fn (fn [& _] nil)
           mock-equal-fn (fn [a b depth]
                           (swap! call-args conj [a b depth])
                           true)
           schema-a [:re #"test"]
           schema-b [:re #"test"]]
-      (is (true? (regex-schema-equal? schema-a schema-b 5 mock-equal-fn)))
+      (is (true? (regex-schema-equal? schema-a schema-b 5 debug-fn mock-equal-fn)))
       (is (= 1 (count @call-args)))
       (let [[arg-a arg-b arg-depth] (first @call-args)]
         (is (= (str arg-a) (str #"test")))
@@ -22,21 +23,24 @@
 
   (testing "Extracts pattern from second position"
     (let [call-args (atom [])
+          debug-fn (fn [& _] nil)
           mock-equal-fn (fn [a b depth]
                           (swap! call-args conj [a b depth])
                           false)
           schema-a [:re #"foo"]
           schema-b [:re #"bar"]]
-      (is (false? (regex-schema-equal? schema-a schema-b 0 mock-equal-fn)))
+      (is (false? (regex-schema-equal? schema-a schema-b 0 debug-fn mock-equal-fn)))
       (let [[arg-a arg-b _] (first @call-args)]
         (is (= (str arg-a) (str #"foo")))
         (is (= (str arg-b) (str #"bar"))))))
 
   (testing "Returns result from equality function"
-    (let [mock-equal-fn (constantly true)]
-      (is (true? (regex-schema-equal? [:re #"x"] [:re #"y"] 0 mock-equal-fn))))
-    (let [mock-equal-fn (constantly false)]
-      (is (false? (regex-schema-equal? [:re #"x"] [:re #"y"] 0 mock-equal-fn))))))
+    (let [debug-fn (fn [& _] nil)
+          mock-equal-fn (constantly true)]
+      (is (true? (regex-schema-equal? [:re #"x"] [:re #"y"] 0 debug-fn mock-equal-fn))))
+    (let [debug-fn (fn [& _] nil)
+          mock-equal-fn (constantly false)]
+      (is (false? (regex-schema-equal? [:re #"x"] [:re #"y"] 0 debug-fn mock-equal-fn))))))
 
 (deftest vector-equal?-test
   (testing "Equal length vectors with equal elements"
@@ -232,7 +236,7 @@
     (let [mock-equal-fn (constantly true)
           debug-fn (fn [& _] nil)]
 
-      (is (true? (regex-schema-equal? [:re #"a"] [:re #"b"] 0 mock-equal-fn)))
+      (is (true? (regex-schema-equal? [:re #"a"] [:re #"b"] 0 debug-fn mock-equal-fn)))
 
       (is (true? (vector-equal? [1 2] [3 4] 0 debug-fn mock-equal-fn)))
 
@@ -247,7 +251,7 @@
                           true)
           debug-fn (fn [& _] nil)]
 
-      (regex-schema-equal? [:re #"a"] [:re #"b"] 10 mock-equal-fn)
+      (regex-schema-equal? [:re #"a"] [:re #"b"] 10 debug-fn mock-equal-fn)
       (vector-equal? [1] [2] 20 debug-fn mock-equal-fn)
       (collection-equal? '(1) '(2) 30 debug-fn mock-equal-fn)
 

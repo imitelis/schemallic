@@ -9,8 +9,12 @@
   [a :- MalliObject
    b :- MalliObject
    depth :- s/Int
+   debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (equal-fn (second a) (second b) (inc depth)))
+  (let [result (equal-fn (second a) (second b) (inc depth))]
+    (if result
+      true
+      (debug-mismatch debug-fn "Regex schema mismatch:" a b))))
 
 (s/defn vector-equal? :- s/Bool
   "Compares two vectors element-wise with recursive equality checking"

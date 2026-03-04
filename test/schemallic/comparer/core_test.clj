@@ -25,7 +25,7 @@
     ;; Regex schemas
     (let [rs1 [:re #"test"]
           rs2 [:re #"test"]]
-      (is (= :handled-regex-schema (with-redefs [regex-schema-equal? (fn [_ _ _ _] :handled-regex-schema)]
+      (is (= :handled-regex-schema (with-redefs [regex-schema-equal? (fn [_ _ _ _ _] :handled-regex-schema)]
                                      (malli-equal? rs1 rs2)))))
 
     ;; Enum schemas  
@@ -74,17 +74,18 @@
 
     ;; Test regex-schema-equal?
     (let [call-args (atom [])
-          mock-regex-schema-equal? (fn [a b depth equal-fn]
-                                     (swap! call-args conj [a b depth (fn? equal-fn)])
+          mock-regex-schema-equal? (fn [a b depth debug-fn equal-fn]
+                                     (swap! call-args conj [a b depth (fn? debug-fn) (fn? equal-fn)])
                                      true)
           rs1 [:re #"test"]
           rs2 [:re #"test"]]
       (with-redefs [regex-schema-equal? mock-regex-schema-equal?]
         (malli-equal? rs1 rs2 3))
-      (let [[arg-a arg-b arg-depth has-equal-fn] (first @call-args)]
+      (let [[arg-a arg-b arg-depth has-debug-fn has-equal-fn] (first @call-args)]
         (is (= rs1 arg-a))
         (is (= rs2 arg-b))
         (is (= 3 arg-depth))
+        (is (true? has-debug-fn))
         (is (true? has-equal-fn))))
 
     ;; Test enum-schema-equal? parameters
@@ -120,7 +121,7 @@
 (deftest malli-equal?-depth-test
   (testing "Uses provided depth parameter"
     (let [call-args (atom [])
-          mock-fn (fn [_ _ depth _]
+          mock-fn (fn [_ _ depth _ _]
                     (swap! call-args conj depth)
                     true)]
       (with-redefs [regex-schema-equal? mock-fn]
@@ -129,7 +130,7 @@
 
   (testing "Defaults to depth 0 when not provided"
     (let [call-args (atom [])
-          mock-fn (fn [_ _ depth _]
+          mock-fn (fn [_ _ depth _ _]
                     (swap! call-args conj depth)
                     true)]
       (with-redefs [regex-schema-equal? mock-fn]
