@@ -18,7 +18,7 @@
             "comparer"     ["test" ":comparer"]
             "converter"    ["test" ":converter"]
             "generator"    ["test" ":generator"]
-            "transformers" ["test" ":transformers"]
+            "transform"    ["test" ":transform"]
             "internals"    ["test" ":internals"]
             "validators"   ["test" ":validators"]
             "schemallic"   ["test" ":schemallic"]}
@@ -26,7 +26,7 @@
                    :converter    (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
                    :generator    (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
                    :internals    (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
-                   :transformers (fn [m] (.contains (str (:ns m)) "schemallic.transformers"))
+                   :transform    (fn [m] (.contains (str (:ns m)) "schemallic.transform"))
                    :validators   (fn [m] (.contains (str (:ns m)) "schemallic.validators"))
                    :schemallic   (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
   :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]

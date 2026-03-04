@@ -2,7 +2,7 @@
   (:require
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transformers.malli :refer [primitives->malli]]
+   [schemallic.transform.malli :refer [primitives->malli]]
    [schemallic.validators.malli :refer [malli-schema?]]))
 
 (defn normalize-arities-form

@@ -10,8 +10,8 @@
    [schemallic.converter.helpers :refer [bare-function? map-of-schema?
                                          single-element-set?
                                          valid-schema-vector?]]
-   [schemallic.transformers.malli :refer [literal->malli]]
-   [schemallic.transformers.schema :refer [schema->type]]
+   [schemallic.transform.malli :refer [literal->malli]]
+   [schemallic.transform.schema :refer [schema->type]]
    [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaObject]])
   (:import

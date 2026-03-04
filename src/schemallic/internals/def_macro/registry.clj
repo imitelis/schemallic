@@ -2,7 +2,7 @@
   (:require
    [clojure.walk :as walk]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transformers.malli :refer [primitives->malli]]))
+   [schemallic.transform.malli :refer [primitives->malli]]))
 
 (def ^:private inner-registry (atom {}))
 

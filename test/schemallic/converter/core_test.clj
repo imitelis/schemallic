@@ -10,7 +10,7 @@
                                           handle-pred handle-re handle-set
                                           handle-vector]]
    [schemallic.converter.utils.core :refer [dummy-fn]]
-   [schemallic.transformers.malli :refer [literal->malli]]
+   [schemallic.transform.malli :refer [literal->malli]]
    [schemallic.validators.schema :refer [valid-element?]]))
 
 (deftest valid-element?-test

@@ -1,8 +1,8 @@
-(ns schemallic.transformers.schema-test
+(ns schemallic.transform.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.transformers.schema :refer [schema->type]]))
+   [schemallic.transform.schema :refer [schema->type]]))
 
 (deftest schema->type-test
   (testing "String schema"

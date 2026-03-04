@@ -105,7 +105,7 @@
     (let [schema 'MySchema
           result (schema->malli-form schema)]
       (is (some #{'schemallic.converter.core/schema->malli} result))
-      (is (some #{'schemallic.transformers.malli/primitives->malli} result))))
+      (is (some #{'schemallic.transform.malli/primitives->malli} result))))
 
   (testing "Preserves complex schema expressions without evaluation"
     (let [schema '(s/maybe {:a s/Int})
@@ -156,7 +156,7 @@
       (doseq [schema schemas]
         (let [result (schema->malli-form schema)]
           (is (some #{'schemallic.converter.core/schema->malli} (flatten result)))
-          (is (some #{'schemallic.transformers.malli/primitives->malli} (flatten result))))))))
+          (is (some #{'schemallic.transform.malli/primitives->malli} (flatten result))))))))
 
 (deftest arg-validation-form-test
   (testing "Generates a when-not validation form"

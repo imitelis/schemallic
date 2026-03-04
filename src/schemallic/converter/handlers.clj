@@ -1,9 +1,9 @@
 (ns schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.transformers.malli :refer [branches->malli]]
+   [schemallic.transform.malli :refer [branches->malli]]
    [schemallic.types.malli :refer [MalliObject]]
-   [schemallic.types.schema :refer [SchemaObject SchemaConverterFn]])
+   [schemallic.types.schema :refer [SchemaConverterFn SchemaObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core

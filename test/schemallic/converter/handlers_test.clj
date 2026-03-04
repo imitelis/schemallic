@@ -8,7 +8,7 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.transformers.malli :refer [branches->malli]]))
+   [schemallic.transform.malli :refer [branches->malli]]))
 
 (deftest handle-pred-test
   (testing "Converts predicate to [:fn predicate]"

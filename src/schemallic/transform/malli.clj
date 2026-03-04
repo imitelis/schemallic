@@ -1,4 +1,4 @@
-(ns schemallic.transformers.malli
+(ns schemallic.transform.malli
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MalliLiteral MalliObject]]
