@@ -2,8 +2,10 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.validators.schema :refer [atomic-value? valid-element?]])
-  (:import [java.util Date UUID]))
+   [schemallic.validators.schema :refer [atomic-value?
+                                         valid-element?]])
+  (:import
+   [java.util Date UUID]))
 
 (deftest atomic-value?-test
   (testing "strings are atomic"

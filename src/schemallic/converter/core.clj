@@ -7,11 +7,13 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
+   [schemallic.converter.helpers :refer [bare-function? map-of-schema?
+                                         single-element-set?
+                                         valid-schema-vector?]]
    [schemallic.transformers.malli :refer [literal->malli]]
    [schemallic.transformers.schema :refer [schema->type]]
    [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
-   [schemallic.types.schema :refer [SchemaObject]]
-   [schemallic.validators.schema :refer [valid-element?]])
+   [schemallic.types.schema :refer [SchemaObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core
@@ -21,8 +23,7 @@
     EnumSchema
     EqSchema
     Maybe
-    Predicate
-    Schema]))
+    Predicate]))
 
 (s/defn s->m :- MalliObject
   "Converts Schema objects to their Malli equivalents using pattern matching
@@ -34,72 +35,33 @@
    This ensures wrapped or nested schemas are converted correctly before generic checks."
   [s :- SchemaObject]
   (or
-   ;; === Malli schemas ===
    ;; Return malli schema as it is
    (when (and (vector? s) (keyword? (first s)))
      s)
 
-   ;; === Primitive types ===
    ;; clojure.spec type
    (schema->type s)
    (cond
-     ;; === Predicate type ===
-     ;; Schema predicates
-     (instance? Predicate s)
-     (handle-pred s)
+     ;; Schema wrapper types
+     (instance? Predicate s)            (handle-pred s)
+     (instance? CondPre s)              (handle-cond-pre s s->m)
+     (instance? Constrained s)          (handle-constrained s s->m)
+     (instance? EqSchema s)             (handle-eq s)
+     (instance? EnumSchema s)           (handle-enum s)
+     (instance? Maybe s)                (handle-maybe s s->m)
+     (instance? ConditionalSchema s)    (handle-conditional s s->m)
 
-     ;; === Conditional pre schemas ===
-     (instance? CondPre s)
-     (handle-cond-pre s->m s)
+     ;; Bare types
+     (bare-function? s)                 (handle-fn s)
+     (instance? Pattern s)              (handle-re s)
 
-     ;; === Schema types ===
-     ;; schema.core s/constrained
-     (instance? Constrained s)
-     (handle-constrained s->m s)
+     ;; Collections
+     (single-element-set? s)            (handle-set s s->m)
+     (valid-schema-vector? s)           (handle-vector s s->m)
+     (map-of-schema? s)                 (handle-map-of s s->m)
+     (map? s)                           (handle-map s s->m)
 
-     ;; schema.core s/eq
-     (instance? EqSchema s)
-     (handle-eq s)
-
-     ;; schema.core s/enum
-     (instance? EnumSchema s)
-     (handle-enum s)
-
-     ;; schema.core s/maybe
-     (instance? Maybe s)
-     (handle-maybe s->m s)
-
-     ;; schema.core s/conditional
-     (instance? ConditionalSchema s)
-     (handle-conditional s->m s)
-
-     ;; === Function types ===
-     ;; Function predicates
-     (and (fn? s) (not (instance? Schema s)))
-     (handle-fn s)
-
-     ;; Regex patterns
-     (instance? Pattern s)
-     (handle-re s)
-
-     ;; === Collection types ===
-     ;; Single-element set -> treat as general set type
-     (and (set? s) (= 1 (count s)))
-     (handle-set s->m s)
-
-     ;; Vector literal of specs -> tuple or vector
-     (and (vector? s) (every? valid-element? s))
-     (handle-vector s->m s)
-
-     ;; Map with schema keys -> map-of
-     (and (map? s) (= 1 (count s)) (not (keyword? (ffirst s))))
-     (handle-map-of s->m s)
-
-     ;; Map -> recursively convert values (inner values are atoms or schemas)
-     (map? s)
-     (handle-map s->m s)
-
-     ;; Literal value -> convert
+     ;; Fallback
      :else (literal->malli s))))
 
 (s/defn schema->malli :- MalliObject
@@ -108,7 +70,6 @@
   [s :- SchemaObject]
   (try
     (let [m (s->m s)]
-      ;; Wrap top-level bare types in vector
       (if (and (keyword? m)
                (not (vector? m))
                (not (map? m))

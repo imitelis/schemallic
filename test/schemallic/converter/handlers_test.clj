@@ -29,41 +29,41 @@
 (deftest handle-cond-pre-test
   (testing "Converts primitive cond-pre schemas to [:or ...]"
     (let [schemas {:schemas [s/Int s/Str s/Bool]}]
-      (is (= (handle-cond-pre identity schemas) [:or s/Int s/Str s/Bool]))))
+      (is (= (handle-cond-pre schemas identity) [:or s/Int s/Str s/Bool]))))
 
   (testing "Converts map cond-pre schemas to [:or ...]"
     (let [schemas {:schemas [{:a s/Int} {:b s/Str}]}]
-      (is (= (handle-cond-pre identity schemas) [:or {:a s/Int} {:b s/Str}]))))
+      (is (= (handle-cond-pre schemas identity) [:or {:a s/Int} {:b s/Str}]))))
 
   (testing "Works with nested schemas"
     (let [inner {:schemas [s/Int s/Str]}
           schemas {:schemas [inner {:c s/Bool}]}]
-      (is (= (handle-cond-pre identity schemas)
+      (is (= (handle-cond-pre schemas identity)
              [:or {:schemas [s/Int s/Str]} {:c s/Bool}]))))
 
   (testing "Applies custom mapping function to sub-schemas"
     (let [schemas {:schemas [s/Int s/Str]}
           input-fn #(if (= % s/Int) :int :other)]
-      (is (= (handle-cond-pre input-fn schemas) [:or :int :other])))))
+      (is (= (handle-cond-pre schemas input-fn) [:or :int :other])))))
 
 (deftest handle-constrained-test
   (testing "Converts constrained schema to [:and base [:fn predicate]]"
     (let [schema (s/constrained s/Int pos?)
           input-fn identity]
-      (is (= (handle-constrained input-fn schema)
+      (is (= (handle-constrained schema input-fn)
              [:and s/Int [:fn pos?]]))))
 
   (testing "Works with non-map base schemas"
     (let [schema (s/constrained s/Str pos?)
           input-fn identity]
-      (is (= (handle-constrained input-fn schema)
+      (is (= (handle-constrained schema input-fn)
              [:and s/Str [:fn pos?]]))))
 
   (testing "Handles string length constraint"
     (let [length-fn #(> (count %) 5)
           schema (s/constrained s/Str length-fn)
           input-fn identity
-          result (handle-constrained input-fn schema)
+          result (handle-constrained schema input-fn)
           [_ base-schema [_ pred-fn]] result]
       (is (= base-schema s/Str))
       (is (fn? pred-fn))))
@@ -73,7 +73,7 @@
           pred even?
           schema (s/constrained base pred)
           input-fn identity
-          result (handle-constrained input-fn schema)
+          result (handle-constrained schema input-fn)
           [_ extracted-base [_ extracted-pred]] result]
       (is (= extracted-base s/Int))
       (is (= extracted-pred even?)))))
@@ -111,36 +111,36 @@
 
 (deftest handle-maybe-test
   (testing "Wraps inner schema in [:maybe ...]"
-    (is (= (handle-maybe identity {:schema :inner}) [:maybe :inner])))
+    (is (= (handle-maybe {:schema :inner} identity) [:maybe :inner])))
 
   (testing "Handles nil schema"
-    (is (= (handle-maybe identity {:schema nil}) [:maybe nil])))
+    (is (= (handle-maybe {:schema nil} identity) [:maybe nil])))
 
   (testing "Handles nested schema"
-    (is (= (handle-maybe identity {:schema [:enum 1 2]}) [:maybe [:enum 1 2]])))
+    (is (= (handle-maybe {:schema [:enum 1 2]} identity) [:maybe [:enum 1 2]])))
 
   (testing "Handles complex schema"
-    (is (= (handle-maybe identity {:schema [:set :int]}) [:maybe [:set :int]]))))
+    (is (= (handle-maybe {:schema [:set :int]} identity) [:maybe [:set :int]]))))
 
 (deftest handle-conditional-test
   (testing "Extracts schemas and combines with [:or ...]"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional identity {:preds-and-schemas [[:p1 :s1] [:p2 :s2]]})
+      (is (= (handle-conditional {:preds-and-schemas [[:p1 :s1] [:p2 :s2]]} identity)
              [:or :s1 :s2]))))
 
   (testing "Single branch"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional identity {:preds-and-schemas [[:p :s]]})
+      (is (= (handle-conditional {:preds-and-schemas [[:p :s]]} identity)
              [:or :s]))))
 
   (testing "Empty branches"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional identity {:preds-and-schemas []})
+      (is (= (handle-conditional {:preds-and-schemas []} identity)
              [:or]))))
 
   (testing "Multiple branches"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional identity {:preds-and-schemas [[:p1 :s1] [:p2 :s2] [:p3 :s3]]})
+      (is (= (handle-conditional {:preds-and-schemas [[:p1 :s1] [:p2 :s2] [:p3 :s3]]} identity)
              [:or :s1 :s2 :s3])))))
 
 (deftest handle-fn-test
@@ -180,64 +180,55 @@
 
 (deftest handle-set-test
   (testing "Single element set"
-    (is (= (handle-set identity [:int]) [:set :int])))
+    (is (= (handle-set [:int] identity) [:set :int])))
 
   (testing "Empty set"
-    (is (= (handle-set identity []) [:set])))
+    (is (= (handle-set [] identity) [:set])))
 
   (testing "Nested set schema"
-    (is (= (handle-set identity [[:enum 1 2]]) [:set [:enum 1 2]])))
+    (is (= (handle-set [[:enum 1 2]] identity) [:set [:enum 1 2]])))
 
   (testing "Set with multiple element types"
-    (is (= (handle-set identity [:int :str]) [:set :int :str]))))
+    (is (= (handle-set [:int :str] identity) [:set :int :str]))))
 
 (deftest handle-vector-test
-  (testing "Single element becomes [:vector element-type]"
-    (let [func identity]
-      (is (= (handle-vector func [:int]) [:vector :int]))))
+  (let [func identity]
+    (testing "Single element becomes [:vector element-type]"
+      (is (= (handle-vector [:int] func) [:vector :int])))
 
-  (testing "Multiple elements become [:tuple type1 type2 ...]"
-    (let [func identity]
-      (is (= (handle-vector func [:int :string]) [:tuple :int :string]))))
+    (testing "Multiple elements become [:tuple type1 type2 ...]"
+      (is (= (handle-vector [:int :string] func) [:tuple :int :string])))
 
-  (testing "Empty vector"
-    (let [func identity]
-      (is (= (handle-vector func []) [:vector]))))
+    (testing "Empty vector"
+      (is (= (handle-vector [] func) [:vector])))
 
-  (testing "Nested vector"
-    (let [func identity]
-      (is (= (handle-vector func [[:enum 1 2]]) [:vector [:enum 1 2]])))))
+    (testing "Nested vector"
+      (is (= (handle-vector [[:enum 1 2]] func) [:vector [:enum 1 2]])))))
 
 (deftest handle-map-of-test
-  (testing "Converts map-of to [:map-of key-type value-type]"
-    (let [func identity]
-      (is (= (handle-map-of func {:a :int}) [:map-of :a :int]))))
+  (let [func identity]
+    (testing "Converts map-of to [:map-of key-type value-type]"
+      (is (= (handle-map-of {:a :int} func) [:map-of :a :int])))
 
-  (testing "Map-of with different types"
-    (let [func identity]
-      (is (= (handle-map-of func {:k :string}) [:map-of :k :string]))))
+    (testing "Map-of with different types"
+      (is (= (handle-map-of {:k :string} func) [:map-of :k :string])))
 
-  (testing "Map-of with nested value"
-    (let [func identity]
-      (is (= (handle-map-of func {:v [:enum 1 2]}) [:map-of :v [:enum 1 2]]))))
+    (testing "Map-of with nested value"
+      (is (= (handle-map-of {:v [:enum 1 2]} func) [:map-of :v [:enum 1 2]])))
 
-  (testing "Empty map-of"
-    (let [func identity]
-      (is (= (handle-map-of func {}) [:map-of])))))
+    (testing "Empty map-of"
+      (is (= (handle-map-of {} func) [:map-of])))))
 
 (deftest handle-map-test
-  (testing "Converts map to [:map [key schema] ...]"
-    (let [func identity]
-      (is (= (handle-map func {:a :int :b :string}) [:map [:a :int] [:b :string]]))))
+  (let [func identity]
+    (testing "Converts map to [:map [key schema] ...]"
+      (is (= (handle-map {:a :int :b :string} func) [:map [:a :int] [:b :string]])))
 
-  (testing "Map with single entry"
-    (let [func identity]
-      (is (= (handle-map func {:x :bool}) [:map [:x :bool]]))))
+    (testing "Map with single entry"
+      (is (= (handle-map {:x :bool} func) [:map [:x :bool]])))
 
-  (testing "Map with nested schema"
-    (let [func identity]
-      (is (= (handle-map func {:y [:enum 1 2]}) [:map [:y [:enum 1 2]]]))))
+    (testing "Map with nested schema"
+      (is (= (handle-map {:y [:enum 1 2]} func) [:map [:y [:enum 1 2]]])))
 
-  (testing "Empty map"
-    (let [func identity]
-      (is (= (handle-map func {}) [:map])))))
+    (testing "Empty map"
+      (is (= (handle-map {} func) [:map])))))

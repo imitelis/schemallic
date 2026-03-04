@@ -1,6 +1,7 @@
 (ns schemallic.types.schema
   (:require
-   [schema.core :as s]))
+   [schema.core :as s]
+   [schemallic.types.malli :refer [MalliObject]]))
 
 (def SchemaObject
   "Any valid Prismatic Schema object"
@@ -27,3 +28,7 @@
    keyword? s/Keyword
    symbol?  s/Symbol
    :else    s/Any))
+
+(def SchemaConverterFn
+  "Function that converts Schema objects to Malli objects"
+  (s/=> MalliObject SchemaObject))
