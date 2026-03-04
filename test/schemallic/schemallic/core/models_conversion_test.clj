@@ -1,7 +1,7 @@
 (ns schemallic.schemallic.core.models-conversion-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.core :refer [malli-equal?]]
+   [schemallic.comparer.core :refer [malli-equal?]]
    [schemallic.fixtures.models.core :refer [models-sample]]))
 
 (deftest schema-models-conversion-test

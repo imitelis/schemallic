@@ -1,8 +1,8 @@
-(ns schemallic.equalizer.loose
+(ns schemallic.comparer.loose
   (:require
    [clojure.set :refer [intersection subset?]]
    [schema.core :as s]
-   [schemallic.equalizer.debug :refer [debug-mismatch]]
+   [schemallic.comparer.debug :refer [debug-mismatch]]
    [schemallic.types.malli :refer [MalliDebugFn MalliEqualityFn MalliObject]]))
 
 (s/defn enum-schema-equiv? :- s/Bool

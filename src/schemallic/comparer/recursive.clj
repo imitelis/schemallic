@@ -1,7 +1,7 @@
-(ns schemallic.equalizer.recursive
+(ns schemallic.comparer.recursive
   (:require
    [schema.core :as s]
-   [schemallic.equalizer.debug :refer [debug-mismatch]]
+   [schemallic.comparer.debug :refer [debug-mismatch]]
    [schemallic.types.malli :refer [MalliDebugFn MalliEqualityFn MalliObject]]))
 
 (s/defn regex-schema-equal? :- s/Bool

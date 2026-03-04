@@ -1,7 +1,7 @@
-(ns schemallic.equalizer.simple-test
+(ns schemallic.comparer.simple-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.simple :refer [enum-schema-equal? regex-equal? value-equal?]]))
+   [schemallic.comparer.simple :refer [enum-schema-equal? regex-equal? value-equal?]]))
 
 (deftest regex-equal?-test
   (testing "Identical patterns are equal"

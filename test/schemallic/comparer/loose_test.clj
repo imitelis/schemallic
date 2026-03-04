@@ -1,8 +1,8 @@
-(ns schemallic.equalizer.loose-test
+(ns schemallic.comparer.loose-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.loose :refer [enum-schema-equiv? map-fields-equiv?
-                                       map-schema-equiv?]]))
+   [schemallic.comparer.loose :refer [enum-schema-equiv? map-fields-equiv?
+                                      map-schema-equiv?]]))
 
 (deftest enum-schema-equiv?-test
   (testing "Identical enum schemas are equivalent"
@@ -155,7 +155,7 @@
           mock-equal-fn (constantly true)
           schema-a [:map [:a :int] [:b :str]]
           schema-b [:map [:a :int] [:b :str]]]
-      (with-redefs [schemallic.equalizer.loose/map-fields-equiv? mock-map-fields-equiv?]
+      (with-redefs [schemallic.comparer.loose/map-fields-equiv? mock-map-fields-equiv?]
         (is (true? (map-schema-equiv? schema-a schema-b 3 debug-fn mock-equal-fn)))
         (is (= 1 (count @call-args)))
         (let [[fields-a fields-b depth] (first @call-args)]
@@ -172,7 +172,7 @@
           mock-equal-fn (constantly true)
           schema-a [:map]
           schema-b [:map]]
-      (with-redefs [schemallic.equalizer.loose/map-fields-equiv? mock-map-fields-equiv?]
+      (with-redefs [schemallic.comparer.loose/map-fields-equiv? mock-map-fields-equiv?]
         (is (true? (map-schema-equiv? schema-a schema-b 0 debug-fn mock-equal-fn)))
         (let [[fields-a fields-b] (first @call-args)]
           (is (= [] fields-a))
@@ -187,7 +187,7 @@
           mock-equal-fn (constantly true)
           schema-a [:map [:id :uuid] [:name :string] [:active :bool]]
           schema-b [:map [:id :uuid] [:email :string]]]
-      (with-redefs [schemallic.equalizer.loose/map-fields-equiv? mock-map-fields-equiv?]
+      (with-redefs [schemallic.comparer.loose/map-fields-equiv? mock-map-fields-equiv?]
         (map-schema-equiv? schema-a schema-b 0 debug-fn mock-equal-fn)
         (let [[fields-a fields-b] (first @call-args)]
           (is (= [[:id :uuid] [:name :string] [:active :bool]] fields-a))
@@ -199,7 +199,7 @@
       (is (true? (enum-schema-equiv? [:enum :a :b] [:enum :a :b :c] debug-fn)))
       (is (false? (enum-schema-equiv? [:enum :a] [:enum :b] debug-fn)))
 
-      (with-redefs [schemallic.equalizer.loose/map-fields-equiv? (constantly true)]
+      (with-redefs [schemallic.comparer.loose/map-fields-equiv? (constantly true)]
         (is (true? (map-schema-equiv? [:map [:a :x]] [:map [:a :y] [:b :z]] 0 debug-fn identity))))))
 
   (testing "Real integration without mocks"

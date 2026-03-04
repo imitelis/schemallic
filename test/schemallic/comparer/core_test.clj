@@ -1,13 +1,13 @@
-(ns schemallic.equalizer.core-test
+(ns schemallic.comparer.core-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.core :refer [malli-equal? malli-equiv?]]
-   [schemallic.equalizer.debug :refer [make-debug-printer]]
-   [schemallic.equalizer.loose :refer [enum-schema-equiv? map-schema-equiv?]]
-   [schemallic.equalizer.recursive :refer [collection-equal? map-schema-equal?
-                                           regex-schema-equal? vector-equal?]]
-   [schemallic.equalizer.simple :refer [enum-schema-equal? regex-equal?
-                                        value-equal?]]))
+   [schemallic.comparer.core :refer [malli-equal? malli-equiv?]]
+   [schemallic.comparer.debug :refer [make-debug-printer]]
+   [schemallic.comparer.loose :refer [enum-schema-equiv? map-schema-equiv?]]
+   [schemallic.comparer.recursive :refer [collection-equal? map-schema-equal?
+                                          regex-schema-equal? vector-equal?]]
+   [schemallic.comparer.simple :refer [enum-schema-equal? regex-equal?
+                                       value-equal?]]))
 
 (deftest malli-equal?-dispatch-test
   (testing "Dispatches to the right handler based on type"
@@ -148,17 +148,17 @@
 
 (deftest malli-equal?-actual-equality-test
   (testing "Pattern equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? #"test" #"test")))
       (is (false? (malli-equal? #"test" #"different")))))
 
   (testing "Function equality - always true"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? inc dec)))
       (is (true? (malli-equal? (fn [x] x) (fn [y] y))))))
 
   (testing "Primitive value equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? 42 42)))
       (is (true? (malli-equal? "hello" "hello")))
       (is (true? (malli-equal? :keyword :keyword)))
@@ -166,30 +166,30 @@
       (is (false? (malli-equal? "hello" "world")))))
 
   (testing "Vector equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? [1 2 3] [1 2 3])))
       (is (false? (malli-equal? [1 2 3] [3 2 1])))
       (is (false? (malli-equal? [1 2] [1 2 3])))))
 
   (testing "Collection equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? '(1 2 3) '(1 2 3))))
       (is (false? (malli-equal? '(1 2 3) '(3 2 1))))
       (is (false? (malli-equal? '(1 2) '(1 2 3))))))
 
   (testing "Enum schema equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? [:enum :a :b :c] [:enum :a :b :c])))
       (is (true? (malli-equal? [:enum :a :b :c] [:enum :c :b :a])))
       (is (false? (malli-equal? [:enum :a :b] [:enum :a :b :c])))))
 
   (testing "Regex schema equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? [:re #"test"] [:re #"test"])))
       (is (false? (malli-equal? [:re #"test"] [:re #"different"])))))
 
   (testing "Map schema equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? [:map [:key1 :int] [:key2 :str]]
                                [:map [:key1 :int] [:key2 :str]])))
       (is (true? (malli-equal? [:map [:key1 :int] [:key2 :str]]
@@ -225,32 +225,32 @@
 
 (deftest malli-equal?-edge-cases-test
   (testing "Different types are not equal"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (false? (malli-equal? [:enum :a] [:re #"test"])))
       (is (false? (malli-equal? 42 "42")))
       (is (false? (malli-equal? [:vector :int] [:tuple :int])))))
 
   (testing "Nested structures"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? [:map [:nested [:enum :a :b]]]
                                [:map [:nested [:enum :b :a]]])))
       (is (false? (malli-equal? [:map [:nested [:enum :a :b]]]
                                 [:map [:nested [:enum :a :c]]])))))
 
   (testing "Empty collections"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? [] [])))
       (is (true? (malli-equal? '() '())))
       (is (true? (malli-equal? [] '())))))
 
   (testing "Nil values"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equal? nil nil)))
       (is (false? (malli-equal? nil 0)))
       (is (false? (malli-equal? nil [])))))
 
   (testing "Mixed schema and non-schema vectors"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (false? (malli-equal? [:not-a-schema :type] [:different :type])))
       (is (true? (malli-equal? [:enum :a] [:enum :a]))))))
 
@@ -267,7 +267,7 @@
 
 (deftest malli-equal?-joined-test
   (testing "Real-world complex schemas"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (let [user-schema-1 [:map
                            [:id :uuid]
                            [:name [:re #"^[A-Za-z ]+$"]]
@@ -290,7 +290,7 @@
         (is (false? (malli-equal? user-schema-1 user-schema-3))))))
 
   (testing "Deeply nested schemas"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (let [nested-1 [:map [:level1 [:map [:level2 [:map [:level3 [:enum :deep :value]]]]]]]
             nested-2 [:map [:level1 [:map [:level2 [:map [:level3 [:enum :value :deep]]]]]]]
             nested-3 [:map [:level1 [:map [:level2 [:map [:level3 [:enum :different :value]]]]]]]]
@@ -423,7 +423,7 @@
 
 (deftest malli-equiv?-actual-equivalence-test
   (testing "Map schema equivalence - extra keys allowed"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equiv? [:map [:id :int] [:name :str]]
                                [:map [:id :int] [:name :str] [:email :str]])))
 
@@ -437,7 +437,7 @@
                                [:map [:totally-other :key]])))))
 
   (testing "Enum schema equivalence - extra values allowed"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equiv? [:enum :admin :user]
                                [:enum :admin :user :guest])))
 
@@ -451,7 +451,7 @@
                                 [:enum :b :c :d])))))
 
   (testing "Non-schema types delegate to strict equality"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equiv? #"test" #"test")))
       (is (false? (malli-equiv? #"test" #"different")))
 
@@ -505,7 +505,7 @@
 
 (deftest malli-equiv?-vs-malli-equal?-comparison-test
   (testing "Direct comparison of strict vs loose behavior"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (let [map1 [:map [:id :int] [:name :str]]
             map2 [:map [:id :int] [:name :str] [:email :str]]]
         (is (false? (malli-equal? map1 map2)))
@@ -529,7 +529,7 @@
 
 (deftest malli-equiv?-complex-scenarios-test
   (testing "Complex nested schema equivalence"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (let [schema1 [:map
                      [:user [:map [:id :int] [:profile [:map [:name :str]]]]]
                      [:settings [:map [:theme :str]]]]
@@ -552,7 +552,7 @@
         (is (false? (malli-equiv? schema1 schema2))))))
 
   (testing "Edge cases for equivalence"
-    (with-redefs [schemallic.equalizer.debug/debug-mismatch (fn [& _] false)]
+    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
       (is (true? (malli-equiv? [:map] [:map [:extra :key]])))
       (is (false? (malli-equiv? [:enum] [:enum :value])))
 

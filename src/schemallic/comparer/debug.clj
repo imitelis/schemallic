@@ -1,4 +1,4 @@
-(ns schemallic.equalizer.debug
+(ns schemallic.comparer.debug
   (:require
    [clojure.string :refer [join]]))
 

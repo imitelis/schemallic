@@ -15,15 +15,15 @@
             "lint-fix"     ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
             "clj-kondo"    ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
             "ancient"      ["ancient" ":all"]
+            "comparer"     ["test" ":comparer"]
             "converter"    ["test" ":converter"]
-            "equalizer"    ["test" ":equalizer"]
             "generator"    ["test" ":generator"]
             "transformers" ["test" ":transformers"]
             "internals"    ["test" ":internals"]
             "validators"   ["test" ":validators"]
             "schemallic"   ["test" ":schemallic"]}
-  :test-selectors {:converter    (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
-                   :equalizer    (fn [m] (.contains (str (:ns m)) "schemallic.equalizer"))
+  :test-selectors {:comparer     (fn [m] (.contains (str (:ns m)) "schemallic.comparer"))
+                   :converter    (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
                    :generator    (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
                    :internals    (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
                    :transformers (fn [m] (.contains (str (:ns m)) "schemallic.transformers"))

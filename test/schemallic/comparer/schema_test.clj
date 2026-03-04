@@ -1,7 +1,7 @@
-(ns schemallic.equalizer.schema-test
+(ns schemallic.comparer.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.schema :refer [enum-schema? map-schema? regex-schema?]]))
+   [schemallic.comparer.schema :refer [enum-schema? map-schema? regex-schema?]]))
 
 (deftest regex-schema?-test
   (testing "Correctly identifies regex schemas"

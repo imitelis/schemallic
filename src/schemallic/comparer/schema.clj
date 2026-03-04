@@ -1,4 +1,4 @@
-(ns schemallic.equalizer.schema
+(ns schemallic.comparer.schema
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MalliObject]]))

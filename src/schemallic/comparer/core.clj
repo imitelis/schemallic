@@ -1,13 +1,13 @@
-(ns schemallic.equalizer.core
+(ns schemallic.comparer.core
   (:require
    [schema.core :as s]
-   [schemallic.equalizer.debug :refer [make-debug-printer]]
-   [schemallic.equalizer.loose :refer [enum-schema-equiv? map-schema-equiv?]]
-   [schemallic.equalizer.recursive :refer [collection-equal? map-schema-equal?
-                                           regex-schema-equal? vector-equal?]]
-   [schemallic.equalizer.schema :refer [enum-schema? map-schema? regex-schema?]]
-   [schemallic.equalizer.simple :refer [enum-schema-equal? regex-equal?
-                                        value-equal?]]
+   [schemallic.comparer.debug :refer [make-debug-printer]]
+   [schemallic.comparer.loose :refer [enum-schema-equiv? map-schema-equiv?]]
+   [schemallic.comparer.recursive :refer [collection-equal? map-schema-equal?
+                                          regex-schema-equal? vector-equal?]]
+   [schemallic.comparer.schema :refer [enum-schema? map-schema? regex-schema?]]
+   [schemallic.comparer.simple :refer [enum-schema-equal? regex-equal?
+                                       value-equal?]]
    [schemallic.types.malli :refer [MalliObject]])
   (:import
    [java.util.regex Pattern]))

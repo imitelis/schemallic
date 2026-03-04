@@ -1,9 +1,9 @@
-(ns schemallic.equalizer.recursive-test
+(ns schemallic.comparer.recursive-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.equalizer.recursive :refer [collection-equal? map-fields-equal?
-                                           map-schema-equal? regex-schema-equal?
-                                           vector-equal?]]))
+   [schemallic.comparer.recursive :refer [collection-equal? map-fields-equal?
+                                          map-schema-equal? regex-schema-equal?
+                                          vector-equal?]]))
 
 (deftest regex-schema-equal?-test
   (testing "Delegates to equality function with incremented depth"
@@ -219,7 +219,7 @@
           mock-equal-fn (constantly true)
           schema-a [:map [:a :int] [:b :str]]
           schema-b [:map [:a :int] [:b :str]]]
-      (with-redefs [schemallic.equalizer.recursive/map-fields-equal? mock-fields-equal?]
+      (with-redefs [schemallic.comparer.recursive/map-fields-equal? mock-fields-equal?]
         (map-schema-equal? schema-a schema-b 3 debug-fn mock-equal-fn)
         (is (= 1 (count @call-args)))
         (let [[fields-a fields-b depth] (first @call-args)]

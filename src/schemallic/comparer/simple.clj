@@ -1,7 +1,7 @@
-(ns schemallic.equalizer.simple
+(ns schemallic.comparer.simple
   (:require
    [schema.core :as s]
-   [schemallic.equalizer.debug :refer [debug-mismatch]]
+   [schemallic.comparer.debug :refer [debug-mismatch]]
    [schemallic.types.malli :refer [MalliDebugFn MalliObject]])
   (:import
    [java.util.regex Pattern]))
