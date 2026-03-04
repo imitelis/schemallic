@@ -2,14 +2,14 @@
   (:require
    [schema.core :as s]
    [schemallic.equalizer.debug :refer [debug-mismatch]]
-   [schemallic.types.malli :refer [MalliObject]]))
+   [schemallic.types.malli :refer [MalliDebugFn MalliEqualityFn MalliObject]]))
 
 (s/defn regex-schema-equal? :- s/Bool
   "Compares two regex schemas by comparing their pattern parts"
   [a :- MalliObject
    b :- MalliObject
    depth :- s/Int
-   equal-fn :- (s/=> s/Bool MalliObject MalliObject s/Int)]
+   equal-fn :- MalliEqualityFn]
   (equal-fn (second a) (second b) (inc depth)))
 
 (s/defn vector-equal? :- s/Bool
@@ -17,8 +17,8 @@
   [a :- MalliObject
    b :- MalliObject
    depth :- s/Int
-   debug-fn :- (s/pred fn?)
-   equal-fn :- (s/=> s/Bool MalliObject MalliObject s/Int)]
+   debug-fn :- MalliDebugFn
+   equal-fn :- MalliEqualityFn]
   (let [result (and (= (count a) (count b))
                     (every? true? (map #(equal-fn %1 %2 (inc depth)) a b)))]
     (if result
@@ -30,8 +30,8 @@
   [a :- MalliObject
    b :- MalliObject
    depth :- s/Int
-   debug-fn :- (s/pred fn?)
-   equal-fn :- (s/=> s/Bool MalliObject MalliObject s/Int)]
+   debug-fn :- MalliDebugFn
+   equal-fn :- MalliEqualityFn]
   (let [result (and (= (count a) (count b))
                     (every? true? (map #(equal-fn %1 %2 (inc depth)) a b)))]
     (if result
@@ -43,8 +43,8 @@
   [fields-a
    fields-b
    depth :- s/Int
-   debug-fn :- (s/pred fn?)
-   equal-fn :- (s/=> s/Bool MalliObject MalliObject s/Int)]
+   debug-fn :- MalliDebugFn
+   equal-fn :- MalliEqualityFn]
   (let [keys-a (map first fields-a)
         keys-b (map first fields-b)]
     (cond
@@ -65,8 +65,8 @@
   [a :- MalliObject
    b :- MalliObject
    depth :- s/Int
-   debug-fn :- (s/pred fn?)
-   equal-fn :- (s/=> s/Bool MalliObject MalliObject s/Int)]
+   debug-fn :- MalliDebugFn
+   equal-fn :- MalliEqualityFn]
   (let [fields-a (rest a)
         fields-b (rest b)]
     (map-fields-equal? fields-a fields-b depth debug-fn equal-fn)))

@@ -2,18 +2,23 @@
   (:require
    [schema.core :as s]))
 
-(def SchemaObject s/Schema)
+(def SchemaObject
+  "Any valid Prismatic Schema object"
+  s/Schema)
 
 (def SchemaTypes
+  "Enumeration of supported Prismatic Schema primitive types"
   (s/enum s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Inst s/eq s/Any))
 
 (def SchemaTypeResult
+  "Maps schema validation results to their corresponding Schema types"
   (s/conditional
    keyword? s/Keyword
-   fn?     s/Any      ;; for the predicates number? uuid? inst?
-   nil?    s/Any))    ;; nil
+   fn?     s/Any
+   nil?    s/Any))
 
 (def SchemaLiteral
+  "Maps Clojure literal values to their corresponding Prismatic Schema types"
   (s/conditional
    integer? s/Int
    float?   s/Num

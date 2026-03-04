@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.equalizer.debug :refer [debug-mismatch]]
-   [schemallic.types.malli :refer [MalliObject]])
+   [schemallic.types.malli :refer [MalliDebugFn MalliObject]])
   (:import
    [java.util.regex Pattern]))
 
@@ -10,7 +10,7 @@
   "Compares two Pattern objects by their string representations"
   [a :- Pattern
    b :- Pattern
-   debug-fn :- (s/pred fn?)]
+   debug-fn :- MalliDebugFn]
   (let [result (= (str a) (str b))]
     (if result
       true
@@ -20,7 +20,7 @@
   "Compares two enum schemas by checking if their value sets are equal"
   [a :- MalliObject
    b :- MalliObject
-   debug-fn :- (s/pred fn?)]
+   debug-fn :- MalliDebugFn]
   (let [result (= (set (rest a)) (set (rest b)))]
     (if result
       true
@@ -30,7 +30,7 @@
   "Compares two values using simple equality (=)"
   [a :- MalliObject
    b :- MalliObject
-   debug-fn :- (s/pred fn?)]
+   debug-fn :- MalliDebugFn]
   (let [result (= a b)]
     (if result
       true
