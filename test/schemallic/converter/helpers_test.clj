@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.helpers :refer [bare-function? map-of-schema? 
+   [schemallic.converter.helpers :refer [bare-function? map-of-schema?
                                          single-element-set? valid-schema-vector?]]))
 
 (deftest map-of-schema?-test
