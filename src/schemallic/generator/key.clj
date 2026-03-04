@@ -3,7 +3,7 @@
    [clojure.string :refer [join]]
    [schema.core :as s]))
 
-(s/defn random-key
+(s/defn random-key :- s/Keyword
   "Generates a random keyword of length 1–7, chosen equally likely.
    First character is always a letter; subsequent characters can be letters or digits"
   []
@@ -15,7 +15,7 @@
                     (repeatedly (dec len) #(rand-nth other-chars)))]
     (keyword (join chars))))
 
-(s/defn maybe-optional-key
+(s/defn maybe-optional-key :- s/Schema
   "Wraps a key as optional 30% of the time"
   [k]
   (if (< (rand) 0.3)

@@ -24,12 +24,12 @@
 
 (deftest random-cond-pre-test
   (testing "Generates s/cond-pre with multiple schemas"
-    (let [schema (random-cond-pre stub-gen 3 stub-gen)]
+    (let [schema (random-cond-pre 3 stub-gen stub-gen)]
       (is (instance? CondPre schema)))))
 
 (deftest random-constrained-test
   (testing "Generates s/constrained schema with optional name"
-    (let [schema (random-constrained stub-gen 3 stub-gen)]
+    (let [schema (random-constrained 3 stub-gen stub-gen)]
       (is (instance? Constrained schema)))))
 
 (deftest random-eq-test
@@ -45,12 +45,12 @@
 (deftest random-maybe-test
   (testing "Wraps a schema in s/maybe"
     (let [stub-gen (fn [_ _] :stub)
-          schema (random-maybe stub-gen 3 stub-gen)]
+          schema (random-maybe 3 stub-gen stub-gen)]
       (is (instance? Maybe schema)))))
 
 (deftest random-conditional-test
   (testing "Generates s/conditional schema with predicates"
-    (let [schema (random-conditional stub-gen 3 stub-gen)]
+    (let [schema (random-conditional 3 stub-gen stub-gen)]
       (is (instance? ConditionalSchema schema)))))
 
 (deftest random-re-test
@@ -60,13 +60,13 @@
 
 (deftest random-vector-test
   (testing "Generates a vector schema with one element type"
-    (let [schema (random-vector stub-gen 3 stub-gen)]
+    (let [schema (random-vector 3 stub-gen stub-gen)]
       (is (vector? schema))
       (is (= 1 (count schema))))))
 
 (deftest random-map-of-test
   (testing "Generates map-of schema with primitive keys and random values"
-    (let [schema (random-map-of stub-gen 3 stub-gen)]
+    (let [schema (random-map-of 3 stub-gen stub-gen)]
       (is (map? schema))
       (is (= 1 (count schema))))))
 

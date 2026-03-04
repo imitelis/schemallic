@@ -4,12 +4,12 @@
    [schemallic.generator.key :refer [random-key]]
    [schemallic.generator.primitive :refer [random-atomic-value]]))
 
-(s/defn random-edn-value
+(s/defn random-edn-value :- s/Any
   "Generate a random EDN value, depth-safe.
    - depth <= 0: only atomic values
    - depth == 1: only collections of atomic values
    - depth > 1: collections can contain nested collections"
-  [depth]
+  [depth :- s/Int]
   (cond
     (<= depth 0)
     (random-atomic-value)

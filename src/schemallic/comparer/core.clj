@@ -70,7 +70,7 @@
    - Enums: Allows extra values in either schema  
    - Other types: Falls back to strict equality"
   ([a :- MalliObject
-    b :- MalliObject] 
+    b :- MalliObject]
    (malli-equiv? a b 0))
   ([a :- MalliObject
     b :- MalliObject

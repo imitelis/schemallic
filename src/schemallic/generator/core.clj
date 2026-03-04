@@ -2,18 +2,20 @@
   (:require
    [clojure.test.check.generators :refer [generate]]
    [malli.generator :refer [generator]]
+   [schema.core :as s]
    [schemallic.generator.edn :refer [random-edn-value]]
    [schemallic.generator.key :refer [maybe-optional-key random-key]]
    [schemallic.generator.schema :refer [random-schema-value]]))
 
-(defn random-schema
+(s/defn random-schema :- s/Schema
   "Generates a random schema map with given number of keys and depth.
    Optionally takes number of keys and depth."
   ([]
    (random-schema 5 3))
-  ([num-keys]
+  ([num-keys :- s/Int]
    (random-schema num-keys 3))
-  ([num-keys depth]
+  ([num-keys :- s/Int
+    depth :- s/Int]
    (if (<= depth 0)
      (random-schema-value 0 random-schema)
      (let [n (if (pos? num-keys)
@@ -28,13 +30,14 @@
                 [(maybe-optional-key k)
                  (random-schema-value (dec depth) random-schema)])))))))
 
-(defn random-edn
+(s/defn random-edn :- {s/Keyword s/Any}
   "Generate a random EDN map with keyword keys and depth-safe nested values."
   ([]
    (random-edn 3 3))
-  ([num-keys]
+  ([num-keys :- s/Int]
    (random-edn num-keys 3))
-  ([num-keys depth]
+  ([num-keys :- s/Int
+    depth :- s/Int]
    (if (<= depth 0)
      (random-edn-value 0)
      (let [n (if (pos? num-keys)
@@ -45,7 +48,7 @@
              (for [k ks]
                [k (random-edn-value (dec depth))]))))))
 
-(defn random-data
+(s/defn random-data :- s/Any
   "Generate a single random value that conforms to the given Malli schema."
-  [schema]
+  [schema :- s/Schema]
   (generate (generator schema)))

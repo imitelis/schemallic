@@ -7,9 +7,9 @@
 
 (def alpha-chars
   "Sequence of characters a-z, A-Z, and 0-9 for random string generation"
-  (concat (map char (range 97 123))   ; a-z
-          (map char (range 65 91))    ; A-Z
-          (map char (range 48 58))))  ; 0-9
+  (concat (map char (range 97 123))
+          (map char (range 65 91))
+          (map char (range 48 58))))
 
 (def prim-preds
   "List of primitive Schema predicates used for generating random schemas"
@@ -19,7 +19,7 @@
   "Collection of common function predicates for testing"
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
 
-(s/defn random-integer
+(s/defn random-integer :- s/Int
   "Generates a random integer with 1..5 digits equally likely, positive or negative."
   []
   (let [len (rand-nth (range 1 6))
@@ -29,35 +29,35 @@
         sign (rand-nth [1 -1])]
     (* sign n)))
 
-(s/defn random-float
+(s/defn random-float :- s/Num
   "Generates a random float with integer part 1..5 digits equally likely."
   []
   (let [int-part (random-integer)
         frac (/ (rand-int 1000) 1000.0)]
     (+ int-part frac)))
 
-(s/defn random-string
+(s/defn random-string :- s/Str
   "Generates a random string of length 1..7 equally likely."
   []
   (let [len (rand-nth (range 1 8))]
     (join (repeatedly len #(rand-nth alpha-chars)))))
 
-(s/defn random-keyword
+(s/defn random-keyword :- s/Keyword
   "Generates a random keyword of length 1..7 equally likely."
   []
   (keyword (random-string)))
 
-(s/defn random-symbol
+(s/defn random-symbol :- s/Symbol
   "Generates a random symbol of length 1..7 equally likely."
   []
   (symbol (random-string)))
 
-(s/defn random-bool
+(s/defn random-bool :- s/Bool
   "Generates a random boolean"
   []
   (rand-nth [true false]))
 
-(s/defn random-inst
+(s/defn random-inst :- s/Inst
   "Generates a random java.util.Date within ±10 years of now."
   []
   (let [years 10
@@ -71,7 +71,7 @@
   []
   (rand-nth [#{s/Str} #{s/Int} #{s/Num} #{s/Bool} #{s/Keyword} #{s/Symbol} #{s/Uuid} #{s/Inst} #{s/Any} #{nil}]))
 
-(s/defn random-atomic-value
+(s/defn random-atomic-value :- (s/maybe s/Any)
   "Generates a random atomic value (string, integer, float, bool, keyword, symbol, uuid, inst, set, or nil)"
   []
   (rand-nth
@@ -86,12 +86,12 @@
     (random-set)
     nil]))
 
-(s/defn random-pred
+(s/defn random-pred :- s/pred
   "Returns a random primitive predicate from prim-preds"
   []
   (rand-nth prim-preds))
 
-(s/defn random-fn
+(s/defn random-fn :- s/Schema
   "Returns a random schema function predicate (s/pred)"
   []
   (s/pred (rand-nth fn-preds)))
