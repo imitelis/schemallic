@@ -40,8 +40,8 @@
 
 (s/defn map-fields-equal? :- s/Bool
   "Compares map field collections by checking keys match and values are equal"
-  [fields-a
-   fields-b
+  [fields-a :- MalliObject
+   fields-b :- MalliObject
    depth :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]

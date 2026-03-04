@@ -22,7 +22,9 @@
     - Primitive values: Simple equality check
      
    Uses depth parameter for debugging indentation and infinite recursion prevention."
-  ([a b] (malli-equal? a b 0))
+  ([a :- MalliObject
+    b :- MalliObject]
+   (malli-equal? a b 0))
   ([a :- MalliObject
     b :- MalliObject
     depth :- s/Int]
@@ -67,7 +69,9 @@
    - Maps: Allows extra keys in either schema
    - Enums: Allows extra values in either schema  
    - Other types: Falls back to strict equality"
-  ([a b] (malli-equiv? a b 0))
+  ([a :- MalliObject
+    b :- MalliObject] 
+   (malli-equiv? a b 0))
   ([a :- MalliObject
     b :- MalliObject
     depth :- s/Int]
