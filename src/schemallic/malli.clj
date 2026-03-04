@@ -11,15 +11,15 @@
    ## Quick Start
 
    (require '[schemallic.core :as s]
-            '[schemallic.compat :as c])
+            '[schemallic.malli :as m])
 
    ;; Validate data against schemas
-   (c/validate User {:id 1 :name \"John\" :email \"john@example.com\"})  ; => true
-   (c/explain User {:id \"invalid\" :name \"John\"})                      ; => error details
+   (m/validate User {:id 1 :name \"John\" :email \"john@example.com\"})  ; => true
+   (m/explain User {:id \"invalid\" :name \"John\"})                      ; => error details
 
    ;; Introspect schemas
-   (c/form User)            ; Get Malli form representation
-   (c/type User)            ; Get Malli type information
+   (m/form User)            ; Get Malli form representation
+   (m/type User)            ; Get Malli type information
 
    ## Validation Functions
 
@@ -63,16 +63,15 @@
 
    ## Best Practices
 
-   - Use c/validate for quick true/false checks
-   - Use c/explain for detailed error analysis in development
-   - Leverage c/form for runtime schema introspection
+   - Use m/validate for quick true/false checks
+   - Use m/explain for detailed error analysis in development
+   - Leverage m/form for runtime schema introspection
    - Use with Reitit coercion for automatic request/response validation"
   (:refer-clojure :exclude [type])
   (:require
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]))
 
-;; Malli wrappers
 (defn form
   "Returns a Malli-style validation result for a schema.core schema and value."
   [schema]
