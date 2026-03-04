@@ -7,34 +7,45 @@
 ;; You must not remove this notice, or any other, from this software.
 
 (ns schemallic.core
-  "Malli ecosystem integration and validation for Schemallic schemas.
-
-   This module bridges Schemallic schemas with the Malli ecosystem, providing
-   validation, coercion, and integration with tools like Reitit.
-
+  "A semantic bridge between schema.core and malli.core.
+  
+   Schemallic allows you to write schemas using the elegant schema.core syntax
+   while seamlessly integrating with the rich Malli ecosystem, including Reitit
+   middlewares, coercion, and advanced validation features.
+  
+   Why Schemallic?
+   - Love schema.core's clean, readable syntax
+   - Need Malli's ecosystem (Reitit, coercion, middlewares)
+   - Want seamless interoperability between both worlds
+   - Desire better performance and error messages from Malli
+  
    The Bridge Concept:
-   Write schemas in schema.core syntax → Schemallic converts to Malli → 
+   Write your schemas in schema.core syntax → Schemallic converts to Malli → 
    Use with Reitit middleware, Malli coercion, and the full Malli ecosystem
-
+   
    ## Quick Start
 
-   (require '[schemallic.core :as s]
-            '[schemallic.compat :as c])
+   (require '[schemallic.core :as s])
 
-   ;; Validate data against schemas
-   (c/validate User {:id 1 :name \"John\" :email \"john@example.com\"})  ; => true
-   (c/explain User {:id \"invalid\" :name \"John\"})                      ; => error details
+   ;; 1. Define reusable schemas
+   (s/def User {:id s/Int :name s/Str :email s/Str})
+   (s/def CreateUserRequest {:name s/Str :email s/Str})
 
-   ;; Introspect schemas
-   (c/form User)            ; Get Malli form representation
-   (c/type User)            ; Get Malli type information
+   ;; 2. Create validated variables  
+   (s/def current-user :- User {:id 1 :name \"Alice\" :email \"alice@example.com\"})
+   (s/def max-retries :- s/Int 3)
 
-   ## Validation Functions
+   ;; 3. Define validated functions
+   (s/defn create-user :- User
+     [req :- CreateUserRequest]
+     {:id (rand-int 1000) 
+      :name (:name req) 
+      :email (:email req)})
 
-   - validate       ; Boolean validation (true/false)
-   - explain        ; Detailed error explanations (nil if valid)
-   - form          ; Convert to Malli form representation
-   - type          ; Get Malli type information
+   ;; 4. Use with validation and coercion libraries
+   (require '[schemallic.malli :as m])
+   (m/validate User current-user)                    ; => true
+   (m/explain User {:id \"invalid\"})                  ; => detailed errors
 
    ## Reitit Integration
 

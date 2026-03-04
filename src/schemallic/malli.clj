@@ -28,22 +28,6 @@
    - form           ; Convert to Malli form representation
    - type           ; Get Malli type information
 
-   ## Reitit Integration
-
-   (require '[reitit.ring :as ring]
-            '[reitit.coercion.malli :as malli-coercion])
-
-   ;; Define schemas with schema.core syntax
-   (s/def CreateUserRequest {:name s/Str :email s/Str})
-   (s/def UserResponse {:id s/Int :name s/Str :email s/Str})
-
-   ;; Use directly in Reitit routes - no conversion needed!
-   (def routes
-     [[\"/api\"
-       [\"/users\" {:post {:parameters {:body CreateUserRequest}
-                          :responses {200 {:body UserResponse}}
-                          :handler create-user-handler}}]]])
-
    ## Why Malli Integration?
 
    - High-performance validation
@@ -72,6 +56,7 @@
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]))
 
+;; Malli wrappers
 (defn form
   "Returns a Malli-style validation result for a schema.core schema and value."
   [schema]

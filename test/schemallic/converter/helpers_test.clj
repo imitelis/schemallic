@@ -2,7 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.helpers :refer [bare-function? map-of-schema? single-element-set? valid-schema-vector?]]))
+   [schemallic.converter.helpers :refer [bare-function? map-of-schema? 
+                                         single-element-set? valid-schema-vector?]]))
 
 (deftest map-of-schema?-test
   (testing "True for single-entry map with non-keyword key"

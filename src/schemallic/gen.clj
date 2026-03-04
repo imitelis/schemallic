@@ -7,18 +7,18 @@
    ## Quick Start
 
    (require '[schemallic.core :as s]
-            '[schemallic.gen :as gen])
+            '[schemallic.gen :as g])
 
    ;; Generate random schemas
-   (gen/gen-schema)           ; 5 keys, depth 3 (default)
-   (gen/gen-schema 3 2)       ; 3 keys, depth 2
+   (g/gen-schema)           ; 5 keys, depth 3 (default)
+   (g/gen-schema 3 2)       ; 3 keys, depth 2
 
    ;; Generate random EDN data
-   (gen/gen-edn)              ; 5 keys, depth 3 (default)
-   (gen/gen-edn 4 1)          ; 4 keys, depth 1
+   (g/gen-edn)              ; 5 keys, depth 3 (default)
+   (g/gen-edn 4 1)          ; 4 keys, depth 1
 
    ;; Generate data from existing schemas
-   (gen/gen-data User)        ; Generate data matching User schema
+   (g/gen-data User)        ; Generate data matching User schema
 
    ## Functions
 
@@ -33,15 +33,15 @@
 
    Property-based Testing:
    (deftest user-serialization-test
-     (doseq [user (repeatedly 100 #(gen/gen-data User))]
+     (doseq [user (repeatedly 100 #(g/gen-data User))]
        (is (= user (deserialize (serialize user))))))
 
    API Fuzzing:
-   (doseq [request (repeatedly 50 #(gen/gen-data CreateUserRequest))]
+   (doseq [request (repeatedly 50 #(g/gen-data CreateUserRequest))]
      (test-api-endpoint request))
 
    Development Data:
-   (def sample-users (repeatedly 10 #(gen/gen-data User)))
+   (def sample-users (repeatedly 10 #(g/gen-data User)))
 
    ## Configuration
 
