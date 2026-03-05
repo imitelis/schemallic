@@ -29,13 +29,13 @@
     (is (atomic-value? (UUID/randomUUID)))
     (is (atomic-value? (Date.))))
 
-  (testing "sets and nil are atomic"
-    (is (atomic-value? #{1 2 3}))
+  (testing "nil is atomic"
     (is (atomic-value? nil)))
 
   (testing "collections that are not atomic return false"
     (is (not (atomic-value? [1 2 3])))
     (is (not (atomic-value? '(1 2 3))))
+    (is (not (atomic-value? #{1 2 3})))
     (is (not (atomic-value? {:a 1})))))
 
 (deftest valid-element?-test

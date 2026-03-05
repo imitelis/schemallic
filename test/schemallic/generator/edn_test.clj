@@ -7,8 +7,13 @@
    [schemallic.generator.utils.edn :refer [random-edn-at-depth]]))
 
 (deftest random-edn-value-test
-  (testing "Returns an atomic value at depth 0"
-    (is (atomic-value? (random-edn-value 0))))
+  (testing "Returns a valid EDN value at depth 0"
+    (let [v (random-edn-value 0)]
+      (is (or (atomic-value? v)
+              (and (set? v) (every? atomic-value? v))
+              (and (vector? v) (every? atomic-value? v))
+              (and (map? v) (every? atomic-value? (vals v))))
+          (str "Expected atomic or simple collection, got: " v))))
 
   (testing "Returns a vector, set, or map at depth > 0"
     (let [v (random-edn-value 2)]

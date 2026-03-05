@@ -245,7 +245,7 @@
    [:role [:= :admin]]
    [:name [:= "bob"]]
    [:active [:= true]]
-   [:permissions [:fn #(= % #{:read :write :delete})]]])
+   [:permissions [:= #{:read :write :delete}]]])
 
 (def DefApiConfig
   [:map
@@ -281,7 +281,7 @@
    [:provider [:= "stripe"]]
    [:currency [:= "USD"]]
    [:fee_percentage [:= 2.9]]
-   [:supported_cards [:fn #(= % ["visa" "mastercard" "amex"])]]
+   [:supported_cards [:= ["visa" "mastercard" "amex"]]]
    [:webhook_url [:= "https://payments.com/webhook"]]
    [:test_mode [:= false]]])
 
@@ -289,17 +289,17 @@
 (def DefDockerConfig
   [:map
    [:image [:= "nginx:1.21-alpine"]]
-   [:ports [:fn #(= % ["80:8080" "443:8443"])]]
+   [:ports [:= ["80:8080" "443:8443"]]]
    [:environment [:map
                   [:NODE_ENV [:= "production"]]
                   [:API_KEY [:= "sk-prod-abc123"]]
                   [:DEBUG [:= false]]
                   [:MAX_CONNECTIONS [:= 1000]]]]
-   [:volumes [:fn #(= % ["/app/data:/data" "/app/logs:/var/log"])]]
-   [:networks [:fn #(= % ["backend" "frontend"])]]
+   [:volumes [:= ["/app/data:/data" "/app/logs:/var/log"]]]
+   [:networks [:= ["backend" "frontend"]]]
    [:restart_policy [:= "unless-stopped"]]
    [:healthcheck [:map
-                  [:test [:fn #(= % ["CMD" "curl" "-f" "http://localhost/health"])]]
+                  [:test [:= ["CMD" "curl" "-f" "http://localhost/health"]]]
                   [:interval [:= 30]]
                   [:timeout [:= 10]]
                   [:retries [:= 3]]]]])
@@ -312,7 +312,7 @@
    [:timeout [:= 300]]
    [:triggers [:map
                [:http [:map
-                       [:methods [:fn #(= % ["POST" "PUT"])]]
+                       [:methods [:= ["POST" "PUT"]]]
                        [:cors [:= true]]
                        [:auth_required [:= false]]]]
                [:pubsub [:map
@@ -323,8 +323,8 @@
                [:REDIS_HOST [:= "cache.prod"]]
                [:LOG_LEVEL [:= "info"]]]]
    [:vpc_config [:map
-                 [:subnet_ids [:fn #(= % ["subnet-abc123" "subnet-def456"])]]
-                 [:security_group_ids [:fn #(= % ["sg-789xyz"])]]]]])
+                 [:subnet_ids [:= ["subnet-abc123" "subnet-def456"]]]
+                 [:security_group_ids [:= ["sg-789xyz"]]]]]])
 
 (def DefKubernetesDeployment
   [:map

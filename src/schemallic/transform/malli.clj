@@ -2,6 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.malli :refer [literal-collection?]]
+   [schemallic.checks.schema :refer [atomic-value?]]
    [schemallic.types.malli :refer [MalliCollectionKeywords MalliLiteral
                                    MalliObject MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaLiteral]]))
@@ -18,28 +19,40 @@
     (= 1 (count b)) (first b)
     :else (into [:or] b)))
 
+(def SchemaPrimitives
+  #{s/Any s/Bool s/Inst s/Int s/Keyword s/Num s/Str s/Symbol s/Uuid})
+
 (s/defn literal->malli :- MalliLiteral
   "Convert EDN scalar literals to Malli literal-equality schemas.
      
-   Non-EDN values (instants, dates, files, collections, records, etc.) are rejected.
+   Non-EDN values (files, collections, records, etc.) are rejected.
    Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil).
    Pure literal collections are converted to equality predicates."
   [v :- SchemaLiteral]
   (cond
-    (or (string? v)
-        (number? v)
-        (boolean? v)
-        (keyword? v)
-        (symbol? v))
+    (atomic-value? v)
     [:= v]
+
+    ;; Special handling for maps (wrap in vector to avoid property confusion)
+    (and (map? v) (literal-collection? v))
+    [:fn #(= % v)]
 
     ;; Pure literal collections (no Schema objects inside)
     (and (coll? v) (literal-collection? v))
-    [:fn #(= % v)]
+    [:= v]
+
+    ;; Clean rejection of Schema primitives in sets
+    (and (set? v) (some SchemaPrimitives v))
+    (throw (ex-info "Sets containing Schema primitives not supported"
+                    {:set v
+                     :reason "Use direct types (:string, :int) or literal enums (#{:admin :user})"}))
+
+    ;; Also reject Schema wrapper objects in sets
+    (and (set? v) (some #(instance? schema.core.Schema %) v))
+    (throw (ex-info "Sets containing Schema objects not supported" {:set v}))
 
     :else
-    (throw (ex-info "Unsupported literal value"
-                    {:value v :type (type v)}))))
+    (throw (ex-info "Unsupported literal value" {:value v :type (type v)}))))
 
 (s/defn primitives->malli :- MalliObject
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.

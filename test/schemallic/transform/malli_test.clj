@@ -2,11 +2,11 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.transform.malli :refer [branches->malli
-                                       literal->malli
+   [schema.core :as s]
+   [schemallic.transform.malli :refer [branches->malli literal->malli
                                        primitives->malli]])
-  (:import [java.io File]
-           [java.util Date]))
+  (:import
+   [java.io File]))
 
 (deftest branches->malli-test
   (testing "Empty vector returns [:any]"
@@ -31,13 +31,17 @@
 
   (testing "Pure literal collections allowed"
     (doseq [v [[1 2 3]
-               {:a 1 :b 2}
                #{:x :y}
-               '(1 2 3)]]
+               '(1 2 3)
+               ["hello" "world"]
+               [1 "mixed" :types]]]
       (is (m/validate (literal->malli v) v))))
 
+  (testing "Pure literal maps allowed"
+    (let [test-map {:name "john" :age 30}]
+      (is (m/validate (literal->malli test-map) test-map))))
+
   (testing "Unsupported types should throw"
-    (is (thrown? Exception (literal->malli (Date.))))
     (is (thrown? Exception (literal->malli (File. "test"))))
     (is (thrown? Exception (literal->malli [1 (atom 2)])))
     (is (thrown? Exception (literal->malli {:a (fn [] 1)})))
@@ -196,6 +200,56 @@
               [:level2 {:optional true}
                [:map
                 [:level3 :string]]]]]])))
+  
+  (testing "Top-level schemas remain wrapped (regression test)"
+    (is (= (primitives->malli [:string]) [:string]))
+    (is (= (primitives->malli [:int]) [:int]))
+    (is (= (primitives->malli [:boolean]) [:boolean])))
+  
+  (testing "Schema primitives in sets should throw"
+    (is (thrown? Exception (literal->malli #{s/Str s/Int})))
+    (is (thrown? Exception (literal->malli #{s/Bool})))
+    (is (thrown? Exception (literal->malli #{s/Uuid s/Inst}))))
+  
+  (testing "Schema wrapper objects in sets should throw"
+    (is (thrown? Exception (literal->malli #{(s/maybe s/Str)})))
+    (is (thrown? Exception (literal->malli #{(s/pred string?)})))
+    (is (thrown? Exception (literal->malli #{(s/constrained s/Int pos?)}))))
+  
+  (testing "Mixed Schema objects and literals in sets should throw"
+    (is (thrown? Exception (literal->malli #{s/Str :literal})))
+    (is (thrown? Exception (literal->malli #{:admin (s/maybe s/Bool)}))))
+  
+  (testing "Pure literal single-element sets work"
+    (is (= (literal->malli #{:admin}) [:= #{:admin}]))
+    (is (= (literal->malli #{42}) [:= #{42}]))
+    (is (= (literal->malli #{"default"}) [:= #{"default"}])))
+  
+  (testing "Pure literal multi-element sets work"
+    (let [test-set #{:admin :user :guest}]
+      (is (m/validate (literal->malli test-set) test-set))
+      (is (not (m/validate (literal->malli test-set) #{:admin :hacker})))))
+  
+  (testing "Map literals use function predicates to avoid property conflicts"
+    (let [test-map {:name "john" :age 30}
+          schema (literal->malli test-map)]
+      (is (= schema [:fn #(= % test-map)]))
+      (is (m/validate schema test-map))
+      (is (not (m/validate schema {:name "jane" :age 30})))))
+  
+  (testing "Nested literal collections"
+    (let [nested-data [{:users #{:admin :user}} {:roles ["read" "write"]}]]
+      (is (m/validate (literal->malli nested-data) nested-data))))
+  
+  (testing "Empty collections as literals"
+    (is (= (literal->malli []) [:= []]))
+    (is (= (literal->malli {}) [:fn #(= % {})]))
+    (is (= (literal->malli #{}) [:= #{}])))
+  
+  (testing "Complex literal structures"
+    (let [complex-literal {:config {:env "prod" :features #{:auth :logging}}
+                           :endpoints ["/api/users" "/api/orders"]}]
+      (is (m/validate (literal->malli complex-literal) complex-literal))))
 
   (testing "Edge case: schemas that look like primitives but aren't"
     (is (= (primitives->malli [:map [:weird-key ["not-a-primitive-keyword"]]])
@@ -230,9 +284,4 @@
               [:theme :string]
               [:notifications {:optional true} :boolean]
               [:privacy {:optional true} [:map-of :keyword :boolean]]]]
-            [:social {:optional true} [:vector [:maybe :string]]]])))
-
-  (testing "Top-level schemas remain wrapped (regression test)"
-    (is (= (primitives->malli [:string]) [:string]))
-    (is (= (primitives->malli [:int]) [:int]))
-    (is (= (primitives->malli [:boolean]) [:boolean]))))
+            [:social {:optional true} [:vector [:maybe :string]]]]))))

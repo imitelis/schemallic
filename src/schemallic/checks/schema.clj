@@ -16,17 +16,18 @@
    
    Returns false for collections like vectors, maps, or lists."
   [v :- SchemaObject]
-  (or (string? v)
-      (integer? v)
-      (float? v)
-      (number? v)
-      (boolean? v)
-      (keyword? v)
-      (symbol? v)
-      (uuid? v)
-      (inst? v)
-      (set? v)
-      (nil? v)))
+  (and (not (coll? v))
+       (or (string? v)
+           (integer? v)
+           (float? v)
+           (number? v)
+           (boolean? v)
+           (keyword? v)
+           (symbol? v)
+           (uuid? v)
+           (inst? v)
+           (set? v)
+           (nil? v))))
 
 (s/defn valid-element? :- s/Bool
   "Checks if an element is valid for Schema vector conversion.

@@ -1,7 +1,9 @@
 (ns schemallic.main-play
   (:require
-   [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.core :as s]))
+   [schemallic.checks.schema :refer [single-element-set? valid-schema-vector?]]
+   [schemallic.converter.helpers :refer [map-of-schema?]]
+   [schemallic.core :as s]
+   [schemallic.transform.malli :refer [literal->malli]]))
 
 ;; Testing def with docstrings
 (s/def user-config :- {:port s/Int :host s/Str}
@@ -157,3 +159,12 @@ UserAccount
                                (s/optional-key :notifications) s/Bool
                                (s/optional-key :privacy) {s/Keyword s/Bool}}
    (s/optional-key :social) [(s/maybe s/Str)]})
+
+(s/def singleset #{s/Bool})
+
+singleset
+
+(s/def myset #{(s/cond-pre s/Str s/Int)})
+
+myset
+
