@@ -5,7 +5,7 @@
    validation, coercion, and integration with tools like Reitit.
 
    The Bridge Concept:
-   Write schemas in schema.core syntax → Schemallic converts to Malli → 
+   Write schemas in schema.core syntax -> Schemallic converts to Malli -> 
    Use with Reitit middleware, Malli coercion, and the full Malli ecosystem
 
    ## Quick Start

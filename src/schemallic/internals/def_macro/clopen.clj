@@ -2,9 +2,9 @@
 
 (defn apply-clopen-flag
   "Adds a :closed flag to a Malli :map schema based on :closed or :open metadata.
-   - ^:closed → {:closed true}
-   - ^:open   → {:closed false} (optional, open is default)
-   - No metadata → leaves the map as-is (no empty options map added)
+   - ^:closed -> {:closed true}
+   - ^:open   -> {:closed false} (optional, open is default)
+   - No metadata -> leaves the map as-is (no empty options map added)
    Leaves non-map schemas unchanged."
   [schema & {:keys [closed? open?]}]
   (if (and (vector? schema) (= (first schema) :map))

@@ -17,13 +17,13 @@
 
 (s/defn handle-pred :- MalliObject
   "Converts Schema predicate to Malli :fn schema.
-  (s/pred pos?) → [:fn pos?]"
+  (s/pred pos?) -> [:fn pos?]"
   [pred :- Predicate]
   [:fn (:p? pred)])
 
 (s/defn handle-constrained :- MalliObject
   "Converts Schema constrained to Malli :and schema.
-   (s/constrained s/Int pos? even?) → [:and :int pos? even?]"
+   (s/constrained s/Int pos? even?) -> [:and :int pos? even?]"
   [schema :- Constrained
    func   :- SchemaConverterFn]
   (let [base-schema (.-schema schema)

@@ -20,7 +20,7 @@
    - Desire better performance and error messages from Malli
   
    The Bridge Concept:
-   Write your schemas in schema.core syntax → Schemallic converts to Malli → 
+   Write your schemas in schema.core syntax -> Schemallic converts to Malli -> 
    Use with Reitit middleware, Malli coercion, and the full Malli ecosystem
    
    ## Quick Start
@@ -196,8 +196,8 @@
    1. Converts the provided Schema.core schema to Malli format
    2. Registers the schema for recursive/nested references
    3. Applies closed/open map behavior based on metadata:
-      - ^:closed → creates a closed map schema
-      - ^:open   → creates an open map schema (default)
+      - ^:closed -> creates a closed map schema
+      - ^:open   -> creates an open map schema (default)
    4. Preserves original schema metadata on both value and Var
    5. Adds :schemallic/schema metadata for tooling support
 

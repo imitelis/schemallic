@@ -2,7 +2,7 @@
   "Schema comparison and analysis operations.
 
    Provides high-level operations for comparing Schemallic schemas after
-   their automatic Schema.core → Malli conversion.
+   their automatic Schema.core -> Malli conversion.
 
    ## Quick Start
 
