@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.helpers :refer [malli-schema? map-of-schema? 
+   [schemallic.converter.helpers :refer [malli-schema? map-of-schema?
                                          wrap-bare-type?]]))
 
 (deftest malli-schema?-test

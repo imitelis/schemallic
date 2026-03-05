@@ -1,6 +1,7 @@
 (ns schemallic.generator.primitive-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [schemallic.checks.schema :refer [atomic-value?]]
    [schemallic.generator.primitive :refer [prim-preds
                                            random-atomic-value
                                            random-bool
@@ -12,8 +13,7 @@
                                            random-pred
                                            random-set
                                            random-string
-                                           random-symbol]]
-   [schemallic.validators.schema :refer [atomic-value?]])
+                                           random-symbol]])
   (:import
    [java.util Date]
    [schema.core Predicate]))

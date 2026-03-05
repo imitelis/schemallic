@@ -1,9 +1,9 @@
 (ns schemallic.internals.defn-macro.form
   (:require
    [malli.core :as m]
+   [schemallic.checks.malli :refer [malli-symbol?]]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transform.malli :refer [primitives->malli]]
-   [schemallic.validators.malli :refer [malli-symbol?]]))
+   [schemallic.transform.malli :refer [primitives->malli]]))
 
 (defn normalize-arities-form
   "Normalize function arities, preserving docstring if present.

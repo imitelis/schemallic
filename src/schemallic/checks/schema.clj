@@ -1,4 +1,4 @@
-(ns schemallic.validators.schema
+(ns schemallic.checks.schema
   (:require
    [schema.core :as s]
    [schemallic.types.schema :refer [SchemaObject]])

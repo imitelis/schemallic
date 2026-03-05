@@ -1,6 +1,8 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
+   [schemallic.checks.schema :refer [bare-function? single-element-set?
+                                     valid-schema-vector?]]
    [schemallic.converter.handlers :refer [handle-cond-pre handle-conditional
                                           handle-constrained handle-enum
                                           handle-eq handle-fn handle-map
@@ -12,14 +14,12 @@
    [schemallic.transform.malli :refer [literal->malli]]
    [schemallic.transform.schema :refer [schema->type]]
    [schemallic.types.malli :refer [MalliObject]]
-   [schemallic.types.schema :refer [SchemaObject]]
-   [schemallic.validators.schema :refer [bare-function? single-element-set?
-                                         valid-schema-vector?]])
+   [schemallic.types.schema :refer [SchemaObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core
-    CondPre
     ConditionalSchema
+    CondPre
     Constrained
     EnumSchema
     EqSchema

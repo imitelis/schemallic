@@ -1,8 +1,8 @@
-(ns schemallic.validators.malli
+(ns schemallic.checks.malli
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliObject]]
-   [schemallic.validators.schema :refer [atomic-value?]]))
+   [schemallic.checks.schema :refer [atomic-value?]]
+   [schemallic.types.malli :refer [MalliObject]]))
 
 (declare literal-collection?)
 

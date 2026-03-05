@@ -1,10 +1,10 @@
 (ns schemallic.generator.edn-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [schemallic.checks.schema :refer [atomic-value?]]
    [schemallic.generator.edn :refer [random-edn-value]]
    [schemallic.generator.utils.core :refer [max-depth]]
-   [schemallic.generator.utils.edn :refer [random-edn-at-depth]]
-   [schemallic.validators.schema :refer [atomic-value?]]))
+   [schemallic.generator.utils.edn :refer [random-edn-at-depth]]))
 
 (deftest random-edn-value-test
   (testing "Returns an atomic value at depth 0"

@@ -3,11 +3,11 @@
    [clojure.core :as c]
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
+   [schemallic.checks.schema :refer [atomic-value?]]
    [schemallic.generator.core :refer [random-data
                                       random-edn
                                       random-schema]]
-   [schemallic.generator.utils.core :refer [max-depth valid-schema-key?]]
-   [schemallic.validators.schema :refer [atomic-value?]]))
+   [schemallic.generator.utils.core :refer [max-depth valid-schema-key?]]))
 
 (deftest random-schema-test
   (testing "random-schema returns a map"

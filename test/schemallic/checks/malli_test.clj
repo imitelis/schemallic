@@ -1,11 +1,11 @@
-(ns schemallic.validators.malli-test
+(ns schemallic.checks.malli-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.validators.malli :refer [literal-collection?
-                                        literal-value?
-                                        malli-symbol?]])
+   [schemallic.checks.malli :refer [literal-collection?
+                                    literal-value?
+                                    malli-symbol?]])
   (:import
    [java.util Date]))
 

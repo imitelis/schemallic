@@ -1,10 +1,10 @@
 (ns schemallic.transform.malli
   (:require
    [schema.core :as s]
+   [schemallic.checks.malli :refer [literal-collection?]]
    [schemallic.types.malli :refer [MalliCollectionKeywords MalliLiteral
                                    MalliObject MalliPrimitiveKeywords]]
-   [schemallic.types.schema :refer [SchemaLiteral]]
-   [schemallic.validators.malli :refer [literal-collection?]]))
+   [schemallic.types.schema :refer [SchemaLiteral]]))
 
 (s/defn branches->malli :- MalliObject
   "Combines a sequence of Malli schema branches into a single schema.

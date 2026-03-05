@@ -1,10 +1,10 @@
-(ns schemallic.validators.schema-test
+(ns schemallic.checks.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.validators.schema :refer [atomic-value? bare-function?
-                                         single-element-set? valid-element?
-                                         valid-schema-vector?]])
+   [schemallic.checks.schema :refer [atomic-value? bare-function?
+                                     single-element-set? valid-element?
+                                     valid-schema-vector?]])
   (:import
    [java.util Date UUID]))
 
