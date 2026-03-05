@@ -5,7 +5,7 @@
    [schema.core :as s]
    [schemallic.validators.malli :refer [literal-collection?
                                         literal-value?
-                                        malli-schema?]])
+                                        malli-symbol?]])
   (:import
    [java.util Date]))
 
@@ -60,20 +60,20 @@
     (is (false? (literal-collection? {:a [1 2 (s/eq s/Keyword)]})))
     (is (false? (literal-collection? {:a [1 2 (s/eq s/Keyword)] :y #{:x s/Bool}})))))
 
-(deftest malli-schema?-test
+(deftest malli-symbol?-test
   (testing "Detects symbols starting with 'm/' as Malli schemas"
-    (is (malli-schema? 'm/int))
-    (is (malli-schema? 'm/str)))
+    (is (malli-symbol? 'm/int))
+    (is (malli-symbol? 'm/str)))
 
   (testing "Detects symbols containing 'malli' as Malli schemas"
-    (is (malli-schema? 'my-malli-schema))
-    (is (malli-schema? 'user.malli.type)))
+    (is (malli-symbol? 'my-malli-schema))
+    (is (malli-symbol? 'user.malli.type)))
 
   (testing "Returns false for symbols that are not Malli schemas"
-    (is (not (malli-schema? 'not-a-schema)))
-    (is (not (malli-schema? 'foo/bar))))
+    (is (not (malli-symbol? 'not-a-schema)))
+    (is (not (malli-symbol? 'foo/bar))))
 
   (testing "Returns false for non-symbol values"
-    (is (not (malli-schema? 42)))
-    (is (not (malli-schema? "m/string")))
-    (is (not (malli-schema? {:a 1})))))
+    (is (not (malli-symbol? 42)))
+    (is (not (malli-symbol? "m/string")))
+    (is (not (malli-symbol? {:a 1})))))

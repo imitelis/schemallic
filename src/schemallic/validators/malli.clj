@@ -21,7 +21,7 @@
   [coll :- MalliObject]
   (every? literal-value? (if (map? coll) (vals coll) coll)))
 
-(s/defn malli-schema? :- s/Bool
+(s/defn malli-symbol? :- s/Bool
   "Detect if a symbol is a Malli schema."
   [sym :- s/Symbol]
   (and (symbol? sym)

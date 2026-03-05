@@ -3,7 +3,7 @@
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.transform.malli :refer [primitives->malli]]
-   [schemallic.validators.malli :refer [malli-schema?]]))
+   [schemallic.validators.malli :refer [malli-symbol?]]))
 
 (defn normalize-arities-form
   "Normalize function arities, preserving docstring if present.
@@ -48,7 +48,7 @@
   [schema-type]
   ;; If the user already supplied a Malli schema, keep it as-is.
   ;; Otherwise, build a form that converts the schema type at runtime.
-  (if (malli-schema? schema-type)
+  (if (malli-symbol? schema-type)
     schema-type
     ;; This is syntax-quoted so the conversion happens in generated code,
     ;; not at macro expansion time.
