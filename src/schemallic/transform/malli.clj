@@ -57,7 +57,7 @@
   (letfn [(walk [s depth]
             (cond
               ;; Not a vector or empty - leave unchanged
-              (not (and (vector? s) (seq s)))
+              (or (not (vector? s)) (empty? s))
               s
 
               ;; Single primitive at nested depth - unwrap
