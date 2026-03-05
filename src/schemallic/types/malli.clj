@@ -19,7 +19,11 @@
 
 (def MalliPrimitiveKeywords
   "Set of primitive type keywords supported by Malli schemas"
-  #{:string :int :boolean :number :keyword :symbol :uuid :any :nil})
+  #{:string :int :boolean :number :double :keyword :symbol :uuid :nil})
+
+(def MalliCollectionKeywords
+  "Set of collection and combinator schema types supported by Malli schemas"
+  #{:vector :set :tuple :maybe :or :and})
 
 (def MalliDebugFn
   "Function that handles debug output for Malli operations"

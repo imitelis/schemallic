@@ -1,7 +1,8 @@
 (ns schemallic.transform.malli
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliLiteral MalliObject]]
+   [schemallic.types.malli :refer [MalliCollectionKeywords MalliLiteral
+                                   MalliObject MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaLiteral]]
    [schemallic.validators.malli :refer [literal-collection?]]))
 
@@ -39,12 +40,6 @@
     :else
     (throw (ex-info "Unsupported literal value"
                     {:value v :type (type v)}))))
-
-(def MalliPrimitiveKeywords
-  #{:string :int :boolean :keyword :uuid :double :float :number})
-
-(def MalliCollectionKeywords
-  #{:vector :set :tuple :maybe :or :and})
 
 (s/defn primitives->malli :- MalliObject
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.

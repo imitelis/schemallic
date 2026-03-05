@@ -7,8 +7,8 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.converter.helpers :refer [bare-function? map-of-schema?
-                                         single-element-set?
+   [schemallic.converter.helpers :refer [bare-function? malli-schema?
+                                         map-of-schema? single-element-set?
                                          valid-schema-vector?]]
    [schemallic.transform.malli :refer [literal->malli]]
    [schemallic.transform.schema :refer [schema->type]]
@@ -36,9 +36,9 @@
   [s :- SchemaObject]
   (cond
     ;; Return malli schema as it is
-    (and (vector? s) (keyword? (first s))) s
+    (malli-schema? s)                  s
 
-    ;; clojure.spec type
+    ;; Schema primitives unto malli keywords
     (schema->type s)                   (schema->type s)
 
     ;; Schema wrapper types

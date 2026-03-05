@@ -2,8 +2,38 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.helpers :refer [bare-function? map-of-schema?
-                                         single-element-set? valid-schema-vector?]]))
+   [schemallic.converter.helpers :refer [bare-function? malli-schema?
+                                         map-of-schema? single-element-set?
+                                         valid-schema-vector?]]))
+
+(deftest malli-schema?-test
+  (testing "True for vectors starting with keywords"
+    (is (malli-schema? [:string]))
+    (is (malli-schema? [:int]))
+    (is (malli-schema? [:boolean]))
+    (is (malli-schema? [:map [:name :string]]))
+    (is (malli-schema? [:vector :int]))
+    (is (malli-schema? [:or :string :int])))
+
+  (testing "False for empty vectors"
+    (is (not (malli-schema? []))))
+
+  (testing "False for vectors starting with non-keywords"
+    (is (not (malli-schema? ["string"])))
+    (is (not (malli-schema? [42])))
+    (is (not (malli-schema? [nil])))
+    (is (not (malli-schema? [true]))))
+
+  (testing "False for non-vectors"
+    (is (not (malli-schema? {})))
+    (is (not (malli-schema? #{})))
+    (is (not (malli-schema? "string")))
+    (is (not (malli-schema? 42)))
+    (is (not (malli-schema? :keyword))))
+
+  (testing "Handles complex Malli schemas"
+    (is (malli-schema? [:map [:id :int] [:name :string]]))
+    (is (malli-schema? [:maybe [:vector :string]]))))
 
 (deftest map-of-schema?-test
   (testing "True for single-entry map with non-keyword key"
