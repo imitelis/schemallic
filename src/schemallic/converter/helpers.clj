@@ -1,7 +1,7 @@
 (ns schemallic.converter.helpers
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliObject]]
+   [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaObject]]
    [schemallic.validators.schema :refer [valid-element?]])
   (:import
@@ -34,3 +34,11 @@
   "True if schema is a plain function (not a Schema wrapper)"
   [s :- SchemaObject]
   (and (fn? s) (not (instance? Schema s))))
+
+(s/defn wrap-bare-type? :- s/Bool
+  "True if the converted result should be wrapped in a vector."
+  [s :- SchemaObject
+   m :- MalliObject]
+  (and (keyword? m)
+       (not (and (keyword? s)
+                 (MalliPrimitiveKeywords s)))))

@@ -9,10 +9,10 @@
                                           handle-vector]]
    [schemallic.converter.helpers :refer [bare-function? malli-schema?
                                          map-of-schema? single-element-set?
-                                         valid-schema-vector?]]
+                                         valid-schema-vector? wrap-bare-type?]]
    [schemallic.transform.malli :refer [literal->malli]]
    [schemallic.transform.schema :refer [schema->type]]
-   [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
+   [schemallic.types.malli :refer [MalliObject]]
    [schemallic.types.schema :refer [SchemaObject]])
   (:import
    [java.util.regex Pattern]
@@ -36,29 +36,29 @@
   [s :- SchemaObject]
   (cond
     ;; Return malli schema as it is
-    (malli-schema? s)                  s
+    (malli-schema? s)               s
 
     ;; Schema primitives unto malli keywords
-    (schema->type s)                   (schema->type s)
+    (schema->type s)                (schema->type s)
 
     ;; Schema wrapper types
-    (instance? Predicate s)            (handle-pred s)
-    (instance? CondPre s)              (handle-cond-pre s s->m)
-    (instance? Constrained s)          (handle-constrained s s->m)
-    (instance? EqSchema s)             (handle-eq s)
-    (instance? EnumSchema s)           (handle-enum s)
-    (instance? Maybe s)                (handle-maybe s s->m)
-    (instance? ConditionalSchema s)    (handle-conditional s s->m)
+    (instance? Predicate s)         (handle-pred s)
+    (instance? CondPre s)           (handle-cond-pre s s->m)
+    (instance? Constrained s)       (handle-constrained s s->m)
+    (instance? EqSchema s)          (handle-eq s)
+    (instance? EnumSchema s)        (handle-enum s)
+    (instance? Maybe s)             (handle-maybe s s->m)
+    (instance? ConditionalSchema s) (handle-conditional s s->m)
 
     ;; Bare types
-    (bare-function? s)                 (handle-fn s)
-    (instance? Pattern s)              (handle-re s)
+    (bare-function? s)              (handle-fn s)
+    (instance? Pattern s)           (handle-re s)
 
     ;; Collections
-    (single-element-set? s)            (handle-set s s->m)
-    (valid-schema-vector? s)           (handle-vector s s->m)
-    (map-of-schema? s)                 (handle-map-of s s->m)
-    (map? s)                           (handle-map s s->m)
+    (single-element-set? s)         (handle-set s s->m)
+    (valid-schema-vector? s)        (handle-vector s s->m)
+    (map-of-schema? s)              (handle-map-of s s->m)
+    (map? s)                        (handle-map s s->m)
 
     ;; Fallback
     :else (literal->malli s)))
@@ -69,14 +69,9 @@
   [s :- SchemaObject]
   (try
     (let [m (s->m s)]
-      (if (and (keyword? m)
-               (not (vector? m))
-               (not (map? m))
-               (not (and (keyword? s)
-                         (MalliPrimitiveKeywords s))))
-        [m]
-        m))
+      (cond-> m
+        (wrap-bare-type? s m) vector))
     (catch Exception e
       (throw (ex-info "Schema conversion failed"
-                      {:schema s :error (.getMessage e)}
+                      {:schema s}
                       e)))))

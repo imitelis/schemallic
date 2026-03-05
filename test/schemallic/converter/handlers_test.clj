@@ -231,4 +231,57 @@
       (is (= (handle-map {:y [:enum 1 2]} func) [:map [:y [:enum 1 2]]])))
 
     (testing "Empty map"
-      (is (= (handle-map {} func) [:map])))))
+      (is (= (handle-map {} func) [:map])))
+
+    (testing "Handles optional keys"
+      (is (= (handle-map {(s/optional-key :name) :string} func)
+             [:map [:name {:optional true} :string]])))
+
+    (testing "Mixed required and optional keys"
+      (is (= (handle-map {:id :int (s/optional-key :email) :string} func)
+             [:map [:id :int] [:email {:optional true} :string]])))
+
+    (testing "Multiple optional keys"
+      (is (= (handle-map {(s/optional-key :first) :string
+                          (s/optional-key :last) :string} func)
+             [:map [:first {:optional true} :string]
+              [:last {:optional true} :string]])))
+
+    (testing "Optional keys with nested schemas"
+      (is (= (handle-map {(s/optional-key :tags) [:vector :string]} func)
+             [:map [:tags {:optional true} [:vector :string]]])))
+
+    (testing "Complex map with mixed key types"
+      (is (= (handle-map {:id :int
+                          :name :string
+                          (s/optional-key :email) :string
+                          (s/optional-key :age) :int} func)
+             [:map [:id :int]
+              [:name :string]
+              [:email {:optional true} :string]
+              [:age {:optional true} :int]])))
+
+    (testing "Optional key with enum schema"
+      (is (= (handle-map {(s/optional-key :status) [:enum "active" "inactive"]} func)
+             [:map [:status {:optional true} [:enum "active" "inactive"]]])))
+
+    (testing "Nested optional structures"
+      (is (= (handle-map {(s/optional-key :profile) {:name :string
+                                                     (s/optional-key :bio) :string}} func)
+             [:map [:profile {:optional true} {:name :string
+                                               (s/optional-key :bio) :string}]])))
+
+    (testing "Optional key ordering preserved"
+      (let [input {(s/optional-key :b) :string
+                   :a :int
+                   (s/optional-key :c) :boolean}
+            result (handle-map input func)]
+        (is (= (first result) :map))
+        (is (some #(= % [:a :int]) (rest result)))
+        (is (some #(= % [:b {:optional true} :string]) (rest result)))
+        (is (some #(= % [:c {:optional true} :boolean]) (rest result)))))
+
+    (testing "Applies conversion function to optional key values"
+      (let [convert-fn (fn [schema] (if (= schema :string) [:string {:min 1}] schema))]
+        (is (= (handle-map {(s/optional-key :name) :string} convert-fn)
+               [:map [:name {:optional true} [:string {:min 1}]]]))))))

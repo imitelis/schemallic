@@ -4,7 +4,7 @@
    [schema.core :as s]
    [schemallic.converter.helpers :refer [bare-function? malli-schema?
                                          map-of-schema? single-element-set?
-                                         valid-schema-vector?]]))
+                                         valid-schema-vector? wrap-bare-type?]]))
 
 (deftest malli-schema?-test
   (testing "True for vectors starting with keywords"
@@ -141,3 +141,41 @@
   (testing "Works with custom predicates"
     (let [custom-pred (fn [x] (> x 10))]
       (is (bare-function? custom-pred)))))
+
+(deftest wrap-bare-type?-test
+  (testing "True when result is keyword and input was not a primitive"
+    (is (wrap-bare-type? s/Str :string))
+    (is (wrap-bare-type? s/Int :int))
+    (is (wrap-bare-type? s/Bool :boolean))
+
+    (is (wrap-bare-type? {:name s/Str} :map))
+    (is (wrap-bare-type? [s/Str s/Int] :vector))
+    (is (wrap-bare-type? #{s/Str} :set)))
+
+  (testing "False when result is keyword but input was already a primitive"
+    (is (not (wrap-bare-type? :string :string)))
+    (is (not (wrap-bare-type? :int :int)))
+    (is (not (wrap-bare-type? :boolean :boolean)))
+    (is (not (wrap-bare-type? :keyword :keyword)))
+    (is (not (wrap-bare-type? :uuid :uuid))))
+
+  (testing "False when result is not a keyword"
+    (is (not (wrap-bare-type? s/Str [:string])))
+    (is (not (wrap-bare-type? {:name s/Str} [:map [:name :string]])))
+    (is (not (wrap-bare-type? [s/Int] [:vector :int])))
+
+    (is (not (wrap-bare-type? s/Str {:type :string})))
+
+    (is (not (wrap-bare-type? s/Str "string")))
+    (is (not (wrap-bare-type? s/Int 42))))
+
+  (testing "True when result is non-primitive keyword"
+    (is (wrap-bare-type? {:data s/Any} :any))
+    (is (wrap-bare-type? s/Str :custom-type)))
+
+  (testing "Complex schema inputs"
+    (is (wrap-bare-type? (s/maybe s/Str) :string))
+    (is (wrap-bare-type? (s/conditional string? s/Str) :string))
+
+    (let [custom-pred (fn [x] (> x 0))]
+      (is (wrap-bare-type? custom-pred :fn)))))
