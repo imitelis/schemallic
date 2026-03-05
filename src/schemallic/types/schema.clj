@@ -11,7 +11,11 @@
   "Enumeration of supported Prismatic Schema primitive types"
   (s/enum s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Inst s/eq s/Any))
 
-(def SchemaTypeResult
+(def SchemaPrimitives
+  "Set of Schema primitive types that can be directly mapped to Malli primitives"
+  #{s/Str s/Int s/Num s/Bool s/Uuid s/Keyword s/Symbol s/Inst s/Any})
+
+(def SchemaValidationResult
   "Maps schema validation results to their corresponding Schema types"
   (s/conditional
    keyword? s/Keyword

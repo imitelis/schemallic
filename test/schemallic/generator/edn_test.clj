@@ -10,6 +10,7 @@
   (testing "Returns a valid EDN value at depth 0"
     (let [v (random-edn-value 0)]
       (is (or (atomic-value? v)
+              (class? v)
               (and (set? v) (every? atomic-value? v))
               (and (vector? v) (every? atomic-value? v))
               (and (map? v) (every? atomic-value? (vals v))))

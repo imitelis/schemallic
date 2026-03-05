@@ -1,7 +1,7 @@
 (ns schemallic.checks.malli
   (:require
    [schema.core :as s]
-   [schemallic.checks.schema :refer [atomic-value?]]
+   [schemallic.checks.schema :refer [atomic-value? bare-function?]]
    [schemallic.types.malli :refer [MalliObject]]))
 
 (declare literal-collection?)
@@ -11,6 +11,7 @@
    or a nested literal collection. Rejects anything that is a Schema object."
   [x :- MalliObject]
   (and (not (s/Schema x))
+       (not (bare-function? x))
        (or (atomic-value? x)
            (and (coll? x) (literal-collection? x)))))
 

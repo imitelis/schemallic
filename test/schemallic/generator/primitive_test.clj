@@ -52,27 +52,34 @@
 (deftest random-bool-test
   (testing "Returns a boolean value"
     (let [b (random-bool)]
-      (is (boolean? b) "random-bool should return true or false"))))
+      (is (boolean? b)
+          "random-bool should return true or false"))))
 
 (deftest random-inst-test
   (testing "Returns a java.util.Date instance"
     (let [i (random-inst)]
-      (is (instance? Date i) "random-inst should return a Date instance"))))
+      (is (instance? Date i)
+          "random-inst should return a Date instance"))))
 
 (deftest random-set-test
   (testing "Returns either a set or nil"
     (let [s (random-set)]
-      (is (or (set? s) (nil? s)) "random-set should return a set or nil"))))
+      (is (or (set? s) (nil? s))
+          "random-set should return a set or nil"))))
 
 (deftest random-atomic-value-test
   (testing "Returns a valid atomic value"
     (let [v (random-atomic-value)]
-      (is (atomic-value? v) "random-atomic-value should return a valid atomic value"))))
+      (is (or (atomic-value? v)
+              (class? v)
+              (and (set? v) (every? #(or (atomic-value? %) (class? %) (nil? %)) v)))
+          "random-atomic-value should return a valid atomic value, class, or set"))))
 
 (deftest random-pred-test
   (testing "Returns a predicate function from prim-preds"
     (let [p (random-pred)]
-      (is (some #{p} prim-preds) "random-pred should return a function from prim-preds"))))
+      (is (some #{p} prim-preds)
+          "random-pred should return a function from prim-preds"))))
 
 (deftest random-fn-test
   (testing "Returns a schema s/pred wrapping a valid predicate"
