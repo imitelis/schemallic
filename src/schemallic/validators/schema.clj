@@ -3,7 +3,8 @@
    [schema.core :as s]
    [schemallic.types.schema :refer [SchemaObject]])
   (:import
-   [java.util.regex Pattern]))
+   [java.util.regex Pattern]
+   [schema.core Schema]))
 
 (s/defn atomic-value? :- s/Bool
   "Returns true if `v` is an atomic EDN value.
@@ -44,3 +45,18 @@
       (= e s/Bool)
       (= e s/Uuid)
       (= e s/Keyword)))
+
+(s/defn single-element-set? :- s/Bool
+  "True if schema is a set with exactly one element"
+  [s :- SchemaObject]
+  (and (set? s) (= 1 (count s))))
+
+(s/defn valid-schema-vector? :- s/Bool
+  "True if schema is a vector where all elements are valid schema elements"
+  [s :- SchemaObject]
+  (and (vector? s) (every? valid-element? s)))
+
+(s/defn bare-function? :- s/Bool
+  "True if schema is a plain function (not a Schema wrapper)"
+  [s :- SchemaObject]
+  (and (fn? s) (not (instance? Schema s))))

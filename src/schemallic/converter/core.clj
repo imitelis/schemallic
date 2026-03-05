@@ -7,18 +7,19 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.converter.helpers :refer [bare-function? malli-schema?
-                                         map-of-schema? single-element-set?
-                                         valid-schema-vector? wrap-bare-type?]]
+   [schemallic.converter.helpers :refer [malli-schema? map-of-schema?
+                                         wrap-bare-type?]]
    [schemallic.transform.malli :refer [literal->malli]]
    [schemallic.transform.schema :refer [schema->type]]
    [schemallic.types.malli :refer [MalliObject]]
-   [schemallic.types.schema :refer [SchemaObject]])
+   [schemallic.types.schema :refer [SchemaObject]]
+   [schemallic.validators.schema :refer [bare-function? single-element-set?
+                                         valid-schema-vector?]])
   (:import
    [java.util.regex Pattern]
    [schema.core
-    ConditionalSchema
     CondPre
+    ConditionalSchema
     Constrained
     EnumSchema
     EqSchema
