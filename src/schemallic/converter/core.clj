@@ -34,35 +34,34 @@
    followed by collections (Set, Vector, Map), and finally literal fallbacks.
    This ensures wrapped or nested schemas are converted correctly before generic checks."
   [s :- SchemaObject]
-  (or
-   ;; Return malli schema as it is
-   (when (and (vector? s) (keyword? (first s)))
-     s)
+  (cond
+    ;; Return malli schema as it is
+    (and (vector? s) (keyword? (first s))) s
 
-   ;; clojure.spec type
-   (schema->type s)
-   (cond
-     ;; Schema wrapper types
-     (instance? Predicate s)            (handle-pred s)
-     (instance? CondPre s)              (handle-cond-pre s s->m)
-     (instance? Constrained s)          (handle-constrained s s->m)
-     (instance? EqSchema s)             (handle-eq s)
-     (instance? EnumSchema s)           (handle-enum s)
-     (instance? Maybe s)                (handle-maybe s s->m)
-     (instance? ConditionalSchema s)    (handle-conditional s s->m)
+    ;; clojure.spec type
+    (schema->type s)                   (schema->type s)
 
-     ;; Bare types
-     (bare-function? s)                 (handle-fn s)
-     (instance? Pattern s)              (handle-re s)
+    ;; Schema wrapper types
+    (instance? Predicate s)            (handle-pred s)
+    (instance? CondPre s)              (handle-cond-pre s s->m)
+    (instance? Constrained s)          (handle-constrained s s->m)
+    (instance? EqSchema s)             (handle-eq s)
+    (instance? EnumSchema s)           (handle-enum s)
+    (instance? Maybe s)                (handle-maybe s s->m)
+    (instance? ConditionalSchema s)    (handle-conditional s s->m)
 
-     ;; Collections
-     (single-element-set? s)            (handle-set s s->m)
-     (valid-schema-vector? s)           (handle-vector s s->m)
-     (map-of-schema? s)                 (handle-map-of s s->m)
-     (map? s)                           (handle-map s s->m)
+    ;; Bare types
+    (bare-function? s)                 (handle-fn s)
+    (instance? Pattern s)              (handle-re s)
 
-     ;; Fallback
-     :else (literal->malli s))))
+    ;; Collections
+    (single-element-set? s)            (handle-set s s->m)
+    (valid-schema-vector? s)           (handle-vector s s->m)
+    (map-of-schema? s)                 (handle-map-of s s->m)
+    (map? s)                           (handle-map s s->m)
+
+    ;; Fallback
+    :else (literal->malli s)))
 
 (s/defn schema->malli :- MalliObject
   "Converts a Schema object to its equivalent Malli schema representation

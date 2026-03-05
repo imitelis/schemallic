@@ -116,11 +116,13 @@
     (let [[k v] (first schema)]
       [:map-of (func k) (func v)])))
 
-(s/defn handle-map :- MalliObject
+(s/defn handle-map [m s->m-fn]
   "Converts Schema map to Malli map schema.
-   Transforms {key schema} to [:map [key malli-schema] ...]."
-  [schema :- SchemaObject
-   func   :- SchemaConverterFn]
-  (into [:map]
-        (map (fn [[k v]] [k (func v)])
-             schema)))
+   Transforms {key schema} to [:map [key malli-schema] ...],
+   while properly dealing with optional keys"
+  (let [entries (vec
+                 (for [[k v] m]
+                   (if (s/optional-key? k)
+                     [(.k k) {:optional true} (s->m-fn v)]
+                     [k (s->m-fn v)])))]
+    (into [:map] entries)))

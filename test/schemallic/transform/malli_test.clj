@@ -11,8 +11,10 @@
 (deftest branches->malli-test
   (testing "Empty vector returns [:any]"
     (is (= (branches->malli []) [:any])))
+
   (testing "Single-element vector returns the element itself"
     (is (= (branches->malli [:int]) :int)))
+
   (testing "Multiple elements are combined into [:or ...]"
     (is (= (branches->malli [:int :string :boolean])
            [:or :int :string :boolean]))))
@@ -98,4 +100,139 @@
            [:map
             [:user [:map [:id :int] [:name :string]]]
             [:roles [:vector :string]]
-            [:active [:maybe :boolean]]]))))
+            [:active [:maybe :boolean]]])))
+
+  (testing "Optional keys with primitives"
+    (is (= (primitives->malli [:map [:name {:optional true} [:string]]])
+           [:map [:name {:optional true} :string]])))
+
+  (testing "Optional keys with complex schemas"
+    (is (= (primitives->malli
+            [:map
+             [:profile {:optional true} [:map [:age [:int]]]]
+             [:settings {:optional true} [:vector [:string]]]])
+           [:map
+            [:profile {:optional true} [:map [:age :int]]]
+            [:settings {:optional true} [:vector :string]]])))
+
+  (testing "Nested map-of structures"
+    (is (= (primitives->malli [:map-of :keyword [:map-of :string [:int]]])
+           [:map-of :keyword [:map-of :string :int]])))
+
+  (testing "Map-of with complex value schemas"
+    (is (= (primitives->malli [:map-of :string [:map [:id [:int]] [:name [:string]]]])
+           [:map-of :string [:map [:id :int] [:name :string]]])))
+
+  (testing "Mixed optional and regular keys"
+    (is (= (primitives->malli
+            [:map
+             [:required [:string]]
+             [:optional {:optional true} [:boolean]]
+             [:nested [:map [:deep [:int]]]]])
+           [:map
+            [:required :string]
+            [:optional {:optional true} :boolean]
+            [:nested [:map [:deep :int]]]])))
+
+  (testing "Complex nested collections"
+    (is (= (primitives->malli
+            [:vector [:map
+                      [:tags [:set [:string]]]
+                      [:scores [:tuple [:int] [:double]]]]])
+           [:vector [:map
+                     [:tags [:set :string]]
+                     [:scores [:tuple :int :double]]]])))
+
+  (testing "Multiple levels of maybe nesting"
+    (is (= (primitives->malli [:maybe [:maybe [:string]]])
+           [:maybe [:maybe :string]])))
+
+  (testing "Complex or/and combinations"
+    (is (= (primitives->malli [:or [:and [:string] [:int]] [:maybe [:boolean]]])
+           [:or [:and :string :int] [:maybe :boolean]])))
+
+  (testing "Non-primitive single-element vectors should remain"
+    (is (= (primitives->malli [:map [:multi-field [:and :string :int]]])
+           [:map [:multi-field [:and :string :int]]]))
+
+    (is (= (primitives->malli [:map [:any-field [:any]]])
+           [:map [:any-field [:any]]]))
+
+    (is (= (primitives->malli [:map [:literal-field ["not-a-keyword"]]])
+           [:map [:literal-field ["not-a-keyword"]]])))
+
+  (testing "Empty collections should remain unchanged"
+    (is (= (primitives->malli [:map])
+           [:map]))
+    (is (= (primitives->malli [:vector])
+           [:vector]))
+    (is (= (primitives->malli [:or])
+           [:or])))
+
+  (testing "Preserve metadata on non-optional entries"
+    (is (= (primitives->malli [:map [:name {:min 1} [:string]]])
+           [:map [:name {:min 1} :string]])))
+
+  (testing "Mixed metadata with optional keys"
+    (is (= (primitives->malli
+            [:map
+             [:required {:min 1} [:string]]
+             [:optional {:optional true :max 10} [:int]]])
+           [:map
+            [:required {:min 1} :string]
+            [:optional {:optional true :max 10} :int]])))
+
+  (testing "Deeply nested optional structures"
+    (is (= (primitives->malli
+            [:map
+             [:level1 {:optional true}
+              [:map
+               [:level2 {:optional true}
+                [:map
+                 [:level3 [:string]]]]]]])
+           [:map
+            [:level1 {:optional true}
+             [:map
+              [:level2 {:optional true}
+               [:map
+                [:level3 :string]]]]]])))
+
+  (testing "Edge case: schemas that look like primitives but aren't"
+    (is (= (primitives->malli [:map [:weird-key ["not-a-primitive-keyword"]]])
+           [:map [:weird-key ["not-a-primitive-keyword"]]])))
+
+  (testing "Regression: ensure map-of doesn't over-unwrap"
+    (is (= (primitives->malli [:map-of :keyword [:string]])
+           [:map-of :keyword :string]))
+    (is (not= (primitives->malli [:map-of :keyword [:string]])
+              [:map-of :keyword [:string]])))
+
+  (testing "Real-world complex schema"
+    (is (= (primitives->malli
+            [:map
+             [:id [:int]]
+             [:profile [:map
+                        [:name [:string]]
+                        [:avatar {:optional true} [:string]]]]
+             [:settings {:optional true}
+              [:map
+               [:theme [:string]]
+               [:notifications {:optional true} [:boolean]]
+               [:privacy {:optional true} [:map-of :keyword [:boolean]]]]]
+             [:social {:optional true} [:vector [:maybe [:string]]]]])
+           [:map
+            [:id :int]
+            [:profile [:map
+                       [:name :string]
+                       [:avatar {:optional true} :string]]]
+            [:settings {:optional true}
+             [:map
+              [:theme :string]
+              [:notifications {:optional true} :boolean]
+              [:privacy {:optional true} [:map-of :keyword :boolean]]]]
+            [:social {:optional true} [:vector [:maybe :string]]]])))
+
+  (testing "Top-level schemas remain wrapped (regression test)"
+    (is (= (primitives->malli [:string]) [:string]))
+    (is (= (primitives->malli [:int]) [:int]))
+    (is (= (primitives->malli [:boolean]) [:boolean]))))

@@ -7,6 +7,7 @@
 
 (s/defn branches->malli :- MalliObject
   "Combines a sequence of Malli schema branches into a single schema.
+   
    - If empty, returns [:any].
    - If one element, returns that element directly.
    - Otherwise, wraps them in [:or]."
@@ -39,43 +40,54 @@
     (throw (ex-info "Unsupported literal value"
                     {:value v :type (type v)}))))
 
+(def MalliPrimitiveKeywords
+  #{:string :int :boolean :keyword :uuid :double :float :number})
+
+(def MalliCollectionKeywords
+  #{:vector :set :tuple :maybe :or :and})
+
 (s/defn primitives->malli :- MalliObject
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.
-     
-   This function traverses Malli schemas and unwraps primitive type vectors like [:string] 
-   to just :string when they appear nested within other schema structures, but preserves 
-   them at the top level to maintain valid Malli schema format."
+         
+   This function traverses Malli schemas and selectively unwraps primitive type vectors 
+   like [:string] to :string when appropriate, while preserving correct Malli syntax.
+    
+   Key behaviors:
+    - Top-level schemas: Always preserved as-is (e.g., [:string] stays [:string])
+    - Map entries: [:key [:string]] becomes [:key :string] 
+    - Optional keys: [:key {:optional true} [:string]] becomes [:key {:optional true} :string]
+    - Map-of schemas: Primitives kept as keywords (:keyword, :string, not [:keyword], [:string])
+    - Collections: [:vector [:string]] becomes [:vector :string]
+    - Nested structures: Recursively processed while maintaining context"
   [malli-schema :- MalliObject]
   (letfn [(walk [s depth]
             (cond
-              ;; Map: process values
-              (and (vector? s) (= :map (first s)))
-              (into [:map]
-                    (map (fn [entry]
-                           (if (vector? entry)
-                             [(first entry) (walk (second entry) (inc depth))]
-                             entry))
-                         (rest s)))
+              ;; Not a vector or empty - leave unchanged
+              (not (and (vector? s) (seq s)))
+              s
 
-              ;; Map-of: process key and value types
-              (and (vector? s) (= :map-of (first s)))
-              (let [[_map-of key-type value-type] s]
-                [:map-of
-                 (walk key-type (inc depth))
-                 (walk value-type (inc depth))])
-
-              ;; Vector, set, tuple, maybe, or, and, etc.
-              (and (vector? s) (keyword? (first s)) (#{:vector :set :tuple :maybe :or :and} (first s)))
-              (into [(first s)]
-                    (map #(walk % (inc depth)) (rest s)))
-
-              ;; Single-element primitive vector, nested (depth > 0)
-              (and (vector? s)
-                   (= 1 (count s))
-                   (keyword? (first s))
+              ;; Single primitive at nested depth - unwrap
+              (and (= 1 (count s))
+                   (MalliPrimitiveKeywords (first s))
                    (pos? depth))
               (first s)
 
-              ;; Otherwise, leave as-is
-              :else s))]
+              ;; Map schema - process entries
+              (= :map (first s))
+              (into [:map]
+                    (map (fn [entry]
+                           (case (count entry)
+                             2 [(first entry) (walk (second entry) (inc depth))]
+                             3 [(first entry) (second entry) (walk (nth entry 2) (inc depth))]
+                             entry))
+                         (rest s)))
+
+              ;; Collection schemas - process children  
+              (MalliCollectionKeywords (first s))
+              (into [(first s)] (map #(walk % (inc depth)) (rest s)))
+
+              ;; Map-of or other schemas - process children
+              :else
+              (into [(first s)] (map #(walk % (inc depth)) (rest s)))))]
+
     (walk malli-schema 0)))

@@ -176,13 +176,13 @@
   s/optional-key)
 
 ;; Schema convenience function macro
-(def =>
-  "(macro)
+#_(def =>
+    "(macro)
    
    Convenience macro for defining function schemas with a single arity; like =>*, but there is no vector around the 
    argument schemas for this arity.
    "
-  s/=>)
+    s/=>)
 
 ;; Schemallic macros
 (defmacro def

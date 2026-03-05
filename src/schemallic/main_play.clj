@@ -1,9 +1,7 @@
 (ns schemallic.main-play
   (:require
-   [clojure.test.check.generators :as tcg]
-   [malli.generator :as mg]
-   [schemallic.core :as s]
-   [schemallic.fixtures.models.schema :as c]))
+   [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.core :as s]))
 
 ;; Testing def with docstrings
 (s/def user-config :- {:port s/Int :host s/Str}
@@ -140,3 +138,22 @@ UserAccount
 
 (meta UserProfile)     ; {:doc "Complete user profile schema"}
 (meta UserAccount)
+
+;; optional-key
+
+;; via the handle-map function directly
+(let [test-map {:a s/Str
+                (s/optional-key :b) s/Int
+                (s/optional-key :c) s/Bool}
+      result (schemallic.converter.handlers/handle-map test-map schemallic.converter.core/s->m)]
+  (println "Direct test result:" result)
+  (count result))
+
+(s/def OptComplexUser
+  {:id s/Int
+   :profile {:name s/Str
+             (s/optional-key :avatar) s/Str}
+   (s/optional-key :settings) {:theme s/Str
+                               (s/optional-key :notifications) s/Bool
+                               (s/optional-key :privacy) {s/Keyword s/Bool}}
+   (s/optional-key :social) [(s/maybe s/Str)]})
