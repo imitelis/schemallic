@@ -175,14 +175,14 @@
   "An optional key in a map"
   s/optional-key)
 
-;; Schema convenience function macro
-#_(def =>
-    "(macro)
+;; Schema macros
+(defmacro =>
+  "(macro)
    
-   Convenience macro for defining function schemas with a single arity; like =>*, but there is no vector around the 
-   argument schemas for this arity.
-   "
-    s/=>)
+  Convenience macro for defining function schemas with a single arity; like =>*, but there is no vector around the 
+  argument schemas for this arity."
+  [& args]
+  `(s/=> ~@args))
 
 ;; Schemallic macros
 (defmacro def
