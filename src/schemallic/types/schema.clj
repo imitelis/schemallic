@@ -36,3 +36,7 @@
 (def SchemaConverterFn
   "Function that converts Schema objects to Malli objects"
   (s/=> MalliObject SchemaObject))
+
+(s/def SchemaClopenOpts
+  {(s/optional-key :closed?) s/Bool
+   (s/optional-key :open?) s/Bool})

@@ -1,16 +1,25 @@
 (ns schemallic.internals.def-macro.expand
   (:require
    [malli.core :as m]
+   [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.internals.def-macro.clopen :refer [maybe-apply-clopen]]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
-   [schemallic.internals.def-macro.registry :refer [store-schema]]))
+   [schemallic.internals.def-macro.registry :refer [store-schema]]
+   [schemallic.types.schema :refer [SchemaObject]])
+  (:import
+   [clojure.lang ISeq]))
 
-(defn validated-var-expansion
+(s/defn validated-var-expansion :- ISeq
   "Generate expansion for validated variable case: (def name :- schema value) or (def name :- schema \"docstring\" value)"
-  ([name schema value]
+  ([name :- s/Symbol
+    schema :- SchemaObject
+    value :- SchemaObject]
    (validated-var-expansion name schema nil value))
-  ([name schema docstring value]
+  ([name :- s/Symbol
+    schema :- SchemaObject
+    docstring :- s/Str
+    value :- SchemaObject]
    `(let [schema# ~schema
           value# ~value
           malli-schema# (schema->malli schema#)]
@@ -33,11 +42,14 @@
         ~@(when docstring [docstring])
         ~value))))
 
-(defn schema-def-expansion
+(s/defn schema-def-expansion :- ISeq
   "Generate expansion for schema definition case: (def name schema) or (def name \"docstring\" schema)"
-  ([name schema]
+  ([name :- s/Symbol
+    schema :- SchemaObject]
    (schema-def-expansion name nil schema))
-  ([name docstring schema]
+  ([name :- s/Symbol
+    docstring :- s/Str
+    schema :- SchemaObject]
    (let [lit `(quote ~schema)]
      `(let [schema-val# ~schema
             schema-meta# (meta schema-val#)
@@ -60,12 +72,15 @@
         ;; Return the var
         final-result#))))
 
-(defn regular-def-expansion
+(s/defn regular-def-expansion :- ISeq
   "Generate expansion for regular def: (def name value) or (def name \"docstring\" value)"
-  ([name value]
+  ([name :- s/Symbol
+    schema :- SchemaObject]
    ;; Normalize to the 3-arity form so docstring handling is centralized
-   (regular-def-expansion name nil value))
-  ([name docstring value]
+   (regular-def-expansion name nil schema))
+  ([name :- s/Symbol
+    docstring :- s/Str
+    schema :- SchemaObject]
    `(def ~(cond-> name
 
             ;; If a docstring is provided, attach it to the var metadata
@@ -73,4 +88,4 @@
 
       ;; When present, emit the docstring in the def form to preserve standard semantics
       ~@(when docstring [docstring])
-      ~value)))
+      ~schema)))

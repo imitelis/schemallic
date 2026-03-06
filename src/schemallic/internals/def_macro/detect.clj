@@ -1,37 +1,39 @@
-(ns schemallic.internals.def-macro.detect)
+(ns schemallic.internals.def-macro.detect
+  (:require
+   [schema.core :as s]))
 
-(defn validated-var-form?
+(s/defn validated-var-form? :- s/Bool
   "Check if args represent a validated variable form: (def name :- schema value) or (def name :- schema \"docstring\" value)"
-  [args]
+  [args :- [s/Any]]
   (and (>= (count args) 4)
        (<= (count args) 5)
        (= ':- (second args))))
 
-(defn schema-def-form?
+(s/defn schema-def-form? :- s/Bool
   "Check if args represent a schema definition form: (def name schema)"
-  [args]
+  [args :- [s/Any]]
   (= 2 (count args)))
 
-(defn validated-var-with-docstring?
+(s/defn validated-var-with-docstring? :- s/Bool
   "Check if args represent a validated variable form with docstring: (def name :- schema \"docstring\" value)"
-  [args]
+  [args :- [s/Any]]
   (and (= 5 (count args))
        (= ':- (second args))
        (string? (nth args 3))))
 
-(defn regular-def-with-docstring?
+(s/defn regular-def-with-docstring? :- s/Bool
   "Check if args represent a regular def with docstring: (def name \"docstring\" value)"
-  [args]
+  [args :- [s/Any]]
   (and (= 3 (count args))
        (string? (second args))
        (not (or (map? (nth args 2))
                 (vector? (nth args 2))
                 (set? (nth args 2))))))
 
-(defn schema-def-with-docstring?
+(s/defn schema-def-with-docstring? :- s/Bool
   "Check if args represent a schema definition with docstring:
    (def name \"docstring\" schema)"
-  [args]
+  [args :- [s/Any]]
   (and (= 3 (count args))
        (string? (second args))
        (or (map? (nth args 2))

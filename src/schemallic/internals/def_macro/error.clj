@@ -1,11 +1,14 @@
 (ns schemallic.internals.def-macro.error
   (:require
    [clojure.string :refer [join]]
-   [malli.core :as m]))
+   [malli.core :as m]
+   [schema.core :as s]
+   [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
+   [schemallic.types.schema :refer [SchemaObject]]))
 
-(defn malli-schema-message
+(s/defn malli-schema-message :- s/Str
   "Convert Malli schema or raw schema vector to human-readable message"
-  [schema]
+  [schema :- MalliObject]
   (cond
     ;; Malli schema object -> get its form and recurse
     (satisfies? m/Schema schema)
@@ -40,9 +43,14 @@
     ;; fallback
     :else (str schema)))
 
-(defn format-validation-error
+(s/defn format-validation-error :- s/Str
   "Format error message showing original Schema.core schema, not Malli"
-  [var-name original-schema value explanation]
+  [var-name :- s/Str
+   original-schema :- SchemaObject
+   value :- s/Any
+   explanation :- (s/maybe {:errors [{:path [(s/cond-pre s/Keyword s/Int s/Str)]
+                                      :value MalliPrimitiveKeywords
+                                      :schema MalliObject}]})]
   (let [errors (when explanation (:errors explanation))
         error-details (when (and errors (seq errors))
                         (->> errors
