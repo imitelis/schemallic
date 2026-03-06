@@ -1,8 +1,8 @@
 (ns schemallic.fixtures.models-valued.valid
   (:require
    [schemallic.core :as s]
-   [schemallic.fixtures.models.schema :as c]
-   [schemallic.utils.core.models-valued :refer [mk-def]]))
+   [schemallic.fixtures.aux.models-valued :refer [mk-def]]
+   [schemallic.fixtures.models.schema :as c]))
 
 ;; Basic primitives
 (def bas-str (mk-def 'bas-str s/Str "hello world"))

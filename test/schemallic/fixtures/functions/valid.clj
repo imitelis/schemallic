@@ -1,8 +1,8 @@
 (ns schemallic.fixtures.functions.valid
   (:require
    [schemallic.core :as s]
-   [schemallic.fixtures.models.schema :as m]
-   [schemallic.fixtures.utils.models :as u]))
+   [schemallic.fixtures.aux.models :as u]
+   [schemallic.fixtures.models.schema :as m]))
 
 ;; Primitive types
 (s/defn bool-to-string :- s/Str

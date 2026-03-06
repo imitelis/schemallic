@@ -1,8 +1,8 @@
 (ns schemallic.schemallic.core.models-performance-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.fixtures.performance.core :refer [performance-sample]]
-   [schemallic.utils.core.models-performance :refer [timed-schema->malli]]))
+   [schemallic.aux.core.models-performance :refer [timed-schema->malli]]
+   [schemallic.fixtures.performance.core :refer [performance-sample]]))
 
 (deftest models-performance-conversion-test
 

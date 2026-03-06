@@ -1,8 +1,8 @@
 (ns schemallic.schemallic.core.functions-validate-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.fixtures.functions.core :refer [functions-sample]]
-   [schemallic.utils.sandbox :refer [with-temp-ns]]))
+   [schemallic.aux.sandbox :refer [with-temp-ns]]
+   [schemallic.fixtures.functions.core :refer [functions-sample]]))
 
 (deftest functions-defn-validation-test
 

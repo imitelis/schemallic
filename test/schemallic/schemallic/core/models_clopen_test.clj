@@ -1,9 +1,9 @@
 (ns schemallic.schemallic.core.models-clopen-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.utils.core.models-clopen :refer [closed? force-closed force-open
-                                                map-schema?]]))
+   [schemallic.aux.core.models-clopen :refer [closed? force-closed force-open
+                                              map-schema?]]
+   [schemallic.fixtures.models.core :refer [models-sample]]))
 
 (deftest schema-models-clopen-test
 

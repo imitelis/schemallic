@@ -1,4 +1,4 @@
-(ns schemallic.utils.sandbox)
+(ns schemallic.aux.sandbox)
 
 (defmacro with-temp-ns [& body]
   `(let [ns-sym# (gensym "schemallic-test-ns-")]

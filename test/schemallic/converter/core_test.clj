@@ -3,6 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
    [schemallic.checks.schema :refer [valid-element?]]
+   [schemallic.converter.aux.core :refer [dummy-fn]]
    [schemallic.converter.core :refer [s->m schema->malli]]
    [schemallic.converter.handlers :refer [handle-conditional
                                           handle-constrained handle-enum
@@ -10,7 +11,6 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.converter.utils.core :refer [dummy-fn]]
    [schemallic.transform.malli :refer [literal->malli]]))
 
 (deftest valid-element?-test

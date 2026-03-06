@@ -2,10 +2,10 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
+   [schemallic.aux.gen.models-data :refer [generatable?]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
-   [schemallic.gen :as g]
-   [schemallic.utils.gen.models-data :refer [generatable?]]))
+   [schemallic.gen :as g]))
 
 (deftest models-data-generated-validation-test
 

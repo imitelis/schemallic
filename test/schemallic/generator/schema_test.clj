@@ -2,6 +2,10 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
+   [schemallic.generator.aux.core :refer [max-depth]]
+   [schemallic.generator.aux.schema :refer [random-schema-at-depth
+                                            stub-gen
+                                            valid-schema-value?]]
    [schemallic.generator.schema :refer [random-cond-pre
                                         random-conditional
                                         random-constrained
@@ -9,11 +13,7 @@
                                         random-map random-map-of
                                         random-maybe random-re
                                         random-schema-value
-                                        random-vector]]
-   [schemallic.generator.utils.core :refer [max-depth]]
-   [schemallic.generator.utils.schema :refer [random-schema-at-depth
-                                              stub-gen
-                                              valid-schema-value?]])
+                                        random-vector]])
   (:import
    [java.util.regex Pattern]
    [schema.core

@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.functions-data.valid
   (:require
    [schemallic.core :as s]
-   [schemallic.fixtures.utils.functions :as f]))
+   [schemallic.fixtures.aux.functions :as f]))
 
 ;; Primitive types
 (def boolToStringInput true)

@@ -1,4 +1,4 @@
-(ns schemallic.utils.core.models-clopen)
+(ns schemallic.aux.core.models-clopen)
 
 (defn map-schema? [schema]
   (and (vector? schema) (= (first schema) :map)))

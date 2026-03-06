@@ -2,9 +2,9 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.checks.schema :refer [atomic-value?]]
-   [schemallic.generator.edn :refer [random-edn-value]]
-   [schemallic.generator.utils.core :refer [max-depth]]
-   [schemallic.generator.utils.edn :refer [random-edn-at-depth]]))
+   [schemallic.generator.aux.core :refer [max-depth]]
+   [schemallic.generator.aux.edn :refer [random-edn-at-depth]]
+   [schemallic.generator.edn :refer [random-edn-value]]))
 
 (deftest random-edn-value-test
   (testing "Returns a valid EDN value at depth 0"
