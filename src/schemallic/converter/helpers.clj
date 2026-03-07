@@ -6,21 +6,21 @@
 
 (s/defn malli-schema? :- s/Bool
   "True if the value is already a Malli schema (vector starting with a keyword)."
-  [s :- MalliObject]
-  (and (vector? s)
-       (keyword? (first s))))
+  [mal :- MalliObject]
+  (and (vector? mal)
+       (keyword? (first mal))))
 
 (s/defn map-of-schema? :- s/Bool
   "True if schema represents a map-of pattern: {KeySchema ValueSchema}"
-  [s :- SchemaObject]
-  (and (map? s)
-       (= 1 (count s))
-       (not (keyword? (ffirst s)))))
+  [sch :- SchemaObject]
+  (and (map? sch)
+       (= 1 (count sch))
+       (not (keyword? (ffirst sch)))))
 
 (s/defn wrap-bare-type? :- s/Bool
   "True if the converted result should be wrapped in a vector."
-  [s :- SchemaObject
-   m :- MalliObject]
-  (and (keyword? m)
-       (not (and (keyword? s)
-                 (MalliPrimitiveKeywords s)))))
+  [sch :- SchemaObject
+   mal :- MalliObject]
+  (and (keyword? mal)
+       (not (and (keyword? sch)
+                 (MalliPrimitiveKeywords sch)))))
