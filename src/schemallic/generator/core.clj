@@ -15,7 +15,7 @@
   ([num-keys :- s/Int]
    (random-schema num-keys 3))
   ([num-keys :- s/Int
-    depth :- s/Int]
+    depth    :- s/Int]
    (if (<= depth 0)
      (random-schema-value 0 random-schema)
      (let [n (if (pos? num-keys)
@@ -37,7 +37,7 @@
   ([num-keys :- s/Int]
    (random-edn num-keys 3))
   ([num-keys :- s/Int
-    depth :- s/Int]
+    depth    :- s/Int]
    (if (<= depth 0)
      (random-edn-value 0)
      (let [n (if (pos? num-keys)

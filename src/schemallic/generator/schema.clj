@@ -10,31 +10,6 @@
    [schemallic.types.const :refer [AlphaChars]]
    [schemallic.types.schema :refer [RandomSchemaFn RandomValueFn]]))
 
-(s/defn random-cond-pre :- s/Schema
-  "Generates a random s/cond-pre schema with multiple alternatives"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn
-   random-value :- RandomValueFn]
-  (let [n (+ 2 (rand-int 3))
-        schemas (repeatedly n #(random-value (dec depth) random-schema))]
-    (apply s/cond-pre schemas)))
-
-(s/defn random-constrained :- s/Schema
-  "Generates a random s/constrained schema with a random predicate and optional name"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn
-   random-value :- RandomValueFn]
-  (let [inner-schema (random-value (dec depth) random-schema)
-        pred         random-pred
-        include-name? (< (rand) 0.4)
-        pred-name    (when include-name?
-                       (rand-nth [(random-string)
-                                  (keyword (random-string))
-                                  (symbol (random-string))]))]
-    (if pred-name
-      (s/constrained inner-schema pred pred-name)
-      (s/constrained inner-schema pred))))
-
 (s/defn random-eq :- s/Schema
   "Generates a random s/eq schema with a random atomic value"
   []
@@ -60,24 +35,36 @@
                  (distinct
                   (repeatedly 20 gen-fn))))))
 
+(s/defn random-re :- s/Schema
+  "Generates a random regular expression pattern"
+  []
+  (let [chars AlphaChars
+        qs ["*" "+" "?" ""]
+        len (+ 2 (rand-int 5))
+        piece #(str (rand-nth chars) (rand-nth qs))
+        group #(if (< (rand) 0.3)
+                 (str "(" (piece) ")")
+                 (piece))]
+    (re-pattern (join (repeatedly len group)))))
+
 (s/defn random-maybe :- s/Schema
   "Generates a random s/maybe schema"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn
-   random-value :- RandomValueFn]
-  (s/maybe (random-value (dec depth) random-schema)))
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn
+   rval  :- RandomValueFn]
+  (s/maybe (rval (dec depth) rsch)))
 
 (s/defn random-conditional :- s/Schema
   "Generates a random s/conditional schema with predicates and optional else branch"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn
-   random-value :- RandomValueFn]
-  (let [n (inc (rand-int 3))
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn
+   rval  :- RandomValueFn]
+  (let [len (inc (rand-int 3))
         pairs (mapcat
                (fn [_]
                  [random-pred
-                  (random-value (dec depth) random-schema)])
-               (range n))
+                  (rval (dec depth) rsch)])
+               (range len))
         include-else? (< (rand) 0.5)
         else-symbol   (when include-else?
                         (symbol (random-string)))]
@@ -85,71 +72,86 @@
       (apply s/conditional (concat pairs [else-symbol]))
       (apply s/conditional pairs))))
 
-(s/defn random-re :- s/Schema
-  "Generates a random regular expression pattern"
-  []
-  (let [chars AlphaChars
-        quantifiers ["*" "+" "?" ""]
-        n (+ 2 (rand-int 5))
-        piece #(str (rand-nth chars) (rand-nth quantifiers))
-        group #(if (< (rand) 0.3)
-                 (str "(" (piece) ")")
-                 (piece))]
-    (re-pattern (join (repeatedly n group)))))
+(s/defn random-cond-pre :- s/Schema
+  "Generates a random s/cond-pre schema with multiple alternatives"
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn
+   rval  :- RandomValueFn]
+  (let [n (+ 2 (rand-int 3))
+        schemas (repeatedly n #(rval (dec depth) rsch))]
+    (apply s/cond-pre schemas)))
+
+(s/defn random-constrained :- s/Schema
+  "Generates a random s/constrained schema with a random predicate and optional name"
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn
+   rval  :- RandomValueFn]
+  (let [inner-schema (rval (dec depth) rsch)
+        pred         random-pred
+        include-name? (< (rand) 0.4)
+        pred-name    (when include-name?
+                       (rand-nth [(random-string) (keyword (random-string)) (symbol (random-string))]))]
+    (if pred-name
+      (s/constrained inner-schema pred pred-name)
+      (s/constrained inner-schema pred))))
 
 (s/defn random-vector :- s/Schema
   "Generates a random vector schema"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn
-   random-value :- RandomValueFn]
-  (let [elem-schema (random-value (dec depth) random-schema)]
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn
+   rval  :- RandomValueFn]
+  (let [elem-schema (rval (dec depth) rsch)]
     [elem-schema]))
 
 (s/defn random-map-of :- s/Schema
   "Generates a random map-of schema"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn
-   random-value :- RandomValueFn]
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn
+   rval  :- RandomValueFn]
   (let [k-schema (random-pred)
-        v-schema (random-value (dec depth) random-schema)]
+        v-schema (rval (dec depth) rsch)]
     {k-schema v-schema}))
 
 (s/defn random-map :- s/Schema
   "Generates a random map schema or s/Str if depth exhausted"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn]
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn]
   (if (pos? depth)
-    (random-schema (dec depth))
+    (rsch (dec depth))
     s/Str))
+
+(s/defn random-with-depth
+  "Helper to call a recursive generator only if depth > 1, otherwise fallback to random-eq."
+  [depth :- s/Int
+   gen   :- (s/=> s/Schema s/Int RandomSchemaFn RandomValueFn s/Schema)
+   rsch  :- RandomSchemaFn
+   rval  :- RandomValueFn]
+  (if (> depth 1)
+    (gen depth rsch rval)
+    (random-eq)))
 
 (s/defn random-schema-value :- s/Schema
   "Generates a random schema value using available schema constructors, with controlled depth.
    - depth <= 0: Generates atomic values (e.g., predicates, enums, etc.)
    - depth == 1: Generates schemas that are collections of atomic values (e.g., maps, vectors)
    - depth > 1: Generates schemas that may contain nested collections (e.g., nested maps, vectors, conditionals)"
-  [depth :- s/Int
-   random-schema :- RandomSchemaFn]
+  [depth         :- s/Int
+   rsch :- RandomSchemaFn]
   (if (<= depth 0)
-    (rand-nth [(random-pred)
-               (random-eq)
-               (random-enum)
-               (random-fn)
-               (random-re)])
-    (let [choice (rand-nth [:pred :cond-pre :constrained :eq :enum :maybe :conditional :fn :re :vector :map-of :map])]
+    (rand-nth [(random-pred) (random-eq) (random-enum) (random-fn) (random-re)])
+    (let [choice (rand-nth [:eq :enum :pred :re :fn :maybe :conditional :cond-pre :constrained :vector :map-of :map])]
       (case choice
-        :pred (random-pred)
-        :cond-pre (if (> depth 1)
-                    (random-cond-pre depth random-schema random-schema-value)
-                    (random-eq))
-        :constrained (random-constrained depth random-schema random-schema-value)
-        :eq (random-eq)
-        :enum (random-enum)
-        :maybe (random-maybe depth random-schema random-schema-value)
-        :conditional (if (> depth 1)
-                       (random-conditional depth random-schema random-schema-value)
-                       (random-eq))
-        :fn (random-fn)
-        :re (random-re)
-        :vector (random-vector depth random-schema random-schema-value)
-        :map-of (random-map-of depth random-schema random-schema-value)
-        :map (random-map depth random-schema)))))
+        :eq          (random-eq)
+        :enum        (random-enum)
+        :pred        (random-pred)
+        :re          (random-re)
+        :fn          (random-fn)
+        :maybe       (random-maybe depth rsch random-schema-value)
+        :conditional (random-with-depth depth random-conditional
+                                        rsch random-schema-value)
+        :cond-pre    (random-with-depth depth random-cond-pre
+                                        rsch random-schema-value)
+        :constrained (random-constrained depth rsch random-schema-value)
+        :vector      (random-vector depth rsch random-schema-value)
+        :map-of      (random-map-of depth rsch random-schema-value)
+        :map         (random-map depth rsch)))))

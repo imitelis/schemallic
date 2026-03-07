@@ -2,18 +2,15 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.generator.schema :refer [random-cond-pre
-                                        random-conditional
-                                        random-constrained
-                                        random-enum random-eq
-                                        random-map random-map-of
+   [schemallic.generator.schema :refer [random-cond-pre random-conditional
+                                        random-constrained random-enum
+                                        random-eq random-map random-map-of
                                         random-maybe random-re
-                                        random-schema-value
-                                        random-vector]]
+                                        random-schema-value random-vector
+                                        random-with-depth]]
    [schemallic.unit.generator.aux.core :refer [max-depth]]
    [schemallic.unit.generator.aux.schema :refer [random-schema-at-depth
-                                                 stub-gen
-                                                 valid-schema-value?]])
+                                                 stub-gen valid-schema-value?]])
   (:import
    [java.util.regex Pattern]
    [schema.core
@@ -21,16 +18,6 @@
     CondPre
     Constrained
     Maybe]))
-
-(deftest random-cond-pre-test
-  (testing "Generates s/cond-pre with multiple schemas"
-    (let [schema (random-cond-pre 3 stub-gen stub-gen)]
-      (is (instance? CondPre schema)))))
-
-(deftest random-constrained-test
-  (testing "Generates s/constrained schema with optional name"
-    (let [schema (random-constrained 3 stub-gen stub-gen)]
-      (is (instance? Constrained schema)))))
 
 (deftest random-eq-test
   (testing "Generates s/eq schema with atomic value"
@@ -41,6 +28,11 @@
   (testing "Generates s/enum schema with 2–5 distinct values"
     (let [schema (random-enum)]
       (is (s/enum schema)))))
+
+(deftest random-re-test
+  (testing "Generates a random regex pattern"
+    (let [pattern (random-re)]
+      (is (instance? Pattern pattern)))))
 
 (deftest random-maybe-test
   (testing "Wraps a schema in s/maybe"
@@ -53,10 +45,15 @@
     (let [schema (random-conditional 3 stub-gen stub-gen)]
       (is (instance? ConditionalSchema schema)))))
 
-(deftest random-re-test
-  (testing "Generates a random regex pattern"
-    (let [pattern (random-re)]
-      (is (instance? Pattern pattern)))))
+(deftest random-cond-pre-test
+  (testing "Generates s/cond-pre with multiple schemas"
+    (let [schema (random-cond-pre 3 stub-gen stub-gen)]
+      (is (instance? CondPre schema)))))
+
+(deftest random-constrained-test
+  (testing "Generates s/constrained schema with optional name"
+    (let [schema (random-constrained 3 stub-gen stub-gen)]
+      (is (instance? Constrained schema)))))
 
 (deftest random-vector-test
   (testing "Generates a vector schema with one element type"
@@ -76,6 +73,22 @@
           schema2 (random-map 0 stub-gen)]
       (is (or (= schema1 :stub) (= schema1 s/Str)))
       (is (= schema2 s/Str)))))
+
+(deftest random-with-depth-test
+  (testing "Calls recursive generator when depth > 1"
+    (let [called (atom false)
+          stub-recursive (fn [_ _ _]
+                           (reset! called true)
+                           :recursive-result)
+          result (random-with-depth 3 stub-recursive stub-gen stub-gen)]
+      (is @called "Recursive generator was not called")
+      (is (= result :recursive-result))))
+
+  (testing "Falls back to random-eq when depth <= 1"
+    (with-redefs [random-eq (fn [] :eq-result)]
+      (let [stub-recursive (fn [& _] :recursive-result)
+            result (random-with-depth 1 stub-recursive stub-gen stub-gen)]
+        (is (= result :eq-result))))))
 
 (deftest random-schema-value-test
   (testing "Generates a random schema value from any constructor"
