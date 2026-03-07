@@ -3,7 +3,7 @@
    [clojure.string :refer [join]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliObject MalliPrimitiveKeywords]]
+   [schemallic.types.malli :refer [MalliObject MalliFormatErrors]]
    [schemallic.types.schema :refer [SchemaObject]]))
 
 (s/defn malli-schema-message :- s/Str
@@ -48,9 +48,7 @@
   [var-name :- s/Str
    original-schema :- SchemaObject
    value :- s/Any
-   explanation :- (s/maybe {:errors [{:path [(s/cond-pre s/Keyword s/Int s/Str)]
-                                      :value MalliPrimitiveKeywords
-                                      :schema MalliObject}]})]
+   explanation :- (s/maybe MalliFormatErrors)]
   (let [errors (when explanation (:errors explanation))
         error-details (when (and errors (seq errors))
                         (->> errors

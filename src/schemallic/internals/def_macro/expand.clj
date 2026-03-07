@@ -11,7 +11,8 @@
    [clojure.lang ISeq]))
 
 (s/defn validated-var-expansion :- ISeq
-  "Generate expansion for validated variable case: (def name :- schema value) or (def name :- schema \"docstring\" value)"
+  "Generate expansion for validated variable case: 
+   (def name :- schema value) or (def name :- schema \"docstring\" value)"
   ([name :- s/Symbol
     schema :- SchemaObject
     value :- SchemaObject]
@@ -43,7 +44,8 @@
         ~value))))
 
 (s/defn schema-def-expansion :- ISeq
-  "Generate expansion for schema definition case: (def name schema) or (def name \"docstring\" schema)"
+  "Generate expansion for schema definition case:
+   (def name schema) or (def name \"docstring\" schema)"
   ([name :- s/Symbol
     schema :- SchemaObject]
    (schema-def-expansion name nil schema))
@@ -73,14 +75,14 @@
         final-result#))))
 
 (s/defn regular-def-expansion :- ISeq
-  "Generate expansion for regular def: (def name value) or (def name \"docstring\" value)"
+  "Generate expansion for regular def: 
+   (def name value) or (def name \"docstring\" value)"
   ([name :- s/Symbol
-    schema :- SchemaObject]
-   ;; Normalize to the 3-arity form so docstring handling is centralized
-   (regular-def-expansion name nil schema))
+    value :- SchemaObject]
+   (regular-def-expansion name nil value))
   ([name :- s/Symbol
     docstring :- s/Str
-    schema :- SchemaObject]
+    value :- SchemaObject]
    `(def ~(cond-> name
 
             ;; If a docstring is provided, attach it to the var metadata
@@ -88,4 +90,4 @@
 
       ;; When present, emit the docstring in the def form to preserve standard semantics
       ~@(when docstring [docstring])
-      ~schema)))
+      ~value)))

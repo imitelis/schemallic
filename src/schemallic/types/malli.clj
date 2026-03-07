@@ -32,3 +32,13 @@
 (def MalliEqualityFn
   "Function that compares two Malli objects for equality"
   (s/=> s/Bool MalliObject MalliObject s/Int))
+
+(def MalliFormatError
+  "Represents a single validation error from Malli"
+  {:path [(s/cond-pre s/Keyword s/Int s/Str)]
+   :value MalliPrimitiveKeywords
+   :schema MalliObject})
+
+(def MalliFormatErrors
+  "Represents a collection of validation errors from Malli"
+  {:errors [MalliFormatError]})
