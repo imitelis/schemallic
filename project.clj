@@ -11,24 +11,34 @@
   :target-path "target/%s"
   :uberjar-name "schemallic.jar"
   :repl-options {:init-ns schemallic.core}
-  :aliases {"lint"         ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
-            "lint-fix"     ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
-            "clj-kondo"    ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
-            "ancient"      ["ancient" ":all"]
-            "checks"       ["test" ":checks"]
-            "comparer"     ["test" ":comparer"]
-            "converter"    ["test" ":converter"]
-            "generator"    ["test" ":generator"]
-            "transform"    ["test" ":transform"]
-            "internals"    ["test" ":internals"]
-            "integration"  ["test" ":integration"]}
-  :test-selectors {:checks       (fn [m] (.contains (str (:ns m)) "schemallic.checks"))
-                   :comparer     (fn [m] (.contains (str (:ns m)) "schemallic.comparer"))
-                   :converter    (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
-                   :generator    (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
-                   :internals    (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
-                   :transform    (fn [m] (.contains (str (:ns m)) "schemallic.transform"))
-                   :integration  (fn [m] (.contains (str (:ns m)) "schemallic.integration"))}
+  :aliases {"lint"        ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
+            "lint-fix"    ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
+            "clj-kondo"   ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
+            "ancient"     ["ancient" ":all"]
+            "checks"      ["test" ":checks"]
+            "comparer"    ["test" ":comparer"]
+            "converter"   ["test" ":converter"]
+            "generator"   ["test" ":generator"]
+            "transform"   ["test" ":transform"]
+            "internals"   ["test" ":internals"]
+            "unit"        ["test" ":unit"]
+            "core"        ["test" ":core"]
+            "gen"         ["test" ":gen"]
+            "malli"       ["test" ":malli"]
+            "ops"         ["test" ":ops"]
+            "integration" ["test" ":integration"]}
+  :test-selectors {:checks      (fn [m] (.contains (str (:ns m)) "schemallic.checks"))
+                   :comparer    (fn [m] (.contains (str (:ns m)) "schemallic.comparer"))
+                   :converter   (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
+                   :generator   (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
+                   :internals   (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
+                   :transform   (fn [m] (.contains (str (:ns m)) "schemallic.transform"))
+                   :unit        (fn [m] (.contains (str (:ns m)) "schemallic.unit"))
+                   :core        (fn [m] (.contains (str (:ns m)) "schemallic.core"))
+                   :gen         (fn [m] (.contains (str (:ns m)) "schemallic.gen"))
+                   :malli       (fn [m] (.contains (str (:ns m)) "schemallic.malli"))
+                   :ops         (fn [m] (.contains (str (:ns m)) "schemallic.ops"))
+                   :integration (fn [m] (.contains (str (:ns m)) "schemallic.integration"))}
   :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]
                              [lein-cljfmt     "0.9.2"]
                              [lein-kibit      "0.1.11"]
