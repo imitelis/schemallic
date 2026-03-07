@@ -12,32 +12,32 @@
    - No metadata -> leaves the map as-is (no empty options map added)
   
    Leaves non-map schemas unchanged."
-  [schema :- MalliObject
+  [sch    :- MalliObject
    & opts :- [s/Any]]
   (let [{:keys [closed? open?]}
         (s/validate ClopenOpts (apply hash-map opts))]
-    (if (and (vector? schema) (= (first schema) :map))
-      (let [has-opts? (map? (second schema))
-            opts-map (if has-opts? (second schema) {})
-            entries (if has-opts? (drop 2 schema) (drop 1 schema))
-            closed-flag (cond
-                          closed? true
-                          open? false
-                          :else nil)
-            new-schema (if (some? closed-flag)
-                         (into [:map (assoc opts-map :closed closed-flag)] entries)
-                         (if has-opts?
-                           schema
-                           (into [:map] entries)))]
-        new-schema)
-      schema)))
+    (if (and (vector? sch) (= (first sch) :map))
+      (let [has-opts? (map? (second sch))
+            sch-opts (if has-opts? (second sch) {})
+            entries (if has-opts? (drop 2 sch) (drop 1 sch))
+            clo-flag (cond
+                       closed? true
+                       open? false
+                       :else nil)
+            new-sch (if (some? clo-flag)
+                      (into [:map (assoc sch-opts :closed clo-flag)] entries)
+                      (if has-opts?
+                        sch
+                        (into [:map] entries)))]
+        new-sch)
+      sch)))
 
 (s/defn maybe-apply-clopen :- MalliObject
   "Apply `apply-clopen-flag` if the Var has :closed metadata and the schema is a map."
-  [var-name :- s/Symbol
-   schema :- MalliObject]
-  (if (and (:closed (meta var-name))
-           (vector? schema)
-           (= (first schema) :map))
-    (apply-clopen-flag schema :closed? true)
-    schema))
+  [vname :- s/Symbol
+   sch   :- MalliObject]
+  (if (and (:closed (meta vname))
+           (vector? sch)
+           (= (first sch) :map))
+    (apply-clopen-flag sch :closed? true)
+    sch))

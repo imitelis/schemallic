@@ -1,3 +1,4 @@
+
 (ns schemallic.internals.def-macro.error
   (:require
    [clojure.string :refer [join]]
@@ -8,15 +9,15 @@
 
 (s/defn malli-schema-message :- s/Str
   "Convert Malli schema or raw schema vector to human-readable message"
-  [schema :- MalliObject]
+  [sch :- MalliObject]
   (cond
     ;; Malli schema object -> get its form and recurse
-    (satisfies? m/Schema schema)
-    (recur (m/form schema))
+    (satisfies? m/Schema sch)
+    (recur (m/form sch))
 
     ;; Vector schemas
-    (vector? schema)
-    (let [[tag & args] schema]
+    (vector? sch)
+    (let [[tag & args] sch]
       (case tag
         :vector (str "a vector of " (malli-schema-message (first args)))
         :set    (str "a set of " (malli-schema-message (first args)))
@@ -27,41 +28,41 @@
         :enum   (str "one of " (pr-str args))
 
         ;; fallback for unknown vectors
-        (str schema)))
+        (str sch)))
 
     ;; Basic Malli types / keywords
-    (= schema :string)  "a string"
-    (= schema :int)     "an integer"
-    (= schema :float)   "a float"
-    (= schema :double)  "a double"
-    (= schema :boolean) "a boolean"
-    (= schema :keyword) "a keyword"
-    (= schema :symbol)  "a symbol"
-    (= schema :uuid)    "a UUID"
-    (= schema :inst)    "an instant"
+    (= sch :string)  "a string"
+    (= sch :int)     "an integer"
+    (= sch :float)   "a float"
+    (= sch :double)  "a double"
+    (= sch :boolean) "a boolean"
+    (= sch :keyword) "a keyword"
+    (= sch :symbol)  "a symbol"
+    (= sch :uuid)    "a UUID"
+    (= sch :inst)    "an instant"
 
     ;; fallback
-    :else (str schema)))
+    :else (str sch)))
 
 (s/defn format-validation-error :- s/Str
   "Format error message showing original Schema.core schema, not Malli"
-  [var-name :- s/Str
-   original-schema :- SchemaObject
-   value :- s/Any
-   explanation :- (s/maybe MalliFormatErrors)]
-  (let [errors (when explanation (:errors explanation))
-        error-details (when (and errors (seq errors))
-                        (->> errors
-                             (map (fn [{:keys [path value schema]}]
-                                    (str "  - " (if (seq path)
-                                                  (str "Value at path " (pr-str path) " ")
-                                                  "Value ")
-                                         "should be " (malli-schema-message schema)
-                                         ", got: " (pr-str value))))
-                             (join "\n")))]
-
-    (str "Schema validation failed for variable '" var-name "'.\n"
-         "Expected: " (pr-str original-schema) "\n"
-         "Actual value: " (pr-str value) "\n"
+  [vname :- s/Str
+   osch  :- SchemaObject
+   sval  :- s/Any
+   expl  :- (s/maybe MalliFormatErrors)]
+  (let [error-details (some->> expl
+                               :errors
+                               seq
+                               (map (fn [{:keys [path value schema]}]
+                                      (str "  - "
+                                           (if (seq path)
+                                             (str "Value at path " (pr-str path) " ")
+                                             "Value ")
+                                           "should be " (malli-schema-message schema)
+                                           ", got: " (pr-str value))))
+                               (join "\n"))]
+    (str "Schema validation failed for variable '" vname "'.\n"
+         "Expected: " (pr-str osch) "\n"
+         "Actual value: " (pr-str sval) "\n"
          (when error-details
            (str "Validation errors:\n" error-details)))))

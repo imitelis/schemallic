@@ -13,11 +13,11 @@
    - If empty, returns [:any].
    - If one element, returns that element directly.
    - Otherwise, wraps them in [:or]."
-  [b :- MalliObject]
+  [m :- MalliObject]
   (cond
-    (empty? b) [:any]
-    (= 1 (count b)) (first b)
-    :else (into [:or] b)))
+    (empty? m) [:any]
+    (= 1 (count m)) (first m)
+    :else (into [:or] m)))
 
 (s/defn literal->malli :- MalliLiteral
   "Convert EDN scalar literals to Malli literal-equality schemas.
@@ -53,7 +53,7 @@
    - Map-of schemas: Primitives kept as keywords (:keyword, :string, not [:keyword], [:string])
    - Collections: [:vector [:string]] becomes [:vector :string]
    - Nested structures: Recursively processed while maintaining context"
-  [malli-schema :- MalliObject]
+  [m :- MalliObject]
   (letfn [(walk [s depth]
             (cond
               ;; Not a vector or empty - leave unchanged
@@ -84,4 +84,4 @@
               :else
               (into [(first s)] (map #(walk % (inc depth)) (rest s)))))]
 
-    (walk malli-schema 0)))
+    (walk m 0)))
