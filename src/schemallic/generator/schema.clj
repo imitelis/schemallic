@@ -2,21 +2,13 @@
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
-   [schemallic.generator.primitive :refer [alpha-chars
-                                           random-atomic-value
-                                           random-bool
-                                           random-float
-                                           random-fn
-                                           random-inst
-                                           random-integer
-                                           random-keyword
-                                           random-pred
-                                           random-set
-                                           random-string
-                                           random-symbol]]))
-
-(def RandomValueFn (s/=> s/Schema s/Int (s/=> s/Schema s/Int s/Int)))
-(def RandomSchemaFn (s/=> s/Schema s/Int s/Int))
+   [schemallic.generator.primitive :refer [random-atomic-value random-bool
+                                           random-float random-fn random-inst
+                                           random-integer random-keyword
+                                           random-pred random-set
+                                           random-string random-symbol]]
+   [schemallic.types.const :refer [AlphaChars]]
+   [schemallic.types.schema :refer [RandomSchemaFn RandomValueFn]]))
 
 (s/defn random-cond-pre :- s/Schema
   "Generates a random s/cond-pre schema with multiple alternatives"
@@ -96,7 +88,7 @@
 (s/defn random-re :- s/Schema
   "Generates a random regular expression pattern"
   []
-  (let [chars alpha-chars
+  (let [chars AlphaChars
         quantifiers ["*" "+" "?" ""]
         n (+ 2 (rand-int 5))
         piece #(str (rand-nth chars) (rand-nth quantifiers))

@@ -2,18 +2,12 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.checks.schema :refer [atomic-value?]]
-   [schemallic.generator.primitive :refer [prim-preds
-                                           random-atomic-value
-                                           random-bool
-                                           random-float
-                                           random-fn
-                                           random-inst
-                                           random-integer
-                                           random-keyword
-                                           random-pred
-                                           random-set
-                                           random-string
-                                           random-symbol]])
+   [schemallic.generator.primitive :refer [random-atomic-value random-bool
+                                           random-float random-fn random-inst
+                                           random-integer random-keyword
+                                           random-pred random-set
+                                           random-string random-symbol]]
+   [schemallic.types.schema :refer [PrimPreds]])
   (:import
    [java.util Date]
    [schema.core Predicate]))
@@ -76,10 +70,10 @@
           "random-atomic-value should return a valid atomic value, class, or set"))))
 
 (deftest random-pred-test
-  (testing "Returns a predicate function from prim-preds"
+  (testing "Returns a predicate function from PrimPreds"
     (let [p (random-pred)]
-      (is (some #{p} prim-preds)
-          "random-pred should return a function from prim-preds"))))
+      (is (some #{p} PrimPreds)
+          "random-pred should return a function from PrimPreds"))))
 
 (deftest random-fn-test
   (testing "Returns a schema s/pred wrapping a valid predicate"

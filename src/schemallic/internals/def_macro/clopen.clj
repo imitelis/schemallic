@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MalliObject]]
-   [schemallic.types.schema :refer [SchemaClopenOpts]]))
+   [schemallic.types.schema :refer [ClopenOpts]]))
 
 (s/defn apply-clopen-flag :- MalliObject
   "Adds a :closed flag to a Malli :map schema based on :closed or :open metadata.
@@ -15,7 +15,7 @@
   [schema :- MalliObject
    & opts :- [s/Any]]
   (let [{:keys [closed? open?]}
-        (s/validate SchemaClopenOpts (apply hash-map opts))]
+        (s/validate ClopenOpts (apply hash-map opts))]
     (if (and (vector? schema) (= (first schema) :map))
       (let [has-opts? (map? (second schema))
             opts-map (if has-opts? (second schema) {})
