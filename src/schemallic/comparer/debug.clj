@@ -13,7 +13,7 @@
 (s/defn debug-mismatch :- s/Bool
   "Prints debug message for mismatched values and returns false"
   [print-fn :- (s/=> s/Any s/Any)
-   message :- s/Str
+   message  :- s/Str
    & values :- [s/Any]]
   (apply print-fn message values)
   false)

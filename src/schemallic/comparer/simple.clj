@@ -8,30 +8,30 @@
 
 (s/defn regex-equal? :- s/Bool
   "Compares two Pattern objects by their string representations"
-  [a :- Pattern
-   b :- Pattern
+  [re-a     :- Pattern
+   re-b     :- Pattern
    debug-fn :- MalliDebugFn]
-  (let [result (= (str a) (str b))]
+  (let [result (= (str re-a) (str re-b))]
     (if result
       true
-      (debug-mismatch debug-fn "Regex mismatch:" a b))))
+      (debug-mismatch debug-fn "Regex mismatch:" re-a re-b))))
 
 (s/defn enum-schema-equal? :- s/Bool
   "Compares two enum schemas by checking if their value sets are equal"
-  [a :- MalliObject
-   b :- MalliObject
+  [mal-a    :- MalliObject
+   mal-b    :- MalliObject
    debug-fn :- MalliDebugFn]
-  (let [result (= (set (rest a)) (set (rest b)))]
+  (let [result (= (set (rest mal-a)) (set (rest mal-b)))]
     (if result
       true
-      (debug-mismatch debug-fn "Enum mismatch:" a b))))
+      (debug-mismatch debug-fn "Enum mismatch:" mal-a mal-b))))
 
 (s/defn value-equal? :- s/Bool
   "Compares two values using simple equality (=)"
-  [a :- MalliObject
-   b :- MalliObject
+  [mal-a    :- MalliObject
+   mal-b    :- MalliObject
    debug-fn :- MalliDebugFn]
-  (let [result (= a b)]
+  (let [result (= mal-a mal-b)]
     (if result
       true
-      (debug-mismatch debug-fn "Value mismatch:" a b))))
+      (debug-mismatch debug-fn "Value mismatch:" mal-a mal-b))))

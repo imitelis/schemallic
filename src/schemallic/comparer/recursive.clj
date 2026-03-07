@@ -6,47 +6,47 @@
 
 (s/defn regex-schema-equal? :- s/Bool
   "Compares two regex schemas by comparing their pattern parts"
-  [a :- MalliObject
-   b :- MalliObject
-   depth :- s/Int
+  [mal-a    :- MalliObject
+   mal-b    :- MalliObject
+   depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (let [result (equal-fn (second a) (second b) (inc depth))]
+  (let [result (equal-fn (second mal-a) (second mal-b) (inc depth))]
     (if result
       true
-      (debug-mismatch debug-fn "Regex schema mismatch:" a b))))
+      (debug-mismatch debug-fn "Regex schema mismatch:" mal-a mal-b))))
 
 (s/defn vector-equal? :- s/Bool
   "Compares two vectors element-wise with recursive equality checking"
-  [a :- MalliObject
-   b :- MalliObject
-   depth :- s/Int
+  [mal-a    :- MalliObject
+   mal-b    :- MalliObject
+   depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (let [result (and (= (count a) (count b))
-                    (every? true? (map #(equal-fn %1 %2 (inc depth)) a b)))]
+  (let [result (and (= (count mal-a) (count mal-b))
+                    (every? true? (map #(equal-fn %1 %2 (inc depth)) mal-a mal-b)))]
     (if result
       true
-      (debug-mismatch debug-fn "Vector mismatch:" a b))))
+      (debug-mismatch debug-fn "Vector mismatch:" mal-a mal-b))))
 
 (s/defn collection-equal? :- s/Bool
   "Compares two collections element-wise with recursive equality checking"
-  [a :- MalliObject
-   b :- MalliObject
-   depth :- s/Int
+  [mal-a    :- MalliObject
+   mal-b    :- MalliObject
+   depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (let [result (and (= (count a) (count b))
-                    (every? true? (map #(equal-fn %1 %2 (inc depth)) a b)))]
+  (let [result (and (= (count mal-a) (count mal-b))
+                    (every? true? (map #(equal-fn %1 %2 (inc depth)) mal-a mal-b)))]
     (if result
       true
-      (debug-mismatch debug-fn "Coll mismatch:" a b))))
+      (debug-mismatch debug-fn "Coll mismatch:" mal-a mal-b))))
 
 (s/defn map-fields-equal? :- s/Bool
   "Compares map field collections by checking keys match and values are equal"
   [fields-a :- MalliObject
    fields-b :- MalliObject
-   depth :- s/Int
+   depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
   (let [keys-a (map first fields-a)
@@ -66,11 +66,11 @@
 
 (s/defn map-schema-equal? :- s/Bool
   "Compares two map schemas by extracting and comparing their field definitions"
-  [a :- MalliObject
-   b :- MalliObject
-   depth :- s/Int
+  [mal-a    :- MalliObject
+   mal-b    :- MalliObject
+   depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (let [fields-a (rest a)
-        fields-b (rest b)]
+  (let [fields-a (rest mal-a)
+        fields-b (rest mal-b)]
     (map-fields-equal? fields-a fields-b depth debug-fn equal-fn)))

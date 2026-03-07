@@ -22,41 +22,41 @@
     - Primitive values: Simple equality check
      
    Uses depth parameter for debugging indentation and infinite recursion prevention."
-  ([a :- MalliObject
-    b :- MalliObject]
-   (malli-equal? a b 0))
-  ([a :- MalliObject
-    b :- MalliObject
+  ([m1 :- MalliObject
+    m2 :- MalliObject]
+   (malli-equal? m1 m2 0))
+  ([m1 :- MalliObject
+    m2 :- MalliObject
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond
        ;; Simple/Atomic comparisons
-       (and (fn? a) (fn? b))
+       (and (fn? m1) (fn? m2))
        true
 
-       (and (instance? Pattern a) (instance? Pattern b))
-       (regex-equal? a b print-debug)
+       (and (instance? Pattern m1) (instance? Pattern m2))
+       (regex-equal? m1 m2 print-debug)
 
        ;; Schema-specific comparisons
-       (and (enum-schema? a) (enum-schema? b))
-       (enum-schema-equal? a b print-debug)
+       (and (enum-schema? m1) (enum-schema? m2))
+       (enum-schema-equal? m1 m2 print-debug)
 
-       (and (regex-schema? a) (regex-schema? b))
-       (regex-schema-equal? a b depth print-debug malli-equal?)
+       (and (regex-schema? m1) (regex-schema? m2))
+       (regex-schema-equal? m1 m2 depth print-debug malli-equal?)
 
        ;; Complex/Recursive comparisons
-       (and (map-schema? a) (map-schema? b))
-       (map-schema-equal? a b depth print-debug malli-equal?)
+       (and (map-schema? m1) (map-schema? m2))
+       (map-schema-equal? m1 m2 depth print-debug malli-equal?)
 
-       (and (vector? a) (vector? b))
-       (vector-equal? a b depth print-debug malli-equal?)
+       (and (vector? m1) (vector? m2))
+       (vector-equal? m1 m2 depth print-debug malli-equal?)
 
-       (and (coll? a) (coll? b))
-       (collection-equal? a b depth print-debug malli-equal?)
+       (and (coll? m1) (coll? m2))
+       (collection-equal? m1 m2 depth print-debug malli-equal?)
 
        ;; Fallback
        :else
-       (value-equal? a b print-debug)))))
+       (value-equal? m1 m2 print-debug)))))
 
 (s/defn malli-equiv? :- s/Bool
   "Compares two Malli schemas for compatibility/equivalence, allowing extra fields.
@@ -65,24 +65,24 @@
    - Maps: Allows extra keys in either schema
    - Enums: Allows extra values in either schema  
    - Other types: Falls back to strict equality"
-  ([a :- MalliObject
-    b :- MalliObject]
-   (malli-equiv? a b 0))
-  ([a :- MalliObject
-    b :- MalliObject
+  ([m1 :- MalliObject
+    m2 :- MalliObject]
+   (malli-equiv? m1 m2 0))
+  ([m1 :- MalliObject
+    m2 :- MalliObject
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond
        ;; Same logic as malli-equal?, but...
 
        ;; Maps - loose comparison
-       (and (map-schema? a) (map-schema? b))
-       (map-schema-equiv? a b depth print-debug malli-equiv?)
+       (and (map-schema? m1) (map-schema? m2))
+       (map-schema-equiv? m1 m2 depth print-debug malli-equiv?)
 
        ;; Enums - loose comparison  
-       (and (enum-schema? a) (enum-schema? b))
-       (enum-schema-equiv? a b print-debug)
+       (and (enum-schema? m1) (enum-schema? m2))
+       (enum-schema-equiv? m1 m2 print-debug)
 
        ;; Everything else - malli-equal?
        :else
-       (malli-equal? a b depth)))))
+       (malli-equal? m1 m2 depth)))))
