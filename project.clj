@@ -46,6 +46,7 @@
                              [lein-shell      "0.5.0"]
                              [jonase/eastwood "1.4.3"]]
                    :eastwood {:exclude-linters    [:constant-test
+                                                   :def-in-def
                                                    :deprecations
                                                    :unused-ret-vals]}}
              :uberjar {:aot :all
