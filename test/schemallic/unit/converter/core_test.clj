@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.checks.schema :refer [valid-element?]]
+   [schemallic.checks.schema :refer [schema-element?]]
    [schemallic.converter.core :refer [s->m schema->malli]]
    [schemallic.converter.handlers :refer [handle-conditional
                                           handle-constrained handle-enum
@@ -12,10 +12,10 @@
                                           handle-vector]]
    [schemallic.transform.malli :refer [literal->malli]]))
 
-(deftest valid-element?-test
+(deftest schema-element?-test
   (testing "Correctly identifies schema elements"
-    (is (true? (valid-element? s/Int)))
-    (is (false? (valid-element? "not-a-schema")))))
+    (is (true? (schema-element? s/Int)))
+    (is (false? (schema-element? "not-a-schema")))))
 
 (deftest s->m-test
   (testing "Dispatches to the right handler based on type"

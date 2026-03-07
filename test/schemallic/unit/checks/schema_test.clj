@@ -2,11 +2,9 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.checks.schema :refer [atomic-value? bare-function?
+   [schemallic.checks.schema :refer [raw-function? schema-element?
                                      schema-primitive? single-element-set?
-                                     valid-element? valid-schema-vector?]])
-  (:import
-   [java.util Date UUID]))
+                                     valid-schema-vector?]]))
 
 (deftest schema-primitive?-test
   (testing "True for schema.core primitive types"
@@ -49,95 +47,65 @@
   (testing "False for other Java classes"
     (is (not (schema-primitive? Integer)))))
 
-(deftest valid-element?-test
+(deftest schema-element?-test
   (testing "Keywords are valid"
-    (is (valid-element? :foo)))
+    (is (schema-element? :foo)))
 
   (testing "Vectors are valid"
-    (is (valid-element? [1 2 3])))
+    (is (schema-element? [1 2 3])))
 
   (testing "Maps are valid"
-    (is (valid-element? {:a 1})))
+    (is (schema-element? {:a 1})))
 
   (testing "Pattern instances are valid"
-    (is (valid-element? (re-pattern "\\d+"))))
+    (is (schema-element? (re-pattern "\\d+"))))
 
   (testing "Schema types are valid"
     (doseq [typ [s/Str s/Int s/Num s/Bool s/Uuid s/Keyword s/Symbol]]
-      (is (valid-element? typ))))
+      (is (schema-element? typ))))
 
   (testing "Symbols are valid"
-    (is (valid-element? 'sym)))
+    (is (schema-element? 'sym)))
 
   (testing "Invalid types return false"
-    (is (not (valid-element? 3.14)))
-    (is (not (valid-element? 42)))
-    (is (not (valid-element? nil)))
-    (is (not (valid-element? Object)))))
+    (is (not (schema-element? 3.14)))
+    (is (not (schema-element? 42)))
+    (is (not (schema-element? nil)))
+    (is (not (schema-element? Object)))))
 
-(deftest atomic-value?-test
-  (testing "strings are atomic"
-    (is (atomic-value? "hello")))
-
-  (testing "numbers are atomic"
-    (is (atomic-value? 42))
-    (is (atomic-value? 3.14))
-    (is (atomic-value? 0N)))
-
-  (testing "booleans are atomic"
-    (is (atomic-value? true))
-    (is (atomic-value? false)))
-
-  (testing "keywords and symbols are atomic"
-    (is (atomic-value? :kw))
-    (is (atomic-value? 'sym)))
-
-  (testing "UUID and inst are atomic"
-    (is (atomic-value? (UUID/randomUUID)))
-    (is (atomic-value? (Date.))))
-
-  (testing "nil is atomic"
-    (is (atomic-value? nil)))
-
-  (testing "collections that are not atomic return false"
-    (is (not (atomic-value? [1 2 3])))
-    (is (not (atomic-value? '(1 2 3))))
-    (is (not (atomic-value? #{1 2 3})))
-    (is (not (atomic-value? {:a 1})))))
-
-(deftest bare-function?-test
+(deftest raw-function?-test
   (testing "True for plain functions"
-    (is (bare-function? inc))
-    (is (bare-function? dec))
-    (is (bare-function? pos?))
-    (is (bare-function? even?)))
+    (is (raw-function? inc))
+    (is (raw-function? dec))
+    (is (raw-function? pos?))
+    (is (raw-function? even?)))
 
   (testing "True for anonymous functions"
-    (is (bare-function? #(+ % 1)))
-    (is (bare-function? (fn [x] (* x 2)))))
+    (is (raw-function? #(+ % 1)))
+    (is (raw-function? (fn [x] (* x 2)))))
 
   (testing "True for multi-arity functions"
     (let [multi-fn (fn
                      ([x] x)
                      ([x y] (+ x y)))]
-      (is (bare-function? multi-fn))))
+      (is (raw-function? multi-fn))))
 
   (testing "False for Schema wrapper instances"
-    (is (not (bare-function? s/Str)))
-    (is (not (bare-function? s/Int)))
-    (is (not (bare-function? (s/pred pos?)))))
+    (is (not (raw-function? s/Str)))
+    (is (not (raw-function? s/Int)))
+    (is (not (raw-function? (s/pred pos?)))))
 
   (testing "False for non-functions"
-    (is (not (bare-function? {})))
-    (is (not (bare-function? [])))
-    (is (not (bare-function? #{})))
-    (is (not (bare-function? "string")))
-    (is (not (bare-function? 42)))
-    (is (not (bare-function? :keyword))))
+    (is (not (raw-function? {})))
+    (is (not (raw-function? [])))
+    (is (not (raw-function? #{})))
+    (is (not (raw-function? "string")))
+    (is (not (raw-function? 42)))
+    (is (not (raw-function? :keyword))))
 
   (testing "Works with custom predicates"
     (let [custom-pred (fn [x] (> x 10))]
-      (is (bare-function? custom-pred)))))
+      (is (raw-function? custom-pred)))))
 
 (deftest single-element-set?-test
   (testing "True for sets with exactly one element"

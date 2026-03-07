@@ -1,8 +1,7 @@
 (ns schemallic.transform.malli
   (:require
    [schema.core :as s]
-   [schemallic.checks.malli :refer [literal-collection?]]
-   [schemallic.checks.schema :refer [atomic-value?]]
+   [schemallic.checks.base :refer [atomic-value? literal-collection?]]
    [schemallic.types.malli :refer [MalliCollectionKeywords MalliLiteral
                                    MalliObject MalliPrimitiveKeywords]]
    [schemallic.types.schema :refer [SchemaLiteral]]))

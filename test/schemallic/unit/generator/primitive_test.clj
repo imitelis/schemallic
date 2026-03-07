@@ -1,7 +1,7 @@
 (ns schemallic.unit.generator.primitive-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.checks.schema :refer [atomic-value?]]
+   [schemallic.checks.base :refer [atomic-value?]]
    [schemallic.generator.primitive :refer [random-atomic-value random-bool
                                            random-float random-fn random-inst
                                            random-integer random-keyword

@@ -1,7 +1,7 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.checks.schema :refer [bare-function? single-element-set?
+   [schemallic.checks.schema :refer [raw-function? single-element-set?
                                      valid-schema-vector?]]
    [schemallic.converter.handlers :refer [handle-cond-pre handle-conditional
                                           handle-constrained handle-enum
@@ -52,7 +52,7 @@
     (instance? ConditionalSchema s) (handle-conditional s s->m)
 
     ;; Bare types
-    (bare-function? s)              (handle-fn s)
+    (raw-function? s)              (handle-fn s)
     (instance? Pattern s)           (handle-re s)
 
     ;; Collections

@@ -14,7 +14,7 @@
   [s :- SchemaObject]
   (contains? SchemaPrimitives s))
 
-(s/defn valid-element? :- s/Bool
+(s/defn schema-element? :- s/Bool
   "Checks if an element is valid for Schema vector conversion.
    
    Returns true for keywords, collections, regex patterns, and Schema primitives.
@@ -27,29 +27,7 @@
       (symbol? e)
       (schema-primitive? e)))
 
-(s/defn atomic-value? :- s/Bool
-  "Returns true if `v` is an atomic EDN value.
-   
-   Atomic values include:
-   - primitive types: string, integer, float, number, boolean
-   - Clojure identifiers: keyword, symbol
-   - other EDN atomic types: UUID, instants, sets, or nil
-   
-   Returns false for collections like vectors, maps, or lists."
-  [v :- SchemaObject]
-  (and (not (coll? v))
-       (or (string? v)
-           (integer? v)
-           (float? v)
-           (number? v)
-           (boolean? v)
-           (keyword? v)
-           (symbol? v)
-           (uuid? v)
-           (inst? v)
-           (nil? v))))
-
-(s/defn bare-function? :- s/Bool
+(s/defn raw-function? :- s/Bool
   "True if schema is a plain function (not a Schema wrapper)"
   [s :- SchemaObject]
   (and (fn? s) (not (instance? Schema s))))
@@ -62,4 +40,4 @@
 (s/defn valid-schema-vector? :- s/Bool
   "True if schema is a vector where all elements are valid schema elements"
   [s :- SchemaObject]
-  (and (vector? s) (every? valid-element? s)))
+  (and (vector? s) (every? schema-element? s)))

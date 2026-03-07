@@ -1,7 +1,7 @@
 (ns schemallic.unit.generator.edn-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.checks.schema :refer [atomic-value?]]
+   [schemallic.checks.base :refer [atomic-value?]]
    [schemallic.generator.edn :refer [random-edn-value]]
    [schemallic.unit.generator.aux.core :refer [max-depth]]
    [schemallic.unit.generator.aux.edn :refer [random-edn-at-depth]]))

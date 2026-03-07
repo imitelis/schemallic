@@ -3,7 +3,7 @@
    [clojure.core :as c]
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.checks.schema :refer [atomic-value?]]
+   [schemallic.checks.base :refer [atomic-value?]]
    [schemallic.generator.core :refer [random-data
                                       random-edn
                                       random-schema]]
