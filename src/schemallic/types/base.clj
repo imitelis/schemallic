@@ -1,4 +1,4 @@
-(ns schemallic.types.const)
+(ns schemallic.types.base)
 
 (def AlphaChars
   "Sequence of characters a-z, A-Z, and 0-9 for random string generation"

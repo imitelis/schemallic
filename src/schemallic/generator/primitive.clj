@@ -2,7 +2,7 @@
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
-   [schemallic.types.const :refer [AlphaChars FnPreds]]
+   [schemallic.types.base :refer [AlphaChars FnPreds]]
    [schemallic.types.schema :refer [PrimPreds]])
   (:import
    [java.util Date]))

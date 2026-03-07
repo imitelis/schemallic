@@ -7,7 +7,7 @@
                                            random-integer random-keyword
                                            random-pred random-set
                                            random-string random-symbol]]
-   [schemallic.types.const :refer [AlphaChars]]
+   [schemallic.types.base :refer [AlphaChars]]
    [schemallic.types.schema :refer [RandomSchemaFn RandomValueFn]]))
 
 (s/defn random-eq :- s/Schema
