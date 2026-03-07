@@ -1,8 +1,8 @@
-(ns schemallic.schemallic.core.models-valued-test
+(ns schemallic.integration.schemallic.core.models-valued-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.aux.sandbox :refer [with-temp-ns]]
-   [schemallic.fixtures.models-valued.core :refer [models-valued-sample]])
+   [schemallic.fixtures.models-valued.core :refer [models-valued-sample]]
+   [schemallic.integration.schemallic.aux.sandbox :refer [with-temp-ns]])
   (:import
    (clojure.lang Compiler$CompilerException)))
 

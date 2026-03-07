@@ -1,4 +1,4 @@
-(ns schemallic.schemallic.malli.models-type-test
+(ns schemallic.integration.schemallic.malli.models-type-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]

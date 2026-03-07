@@ -1,4 +1,4 @@
-(ns schemallic.schemallic.core.models-conversion-test
+(ns schemallic.integration.schemallic.core.models-conversion-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]

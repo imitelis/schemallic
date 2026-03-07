@@ -1,8 +1,8 @@
-(ns schemallic.schemallic.malli.models-form-test
+(ns schemallic.integration.schemallic.malli.models-form-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.aux.malli.models-form :refer [sanitize]]
    [schemallic.fixtures.models.core :refer [models-sample]]
+   [schemallic.integration.schemallic.aux.malli.models-form :refer [sanitize]]
    [schemallic.malli :as m]))
 
 (deftest schema-models-form-test

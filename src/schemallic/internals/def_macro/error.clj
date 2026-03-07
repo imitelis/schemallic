@@ -3,7 +3,7 @@
    [clojure.string :refer [join]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliObject MalliFormatErrors]]
+   [schemallic.types.malli :refer [MalliFormatErrors MalliObject]]
    [schemallic.types.schema :refer [SchemaObject]]))
 
 (s/defn malli-schema-message :- s/Str

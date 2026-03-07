@@ -21,14 +21,14 @@
             "generator"    ["test" ":generator"]
             "transform"    ["test" ":transform"]
             "internals"    ["test" ":internals"]
-            "schemallic"   ["test" ":schemallic"]}
+            "integration"  ["test" ":integration"]}
   :test-selectors {:checks       (fn [m] (.contains (str (:ns m)) "schemallic.checks"))
                    :comparer     (fn [m] (.contains (str (:ns m)) "schemallic.comparer"))
                    :converter    (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
                    :generator    (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
                    :internals    (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
                    :transform    (fn [m] (.contains (str (:ns m)) "schemallic.transform"))
-                   :schemallic   (fn [m] (.contains (str (:ns m)) "schemallic.schemallic"))}
+                   :integration  (fn [m] (.contains (str (:ns m)) "schemallic.integration"))}
   :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]
                              [lein-cljfmt     "0.9.2"]
                              [lein-kibit      "0.1.11"]
