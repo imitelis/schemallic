@@ -16,7 +16,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Test cases, quality revisited
   *  `operators/` and new operator funcs with tests
   *  Schemallic tests for ops.equiv and ops.equal
-  *  some gen tests sporadically failing, ensure deterministic tests cases (same number of assertions)
+  *  some gen tests sporadically failing `lein gen` and `lein generator`, ensure deterministic tests cases (same number of assertions)
   *  `hooks/` validation warnings in coding time
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags

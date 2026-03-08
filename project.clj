@@ -34,10 +34,10 @@
                    :internals   (fn [m] (.contains (str (:ns m)) "unit.internals"))
                    :transform   (fn [m] (.contains (str (:ns m)) "unit.transform"))
                    :unit        (fn [m] (.contains (str (:ns m)) "schemallic.unit"))
-                   :core        (fn [m] (.contains (str (:ns m)) "schemallic.core"))
-                   :gen         (fn [m] (.contains (str (:ns m)) "schemallic.gen"))
-                   :malli       (fn [m] (.contains (str (:ns m)) "schemallic.malli"))
-                   :ops         (fn [m] (.contains (str (:ns m)) "schemallic.ops"))
+                   :core        (fn [m] (.contains (str (:ns m)) "integration.schemallic.core"))
+                   :gen         (fn [m] (.contains (str (:ns m)) "integration.schemallic.gen"))
+                   :malli       (fn [m] (.contains (str (:ns m)) "integration.schemallic.malli"))
+                   :ops         (fn [m] (.contains (str (:ns m)) "integration.schemallic.ops"))
                    :integration (fn [m] (.contains (str (:ns m)) "schemallic.integration"))}
   :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]
                              [lein-cljfmt     "0.9.2"]
