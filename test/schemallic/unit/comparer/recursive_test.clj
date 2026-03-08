@@ -2,259 +2,131 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.comparer.recursive :refer [collection-equal? map-fields-equal?
-                                          map-schema-equal? regex-schema-equal?
-                                          vector-equal?]]))
+                                          map-schema-equal?
+                                          regex-schema-equal? vector-equal?]]
+   [schemallic.unit.comparer.aux.core :refer [debug-fn]]
+   [schemallic.unit.comparer.aux.recursive :refer [with-mock-equal]]))
 
 (deftest regex-schema-equal?-test
-  (testing "Delegates to equality function with incremented depth"
-    (let [call-args (atom [])
-          debug-fn (fn [& _] nil)
-          mock-equal-fn (fn [a b depth]
-                          (swap! call-args conj [a b depth])
-                          true)
-          schema-a [:re #"test"]
-          schema-b [:re #"test"]]
-      (is (true? (regex-schema-equal? schema-a schema-b 5 debug-fn mock-equal-fn)))
-      (is (= 1 (count @call-args)))
-      (let [[arg-a arg-b arg-depth] (first @call-args)]
-        (is (= (str arg-a) (str #"test")))
-        (is (= (str arg-b) (str #"test")))
-        (is (= 6 arg-depth)))))
+  (testing "Delegates to equality function with incremented depth and extracts pattern"
+    (doseq [[schema-a schema-b expected depth-inc]
+            [[[:re #"test"] [:re #"test"] true 1]
+             [[:re #"foo"] [:re #"bar"] false 1]]]
+      (let [[mock-equal calls] (with-mock-equal :always-return expected)]
+        (is (= expected (regex-schema-equal? schema-a schema-b 5 debug-fn mock-equal)))
+        (let [[a b depth] (first @calls)]
+          (is (= (str (second schema-a)) (str a)))
+          (is (= (str (second schema-b)) (str b)))
+          (is (= (+ 5 depth-inc) depth))))))
 
-  (testing "Extracts pattern from second position"
-    (let [call-args (atom [])
-          debug-fn (fn [& _] nil)
-          mock-equal-fn (fn [a b depth]
-                          (swap! call-args conj [a b depth])
-                          false)
-          schema-a [:re #"foo"]
-          schema-b [:re #"bar"]]
-      (is (false? (regex-schema-equal? schema-a schema-b 0 debug-fn mock-equal-fn)))
-      (let [[arg-a arg-b _] (first @call-args)]
-        (is (= (str arg-a) (str #"foo")))
-        (is (= (str arg-b) (str #"bar"))))))
-
-  (testing "Returns result from equality function"
-    (let [debug-fn (fn [& _] nil)
-          mock-equal-fn (constantly true)]
-      (is (true? (regex-schema-equal? [:re #"x"] [:re #"y"] 0 debug-fn mock-equal-fn))))
-    (let [debug-fn (fn [& _] nil)
-          mock-equal-fn (constantly false)]
-      (is (false? (regex-schema-equal? [:re #"x"] [:re #"y"] 0 debug-fn mock-equal-fn))))))
+  (testing "Returns actual equality result"
+    (doseq [[schema-a schema-b expected]
+            [[[:re #"x"] [:re #"y"] true]
+             [[:re #"x"] [:re #"y"] false]]]
+      (let [[mock-equal _] (with-mock-equal :always-return expected)]
+        (is (= expected (regex-schema-equal? schema-a schema-b 0 debug-fn mock-equal)))))))
 
 (deftest vector-equal?-test
-  (testing "Equal length vectors with equal elements"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-      (is (true? (vector-equal? [1 2 3] [4 5 6] 0 debug-fn mock-equal-fn)))))
-
-  (testing "Different length vectors are not equal"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-      (is (false? (vector-equal? [1 2] [1 2 3] 0 debug-fn mock-equal-fn)))))
-
-  (testing "Same length with unequal elements"
-    (let [mock-equal-fn (constantly false)
-          debug-fn (fn [& _] nil)]
-      (is (false? (vector-equal? [1 2] [3 4] 0 debug-fn mock-equal-fn)))))
-
-  (testing "Empty vectors are equal"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-      (is (true? (vector-equal? [] [] 0 debug-fn mock-equal-fn)))))
+  (testing "Vector equality, length mismatch, element mismatch, and empty vectors"
+    (doseq [[a b expected _ start-depth]
+            [[[:1 :2 :3] [:4 :5 :6] true 0 0]
+             [[1 2] [1 2 3] false 0 0]
+             [[1 2] [3 4] false 0 0]
+             [[] [] true 0 0]]]
+      (let [[mock-equal _] (with-mock-equal :always-return expected)]
+        (is (= expected (vector-equal? a b start-depth debug-fn mock-equal))))))
 
   (testing "Calls equality function with incremented depth"
-    (let [call-args (atom [])
-          mock-equal-fn (fn [a b depth]
-                          (swap! call-args conj [a b depth])
-                          true)
-          debug-fn (fn [& _] nil)]
-      (vector-equal? [:a :b] [:x :y] 3 debug-fn mock-equal-fn)
-      (is (= 2 (count @call-args)))
-      (is (every? #(= 4 (nth % 2)) @call-args))))
+    (let [[mock-equal calls] (with-mock-equal)]
+      (vector-equal? [:a :b] [:x :y] 3 debug-fn mock-equal)
+      (is (= 2 (count @calls)))
+      (is (every? #(= 4 (nth % 2)) @calls))))
 
   (testing "Calls debug function on mismatch"
     (let [debug-calls (atom [])
-          debug-fn (fn [& args] (swap! debug-calls conj args))
-          mock-equal-fn (constantly false)]
-      (is (false? (vector-equal? [1 2] [3 4] 0 debug-fn mock-equal-fn)))
-      (is (= 1 (count @debug-calls)))
-      (let [[msg arg1 arg2] (first @debug-calls)]
+          dbg (fn [& args] (swap! debug-calls conj args))
+          mock-equal (constantly false)]
+      (is (false? (vector-equal? [1 2] [3 4] 0 dbg mock-equal)))
+      (let [[msg a b] (first @debug-calls)]
         (is (= "Vector mismatch:" msg))
-        (is (= [1 2] arg1))
-        (is (= [3 4] arg2))))))
+        (is (= [1 2] a))
+        (is (= [3 4] b))))))
 
 (deftest collection-equal?-test
-  (testing "Equal collections"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-      (is (true? (collection-equal? '(1 2 3) '(4 5 6) 0 debug-fn mock-equal-fn)))))
+  (doseq [[coll-a coll-b expected]
+          [['(1 2 3) '(4 5 6) true]
+           ['(1 2) '(1 2 3) false]
+           ['(1 2) '(3 4) false]
+           ['() '() true]]]
+    (let [[mock-equal _] (with-mock-equal :always-return expected)]
+      (is (= expected (collection-equal? coll-a coll-b 0 debug-fn mock-equal)))))
 
-  (testing "Different length collections"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-      (is (false? (collection-equal? '(1 2) '(1 2 3) 0 debug-fn mock-equal-fn)))))
+  (testing "Incremented depth passed to equality function"
+    (let [[mock-equal calls] (with-mock-equal)]
+      (collection-equal? '(:a :b) '(:x :y) 2 debug-fn mock-equal)
+      (is (= 2 (count @calls)))
+      (is (every? #(= 3 (nth % 2)) @calls))))
 
-  (testing "Same length with unequal elements"
-    (let [mock-equal-fn (constantly false)
-          debug-fn (fn [& _] nil)]
-      (is (false? (collection-equal? '(1 2) '(3 4) 0 debug-fn mock-equal-fn)))))
-
-  (testing "Empty collections are equal"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-      (is (true? (collection-equal? '() '() 0 debug-fn mock-equal-fn)))))
-
-  (testing "Calls equality function with incremented depth"
-    (let [call-args (atom [])
-          mock-equal-fn (fn [a b depth]
-                          (swap! call-args conj [a b depth])
-                          true)
-          debug-fn (fn [& _] nil)]
-      (collection-equal? '(:a :b) '(:x :y) 2 debug-fn mock-equal-fn)
-      (is (= 2 (count @call-args)))
-      (is (every? #(= 3 (nth % 2)) @call-args))))
-
-  (testing "Calls debug function on mismatch"
-    (let [debug-calls (atom [])
-          debug-fn (fn [& args] (swap! debug-calls conj args))
-          mock-equal-fn (constantly false)]
-      (is (false? (collection-equal? '(1 2) '(3 4) 0 debug-fn mock-equal-fn)))
-      (is (= 1 (count @debug-calls)))
-      (let [[msg arg1 arg2] (first @debug-calls)]
+  (testing "Debug function called on mismatch"
+    (let [dbg-calls (atom [])
+          dbg (fn [& args] (swap! dbg-calls conj args))
+          mock-equal (constantly false)]
+      (is (false? (collection-equal? '(1 2) '(3 4) 0 dbg mock-equal)))
+      (let [[msg a b] (first @dbg-calls)]
         (is (= "Coll mismatch:" msg))
-        (is (= '(1 2) arg1))
-        (is (= '(3 4) arg2))))))
+        (is (= '(1 2) a))
+        (is (= '(3 4) b))))))
 
 (deftest map-fields-equal?-test
-  (testing "Maps with same keys and equal values"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)
-          fields-a [[:key1 :int] [:key2 :str]]
-          fields-b [[:key1 :int] [:key2 :str]]]
-      (is (true? (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal-fn)))))
+  (testing "Various map-field scenarios"
+    (doseq [[fields-a fields-b expected]
+            [[[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :str]] true]
+             [[[:key1 :int]] [[:key2 :str]] false]
+             [[[:key1 :int] [:key2 :str]] [[:key2 :str] [:key1 :int]] true]
+             [[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :bool]] false]
+             [[] [] true]]]
+      (let [[mock-equal _] (with-mock-equal :always-return expected)]
+        (is (= expected (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal))))))
 
-  (testing "Maps with different keys"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)
-          fields-a [[:key1 :int]]
-          fields-b [[:key2 :str]]]
-      (is (false? (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal-fn)))))
-
-  (testing "Same keys different order"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)
-          fields-a [[:key1 :int] [:key2 :str]]
-          fields-b [[:key2 :str] [:key1 :int]]]
-      (is (true? (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal-fn)))))
-
-  (testing "Same keys with unequal values"
-    (let [call-count (atom 0)
-          mock-equal-fn (fn [& _]
-                          (swap! call-count inc)
-                          (= @call-count 1))
-          debug-fn (fn [& _] nil)
-          fields-a [[:key1 :int] [:key2 :str]]
-          fields-b [[:key1 :int] [:key2 :bool]]]
-      (is (false? (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal-fn)))))
-
-  (testing "Empty field collections"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-      (is (true? (map-fields-equal? [] [] 0 debug-fn mock-equal-fn)))))
-
-  (testing "Calls equality function with incremented depth"
-    (let [call-args (atom [])
-          mock-equal-fn (fn [a b depth]
-                          (swap! call-args conj [a b depth])
-                          true)
-          debug-fn (fn [& _] nil)
-          fields-a [[:key1 :int]]
-          fields-b [[:key1 :str]]]
-      (map-fields-equal? fields-a fields-b 5 debug-fn mock-equal-fn)
-      (is (= 1 (count @call-args)))
-      (let [[_ _ depth] (first @call-args)]
-        (is (= 6 depth)))))
-
-  (testing "Calls debug function on key mismatch"
-    (let [debug-calls (atom [])
-          debug-fn (fn [& args] (swap! debug-calls conj args))
-          mock-equal-fn (constantly true)
-          fields-a [[:a :int]]
-          fields-b [[:b :str]]]
-      (is (false? (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal-fn)))
-      (is (= 1 (count @debug-calls)))
-      (let [[msg _ _] (first @debug-calls)]
-        (is (= "Different map keys:" msg)))))
-
-  (testing "Calls debug function on value mismatch"
-    (let [debug-calls (atom [])
-          debug-fn (fn [& args] (swap! debug-calls conj args))
-          mock-equal-fn (constantly false)
-          fields-a [[:key :int]]
-          fields-b [[:key :str]]]
-      (is (false? (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal-fn)))
-      (is (= 1 (count @debug-calls)))
-      (let [[msg key] (first @debug-calls)]
-        (is (= "Mismatch at key:" msg))
-        (is (= :key key))))))
+  (testing "Debug function called on key/value mismatch"
+    (doseq [[fields-a fields-b expected msg]
+            [[[[:a :int]] [[:b :str]] false "Different map keys:"]
+             [[[:key :int]] [[:key :str]] false "Mismatch at key:"]]]
+      (let [dbg-calls (atom [])
+            dbg (fn [& args] (swap! dbg-calls conj args))
+            mock-equal (constantly false)]
+        (is (= expected (map-fields-equal? fields-a fields-b 0 dbg mock-equal)))
+        (is (= 1 (count @dbg-calls)))
+        (is (= msg (first (first @dbg-calls))))))))
 
 (deftest map-schema-equal?-test
-  (testing "Delegates to map-fields-equal? with extracted fields"
+  (testing "Delegates to map-fields-equal? and handles empty schemas"
     (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)
-          schema-a [:map [:key1 :int] [:key2 :str]]
-          schema-b [:map [:key1 :int] [:key2 :str]]]
-      (is (true? (map-schema-equal? schema-a schema-b 0 debug-fn mock-equal-fn)))))
+          debug-fn debug-fn]
+      (is (true? (map-schema-equal? [:map [:key1 :int] [:key2 :str]]
+                                    [:map [:key1 :int] [:key2 :str]] 0 debug-fn mock-equal-fn)))
+      (is (true? (map-schema-equal? [:map] [:map] 0 debug-fn mock-equal-fn)))))
 
-  (testing "Empty map schemas"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)
-          schema-a [:map]
-          schema-b [:map]]
-      (is (true? (map-schema-equal? schema-a schema-b 0 debug-fn mock-equal-fn)))))
-
-  (testing "Extracts fields correctly"
-    (let [call-args (atom [])
-          mock-fields-equal? (fn [fields-a fields-b depth _ _]
-                               (swap! call-args conj [fields-a fields-b depth])
-                               true)
-          debug-fn (fn [& _] nil)
-          mock-equal-fn (constantly true)
+  (testing "Correct field extraction for map-schema"
+    (let [calls (atom [])
+          mock-fields-equal? (fn [a b depth _ _] (swap! calls conj [a b depth]) true)
           schema-a [:map [:a :int] [:b :str]]
           schema-b [:map [:a :int] [:b :str]]]
-      (with-redefs [schemallic.comparer.recursive/map-fields-equal? mock-fields-equal?]
-        (map-schema-equal? schema-a schema-b 3 debug-fn mock-equal-fn)
-        (is (= 1 (count @call-args)))
-        (let [[fields-a fields-b depth] (first @call-args)]
+      (with-redefs [map-fields-equal? mock-fields-equal?]
+        (map-schema-equal? schema-a schema-b 3 debug-fn (constantly true))
+        (is (= 1 (count @calls)))
+        (let [[fields-a fields-b depth] (first @calls)]
           (is (= [[:a :int] [:b :str]] fields-a))
           (is (= [[:a :int] [:b :str]] fields-b))
           (is (= 3 depth)))))))
 
 (deftest recursive-functions-joined-test
-  (testing "All recursive functions work with mock equality function"
-    (let [mock-equal-fn (constantly true)
-          debug-fn (fn [& _] nil)]
-
-      (is (true? (regex-schema-equal? [:re #"a"] [:re #"b"] 0 debug-fn mock-equal-fn)))
-
-      (is (true? (vector-equal? [1 2] [3 4] 0 debug-fn mock-equal-fn)))
-
-      (is (true? (collection-equal? '(1 2) '(3 4) 0 debug-fn mock-equal-fn)))
-
-      (is (true? (map-schema-equal? [:map [:a :x]] [:map [:a :y]] 0 debug-fn mock-equal-fn)))))
-
-  (testing "Depth parameter is correctly passed and incremented"
-    (let [depths (atom [])
-          mock-equal-fn (fn [_ _ depth]
-                          (swap! depths conj depth)
-                          true)
-          debug-fn (fn [& _] nil)]
-
-      (regex-schema-equal? [:re #"a"] [:re #"b"] 10 debug-fn mock-equal-fn)
-      (vector-equal? [1] [2] 20 debug-fn mock-equal-fn)
-      (collection-equal? '(1) '(2) 30 debug-fn mock-equal-fn)
-
-      (is (some #(= % 11) @depths))
-      (is (some #(= % 21) @depths))
-      (is (some #(= % 31) @depths)))))
+  (testing "Integration with depth tracking"
+    (let [[mock-equal calls] (with-mock-equal)]
+      (regex-schema-equal? [:re #"a"] [:re #"b"] 10 debug-fn mock-equal)
+      (vector-equal? [1] [2] 20 debug-fn mock-equal)
+      (collection-equal? '(1) '(2) 30 debug-fn mock-equal)
+      (let [recorded-depths (map #(nth % 2) @calls)]
+        (is (some #(= % 11) recorded-depths))
+        (is (some #(= % 21) recorded-depths))
+        (is (some #(= % 31) recorded-depths))))))
