@@ -27,12 +27,12 @@
             "malli"       ["test" ":malli"]
             "ops"         ["test" ":ops"]
             "integration" ["test" ":integration"]}
-  :test-selectors {:checks      (fn [m] (.contains (str (:ns m)) "schemallic.checks"))
-                   :comparer    (fn [m] (.contains (str (:ns m)) "schemallic.comparer"))
-                   :converter   (fn [m] (.contains (str (:ns m)) "schemallic.converter"))
-                   :generator   (fn [m] (.contains (str (:ns m)) "schemallic.generator"))
-                   :internals   (fn [m] (.contains (str (:ns m)) "schemallic.internals"))
-                   :transform   (fn [m] (.contains (str (:ns m)) "schemallic.transform"))
+  :test-selectors {:checks      (fn [m] (.contains (str (:ns m)) "unit.checks"))
+                   :comparer    (fn [m] (.contains (str (:ns m)) "unit.comparer"))
+                   :converter   (fn [m] (.contains (str (:ns m)) "unit.converter"))
+                   :generator   (fn [m] (.contains (str (:ns m)) "unit.generator"))
+                   :internals   (fn [m] (.contains (str (:ns m)) "unit.internals"))
+                   :transform   (fn [m] (.contains (str (:ns m)) "unit.transform"))
                    :unit        (fn [m] (.contains (str (:ns m)) "schemallic.unit"))
                    :core        (fn [m] (.contains (str (:ns m)) "schemallic.core"))
                    :gen         (fn [m] (.contains (str (:ns m)) "schemallic.gen"))
