@@ -17,7 +17,7 @@
 
 (s/defn maybe-optional-key :- s/Schema
   "Wraps a key as optional 30% of the time"
-  [k]
+  [key :- s/Keyword]
   (if (< (rand) 0.3)
-    (s/optional-key k)
-    k))
+    (s/optional-key key)
+    key))

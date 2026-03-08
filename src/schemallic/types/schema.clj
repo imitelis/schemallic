@@ -53,3 +53,7 @@
 (def RandomSchemaFn
   "Function that generates a random Schema object based on a given depth"
   (s/=> s/Schema s/Int s/Int))
+
+(def RandomGenFn
+  "Function that generates a random Schema object based on depth, random schema generator, and random value generator"
+  (s/=> s/Schema s/Int RandomSchemaFn RandomValueFn s/Schema))

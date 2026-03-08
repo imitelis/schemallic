@@ -7,16 +7,16 @@
 
 (s/defn enum-schema-equiv? :- s/Bool
   "Checks if enum schemas are compatible (subset/superset relationship)"
-  [mal-a    :- MalliObject
-   mal-b    :- MalliObject
+  [malli-a    :- MalliObject
+   malli-b    :- MalliObject
    debug-fn :- MalliDebugFn]
-  (let [values-a (set (rest mal-a))
-        values-b (set (rest mal-b))
+  (let [values-a (set (rest malli-a))
+        values-b (set (rest malli-b))
         compatible? (or (subset? values-a values-b)
                         (subset? values-b values-a))]
     (if compatible?
       true
-      (debug-mismatch debug-fn "Enum incompatible:" mal-a mal-b))))
+      (debug-mismatch debug-fn "Enum incompatible:" malli-a malli-b))))
 
 (s/defn map-fields-equiv? :- s/Bool
   "Checks if map fields are compatible (allows extra keys)"
@@ -37,11 +37,11 @@
 
 (s/defn map-schema-equiv? :- s/Bool
   "Compares two map schemas for compatibility, allowing extra keys"
-  [mal-a    :- MalliObject
-   mal-b    :- MalliObject
+  [malli-a    :- MalliObject
+   malli-b    :- MalliObject
    depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (let [fields-a (rest mal-a)
-        fields-b (rest mal-b)]
+  (let [fields-a (rest malli-a)
+        fields-b (rest malli-b)]
     (map-fields-equiv? fields-a fields-b depth debug-fn equal-fn)))
