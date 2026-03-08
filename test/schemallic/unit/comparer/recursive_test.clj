@@ -9,22 +9,22 @@
 
 (deftest regex-schema-equal?-test
   (testing "Delegates to equality function with incremented depth and extracts pattern"
-    (doseq [[schema-a schema-b expected depth-inc]
+    (doseq [[schema-1 schema-2 expected depth-inc]
             [[[:re #"test"] [:re #"test"] true 1]
              [[:re #"foo"] [:re #"bar"] false 1]]]
       (let [[mock-equal calls] (with-mock-equal :always-return expected)]
-        (is (= expected (regex-schema-equal? schema-a schema-b 5 debug-fn mock-equal)))
+        (is (= expected (regex-schema-equal? schema-1 schema-2 5 debug-fn mock-equal)))
         (let [[a b depth] (first @calls)]
-          (is (= (str (second schema-a)) (str a)))
-          (is (= (str (second schema-b)) (str b)))
+          (is (= (str (second schema-1)) (str a)))
+          (is (= (str (second schema-2)) (str b)))
           (is (= (+ 5 depth-inc) depth))))))
 
   (testing "Returns actual equality result"
-    (doseq [[schema-a schema-b expected]
+    (doseq [[schema-1 schema-2 expected]
             [[[:re #"x"] [:re #"y"] true]
              [[:re #"x"] [:re #"y"] false]]]
       (let [[mock-equal _] (with-mock-equal :always-return expected)]
-        (is (= expected (regex-schema-equal? schema-a schema-b 0 debug-fn mock-equal)))))))
+        (is (= expected (regex-schema-equal? schema-1 schema-2 0 debug-fn mock-equal)))))))
 
 (deftest vector-equal?-test
   (testing "Vector equality, length mismatch, element mismatch, and empty vectors"
@@ -53,13 +53,13 @@
         (is (= [3 4] b))))))
 
 (deftest collection-equal?-test
-  (doseq [[coll-a coll-b expected]
+  (doseq [[coll-1 coll-2 expected]
           [['(1 2 3) '(4 5 6) true]
            ['(1 2) '(1 2 3) false]
            ['(1 2) '(3 4) false]
            ['() '() true]]]
     (let [[mock-equal _] (with-mock-equal :always-return expected)]
-      (is (= expected (collection-equal? coll-a coll-b 0 debug-fn mock-equal)))))
+      (is (= expected (collection-equal? coll-1 coll-2 0 debug-fn mock-equal)))))
 
   (testing "Incremented depth passed to equality function"
     (let [[mock-equal calls] (with-mock-equal)]
@@ -79,23 +79,23 @@
 
 (deftest map-fields-equal?-test
   (testing "Various map-field scenarios"
-    (doseq [[fields-a fields-b expected]
+    (doseq [[fields-1 fields-2 expected]
             [[[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :str]] true]
              [[[:key1 :int]] [[:key2 :str]] false]
              [[[:key1 :int] [:key2 :str]] [[:key2 :str] [:key1 :int]] true]
              [[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :bool]] false]
              [[] [] true]]]
       (let [[mock-equal _] (with-mock-equal :always-return expected)]
-        (is (= expected (map-fields-equal? fields-a fields-b 0 debug-fn mock-equal))))))
+        (is (= expected (map-fields-equal? fields-1 fields-2 0 debug-fn mock-equal))))))
 
   (testing "Debug function called on key/value mismatch"
-    (doseq [[fields-a fields-b expected msg]
+    (doseq [[fields-1 fields-2 expected msg]
             [[[[:a :int]] [[:b :str]] false "Different map keys:"]
              [[[:key :int]] [[:key :str]] false "Mismatch at key:"]]]
       (let [dbg-calls (atom [])
             dbg (fn [& args] (swap! dbg-calls conj args))
             mock-equal (constantly false)]
-        (is (= expected (map-fields-equal? fields-a fields-b 0 dbg mock-equal)))
+        (is (= expected (map-fields-equal? fields-1 fields-2 0 dbg mock-equal)))
         (is (= 1 (count @dbg-calls)))
         (is (= msg (first (first @dbg-calls))))))))
 
@@ -110,14 +110,14 @@
   (testing "Correct field extraction for map-schema"
     (let [calls (atom [])
           mock-fields-equal? (fn [a b depth _ _] (swap! calls conj [a b depth]) true)
-          schema-a [:map [:a :int] [:b :str]]
-          schema-b [:map [:a :int] [:b :str]]]
+          schema-1 [:map [:a :int] [:b :str]]
+          schema-2 [:map [:a :int] [:b :str]]]
       (with-redefs [map-fields-equal? mock-fields-equal?]
-        (map-schema-equal? schema-a schema-b 3 debug-fn (constantly true))
+        (map-schema-equal? schema-1 schema-2 3 debug-fn (constantly true))
         (is (= 1 (count @calls)))
-        (let [[fields-a fields-b depth] (first @calls)]
-          (is (= [[:a :int] [:b :str]] fields-a))
-          (is (= [[:a :int] [:b :str]] fields-b))
+        (let [[fields-1 fields-2 depth] (first @calls)]
+          (is (= [[:a :int] [:b :str]] fields-1))
+          (is (= [[:a :int] [:b :str]] fields-2))
           (is (= 3 depth)))))))
 
 (deftest recursive-functions-joined-test

@@ -7,41 +7,41 @@
 
 (s/defn enum-schema-equiv? :- s/Bool
   "Checks if enum schemas are compatible (subset/superset relationship)"
-  [malli-a    :- MalliObject
-   malli-b    :- MalliObject
+  [malli-1    :- MalliObject
+   malli-2    :- MalliObject
    debug-fn :- MalliDebugFn]
-  (let [values-a (set (rest malli-a))
-        values-b (set (rest malli-b))
-        compatible? (or (subset? values-a values-b)
-                        (subset? values-b values-a))]
+  (let [values-1 (set (rest malli-1))
+        values-2 (set (rest malli-2))
+        compatible? (or (subset? values-1 values-2)
+                        (subset? values-2 values-1))]
     (if compatible?
       true
-      (debug-mismatch debug-fn "Enum incompatible:" malli-a malli-b))))
+      (debug-mismatch debug-fn "Enum incompatible:" malli-1 malli-2))))
 
 (s/defn map-fields-equiv? :- s/Bool
   "Checks if map fields are compatible (allows extra keys)"
-  [fields-a :- MalliObject
-   fields-b :- MalliObject
+  [fields-1 :- MalliObject
+   fields-2 :- MalliObject
    depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (let [map-a (into {} (map (fn [[k v]] [k v]) fields-a))
-        map-b (into {} (map (fn [[k v]] [k v]) fields-b))
-        common-keys (intersection (set (keys map-a))
-                                  (set (keys map-b)))]
+  (let [map-1 (into {} (map (fn [[k v]] [k v]) fields-1))
+        map-2 (into {} (map (fn [[k v]] [k v]) fields-2))
+        common-keys (intersection (set (keys map-1))
+                                  (set (keys map-2)))]
     (if (every? (fn [key]
-                  (equal-fn (get map-a key) (get map-b key) (inc depth)))
+                  (equal-fn (get map-1 key) (get map-2 key) (inc depth)))
                 common-keys)
       true
-      (debug-mismatch debug-fn "Map fields mismatch:" fields-a fields-b))))
+      (debug-mismatch debug-fn "Map fields mismatch:" fields-1 fields-2))))
 
 (s/defn map-schema-equiv? :- s/Bool
   "Compares two map schemas for compatibility, allowing extra keys"
-  [malli-a    :- MalliObject
-   malli-b    :- MalliObject
+  [malli-1    :- MalliObject
+   malli-2    :- MalliObject
    depth    :- s/Int
    debug-fn :- MalliDebugFn
    equal-fn :- MalliEqualityFn]
-  (let [fields-a (rest malli-a)
-        fields-b (rest malli-b)]
-    (map-fields-equiv? fields-a fields-b depth debug-fn equal-fn)))
+  (let [fields-1 (rest malli-1)
+        fields-2 (rest malli-2)]
+    (map-fields-equiv? fields-1 fields-2 depth debug-fn equal-fn)))

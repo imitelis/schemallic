@@ -37,11 +37,11 @@
   (let [mock-equal-fn (fn [a b _] (= a b))]
 
     (testing "Identical and extra keys"
-      (doseq [[fields-a fields-b expected]
+      (doseq [[fields-1 fields-2 expected]
               [[[[:k1 :int] [:k2 :str]] [[:k1 :int] [:k2 :str]] true]
                [[[:k1 :int] [:k2 :str] [:extra :bool]] [[:k1 :int] [:k2 :str]] true]
                [[[:k1 :int] [:k2 :str]] [[:k1 :int] [:k2 :str] [:extra :bool]] true]]]
-        (is (= expected (map-fields-equiv? fields-a fields-b 0 debug-fn mock-equal-fn)))))
+        (is (= expected (map-fields-equiv? fields-1 fields-2 0 debug-fn mock-equal-fn)))))
 
     (testing "Different field order and no common keys"
       (is (true? (map-fields-equiv? [[:a :int] [:b :str]] [[:b :str] [:a :int]] 0 debug-fn mock-equal-fn)))
@@ -65,9 +65,9 @@
         (with-redefs [map-fields-equiv? (fn [a b depth _ _] (swap! calls conj [a b depth]) true)]
           (is (true? (map-schema-equiv? [:map [:a :int] [:b :str]]
                                         [:map [:a :int] [:b :str]] 3 debug-fn mock-equal-fn)))
-          (let [[fields-a fields-b depth] (first @calls)]
-            (is (= [[:a :int] [:b :str]] fields-a))
-            (is (= [[:a :int] [:b :str]] fields-b))
+          (let [[fields-1 fields-2 depth] (first @calls)]
+            (is (= [[:a :int] [:b :str]] fields-1))
+            (is (= [[:a :int] [:b :str]] fields-2))
             (is (= 3 depth))))))
 
     (testing "Empty schemas"
