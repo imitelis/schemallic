@@ -48,6 +48,10 @@
     (is (not (schema-primitive? Integer)))))
 
 (deftest schema-element?-test
+  (testing "Correctly identifies schema elements"
+    (is (true? (schema-element? s/Int)))
+    (is (false? (schema-element? "not-a-schema"))))
+
   (testing "Keywords are valid"
     (is (schema-element? :foo)))
 

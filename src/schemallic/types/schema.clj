@@ -37,14 +37,14 @@
    fn?     s/Any
    nil?    s/Any))
 
-(def ConvFn
-  "Function that converts Schema objects to Malli objects"
-  (s/=> MObject SObject))
-
 (def ClopOpts
   "Options for generating clopen schemas"
   {(s/optional-key :closed?) s/Bool
    (s/optional-key :open?) s/Bool})
+
+(def ConvFn
+  "Function that converts Schema objects to Malli objects"
+  (s/=> MObject SObject))
 
 (def RandValFn
   "Function that generates a random value conforming to a given Schema"
