@@ -87,7 +87,6 @@
 
 (deftest get-schema-edge-cases-test
   (reset-registry)
-
   (testing "Non-existent schema returns nil"
     (is (nil? (get-schema 'DoesNotExist))))
 

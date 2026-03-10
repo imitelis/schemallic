@@ -13,19 +13,19 @@
     (is (= :handled-regex-schema
            (with-redefs [regex-schema-equal? (fn [& _] :handled-regex-schema)]
              (malli-equal? [:re #"test"] [:re #"test"]))))
-    
+
     (is (= :handled-enum
            (with-redefs [enum-schema-equal? (fn [& _] :handled-enum)]
              (malli-equal? [:enum :a :b] [:enum :a :b]))))
-    
+
     (is (= :handled-map
            (with-redefs [map-schema-equal? (fn [& _] :handled-map)]
              (malli-equal? [:map [:key :value]] [:map [:key :value]]))))
-    
+
     (is (= :handled-vector
            (with-redefs [vector-equal? (fn [& _] :handled-vector)]
              (malli-equal? [1 2 3] [1 2 3]))))
-    
+
     (is (= :handled-value
            (with-redefs [value-equal? (fn [& _] :handled-value)]
              (malli-equal? 42 42))))))
@@ -73,11 +73,11 @@
     (is (= :handled-map-equiv
            (with-redefs [map-schema-equiv? (fn [& _] :handled-map-equiv)]
              (malli-equiv? [:map [:k :v]] [:map [:k :v]]))))
-    
+
     (is (= :handled-enum-equiv
            (with-redefs [enum-schema-equiv? (fn [& _] :handled-enum-equiv)]
              (malli-equiv? [:enum :a :b] [:enum :a :b]))))
-    
+
     (is (= :handled-equal
            (with-redefs [malli-equal? (fn [& _] :handled-equal)]
              (malli-equiv? [1 2 3] [1 2 3]))))))
