@@ -7,9 +7,9 @@
 (deftest functions-defn-validation-test
 
   (testing "Valid and invalid functions against defn macros"
-    (doseq [[name valid invalid] @functions-sample]
+    (doseq [[sym valid invalid] @functions-sample]
 
-      (testing (str "Should compile: " name)
+      (testing (str "Should compile: " sym)
         (with-temp-ns
           (is (try
                 (eval valid)
@@ -18,6 +18,6 @@
                   (println "Valid function failed:" (.getMessage e))
                   false)))))
 
-      (testing (str "Should fail: " name)
+      (testing (str "Should fail: " sym)
         (with-temp-ns
           (is (thrown? Exception (eval invalid))))))))

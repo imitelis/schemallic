@@ -68,8 +68,8 @@
 
 ;; Nested predicates
 (s/defn generate-pred-user :- m/PredUser
-  [id :- s/Int name :- s/Str age :- s/Int]
-  {:id id :name name :age age})
+  [id :- s/Int user-name :- s/Str user-age :- s/Int]
+  {:id id :name user-name :age user-age})
 
 (s/defn generate-pred-user-scores :- m/PredUserScores
   [age :- s/Int scores :- [s/Int]]
@@ -80,12 +80,12 @@
   {:x x :y y :z z})
 
 (s/defn generate-pred-vector-bounded-ints :- m/PredVectorOfBoundedInts
-  [ints :- [s/Int]]
-  [(first ints) 12])
+  [nums :- [s/Int]]
+  [(first nums) 12])
 
 (s/defn generate-pred-product :- m/PredProduct
-  [[name price category tags] :- [s/Str s/Num s/Keyword [s/Keyword]]]
-  {:name name :price price :category category :tags (set tags)})
+  [[product-name price category tags] :- [s/Str s/Num s/Keyword [s/Keyword]]]
+  {:name product-name :price price :category category :tags (set tags)})
 
 ;; Complex predicates
 (s/defn password-to-strong :- (s/pred #(and (string? %)
@@ -113,22 +113,22 @@
 
 ;; Nested cond-pre
 (s/defn create-cond-pre-idk :- m/CondPreIdk
-  [type :- s/Keyword]
-  (str type))
+  [cond-type :- s/Keyword]
+  (str cond-type))
 
 (s/defn create-cond-pre-username :- m/CondPreUsername
   [username :- s/Str active :- s/Bool]
   {:username username :active active})
 
 (s/defn create-cond-pre-pet :- m/CondPrePet
-  [type :- s/Keyword
-   name :- s/Str
+  [pet-type :- s/Keyword
+   pet-name :- s/Str
    info :- (s/conditional int? s/Int
                           string? s/Str)]
-  (case type
-    :cat  {:cat  {:name name :age info}}
-    :dog  {:dog  {:name name :breed info}}
-    :bird {:bird {:species name}}))
+  (case pet-type
+    :cat  {:cat  {:name pet-name :age info}}
+    :dog  {:dog  {:name pet-name :breed info}}
+    :bird {:bird {:species pet-name}}))
 
 (s/defn create-cond-pre-mixed :- m/CondPreMixed
   [category :- s/Keyword
@@ -141,13 +141,13 @@
     (throw (ex-info "Invalid category" {:category category}))))
 
 (s/defn create-cond-pre-profile :- m/CondPreProfile
-  [type :- s/Keyword
-   name :- s/Str
+  [prof-type :- s/Keyword
+   prof-name :- s/Str
    active :- s/Bool]
-  (case type
-    :user  {:username name :active active}
-    :guest {:guest {:nickname name :active active}}
-    :string name))
+  (case prof-type
+    :user  {:username prof-name :active active}
+    :guest {:guest {:nickname prof-name :active active}}
+    :string prof-name))
 
 ;; Complex cond-pre
 (s/defn create-cond-pre-user-settings :- m/CondPreUserSettings
@@ -237,9 +237,9 @@
 
 ;; Mixed literals
 (s/defn create-literal-mixed-map :- m/LitMixedMap
-  [name :- s/Str active :- s/Bool role :- s/Keyword]
+  [user-name :- s/Str active :- s/Bool role :- s/Keyword]
   (let [age s/Int]
-    {:name name :age age :active active :role role}))
+    {:name user-name :age age :active active :role role}))
 
 (s/defn create-literal-mixed-vector :- m/LitMixedVector
   [items :- [s/Int]]
@@ -259,15 +259,15 @@
   {:config {:env env :debug debug} :ports ports :features (set features)})
 
 (s/defn create-literal-db-connection :- m/LitDbConnection
-  [driver       :- s/Str
-   host         :- s/Str
-   port         :- s/Int
-   ssl_mode     :- s/Str
+  [driver        :- s/Str
+   host          :- s/Str
+   port          :- s/Int
+   ssl_mode      :- s/Str
    pool_settings :- {s/Keyword s/Int}
-   username     :- s/Str
-   password_env :- s/Str
-   cert_path    :- s/Str
-   features     :- [s/Str]]
+   username      :- s/Str
+   password_env  :- s/Str
+   cert_path     :- s/Str
+   features      :- [s/Str]]
   {:driver driver
    :config {:host host
             :port port
@@ -279,13 +279,13 @@
    :features features})
 
 (s/defn create-literal-json-like :- m/LitJsonLike
-  [schema-url    :- s/Str
-   id-uuid       :- s/Uuid
-   date-inst     :- inst?
-   type-str      :- s/Str
-   required-keys :- [s/Str]
+  [schema-url     :- s/Str
+   id-uuid        :- s/Uuid
+   date-inst      :- inst?
+   type-str       :- s/Str
+   required-keys  :- [s/Str]
    properties-map :- {s/Str {s/Str s/Any}}
-   additional    :- s/Bool]
+   additional     :- s/Bool]
   {:$schema schema-url
    :$id id-uuid
    :$date date-inst
@@ -296,11 +296,11 @@
 
 ;; Definite basic
 (s/defn create-user-role :- m/DefUserRole
-  [user-type    :- s/Keyword
-   role         :- s/Keyword
-   user-name    :- s/Str
-   active       :- s/Bool
-   permissions  :- #{s/Keyword}]
+  [user-type   :- s/Keyword
+   role        :- s/Keyword
+   user-name   :- s/Str
+   active      :- s/Bool
+   permissions :- #{s/Keyword}]
   {:type user-type
    :role role
    :name user-name
@@ -308,12 +308,12 @@
    :permissions permissions})
 
 (s/defn create-api-config :- m/DefApiConfig
-  [service      :- s/Str
-   version      :- s/Str
-   port         :- s/Int
-   ssl-enabled  :- s/Bool
-   endpoints    :- s/Str
-   timeout-ms   :- s/Int]
+  [service     :- s/Str
+   version     :- s/Str
+   port        :- s/Int
+   ssl-enabled :- s/Bool
+   endpoints   :- s/Str
+   timeout-ms  :- s/Int]
   {:service service
    :version version
    :port port
@@ -323,13 +323,13 @@
 
 ;; Definite nested
 (s/defn create-docker-config :- m/DefDockerConfig
-  [image        :- s/Str
-   ports        :- [s/Str]
-   environment  :- {s/Keyword s/Any}
-   volumes      :- [s/Str]
-   networks     :- [s/Str]
+  [image          :- s/Str
+   ports          :- [s/Str]
+   environment    :- {s/Keyword s/Any}
+   volumes        :- [s/Str]
+   networks       :- [s/Str]
    restart-policy :- s/Str
-   healthcheck  :- {s/Keyword s/Any}]
+   healthcheck    :- {s/Keyword s/Any}]
   {:image image
    :ports ports
    :environment environment
@@ -339,14 +339,14 @@
    :healthcheck healthcheck})
 
 (s/defn create-cloud-function :- m/DefCloudFunction
-  [name        :- s/Str
-   runtime     :- s/Str
-   memory      :- s/Int
-   timeout     :- s/Int
-   triggers    :- {s/Keyword {s/Keyword s/Any}}
-   env-vars    :- {s/Keyword s/Str}
-   vpc-config  :- {s/Keyword [s/Str]}]
-  {:name name
+  [fn-name    :- s/Str
+   runtime    :- s/Str
+   memory     :- s/Int
+   timeout    :- s/Int
+   triggers   :- {s/Keyword {s/Keyword s/Any}}
+   env-vars   :- {s/Keyword s/Str}
+   vpc-config :- {s/Keyword [s/Str]}]
+  {:name fn-name
    :runtime runtime
    :memory memory
    :timeout timeout
@@ -355,20 +355,20 @@
    :vpc_config vpc-config})
 
 (s/defn create-kubernetes-deployment :- m/DefKubernetesDeployment
-  [app-name :- s/Str
-   api-version :- s/Str
-   kind :- s/Str
-   namespace :- s/Str
-   labels :- {s/Keyword s/Any}
-   replicas :- s/Int
-   selector :- {s/Keyword s/Any}
-   template-labels :- {s/Keyword s/Any}
-   containers :- [s/Any]
+  [app-name           :- s/Str
+   api-version        :- s/Str
+   kind               :- s/Str
+   app-meta           :- s/Str
+   labels             :- {s/Keyword s/Any}
+   replicas           :- s/Int
+   selector           :- {s/Keyword s/Any}
+   template-labels    :- {s/Keyword s/Any}
+   containers         :- [s/Any]
    image-pull-secrets :- [s/Any]]
   {:apiVersion api-version
    :kind kind
    :metadata {:name app-name
-              :namespace namespace
+              :namespace app-meta
               :labels labels}
    :spec {:replicas replicas
           :selector selector
@@ -383,8 +383,8 @@
   "passes custom function")
 
 (s/defn create-function-number :- m/FnNumber
-  [num :- s/Int]
-  (str num)
+  [number :- s/Int]
+  (str number)
   42)
 
 (s/defn create-function-collection :- m/FnCollection
@@ -396,19 +396,19 @@
 (s/defn create-constrained-user :- (s/constrained
                                     {:id s/Int :name s/Str :email s/Str}
                                     #(pos? (:id %)))
-  [id :- s/Int name :- s/Str email :- s/Str]
-  {:id id :name name :email email})
+  [id :- s/Int first-name :- s/Str email :- s/Str]
+  {:id id :name first-name :email email})
 
 (s/defn create-constrained-product-positive-price :- (s/constrained
                                                       {:name s/Str :price s/Num}
                                                       #(> (:price %) 0))
-  [name :- s/Str price :- s/Num]
-  {:name name :price price})
+  [prod-name :- s/Str price :- s/Num]
+  {:name prod-name :price price})
 
 ;; Nested constrained
 (s/defn create-constrained-vector-positive-ints :- m/ConstVectorOfPosInts
-  [ints :- [s/Int]]
-  (count ints)
+  [nums :- [s/Int]]
+  (count nums)
   [1 2 3 4])
 
 (s/defn create-constrained-strict-increasing :- m/ConstStrictIncreasingVector
@@ -421,8 +421,8 @@
   {:x x :y y})
 
 (s/defn create-constrained-user-min-age :- m/ConstUserWithMinAge
-  [name :- s/Str age :- s/Int]
-  {:name name :age age})
+  [first-name :- s/Str age :- s/Int]
+  {:name first-name :age age})
 
 (s/defn create-constrained-coordinate-container :- m/ConstCoordinateContainer
   [coords :- [m/ConstCoordinate]]
@@ -438,12 +438,12 @@
    :meta {:active active}})
 
 (s/defn create-constrained-user-nickname :- m/ConstUserNickname
-  [name :- s/Str nickname :- s/Str]
-  {:name name :nickname nickname})
+  [first-name :- s/Str nickname :- s/Str]
+  {:name first-name :nickname nickname})
 
 (s/defn create-constrained-vector-bounded-ints :- m/ConstVectorOfBoundedInts
-  [ints :- [s/Int]]
-  (count ints)
+  [nums :- [s/Int]]
+  (count nums)
   [10 50 75 90])
 
 (s/defn create-constrained-optional-profile :- m/ConstOptionalProfile
@@ -501,16 +501,16 @@
   "valid string")
 
 (s/defn create-maybe-user-map :- (s/maybe {:id s/Int :name s/Str})
-  [id :- s/Int name :- s/Str]
-  {:id id :name name})
+  [id :- s/Int user-name :- s/Str]
+  {:id id :name user-name})
 
 (s/defn create-conditional-user-type :- (s/conditional
                                          #(= (:type %) :admin) {:type (s/eq :admin) :permissions [s/Str]}
                                          #(= (:type %) :user) {:type (s/eq :user) :name s/Str})
-  [user-type :- s/Keyword name :- s/Str permissions :- [s/Str]]
+  [user-type :- s/Keyword user-name :- s/Str permissions :- [s/Str]]
   (if (= user-type :admin)
     {:type :admin :permissions permissions}
-    {:type :user :name name}))
+    {:type :user :name user-name}))
 
 (s/defn create-conditional-shape :- (s/conditional
                                      #(= (:shape %) :circle) {:shape (s/eq :circle) :radius s/Num}
@@ -529,8 +529,8 @@
   numbers)
 
 (s/defn create-string-to-int-map :- {s/Str s/Int}
-  [keys :- [s/Str] values :- [s/Int]]
-  (zipmap keys values))
+  [map-keys :- [s/Str] map-values :- [s/Int]]
+  (zipmap map-keys map-values))
 
 ;; Custom primitives
 (s/defn create-primitive-string :- m/PrimStr
@@ -548,7 +548,7 @@
 ;; Nested schemas
 (s/defn create-product :- m/Product
   [sku :- (s/eq "PROD-001")
-   name :- s/Str
+   prod-name :- s/Str
    category :- (s/enum :electronics :clothing :books :home)
    price :- s/Num
    availability :- (s/conditional
@@ -561,7 +561,7 @@
    validation-fn :- fn?
    image-pattern :- #"^https://.*\.(jpg|png)$"]
   {:sku sku
-   :name name
+   :name prod-name
    :category category
    :price price
    :availability availability
@@ -573,7 +573,7 @@
 
 (s/defn create-employee :- m/Employee
   [id :- s/Uuid
-   name :- s/Str
+   legal-name :- s/Str
    email :- s/Str
    street :- s/Str
    city :- s/Str
@@ -582,7 +582,7 @@
    skills :- #{s/Keyword}
    salary :- s/Num]
   {:id id
-   :personal {:name name
+   :personal {:name legal-name
               :email email
               :address {:street street
                         :city city
@@ -609,13 +609,13 @@
    :total total})
 
 (s/defn create-animal :- m/Animal
-  [type :- s/Keyword
-   name :- s/Str
+  [animal-type :- s/Keyword
+   animal-name :- s/Str
    age :- (s/maybe s/Int)
    owner-name :- (s/maybe s/Str)
    owner-phone :- (s/maybe s/Str)]
-  {:type type
-   :name name
+  {:type animal-type
+   :name animal-name
    :age age
    :owner (when (and owner-name owner-phone)
             {:name owner-name
@@ -623,14 +623,14 @@
 
 (s/defn create-student :- m/Student
   [id :- s/Int
-   name :- s/Str
+   legal-name :- s/Str
    email :- s/Str
    year :- s/Int
    courses :- {s/Str m/Course}
    grades :- {s/Str s/Any}
    gpa :- (s/maybe s/Num)]
   {:id id
-   :info {:name name
+   :info {:name legal-name
           :email email
           :year year}
    :courses courses
@@ -712,12 +712,12 @@
 
 (s/defn create-workflow-step :- m/WorkflowStep
   [step-id :- s/Symbol
-   type :- (s/enum 'transform 'validate 'aggregate)
+   step-type :- (s/enum 'transform 'validate 'aggregate)
    function :- u/function-valid?
    inputs :- [(s/maybe {s/Keyword u/input-value-valid?})]
    output-validator :- (s/maybe u/arity-1-fn?)]
   {:step_id step-id
-   :type type
+   :type step-type
    :function function
    :inputs inputs
    :output_validator output-validator
@@ -797,14 +797,14 @@
   [id :- s/Uuid
    username :- s/Str
    level :- s/Int
-   class :- (s/enum :warrior :mage)
+   char-class :- (s/enum :warrior :mage)
    inventory :- m/InventorySpec
    guild :- (s/maybe m/GuildSpec)]
   {:id id
    :profile {:username username
              :level level
-             :class class}
-   :stats (case class
+             :class char-class}
+   :stats (case char-class
             :mage {:intelligence 10
                    :mana 50
                    :spells #{:fireball :heal}}
@@ -872,8 +872,8 @@
   (str x))
 
 (s/defn string-param-to-bool :- s/Bool
-  [name :- s/Str]
-  (not (empty? name)))
+  [str-name :- s/Str]
+  (not (empty? str-name)))
 
 (s/defn bool-param-to-int :- s/Int
   [active :- s/Bool]
@@ -881,7 +881,7 @@
 
 (s/defn multi-param-create-product :- m/Product
   [sku :- s/Str
-   name :- s/Str
+   prod-name :- s/Str
    category :- (s/enum :electronics :clothing :books :home)
    price :- s/Num
    in-stock :- s/Int
@@ -889,7 +889,7 @@
    created :- s/Inst
    image-url :- s/Str]
   {:sku sku
-   :name name
+   :name prod-name
    :category category
    :price price
    :availability (if (> in-stock 0)
@@ -943,11 +943,11 @@
 
 ;; Multi-arity functions
 (s/defn multi-print-greet :- s/Str
-  ([name :- s/Str]
-   (multi-print-greet name "Hello"))
+  ([first-name :- s/Str]
+   (multi-print-greet first-name "Hello"))
 
-  ([name :- s/Str greeting :- s/Str]
-   (str greeting ", " name)))
+  ([first-name :- s/Str greeting :- s/Str]
+   (str greeting ", " first-name)))
 
 (s/defn multi-print-bool :- s/Str
   ([b :- s/Bool]
@@ -957,11 +957,11 @@
    (str prefix (if b "true" "false"))))
 
 (s/defn multi-in-between :- s/Bool
-  ([x :- s/Int min :- s/Int max :- s/Int]
-   (<= min x max))
+  ([x :- s/Int min-val :- s/Int max-val :- s/Int]
+   (<= min-val x max-val))
 
-  ([x :- s/Int max :- s/Int]
-   (multi-in-between x 0 max)))
+  ([x :- s/Int max-val :- s/Int]
+   (multi-in-between x 0 max-val)))
 
 (s/defn multi-log-message :- s/Str
   ([msg :- s/Str]
@@ -1030,19 +1030,19 @@
 
 (s/defn doc-greet :- s/Str
   "Greets a person with optional formatting"
-  ([name :- s/Str]
-   (str "Hello " name))
-  ([first :- s/Str last :- s/Str]
-   (str "Hello " first " " last)))
+  ([first-name :- s/Str]
+   (str "Hello " first-name))
+  ([first-name :- s/Str last-name :- s/Str]
+   (str "Hello " first-name " " last-name)))
 
 (s/defn doc-format-name :- s/Str
   "Formats a person's name in various ways"
-  ([first :- s/Str]
-   first)
-  ([first :- s/Str last :- s/Str]
-   (str first " " last))
-  ([first :- s/Str middle :- s/Str last :- s/Str]
-   (str first " " middle " " last)))
+  ([first-name :- s/Str]
+   first-name)
+  ([first-name :- s/Str last-name :- s/Str]
+   (str first-name " " last-name))
+  ([first-name :- s/Str middle-name :- s/Str last-name :- s/Str]
+   (str first-name " " middle-name " " last-name)))
 
 (s/defn doc-calculate-total :- s/Num
   "Calculates total with optional tax and discount"
@@ -1056,15 +1056,15 @@
 ;; Doc nested
 (s/defn doc-create-animal :- m/Animal
   "Creates an animal with flexible parameters"
-  ([type :- (s/enum :dog :cat :bird) name :- s/Str]
-   {:type type :name name :age nil :owner nil})
+  ([animal-type :- (s/enum :dog :cat :bird) animal-name :- s/Str]
+   {:type animal-type :name animal-name :age nil :owner nil})
 
-  ([type :- (s/enum :dog :cat :bird) name :- s/Str age :- s/Int]
-   {:type type :name name :age age :owner nil})
+  ([animal-type :- (s/enum :dog :cat :bird) animal-name :- s/Str age :- s/Int]
+   {:type animal-type :name animal-name :age age :owner nil})
 
-  ([type :- (s/enum :dog :cat :bird) name :- s/Str age :- s/Int owner-name :- s/Str owner-phone :- s/Str]
-   {:type type
-    :name name
+  ([animal-type :- (s/enum :dog :cat :bird) animal-name :- s/Str age :- s/Int owner-name :- s/Str owner-phone :- s/Str]
+   {:type animal-type
+    :name animal-name
     :age age
     :owner {:name owner-name :phone owner-phone}}))
 
