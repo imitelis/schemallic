@@ -2,9 +2,9 @@
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliDebugFn]]))
+   [schemallic.types.malli :refer [MDebugFn]]))
 
-(s/defn make-debug-printer :- MalliDebugFn
+(s/defn make-debug-printer :- MDebugFn
   "Creates a debug printer function with proper indentation for given depth"
   [depth :- s/Int]
   (let [indent (join (repeat depth "  "))]

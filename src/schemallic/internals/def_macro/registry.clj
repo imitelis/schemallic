@@ -4,15 +4,15 @@
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.transform.malli :refer [primitives->malli]]
-   [schemallic.types.malli :refer [MalliObject]]
-   [schemallic.types.schema :refer [SchemaObject]]))
+   [schemallic.types.malli :refer [MObject]]
+   [schemallic.types.schema :refer [SObject]]))
 
 (def ^:private inner-registry (atom {}))
 
-(s/defn store-schema :- MalliObject
+(s/defn store-schema :- MObject
   "Converts a schema to Malli and stores it in the in-memory registry for macro usage."
   [name :- s/Symbol
-   schema :- SchemaObject]
+   schema :- SObject]
   (let [processed (walk/postwalk
                    (fn [x]
                      (if (and (symbol? x)
@@ -25,7 +25,7 @@
     (swap! inner-registry assoc name final)
     final))
 
-(s/defn get-schema :- (s/maybe MalliObject)
+(s/defn get-schema :- (s/maybe MObject)
   "Returns the stored schema by name (read-only access)."
   [name :- s/Symbol]
   (get @inner-registry name))

@@ -1,15 +1,15 @@
 (ns schemallic.transform.schema
   (:require
    [schema.core :as s]
-   [schemallic.types.schema :refer [SchemaTypes ValidationResult]]))
+   [schemallic.types.schema :refer [STypes ValResult]]))
 
-(s/defn primitive->type :- ValidationResult
+(s/defn primitive->type :- ValResult
   "Maps schema.core primitive types to Malli keywords.
      
    Converts schema.core types like s/Int or s/Str to :int, :string etc.
    Helps bridge schema-based definitions to Malli schemas.
    Returns nil for unrecognized schema types."
-  [s :- SchemaTypes]
+  [s :- STypes]
   (cond
     (= s s/Str) :string
     (= s s/Int) :int

@@ -6,7 +6,7 @@
    [schemallic.internals.def-macro.clopen :refer [maybe-apply-clopen]]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.registry :refer [store-schema]]
-   [schemallic.types.schema :refer [SchemaObject]])
+   [schemallic.types.schema :refer [SObject]])
   (:import
    [clojure.lang ISeq]))
 
@@ -14,13 +14,13 @@
   "Generate expansion for validated variable case: 
    (def name :- schema value) or (def name :- schema \"docstring\" value)"
   ([name :- s/Symbol
-    schema :- SchemaObject
-    value :- SchemaObject]
+    schema :- SObject
+    value :- SObject]
    (validated-var-expansion name schema nil value))
   ([name :- s/Symbol
-    schema :- SchemaObject
+    schema :- SObject
     docstring :- s/Str
-    value :- SchemaObject]
+    value :- SObject]
    `(let [schema# ~schema
           value# ~value
           malli-schema# (schema->malli schema#)]
@@ -47,11 +47,11 @@
   "Generate expansion for schema definition case:
    (def name schema) or (def name \"docstring\" schema)"
   ([name :- s/Symbol
-    schema :- SchemaObject]
+    schema :- SObject]
    (schema-def-expansion name nil schema))
   ([name :- s/Symbol
     docstring :- s/Str
-    schema :- SchemaObject]
+    schema :- SObject]
    (let [lit `(quote ~schema)]
      `(let [schema-val# ~schema
             schema-meta# (meta schema-val#)
@@ -78,11 +78,11 @@
   "Generate expansion for regular def: 
    (def name value) or (def name \"docstring\" value)"
   ([name :- s/Symbol
-    value :- SchemaObject]
+    value :- SObject]
    (regular-def-expansion name nil value))
   ([name :- s/Symbol
     docstring :- s/Str
-    value :- SchemaObject]
+    value :- SObject]
    `(def ~(cond-> name
 
             ;; If a docstring is provided, attach it to the var metadata

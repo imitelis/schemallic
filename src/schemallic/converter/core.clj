@@ -13,8 +13,8 @@
                                          wrap-bare-type?]]
    [schemallic.transform.malli :refer [literal->malli]]
    [schemallic.transform.schema :refer [primitive->type]]
-   [schemallic.types.malli :refer [MalliObject]]
-   [schemallic.types.schema :refer [SchemaObject]])
+   [schemallic.types.malli :refer [MObject]]
+   [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core
@@ -26,7 +26,7 @@
     Maybe
     Predicate]))
 
-(s/defn s->m :- MalliObject
+(s/defn s->m :- MObject
   "Converts Schema objects to their Malli equivalents using pattern matching
    Handles primitive types, composite structures, and falls back to literal conversion
    
@@ -34,7 +34,7 @@
    then optional wrappers (Maybe, Conditional), then bare functions & regexes,
    followed by collections (Set, Vector, Map), and finally literal fallbacks.
    This ensures wrapped or nested schemas are converted correctly before generic checks."
-  [s :- SchemaObject]
+  [s :- SObject]
   (cond
     ;; Return malli schema as it is
     (malli-schema? s)               s
@@ -64,10 +64,10 @@
     ;; Fallback
     :else (literal->malli s)))
 
-(s/defn schema->malli :- MalliObject
+(s/defn schema->malli :- MObject
   "Converts a Schema object to its equivalent Malli schema representation
    Wraps bare types in vectors and provides detailed error information on failure"
-  [s :- SchemaObject]
+  [s :- SObject]
   (try
     (let [m (s->m s)]
       (cond-> m

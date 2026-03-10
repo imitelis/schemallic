@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.schema :refer [raw-function?]]
-   [schemallic.types.schema :refer [SchemaObject]]))
+   [schemallic.types.schema :refer [SObject]]))
 
 (declare literal-collection?)
 
@@ -15,7 +15,7 @@
    - other EDN atomic types: UUID, instants, sets, or nil
    
    Returns false for collections like vectors, maps, or lists."
-  [v :- SchemaObject]
+  [v :- SObject]
   (and (not (coll? v))
        (or (string? v)
            (integer? v)

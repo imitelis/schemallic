@@ -8,7 +8,7 @@
    [schemallic.comparer.schema :refer [enum-schema? map-schema? regex-schema?]]
    [schemallic.comparer.simple :refer [enum-schema-equal? regex-equal?
                                        value-equal?]]
-   [schemallic.types.malli :refer [MalliObject]])
+   [schemallic.types.malli :refer [MObject]])
   (:import
    [java.util.regex Pattern]))
 
@@ -22,11 +22,11 @@
     - Primitive values: Simple equality check
      
    Uses depth parameter for debugging indentation and infinite recursion prevention."
-  ([m1 :- MalliObject
-    m2 :- MalliObject]
+  ([m1 :- MObject
+    m2 :- MObject]
    (malli-equal? m1 m2 0))
-  ([m1 :- MalliObject
-    m2 :- MalliObject
+  ([m1 :- MObject
+    m2 :- MObject
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond
@@ -65,11 +65,11 @@
    - Maps: Allows extra keys in either schema
    - Enums: Allows extra values in either schema  
    - Other types: Falls back to strict equality"
-  ([m1 :- MalliObject
-    m2 :- MalliObject]
+  ([m1 :- MObject
+    m2 :- MObject]
    (malli-equiv? m1 m2 0))
-  ([m1 :- MalliObject
-    m2 :- MalliObject
+  ([m1 :- MObject
+    m2 :- MObject
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond

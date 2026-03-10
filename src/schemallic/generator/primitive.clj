@@ -3,7 +3,7 @@
    [clojure.string :refer [join]]
    [schema.core :as s]
    [schemallic.types.base :refer [AlphaChars FnPreds]]
-   [schemallic.types.schema :refer [PrimPreds]])
+   [schemallic.types.schema :refer [SPreds]])
   (:import
    [java.util Date]))
 
@@ -75,9 +75,9 @@
     nil]))
 
 (s/defn random-pred :- s/pred
-  "Returns a random primitive predicate from PrimPreds"
+  "Returns a random primitive predicate from SPreds"
   []
-  (rand-nth PrimPreds))
+  (rand-nth SPreds))
 
 (s/defn random-fn :- s/Schema
   "Returns a random schema function predicate (s/pred)"

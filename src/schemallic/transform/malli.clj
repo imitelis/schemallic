@@ -2,29 +2,29 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
-   [schemallic.types.malli :refer [MalliCollectionKeywords MalliLiteral
-                                   MalliObject MalliPrimitiveKeywords]]
-   [schemallic.types.schema :refer [SchemaLiteral]]))
+   [schemallic.types.malli :refer [MColls MLiteral
+                                   MObject MPrims]]
+   [schemallic.types.schema :refer [SLiteral]]))
 
-(s/defn branches->malli :- MalliObject
+(s/defn branches->malli :- MObject
   "Combines a sequence of Malli schema branches into a single schema.
    
    - If empty, returns [:any].
    - If one element, returns that element directly.
    - Otherwise, wraps them in [:or]."
-  [m :- MalliObject]
+  [m :- MObject]
   (cond
     (empty? m) [:any]
     (= 1 (count m)) (first m)
     :else (into [:or] m)))
 
-(s/defn literal->malli :- MalliLiteral
+(s/defn literal->malli :- MLiteral
   "Convert EDN scalar literals to Malli literal-equality schemas.
        
    Non-EDN values (files, collections, records, etc.) are rejected.
    Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil).
    Pure literal collections are converted to equality predicates."
-  [v :- SchemaLiteral]
+  [v :- SLiteral]
   (cond
     ;; Atomic literals
     (atomic-value? v) [:= v]
@@ -39,7 +39,7 @@
     :else
     (throw (ex-info "Not a pure literal value" {:value v :type (type v)}))))
 
-(s/defn primitives->malli :- MalliObject
+(s/defn primitives->malli :- MObject
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.
          
    This function traverses Malli schemas and selectively unwraps primitive type vectors 
@@ -52,7 +52,7 @@
    - Map-of schemas: Primitives kept as keywords (:keyword, :string, not [:keyword], [:string])
    - Collections: [:vector [:string]] becomes [:vector :string]
    - Nested structures: Recursively processed while maintaining context"
-  [m :- MalliObject]
+  [m :- MObject]
   (letfn [(walk [s depth]
             (cond
               ;; Not a vector or empty - leave unchanged
@@ -61,7 +61,7 @@
 
               ;; Single primitive at nested depth - unwrap
               (and (= 1 (count s))
-                   (MalliPrimitiveKeywords (first s))
+                   (MPrims (first s))
                    (pos? depth))
               (first s)
 
@@ -76,7 +76,7 @@
                          (rest s)))
 
               ;; Collection schemas - process children  
-              (MalliCollectionKeywords (first s))
+              (MColls (first s))
               (into [(first s)] (map #(walk % (inc depth)) (rest s)))
 
               ;; Map-of or other schemas - process children

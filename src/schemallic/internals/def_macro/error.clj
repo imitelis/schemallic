@@ -4,12 +4,12 @@
    [clojure.string :refer [join]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.types.malli :refer [MalliFormatErrors MalliObject]]
-   [schemallic.types.schema :refer [SchemaObject]]))
+   [schemallic.types.malli :refer [MErrors MObject]]
+   [schemallic.types.schema :refer [SObject]]))
 
 (s/defn malli-schema-message :- s/Str
   "Convert Malli schema or raw schema vector to human-readable message"
-  [sch :- MalliObject]
+  [sch :- MObject]
   (cond
     ;; Malli schema object -> get its form and recurse
     (satisfies? m/Schema sch)
@@ -47,9 +47,9 @@
 (s/defn format-validation-error :- s/Str
   "Format error message showing original Schema.core schema, not Malli"
   [vname :- s/Str
-   osch  :- SchemaObject
+   osch  :- SObject
    sval  :- s/Any
-   expl  :- (s/maybe MalliFormatErrors)]
+   expl  :- (s/maybe MErrors)]
   (let [error-details (some->> expl
                                :errors
                                seq
