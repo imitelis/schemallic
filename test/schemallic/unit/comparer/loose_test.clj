@@ -3,7 +3,8 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.comparer.loose :refer [enum-schema-equiv? map-fields-equiv?
                                       map-schema-equiv?]]
-   [schemallic.unit.comparer.aux.core :refer [debug-fn]]))
+   [schemallic.unit.comparer.aux.core :refer [debug-fn]]
+   [schemallic.unit.comparer.aux.loose :refer [check-equal make-debug-mock]]))
 
 (deftest enum-schema-equiv?-test
   (testing "Basic equivalence"
@@ -19,33 +20,28 @@
              [[:enum :a] [:enum] true]
              [[:enum :a 42 "str"] [:enum :a 42 "str" true] true]
              [[:enum :a 42] [:enum "str" true] false]]]
-      (is (= expected (enum-schema-equiv? a b debug-fn)))))
+      (check-equal enum-schema-equiv? a b expected)))
 
   (testing "Duplicates handled correctly"
     (is (true? (enum-schema-equiv? [:enum :a :b :a] [:enum :a :b :c] debug-fn))))
 
   (testing "Debug function called on incompatibility"
-    (let [calls (atom [])
-          dbg (fn [& args] (swap! calls conj args))]
+    (let [{:keys [dbg calls]} (make-debug-mock)]
       (is (false? (enum-schema-equiv? [:enum :a :b] [:enum :c :d] dbg)))
-      (let [[msg a b] (first @calls)]
-        (is (= "Enum incompatible:" msg))
-        (is (= [:enum :a :b] a))
-        (is (= [:enum :c :d] b))))))
+      (is (= ["Enum incompatible:" [:enum :a :b] [:enum :c :d]] (first @calls))))))
 
 (deftest map-fields-equiv?-test
-  (let [mock-equal-fn (fn [a b _] (= a b))]
-
-    (testing "Identical and extra keys"
-      (doseq [[fields-1 fields-2 expected]
+  (let [mock-equal (fn [a b _] (= a b))]
+    (testing "Identical fields, extra keys, and reordered fields"
+      (doseq [[f1 f2 expected]
               [[[[:k1 :int] [:k2 :str]] [[:k1 :int] [:k2 :str]] true]
                [[[:k1 :int] [:k2 :str] [:extra :bool]] [[:k1 :int] [:k2 :str]] true]
                [[[:k1 :int] [:k2 :str]] [[:k1 :int] [:k2 :str] [:extra :bool]] true]]]
-        (is (= expected (map-fields-equiv? fields-1 fields-2 0 debug-fn mock-equal-fn)))))
+        (is (= expected (map-fields-equiv? f1 f2 0 debug-fn mock-equal)))))
 
     (testing "Different field order and no common keys"
-      (is (true? (map-fields-equiv? [[:a :int] [:b :str]] [[:b :str] [:a :int]] 0 debug-fn mock-equal-fn)))
-      (is (true? (map-fields-equiv? [[:a :int]] [[:b :str]] 0 debug-fn mock-equal-fn))))
+      (is (true? (map-fields-equiv? [[:a :int] [:b :str]] [[:b :str] [:a :int]] 0 debug-fn mock-equal)))
+      (is (true? (map-fields-equiv? [[:a :int]] [[:b :str]] 0 debug-fn mock-equal))))
 
     (testing "Common keys with different values fail"
       (let [called (atom 0)
@@ -59,12 +55,12 @@
         (is (= [11] @depths))))))
 
 (deftest map-schema-equiv?-test
-  (let [mock-equal-fn (constantly true)]
+  (let [mock-equal (constantly true)]
     (testing "Delegates to map-fields-equiv? with extracted fields"
       (let [calls (atom [])]
         (with-redefs [map-fields-equiv? (fn [a b depth _ _] (swap! calls conj [a b depth]) true)]
           (is (true? (map-schema-equiv? [:map [:a :int] [:b :str]]
-                                        [:map [:a :int] [:b :str]] 3 debug-fn mock-equal-fn)))
+                                        [:map [:a :int] [:b :str]] 3 debug-fn mock-equal)))
           (let [[fields-1 fields-2 depth] (first @calls)]
             (is (= [[:a :int] [:b :str]] fields-1))
             (is (= [[:a :int] [:b :str]] fields-2))
@@ -73,7 +69,7 @@
     (testing "Empty schemas"
       (let [calls (atom [])]
         (with-redefs [map-fields-equiv? (fn [a b & _] (swap! calls conj [a b]) true)]
-          (map-schema-equiv? [:map] [:map] 0 debug-fn mock-equal-fn)
+          (map-schema-equiv? [:map] [:map] 0 debug-fn mock-equal)
           (let [[a b] (first @calls)]
             (is (= [] a))
             (is (= [] b))))))
@@ -82,7 +78,7 @@
       (let [calls (atom [])]
         (with-redefs [map-fields-equiv? (fn [a b & _] (swap! calls conj [a b]) true)]
           (map-schema-equiv? [:map [:id :uuid] [:name :string] [:active :bool]]
-                             [:map [:id :uuid] [:email :string]] 0 debug-fn mock-equal-fn)
+                             [:map [:id :uuid] [:email :string]] 0 debug-fn mock-equal)
           (let [[a b] (first @calls)]
             (is (= [[:id :uuid] [:name :string] [:active :bool]] a))
             (is (= [[:id :uuid] [:email :string]] b))))))))

@@ -1,4 +1,13 @@
-(ns schemallic.unit.comparer.aux.recursive)
+(ns schemallic.unit.comparer.aux.recursive
+  (:require
+   [clojure.test :refer [is]]
+   [schemallic.unit.comparer.aux.core :refer [debug-fn]]))
+
+(defn make-debug-mock []
+  (let [calls (atom [])
+        dbg (fn [& args] (swap! calls conj args))
+        mock-equal (constantly false)]
+    {:dbg dbg :mock-equal mock-equal :calls calls}))
 
 (defn with-mock-equal
   [& {:keys [always-return] :or {always-return true}}]
@@ -7,3 +16,8 @@
                 (swap! calls conj [a b depth])
                 always-return)]
     [eq-fn calls]))
+
+(defn check-equal [f a b expected & [depth]]
+  (let [[mock-equal _] (with-mock-equal :always-return expected)
+        depth (or depth 0)]
+    (is (= expected (f a b depth debug-fn mock-equal)))))
