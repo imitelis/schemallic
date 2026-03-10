@@ -137,8 +137,8 @@
            (parse-args-type '[fn-arg :- (fn [x] x) expr-arg :- (constantly 42)]))))
 
   (testing "Argument names that are keywords or other non-symbols (parsed as-is)"
-    (is (= [{:name ':keyword :type 's/Str}] (parse-args-type '[:keyword :- s/Str])))  ; Keywords as arg names are parsed
-    (is (= [{:name '42 :type 's/Int}] (parse-args-type '[42 :- s/Int]))))      ; Numbers as arg names are parsed
+    (is (= [{:name ':keyword :type 's/Str}] (parse-args-type '[:keyword :- s/Str])))
+    (is (= [{:name '42 :type 's/Int}] (parse-args-type '[42 :- s/Int]))))
 
   (testing "Recovery from malformed sections"
     (is (= [{:name 'valid :type 's/Str}]

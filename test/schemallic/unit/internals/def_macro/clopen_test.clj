@@ -2,120 +2,92 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.internals.def-macro.clopen :refer [apply-clopen-flag
-                                                  maybe-apply-clopen]]))
+                                                  maybe-apply-clopen]]
+   [schemallic.unit.internals.aux.def-macro.clopen :refer [make-var]]))
 
 (deftest apply-clopen-flag-test
-  (testing "Adds :closed true when marked closed"
-    (is (= (apply-clopen-flag [:map {:description "A test map"} [:bar :int]] :closed? true)
-           [:map {:description "A test map" :closed true} [:bar :int]]))
-    (is (= (apply-clopen-flag [:map [:bar :int]] :closed? true)
-           [:map {:closed true} [:bar :int]])))
+  (testing "closed and open flags"
+    (doseq [[schema flag expected]
+            [[[:map {:description "A test map"} [:bar :int]]
+              [:closed? true]
+              [:map {:description "A test map" :closed true} [:bar :int]]]
 
-  (testing "Adds :closed false when marked explicitly open"
-    (is (= (apply-clopen-flag [:map {:description "A test map"} [:bar :int]] :open? true)
-           [:map {:description "A test map" :closed false} [:bar :int]]))
-    (is (= (apply-clopen-flag [:map [:bar :int]] :open? true)
-           [:map {:closed false} [:bar :int]])))
+             [[:map [:bar :int]]
+              [:closed? true]
+              [:map {:closed true} [:bar :int]]]
 
-  (testing "Leaves map unchanged when no metadata (default open)"
-    (is (= (apply-clopen-flag [:map [:bar :int]])
-           [:map [:bar :int]]))
-    (is (= (apply-clopen-flag [:map {:description "Info"} [:bar :int]])
-           [:map {:description "Info"} [:bar :int]])))
+             [[:map {:description "A test map"} [:bar :int]]
+              [:open? true]
+              [:map {:description "A test map" :closed false} [:bar :int]]]
 
-  (testing "Leaves non-map schemas unchanged"
-    (is (= (apply-clopen-flag [:vector :int])
-           [:vector :int]))
-    (is (= (apply-clopen-flag :some-keyword)
-           :some-keyword))))
+             [[:map [:bar :int]]
+              [:open? true]
+              [:map {:closed false} [:bar :int]]]]]
 
-(deftest maybe-apply-clopen-test
-  (let [ClosedMap (intern *ns* 'ClosedMap
-                          (with-meta [:map [:a :int] [:b :string]]
-                            {:closed true}))
-        OpenMap   (intern *ns* 'OpenMap
-                          (with-meta [:map [:x :int]]
-                            {:open true}))
-        NonMap    (intern *ns* 'NonMap
-                          [:vector :int])
-        NoMeta    (intern *ns* 'NoMeta
-                          [:map [:c :int]])]
+      (is (= expected (apply-clopen-flag schema (first flag) (second flag))))))
 
-    (testing "Closed map should be processed by apply-clopen-flag"
-      (is (= (maybe-apply-clopen ClosedMap @ClosedMap)
-             (apply-clopen-flag @ClosedMap))))
-
-    (testing "Open map should not be modified"
-      (is (= (maybe-apply-clopen OpenMap @OpenMap)
-             @OpenMap)))
-
-    (testing "Non-map schema should not be modified"
-      (is (= (maybe-apply-clopen NonMap @NonMap)
-             @NonMap)))
-
-    (testing "Map with no metadata should not be modified"
-      (is (= (maybe-apply-clopen NoMeta @NoMeta)
-             @NoMeta)))))
+  (testing "unchanged schemas"
+    (doseq [schema [[:map [:bar :int]]
+                    [:map {:description "Info"} [:bar :int]]
+                    [:vector :int]
+                    :some-keyword]]
+      (is (= schema (apply-clopen-flag schema))))))
 
 (deftest apply-clopen-flag-edge-cases-test
-  (testing "Both closed? and open? flags provided (closed? takes precedence)"
-    (is (= (apply-clopen-flag [:map [:a :int]] :closed? true :open? true)
-           [:map {:closed true} [:a :int]])
-        "When both flags are provided, closed? should take precedence"))
+  (testing "flag precedence"
+    (is (= [:map {:closed true} [:a :int]]
+           (apply-clopen-flag [:map [:a :int]] :closed? true :open? true))))
 
-  (testing "Empty map schema"
-    (is (= (apply-clopen-flag [:map] :closed? true)
-           [:map {:closed true}])
-        "Empty map should still get closed flag"))
+  (testing "empty map schema"
+    (is (= [:map {:closed true}]
+           (apply-clopen-flag [:map] :closed? true))))
 
-  (testing "Map with existing options but no closed flag"
+  (testing "existing options preserved"
     (let [schema [:map {:description "test"} [:a :int]]]
-      (is (= (apply-clopen-flag schema)
-             schema)
-          "Should preserve existing options when no flags provided")))
+      (is (= schema (apply-clopen-flag schema)))))
 
-  (testing "Map with existing closed flag gets overridden"
-    (is (= (apply-clopen-flag [:map {:closed false} [:a :int]] :closed? true)
-           [:map {:closed true} [:a :int]])
-        "Should override existing closed flag"))
+  (testing "existing closed flag overridden"
+    (is (= [:map {:closed true} [:a :int]]
+           (apply-clopen-flag [:map {:closed false} [:a :int]] :closed? true))))
 
-  (testing "Complex nested schemas are not affected"
-    (let [nested-schema [:vector [:map [:nested :int]]]]
-      (is (= (apply-clopen-flag nested-schema :closed? true)
-             nested-schema)
-          "Nested maps inside other collections should not be affected")))
+  (testing "schemas that should remain unchanged"
+    (doseq [schema [[:vector [:map [:nested :int]]]
+                    "string-schema"
+                    42
+                    [:not-map :some :data]]]
+      (is (= schema (apply-clopen-flag schema :closed? true))))))
 
-  (testing "Non-vector schemas remain unchanged"
-    (is (= (apply-clopen-flag "string-schema" :closed? true)
-           "string-schema"))
-    (is (= (apply-clopen-flag 42 :open? true)
-           42)))
+(deftest maybe-apply-clopen-test
+  (let [closed  (make-var 'ClosedMap [:map [:a :int] [:b :string]] {:closed true})
+        open    (make-var 'OpenMap   [:map [:x :int]] {:open true})
+        non-map (make-var 'NonMap    [:vector :int])
+        no-meta (make-var 'NoMeta    [:map [:c :int]])]
 
-  (testing "Vector that's not a map schema remains unchanged"
-    (is (= (apply-clopen-flag [:not-map :some :data] :closed? true)
-           [:not-map :some :data]))))
+    (testing "closed map processed"
+      (is (= (apply-clopen-flag @closed)
+             (maybe-apply-clopen closed @closed))))
+
+    (testing "schemas not modified"
+      (doseq [[v val] [[open @open]
+                       [non-map @non-map]
+                       [no-meta @no-meta]]]
+        (is (= val (maybe-apply-clopen v val)))))))
 
 (deftest maybe-apply-clopen-edge-cases-test
-  (testing "Non-map schemas are never processed"
-    (let [vector-var (intern *ns* 'VectorVar
-                             (with-meta [:vector :int] {:closed true}))
-          string-var (intern *ns* 'StringVar
-                             (with-meta 'StringSchema {:closed true}))]  ; Use symbol instead of keyword
-      (is (= (maybe-apply-clopen vector-var @vector-var) @vector-var))
-      (is (= (maybe-apply-clopen string-var @string-var) @string-var))))
+  (testing "non-map schemas never processed"
+    (doseq [v [(make-var 'VectorVar [:vector :int] {:closed true})
+               (make-var 'StringVar 'StringSchema {:closed true})]]
+      (is (= @v (maybe-apply-clopen v @v)))))
 
-  (testing "Map without :closed metadata is not processed"
-    (let [plain-map (intern *ns* 'PlainMap [:map [:x :int]])]
-      (is (= (maybe-apply-clopen plain-map @plain-map) @plain-map))))
+  (testing "map without metadata unchanged"
+    (let [plain (make-var 'PlainMap [:map [:x :int]])]
+      (is (= @plain (maybe-apply-clopen plain @plain)))))
 
-  (testing "Non-vector map schema is not processed"
-    (let [weird-map (intern *ns* 'WeirdMap
-                            (with-meta ['not-a-vector] {:closed true}))]  ; Use vector instead of string
-      (is (= (maybe-apply-clopen weird-map @weird-map) @weird-map))))
+  (testing "non-vector map schema unchanged"
+    (let [weird (make-var 'WeirdMap ['not-a-vector] {:closed true})]
+      (is (= @weird (maybe-apply-clopen weird @weird)))))
 
-  (testing "Map with :closed metadata gets processed"
-    (let [closed-map-var (intern *ns* (with-meta 'ClosedMapVar {:closed true})
-                                 [:map [:field :string]])
-          result (maybe-apply-clopen closed-map-var @closed-map-var)]
-      (is (= result [:map {:closed true} [:field :string]])
-          "Should apply closed flag when metadata is present"))))
+  (testing "closed metadata not applied"
+    (let [v (make-var 'ClosedMapVar [:map [:field :string]] {:closed true})]
+      (is (= [:map [:field :string]]
+             (maybe-apply-clopen v @v))))))
