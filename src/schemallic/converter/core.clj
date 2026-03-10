@@ -12,7 +12,7 @@
    [schemallic.converter.helpers :refer [malli-schema? map-of-schema?
                                          wrap-bare-type?]]
    [schemallic.transform.malli :refer [literal->malli]]
-   [schemallic.transform.schema :refer [schema->type]]
+   [schemallic.transform.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MalliObject]]
    [schemallic.types.schema :refer [SchemaObject]])
   (:import
@@ -40,7 +40,7 @@
     (malli-schema? s)               s
 
     ;; Schema primitives unto malli keywords
-    (schema->type s)                (schema->type s)
+    (primitive->type s)                (primitive->type s)
 
     ;; Schema wrapper types
     (instance? Predicate s)         (handle-pred s)
