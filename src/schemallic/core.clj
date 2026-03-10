@@ -257,33 +257,33 @@
   [& args]
   (cond
 
-    ;; Case: (def name :- schema "docstring" value)
+    ;; Case: (def sym :- schema "docstring" value)
     (validated-var-with-docstring? args)
-    (let [[name _ schema docstring value] args]
-      (validated-var-expansion name schema docstring value))
+    (let [[sym _ schema docstring value] args]
+      (validated-var-expansion sym schema docstring value))
 
     ;; Case: (def name :- schema value)
     (validated-var-form? args)
-    (let [[name _ schema value] args]
-      (validated-var-expansion name schema value))
+    (let [[sym _ schema value] args]
+      (validated-var-expansion sym schema value))
 
     ;; Case: (def name "docstring" schema)
     (schema-def-with-docstring? args)
-    (let [[name docstring schema] args]
-      `(def ~name
+    (let [[sym docstring schema] args]
+      `(def ~sym
          (with-meta
-           ~(schema-def-expansion name schema)
+           ~(schema-def-expansion sym schema)
            {:doc ~docstring})))
 
     ;; Case: (def name "docstring" value)
     (regular-def-with-docstring? args)
-    (let [[name docstring value] args]
-      (regular-def-expansion name docstring value))
+    (let [[sym docstring value] args]
+      (regular-def-expansion sym docstring value))
 
     ;; Case: (def name schema)
     (schema-def-form? args)
-    (let [[name schema] args]
-      (schema-def-expansion name schema))
+    (let [[sym schema] args]
+      (schema-def-expansion sym schema))
 
     :else
     (let [arg-count (count args)
@@ -384,7 +384,7 @@
        ~@(when docstring [docstring])
        ~@(for [[arg-vec & body] arities]
            (let [arg-specs (parse-args-type arg-vec)
-                 arg-names (mapv :name arg-specs)]
+                 arg-names (mapv :sym arg-specs)]
 
              ;; Compile-time validation
              (check-return-type fn-name body return-type arg-specs)

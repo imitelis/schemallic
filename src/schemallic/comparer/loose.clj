@@ -29,8 +29,8 @@
         map-2 (into {} (map (fn [[k v]] [k v]) fields-2))
         common-keys (intersection (set (keys map-1))
                                   (set (keys map-2)))]
-    (if (every? (fn [key]
-                  (equal-fn (get map-1 key) (get map-2 key) (inc depth)))
+    (if (every? (fn [k]
+                  (equal-fn (get map-1 k) (get map-2 k) (inc depth)))
                 common-keys)
       true
       (debug-mismatch debug-fn "Map fields mismatch:" fields-1 fields-2))))

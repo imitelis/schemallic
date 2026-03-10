@@ -26,6 +26,6 @@
   (testing "Respect depth in edn generation"
     (let [depth 3]
       (doseq [_ (range 10)]
-        (let [val (random-edn-at-depth depth)]
+        (let [value (random-edn-at-depth depth)]
           (is (<= (max-depth val) (inc depth))
-              (str "Max depth exceeded: " (max-depth val) " for value " val)))))))
+              (str "Max depth exceeded: " (max-depth value) " for value " value)))))))

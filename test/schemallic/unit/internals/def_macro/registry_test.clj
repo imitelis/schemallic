@@ -91,11 +91,11 @@
     (is (nil? (get-schema 'DoesNotExist))))
 
   (testing "Multiple stores and retrieval"
-    (doseq [[name schema val] [['A {:x int?} {:x 1}]
-                               ['B {:y string?} {:y "test"}]
-                               ['C {:z boolean?} {:z true}]]]
-      (store-schema name schema)
-      (is (m/validate (get-schema name) val))))
+    (doseq [[sym schema value] [['A {:x int?} {:x 1}]
+                                ['B {:y string?} {:y "test"}]
+                                ['C {:z boolean?} {:z true}]]]
+      (store-schema sym schema)
+      (is (m/validate (get-schema sym) value))))
 
   (testing "Schema retrieval returns same object"
     (reset-registry)

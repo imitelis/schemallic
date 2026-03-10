@@ -11,9 +11,9 @@
   "Generates a random integer with 1..5 digits equally likely, positive or negative."
   []
   (let [len (rand-nth (range 1 6))
-        min (if (= len 1) 0 (long (Math/pow 10 (dec len))))
-        max (dec (long (Math/pow 10 len)))
-        n (+ min (rand-int (inc (- max min))))
+        min-val (if (= len 1) 0 (long (Math/pow 10 (dec len))))
+        max-val (dec (long (Math/pow 10 len)))
+        n (+ min-val (rand-int (inc (- max-val min-val))))
         sign (rand-nth [1 -1])]
     (* sign n)))
 

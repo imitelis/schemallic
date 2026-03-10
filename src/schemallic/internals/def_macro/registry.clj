@@ -11,7 +11,7 @@
 
 (s/defn store-schema :- MObject
   "Converts a schema to Malli and stores it in the in-memory registry for macro usage."
-  [name :- s/Symbol
+  [sym :- s/Symbol
    schema :- SObject]
   (let [processed (walk/postwalk
                    (fn [x]
@@ -22,10 +22,10 @@
                    schema)
         m     (schema->malli processed)
         final (primitives->malli m)]
-    (swap! inner-registry assoc name final)
+    (swap! inner-registry assoc sym final)
     final))
 
 (s/defn get-schema :- (s/maybe MObject)
   "Returns the stored schema by name (read-only access)."
-  [name :- s/Symbol]
-  (get @inner-registry name))
+  [sym :- s/Symbol]
+  (get @inner-registry sym))

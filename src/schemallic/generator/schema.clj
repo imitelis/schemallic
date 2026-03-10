@@ -7,7 +7,7 @@
                                            random-integer random-keyword
                                            random-pred random-set
                                            random-string random-symbol]]
-   [schemallic.types.base :refer [AlphaChars]]
+   [schemallic.types.base :refer [AlphaChars ReQuants]]
    [schemallic.types.schema :refer [RandGenFn RandSchFn RandValFn]]))
 
 (s/defn random-eq :- s/Schema
@@ -19,7 +19,7 @@
   "Generates a random s/enum schema with 2–5 distinct values of random type"
   []
   (let [type-choice (rand-nth [:string :int :number :boolean :keyword :symbol :uuid :inst :set])
-        count (+ 2 (rand-int 4))
+        num-vals (+ 2 (rand-int 4))
         gen-fn (case type-choice
                  :string  random-string
                  :int     random-integer
@@ -31,17 +31,17 @@
                  :inst    random-inst
                  :set     random-set)]
     (apply s/enum
-           (take count
+           (take num-vals
                  (distinct
                   (repeatedly 20 gen-fn))))))
 
 (s/defn random-re :- s/Schema
   "Generates a random regular expression pattern"
   []
-  (let [chars AlphaChars
-        qs ["*" "+" "?" ""]
+  (let [alphabet AlphaChars
+        re-quants ReQuants
         len (+ 2 (rand-int 5))
-        piece #(str (rand-nth chars) (rand-nth qs))
+        piece #(str (rand-nth alphabet) (rand-nth re-quants))
         group #(if (< (rand) 0.3)
                  (str "(" (piece) ")")
                  (piece))]

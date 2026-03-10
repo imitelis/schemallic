@@ -100,9 +100,9 @@
       (not-ok? (map-schema? s)))))
 
 (deftest schema-type-distinction-test
-  (let [regex [:re #"test"]
-        enum  [:enum :a :b]
-        map   [:map [:key :value]]]
+  (let [regex      [:re #"test"]
+        enum       [:enum :a :b]
+        map-schema [:map [:key :value]]]
 
     (testing "regex schema"
       (ok? (regex-schema? regex))
@@ -115,9 +115,9 @@
       (not-ok? (map-schema? enum)))
 
     (testing "map schema"
-      (not-ok? (regex-schema? map))
-      (not-ok? (enum-schema? map))
-      (ok? (map-schema? map)))))
+      (not-ok? (regex-schema? map-schema))
+      (not-ok? (enum-schema? map-schema))
+      (ok? (map-schema? map-schema)))))
 
 (deftest complex-nested-schemas-test
   (testing "root schema detection"

@@ -8,6 +8,6 @@
 (defn contains-node? [form x]
   (some #{x} (nodes form)))
 
-(defn assert-keys-in-form [form keys]
-  (doseq [k keys]
+(defn assert-keys-in-form [form ks]
+  (doseq [k ks]
     (is (contains-node? form k))))

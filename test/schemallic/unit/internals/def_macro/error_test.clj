@@ -72,28 +72,28 @@
       (is (re-find #"Actual value: 42" msg)))))
 
 (deftest format-validation-error-edge-cases-test
-  (doseq [[desc explanation var expected-msg] [["Multiple error paths"
-                                                {:errors [{:path [:user :id] :value "invalid" :schema :int}
-                                                          {:path [:user :name] :value nil :schema :string}
-                                                          {:path [] :value {} :schema :map}]}
-                                                'test-var
-                                                ["path \\[:user :id\\]" "path \\[:user :name\\]" "Value should be"]]
-                                               ["Empty path errors"
-                                                {:errors [{:path [] :value "wrong-type" :schema :int}]}
-                                                'x
-                                                ["Value should be an integer" "(?<!path \\[\\])"]]
-                                               ["Complex nested schema paths"
-                                                {:errors [{:path [:config :database :port] :value "not-int" :schema :int}]}
-                                                'config-var
-                                                ["path \\[:config :database :port\\]"]]]]
+  (doseq [[desc explanation var-name expected-msg] [["Multiple error paths"
+                                                     {:errors [{:path [:user :id] :value "invalid" :schema :int}
+                                                               {:path [:user :name] :value nil :schema :string}
+                                                               {:path [] :value {} :schema :map}]}
+                                                     'test-var
+                                                     ["path \\[:user :id\\]" "path \\[:user :name\\]" "Value should be"]]
+                                                    ["Empty path errors"
+                                                     {:errors [{:path [] :value "wrong-type" :schema :int}]}
+                                                     'x
+                                                     ["Value should be an integer" "(?<!path \\[\\])"]]
+                                                    ["Complex nested schema paths"
+                                                     {:errors [{:path [:config :database :port] :value "not-int" :schema :int}]}
+                                                     'config-var
+                                                     ["path \\[:config :database :port\\]"]]]]
     (testing desc
-      (let [msg (format-validation-error var {} {} explanation)]
+      (let [msg (format-validation-error var-name {} {} explanation)]
         (doseq [re expected-msg]
           (is (re-find (re-pattern re) msg))))))
 
-  (doseq [[desc var schema value explanation expected-msg] [["No errors in explanation" 'var-name :string 42 {:errors []} ["Schema validation failed" "Expected: :string"]]
-                                                            ["Nil explanation" 'test nil "value" nil ["Schema validation failed for variable 'test'" "Expected: nil" "Actual value: \"value\""]]]]
+  (doseq [[desc var-name schema value explanation expected-msg] [["No errors in explanation" 'var-name :string 42 {:errors []} ["Schema validation failed" "Expected: :string"]]
+                                                                 ["Nil explanation" 'test nil "value" nil ["Schema validation failed for variable 'test'" "Expected: nil" "Actual value: \"value\""]]]]
     (testing desc
-      (let [msg (format-validation-error var schema value explanation)]
+      (let [msg (format-validation-error var-name schema value explanation)]
         (doseq [re expected-msg]
           (is (re-find (re-pattern re) msg)))))))

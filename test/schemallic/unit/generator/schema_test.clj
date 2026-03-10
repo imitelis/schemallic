@@ -36,8 +36,7 @@
 
 (deftest random-maybe-test
   (testing "Wraps a schema in s/maybe"
-    (let [stub-gen (fn [_ _] :stub)
-          schema (random-maybe 3 stub-gen stub-gen)]
+    (let [schema (random-maybe 3 stub-gen stub-gen)]
       (is (instance? Maybe schema)))))
 
 (deftest random-conditional-test
@@ -99,6 +98,6 @@
   (testing "Respect depth in schema generation"
     (let [depth 3]
       (doseq [_ (range 10)]
-        (let [val (random-schema-at-depth depth nil)]
-          (is (<= (max-depth val) (inc depth))
-              (str "Max depth exceeded: " (max-depth val) " for value " val)))))))
+        (let [value (random-schema-at-depth depth nil)]
+          (is (<= (max-depth value) (inc depth))
+              (str "Max depth exceeded: " (max-depth value) " for value " value)))))))

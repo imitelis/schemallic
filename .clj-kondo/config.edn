@@ -1,0 +1,17 @@
+{:linters {:unused-binding {:level :warning}
+           :unused-import {:level :warning}
+           :unused-namespace {:level :warning}
+           :unused-referred-var {:level :warning}
+           :unused-private-var {:level :warning}
+           :consistent-alias {:level :warning}
+           :unresolved-symbol {:level :error
+                               :exclude [handler]}
+           :redefined-var {:level :warning}
+           :shadowed-var {:level :warning}
+           :misplaced-docstring {:level :warning}
+           :duplicate-map-key {:level :error}
+           :missing-docstring {:level :off}
+           :format {:level :warning}
+           :redundant-do {:level :warning}
+           :redundant-let {:level :warning}}
+ :config-paths ["resources/clj-kondo"]}

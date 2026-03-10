@@ -11,48 +11,48 @@
 
            ["single typed argument"
             '[x :- s/Int]
-            [{:name 'x :type 's/Int}]]
+            [{:sym 'x :schema 's/Int}]]
 
            ["multiple typed arguments"
             '[x :- s/Int y :- s/Str]
-            [{:name 'x :type 's/Int} {:name 'y :type 's/Str}]]
+            [{:sym 'x :schema 's/Int} {:sym 'y :schema 's/Str}]]
 
            ["complex type annotations"
             '[user :- {:id s/Int :name s/Str} count :- s/Int]
-            [{:name 'user  :type '{:id s/Int :name s/Str}}
-             {:name 'count :type 's/Int}]]
+            [{:sym 'user  :schema '{:id s/Int :name s/Str}}
+             {:sym 'count :schema 's/Int}]]
 
            ["nested collection types"
             '[items :- [s/Str] scores :- {s/Keyword s/Int}]
-            [{:name 'items  :type '[s/Str]}
-             {:name 'scores :type '{s/Keyword s/Int}}]]
+            [{:sym 'items  :schema '[s/Str]}
+             {:sym 'scores :schema '{s/Keyword s/Int}}]]
 
            ["namespace-qualified types"
             '[config :- my.ns/Config]
-            [{:name 'config :type 'my.ns/Config}]]
+            [{:sym 'config :schema 'my.ns/Config}]]
 
            ["keyword and symbol names"
             '[some-var :- s/Str other_var :- s/Int]
-            [{:name 'some-var :type 's/Str}
-             {:name 'other_var :type 's/Int}]]
+            [{:sym 'some-var :schema 's/Str}
+             {:sym 'other_var :schema 's/Int}]]
 
            ["malformed arrows"
             '[x -> s/Int y :- s/Str]
-            [{:name 'y :type 's/Str}]]
+            [{:sym 'y :schema 's/Str}]]
 
            ["mixed valid and invalid patterns"
             '[a :- s/Int b c d :- s/Bool]
-            [{:name 'a :type 's/Int} {:name 'd :type 's/Bool}]]
+            [{:sym 'a :schema 's/Int} {:sym 'd :schema 's/Bool}]]
 
            ["arguments with metadata"
             '[^:meta x :- s/Int]
-            [{:name 'x :type 's/Int}]]
+            [{:sym 'x :schema 's/Int}]]
 
            ["nil and empty collections"
             '[x :- nil y :- [] z :- #{}]
-            [{:name 'x :type 'nil}
-             {:name 'y :type '[]}
-             {:name 'z :type '#{}}]]]]
+            [{:sym 'x :schema 'nil}
+             {:sym 'y :schema '[]}
+             {:sym 'z :schema '#{}}]]]]
     (testing desc
       (is (= expected (parse-args-type input))))))
 

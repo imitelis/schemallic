@@ -10,12 +10,12 @@
    [clojure.lang ExceptionInfo]))
 
 (deftest validated-var-expansion-test
-  (doseq [[name schema doc value] [['x 's/Int nil 42]
-                                   ['y 's/Int "validated int" 10]]]
-    (testing (str "validated-var-expansion for " name)
+  (doseq [[sym schema doc value] [['x 's/Int nil 42]
+                                  ['y 's/Int "validated int" 10]]]
+    (testing (str "validated-var-expansion for " sym)
       (let [form (if doc
-                   (validated-var-expansion name schema doc value)
-                   (validated-var-expansion name schema value))]
+                   (validated-var-expansion sym schema doc value)
+                   (validated-var-expansion sym schema value))]
         (is (seq? form))
         (is (some #(and (seq? %) (= 'clojure.core/when-not (first %)))
                   (tree-seq seq? seq form)))
@@ -26,45 +26,45 @@
             (is (= doc (:doc meta-map)))
             (is (= doc (nth def-form 2))))
           (eval-form form)
-          (is (= value (var-get (resolve name))))))))
+          (is (= value (var-get (resolve sym))))))))
 
   (testing "validated-var-expansion throws on invalid value"
-    (let [name 'z
+    (let [sym 'z
           schema 's/Int
           value "not-an-int"
-          form (validated-var-expansion name schema value)]
+          form (validated-var-expansion sym schema value)]
       (is (thrown-with-msg?
            ExceptionInfo
            #"Schema validation failed"
            (eval-form form))))))
 
 (deftest schema-def-expansion-test
-  (doseq [[name doc schema]
+  (doseq [[sym doc schema]
           [['my-test-schema nil 's/Str]
            ['my-documented-schema "A well-documented schema"
             (with-meta {:id s/Int :name s/Str} {:doc "A well-documented schema"})]
            ['my-direct-doc-schema "Direct docstring parameter"
             (with-meta {:id s/Int :name s/Str} {:doc "Direct docstring parameter"})]]]
-    (testing (str "schema-def-expansion for " name)
+    (testing (str "schema-def-expansion for " sym)
       (let [form (if doc
-                   (schema-def-expansion name doc schema)
-                   (schema-def-expansion name schema))]
+                   (schema-def-expansion sym doc schema)
+                   (schema-def-expansion sym schema))]
         (is (seq? form))
         (is (some #(and (seq? %) (= 'def (first %)))
                   (tree-seq seq? seq form)))
         (eval-form form)
-        (let [actual (var-get (resolve name))
+        (let [actual (var-get (resolve sym))
               meta-doc (:doc (meta actual))]
           (when doc
             (is (= doc meta-doc))))))))
 
 (deftest regular-def-expansion-test
-  (doseq [[name doc value] [['my-var nil 42]
-                            ['my-var "my docstring" 42]]]
-    (testing (str "regular-def-expansion for " name)
+  (doseq [[sym doc value] [['my-var nil 42]
+                           ['my-var "my docstring" 42]]]
+    (testing (str "regular-def-expansion for " sym)
       (let [form (if doc
-                   (regular-def-expansion name doc value)
-                   (regular-def-expansion name value))
+                   (regular-def-expansion sym doc value)
+                   (regular-def-expansion sym value))
             def-name (second form)
             meta-map (meta def-name)]
         (is (seq? form))

@@ -68,10 +68,10 @@
              (maybe-apply-clopen closed @closed))))
 
     (testing "schemas not modified"
-      (doseq [[v val] [[open @open]
-                       [non-map @non-map]
-                       [no-meta @no-meta]]]
-        (is (= val (maybe-apply-clopen v val)))))))
+      (doseq [[v value] [[open @open]
+                         [non-map @non-map]
+                         [no-meta @no-meta]]]
+        (is (= value (maybe-apply-clopen v value)))))))
 
 (deftest maybe-apply-clopen-edge-cases-test
   (testing "non-map schemas never processed"

@@ -13,11 +13,11 @@
 (s/defn validated-var-expansion :- ISeq
   "Generate expansion for validated variable case: 
    (def name :- schema value) or (def name :- schema \"docstring\" value)"
-  ([name :- s/Symbol
+  ([sym :- s/Symbol
     schema :- SObject
     value :- SObject]
-   (validated-var-expansion name schema nil value))
-  ([name :- s/Symbol
+   (validated-var-expansion sym schema nil value))
+  ([sym :- s/Symbol
     schema :- SObject
     docstring :- s/Str
     value :- SObject]
@@ -28,48 +28,48 @@
       ;; Validate the value against the schema
       (when-not (m/validate malli-schema# value#)
         (let [explanation# (m/explain malli-schema# value#)
-              error-msg# (format-validation-error '~name schema# value# explanation#)]
+              error-msg# (format-validation-error '~sym schema# value# explanation#)]
           (throw (ex-info error-msg#
-                          {:variable-name '~name
+                          {:variable-name '~sym
                            :expected-schema schema#
                            :actual-value value#
                            :validation-explanation explanation#
                            :error-type :schema-validation-failed}))))
 
       ;; Create the validated def with optional docstring
-      (def ~(with-meta name {:schemallic/validated-var true
-                             :schemallic/schema `(quote ~schema)
-                             :doc docstring})
+      (def ~(with-meta sym {:schemallic/validated-var true
+                            :schemallic/schema `(quote ~schema)
+                            :doc docstring})
         ~@(when docstring [docstring])
         ~value))))
 
 (s/defn schema-def-expansion :- ISeq
   "Generate expansion for schema definition case:
    (def name schema) or (def name \"docstring\" schema)"
-  ([name :- s/Symbol
+  ([sym :- s/Symbol
     schema :- SObject]
-   (schema-def-expansion name nil schema))
-  ([name :- s/Symbol
+   (schema-def-expansion sym nil schema))
+  ([sym :- s/Symbol
     docstring :- s/Str
     schema :- SObject]
    (let [lit `(quote ~schema)]
      `(let [schema-val# ~schema
             schema-meta# (meta schema-val#)
-            raw-schema# (store-schema '~name schema-val#)
-            result# (maybe-apply-clopen '~name raw-schema#)
+            raw-schema# (store-schema '~sym schema-val#)
+            result# (maybe-apply-clopen '~sym raw-schema#)
             final-result# (cond-> result#
                             schema-meta# (with-meta schema-meta#))]
 
         ;; Attach the schemallic/schema meta to track the original schema.core form
         ;; Also include docstring in metadata if provided
-        (def ~(with-meta name (cond-> {:schemallic/schema lit}
-                                docstring (assoc :doc docstring)))
+        (def ~(with-meta sym (cond-> {:schemallic/schema lit}
+                               docstring (assoc :doc docstring)))
           ~@(when docstring [docstring])
           final-result#)
 
         ;; Merge any original value metadata into the var itself
         (when schema-meta#
-          (alter-meta! #'~name merge schema-meta#))
+          (alter-meta! #'~sym merge schema-meta#))
 
         ;; Return the var
         final-result#))))
@@ -77,16 +77,16 @@
 (s/defn regular-def-expansion :- ISeq
   "Generate expansion for regular def: 
    (def name value) or (def name \"docstring\" value)"
-  ([name :- s/Symbol
+  ([sym :- s/Symbol
     value :- SObject]
-   (regular-def-expansion name nil value))
-  ([name :- s/Symbol
+   (regular-def-expansion sym nil value))
+  ([sym :- s/Symbol
     docstring :- s/Str
     value :- SObject]
-   `(def ~(cond-> name
+   `(def ~(cond-> sym
 
             ;; If a docstring is provided, attach it to the var metadata
-            docstring (with-meta (assoc (meta name) :doc docstring)))
+            docstring (with-meta (assoc (meta sym) :doc docstring)))
 
       ;; When present, emit the docstring in the def form to preserve standard semantics
       ~@(when docstring [docstring])

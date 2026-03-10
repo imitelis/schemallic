@@ -87,8 +87,8 @@
 
   (testing "Collections become [:fn #(= % v)]"
     (doseq [collection [{:a 1} [1 2 3] #{1 2 3}]]
-      (let [[type pred-fn] (handle-eq {:v collection})]
-        (is (= type :fn))
+      (let [[schema pred-fn] (handle-eq {:v collection})]
+        (is (= schema :fn))
         (is (pred-fn collection))
         (is (not (pred-fn (if (map? collection) {:b 2}
                               (if (vector? collection) [4 5 6] #{4 5 6}))))))))

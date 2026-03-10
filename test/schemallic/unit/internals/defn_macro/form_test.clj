@@ -40,7 +40,7 @@
       (is (= schema (second (schema->malli-form schema)))))))
 
 (deftest arg-validation-form-test
-  (let [form (arg-validation-form {:name 'x :type 'MySchema})]
+  (let [form (arg-validation-form {:sym 'x :schema 'MySchema})]
     (testing "basic structure"
       (is (= 'clojure.core/when-not (first form)))
       (doseq [sym ['malli.core/validate 'throw 'clojure.core/ex-info]]
@@ -54,16 +54,16 @@
       (assert-keys-in-form form [:argument :value :expected-type :malli-schema :explanation]))))
 
 (deftest arg-validation-form-edge-cases-test
-  (doseq [[name type] [['complex-arg '{:user {:id s/Int}}]
-                       ['user 'my.schemas/UserType]
-                       ['callback '(fn [x] x)]
-                       ['items '[{:id s/Int}]]
-                       ['kebab-case-arg 's/Str]
-                       ['*dynamic-var* 's/Int]
-                       ['nil-arg nil]]]
-    (testing (str "arg: " name)
-      (let [form (arg-validation-form {:name name :type type})]
-        (is (contains-node? form name))))))
+  (doseq [[sym schema] [['complex-arg '{:user {:id s/Int}}]
+                        ['user 'my.schemas/UserType]
+                        ['callback '(fn [x] x)]
+                        ['items '[{:id s/Int}]]
+                        ['kebab-case-arg 's/Str]
+                        ['*dynamic-var* 's/Int]
+                        ['nil-arg nil]]]
+    (testing (str "arg: " sym)
+      (let [form (arg-validation-form {:sym sym :schema schema})]
+        (is (contains-node? form sym))))))
 
 (deftest return-validation-form-test
   (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]

@@ -6,6 +6,10 @@
           (map char (range 65 91))
           (map char (range 48 58))))
 
+(def ReQuants
+  "Common regex quantifiers for random pattern generation"
+  ["*" "+" "?" ""])
+
 (def FnPreds
   "Collection of common function predicates for testing"
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])

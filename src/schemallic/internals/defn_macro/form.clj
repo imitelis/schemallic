@@ -58,19 +58,19 @@
 
 (defn arg-validation-form
   "Generates a runtime Malli validation form for a single function argument."
-  [{:keys [name type]}]
+  [{:keys [sym schema]}]
   ;; Precompute the Malli schema *form* once so it can be reused
   ;; in both validation and error reporting.
-  (let [malli-schema (schema->malli-form type)]
+  (let [malli-schema (schema->malli-form schema)]
     ;; Generate a runtime check that throws with rich context on failure.
-    `(when-not (m/validate ~malli-schema ~name)
+    `(when-not (m/validate ~malli-schema ~sym)
        (throw (ex-info
-               (str "Argument validation failed: " '~name " is not a valid " '~type)
-               {:argument '~name
-                :value ~name
-                :expected-type '~type
+               (str "Argument validation failed: " '~sym " is not a valid " '~schema)
+               {:argument '~sym
+                :value ~sym
+                :expected-type '~schema
                 :malli-schema ~malli-schema
-                :explanation (m/explain ~malli-schema ~name)})))))
+                :explanation (m/explain ~malli-schema ~sym)})))))
 
 (defn return-validation-form
   "Generates a runtime Malli validation form for a function’s return value."

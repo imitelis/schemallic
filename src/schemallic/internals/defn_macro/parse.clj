@@ -7,9 +7,9 @@
          specs []]
     (if (< (count remaining) 3)
       specs
-      (let [[name arrow type & rest] remaining]
+      (let [[sym arrow schema & tail] remaining]
         (if (= arrow :-)
-          (recur rest (conj specs {:name name :type type}))
+          (recur tail (conj specs {:sym sym :schema schema}))
           (recur (drop 1 remaining) specs))))))
 
 (defn parse-return-type
