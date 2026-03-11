@@ -7,7 +7,7 @@
                                            random-integer random-keyword
                                            random-pred random-set
                                            random-string random-symbol]]
-   [schemallic.types.base :refer [AlphaChars ReQuants]]
+   [schemallic.types.base :refer [AlphaChars ReQuantifiers]]
    [schemallic.types.schema :refer [RandGenFn RandSchFn RandValFn]]))
 
 (s/defn random-eq :- s/Schema
@@ -39,7 +39,7 @@
   "Generates a random regular expression pattern"
   []
   (let [alphabet AlphaChars
-        re-quants ReQuants
+        re-quants ReQuantifiers
         len (+ 2 (rand-int 5))
         piece #(str (rand-nth alphabet) (rand-nth re-quants))
         group #(if (< (rand) 0.3)

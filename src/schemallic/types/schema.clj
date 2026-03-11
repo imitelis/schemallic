@@ -11,11 +11,11 @@
   "Enumeration of supported Prismatic Schema primitive types"
   (s/enum s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Inst s/eq s/Any))
 
-(def SPrims
+(def SPrimitives
   "Set of Schema primitive types that can be directly mapped to Malli primitives"
   #{s/Str s/Int s/Num s/Bool s/Uuid s/Keyword s/Symbol s/Inst s/Any})
 
-(def SPreds
+(def SPredicates
   "List of primitive Schema predicates used for generating random schemas"
   [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any])
 
@@ -37,7 +37,7 @@
    fn?     s/Any
    nil?    s/Any))
 
-(def ClopOpts
+(def ClopenOpts
   "Options for generating clopen schemas"
   {(s/optional-key :closed?) s/Bool
    (s/optional-key :open?) s/Bool})

@@ -2,8 +2,8 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
-   [schemallic.types.malli :refer [MColls MLiteral
-                                   MObject MPrims]]
+   [schemallic.types.malli :refer [MCollections MLiteral
+                                   MObject MPrimitives]]
    [schemallic.types.schema :refer [SLiteral]]))
 
 (s/defn branches->malli :- MObject
@@ -61,7 +61,7 @@
 
               ;; Single primitive at nested depth - unwrap
               (and (= 1 (count s))
-                   (MPrims (first s))
+                   (MPrimitives (first s))
                    (pos? depth))
               (first s)
 
@@ -76,7 +76,7 @@
                          (rest s)))
 
               ;; Collection schemas - process children  
-              (MColls (first s))
+              (MCollections (first s))
               (into [(first s)] (map #(walk % (inc depth)) (rest s)))
 
               ;; Map-of or other schemas - process children

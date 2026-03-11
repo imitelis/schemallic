@@ -6,7 +6,7 @@
           (map char (range 65 91))
           (map char (range 48 58))))
 
-(def ReQuants
+(def ReQuantifiers
   "Common regex quantifiers for random pattern generation"
   ["*" "+" "?" ""])
 

@@ -17,18 +17,22 @@
    symbol?  [:symbol]
    :else    [:any]))
 
-(def MPrims
+(def MPrimitives
   "Set of primitive type keywords supported by Malli schemas"
   #{:string :int :boolean :number :double :keyword :symbol :uuid :nil})
 
-(def MColls
+(def MCollections
   "Set of collection and combinator schema types supported by Malli schemas"
   #{:vector :set :tuple :maybe :or :and})
 
+(def MPath
+  "Represents the path to a specific value within a nested Malli schema"
+  (s/cond-pre s/Keyword s/Int s/Str))
+
 (def MError
   "Represents a single validation error from Malli"
-  {:path [(s/cond-pre s/Keyword s/Int s/Str)]
-   :value MPrims
+  {:path [MPath]
+   :value MPrimitives
    :schema MObject})
 
 (def MErrors

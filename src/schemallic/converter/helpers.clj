@@ -1,7 +1,7 @@
 (ns schemallic.converter.helpers
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MObject MPrims]]
+   [schemallic.types.malli :refer [MObject MPrimitives]]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn malli-schema? :- s/Bool
@@ -23,4 +23,4 @@
    malli :- MObject]
   (and (keyword? malli)
        (not (and (keyword? schema)
-                 (MPrims schema)))))
+                 (MPrimitives schema)))))
