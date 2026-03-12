@@ -257,7 +257,7 @@
   [& args]
   (cond
 
-    ;; Case: (def sym :- schema "docstring" value)
+    ;; Case: (def name :- schema "docstring" value)
     (validated-var-with-docstring? args)
     (let [[sym _ schema docstring value] args]
       (validated-var-expansion sym schema docstring value))

@@ -922,18 +922,18 @@
 
 ;; Open schemas
 (def OpenUser
-  [:map
+  [:map {:closed false}
    [:name :string]
    [:age :int]])
 
 (def OpenProject
-  [:map
+  [:map {:closed false}
    [:id :int]
    [:name :string]
    [:team [:map [:lead :string] [:members [:vector :string]]]]])
 
 (def OpenOrder
-  [:map
+  [:map {:closed false}
    [:order_id :string]
    [:customer [:map [:name :string]]]
    [:items [:vector [:map [:product :string] [:price :float]]]]])

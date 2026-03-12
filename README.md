@@ -5,7 +5,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Missing
   *  Proper `readme.md` carefully written docs
-  *  clopen schema with `open` noted as in malli
   *  schemallic.internals.defn-macro strongly typed
   *  Double check internals.def-macro.error types
   *  Tests for docstring, docmap, with-meta and mixed for models
