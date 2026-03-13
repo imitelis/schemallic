@@ -229,7 +229,7 @@
      ["metaCreatePredUserProfile1" f/meta-create-pred-user-profile v/metaCreatePredUserProfileInput1 v/metaCreatePredUserProfileOutput1 i/metaCreatePredUserProfileInput1]
      ["metaCreatePredUserProfile2" f/meta-create-pred-user-profile v/metaCreatePredUserProfileInput2 v/metaCreatePredUserProfileOutput2 i/metaCreatePredUserProfileInput2]
 
-     ;; Docstring and metadata simple
+     ;; Doc+meta simple
      ["docMetaAdd1" f/doc-meta-add v/docMetaAddInput1 v/docMetaAddOutput1 i/docMetaAddInput1]
      ["docMetaAdd2" f/doc-meta-add v/docMetaAddInput2 v/docMetaAddOutput2 i/docMetaAddInput2]
      ["docMetaGreet1" f/doc-meta-greet v/docMetaGreetInput1 v/docMetaGreetOutput1 i/docMetaGreetInput1]
@@ -239,7 +239,7 @@
      ["docMetaCalculateTotal1" f/doc-meta-calculate-total v/docMetaCalculateTotalInput1 v/docMetaCalculateTotalOutput1 i/docMetaCalculateTotalInput1]
      ["docMetaCalculateTotal2" f/doc-meta-calculate-total v/docMetaCalculateTotalInput2 v/docMetaCalculateTotalOutput2 i/docMetaCalculateTotalInput2]
 
-     ;; Docstring and metadata nested
+     ;; Doc+meta nested
      ["docMetaCreateAnimal1" f/doc-meta-create-animal v/docMetaCreateAnimalInput1 v/docMetaCreateAnimalOutput1 i/docMetaCreateAnimalInput1]
      ["docMetaCreateAnimal2" f/doc-meta-create-animal v/docMetaCreateAnimalInput2 v/docMetaCreateAnimalOutput2 i/docMetaCreateAnimalInput2]
      ["docMetaCreatePredUserProfile1" f/doc-meta-create-pred-user-profile v/docMetaCreatePredUserProfileInput1 v/docMetaCreatePredUserProfileOutput1 i/docMetaCreatePredUserProfileInput1]

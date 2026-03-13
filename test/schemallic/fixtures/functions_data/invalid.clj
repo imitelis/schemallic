@@ -262,7 +262,7 @@
 (def metaCreatePredUserProfileInput1 ["25" "a@test.com"])
 (def metaCreatePredUserProfileInput2 [30 "b@test.com" ["high" "low"]])
 
-;; Docstring and metadata simple
+;; Doc+meta simple
 (def docMetaAddInput1 ["2" 3])
 (def docMetaAddInput2 [1 2 3])
 
@@ -275,7 +275,7 @@
 (def docMetaCalculateTotalInput1 ["100"])
 (def docMetaCalculateTotalInput2 [100 "0.2" 10])
 
-;; Docstring and metadata nested
+;; Doc+meta nested
 (def docMetaCreateAnimalInput1 [:fish "Nemo"])
 (def docMetaCreateAnimalInput2 [:dog "Max" "old"])
 

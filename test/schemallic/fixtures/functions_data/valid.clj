@@ -1137,7 +1137,7 @@
   {:user {:age 30 :email "b@test.com" :scores [90 95]}
    :meta {:active false :created #inst "2026-01-25T19:03:23.236-00:00"}})
 
-;; Docstring and metadata simple
+;; Doc+meta simple
 (def docMetaAddInput1 [2 3])
 (def docMetaAddOutput1 5)
 (def docMetaAddInput2 [10 -4])
@@ -1158,7 +1158,7 @@
 (def docMetaCalculateTotalInput2 [100.0 0.2 10.0])
 (def docMetaCalculateTotalOutput2 108.0)
 
-;; Docstring and metadata nested
+;; Doc+meta nested
 (def docMetaCreateAnimalInput1 [:dog "Buddy"])
 (def docMetaCreateAnimalOutput1
   {:type :dog :name "Buddy" :age nil :owner nil})

@@ -13,29 +13,60 @@
      ["PrimNum" v/prim-num i/prim-num]
      ["PrimBool" v/prim-bool i/prim-bool]
 
-     ;; Primitives with docstrings
-     ["DocStr"        v/doc-str        i/doc-str]
-     ["DocInt"        v/doc-int        i/doc-int]
+     ;; Primitives docstrings
+     ["DocStr" v/doc-str i/doc-str]
+     ["DocInt" v/doc-int i/doc-int]
 
-     ;; Primitives with metadata
-     ["MetaStr"       v/meta-str       i/meta-str]
-     ["MetaInt"       v/meta-int       i/meta-int]
+     ;; Primitives metadata
+     ["MetaStr" v/meta-str i/meta-str]
+     ["MetaInt" v/meta-int i/meta-int]
 
-     ;; Primitives with metadata + docstring
-     ["MetaDocStr"    v/meta-doc-str   i/meta-doc-str]
-     ["MetaDocInt"    v/meta-doc-int   i/meta-doc-int]
+     ;; Primitives docstring and metadata
+     ["DocMetaStr" v/doc-meta-str i/doc-meta-str]
+     ["DocMetaInt" v/doc-meta-int i/doc-meta-int]
 
      ;; Referenced schemas
      ["PredUserProfile" v/pred-user-profile i/pred-user-profile]
-     ["Employee" v/employee i/employee]
      ["Student" v/student i/student]
+     ["Employee" v/employee i/employee]
+
+     ;; Referenced docstring
+     ["DocPredUserProfile" v/doc-pred-user-profile i/doc-pred-user-profile]
+     ["DocEmployee" v/doc-employee i/doc-employee]
+
+     ;; Referenced metadata
+     ["MetaPredUserProfile" v/meta-pred-user-profile i/meta-pred-user-profile]
+     ["MetaStudent" v/meta-student i/meta-student]
+
+     ;; Referenced doc+meta
+     ["DocMetaStudent" v/doc-meta-student i/doc-meta-student]
 
      ;; Closed schemas
      ["ClosedUser" v/closed-user i/closed-user]
      ["ClosedCompany" v/closed-company i/closed-company]
      ["ClosedConfig" v/closed-config i/closed-config]
 
-     ;; Open schemas 
+     ;; Closed docstring
+     ["DocClosedUser" v/doc-closed-user i/doc-closed-user]
+     ["DocClosedCompany" v/doc-closed-company i/doc-closed-company]
+
+     ;; Closed metadata
+     ["MetaClosedConfig" v/meta-closed-config i/meta-closed-config]
+
+     ;; Closed doc+meta
+     ["DocMetaClosedUser" v/doc-meta-closed-user i/doc-meta-closed-user]
+
+     ;; Open schemas
      ["OpenUser" v/open-user i/open-user]
      ["OpenProject" v/open-project i/open-project]
-     ["OpenOrder" v/open-order i/open-order]]))
+     ["OpenOrder" v/open-order i/open-order]
+
+     ;; Open docstring
+     ["DocOpenUser" v/doc-open-user i/doc-open-user]
+     ["DocOpenProject" v/doc-open-project i/doc-open-project]
+
+     ;; Open metadata
+     ["MetaOpenOrder" v/meta-open-order i/meta-open-order]
+
+     ;; Open doc+meta
+     ["DocMetaOpenProject" v/doc-meta-open-project i/doc-meta-open-project]]))
