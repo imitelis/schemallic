@@ -40,7 +40,7 @@
     (malli-schema? s)               s
 
     ;; Schema primitives unto malli keywords
-    (primitive->type s)                (primitive->type s)
+    (primitive->type s)             (primitive->type s)
 
     ;; Schema wrapper types
     (instance? Predicate s)         (handle-pred s)
@@ -52,7 +52,7 @@
     (instance? ConditionalSchema s) (handle-conditional s s->m)
 
     ;; Bare types
-    (raw-function? s)              (handle-fn s)
+    (raw-function? s)               (handle-fn s)
     (instance? Pattern s)           (handle-re s)
 
     ;; Collections

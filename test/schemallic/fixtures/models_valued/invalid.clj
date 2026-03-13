@@ -7,11 +7,23 @@
 
 ;; Basic primitives
 (def bas-str '(s/def bas-str :- s/Str 123))
-(def bas-int '(s/def bas-int :- s/Int "not-a-number"))
-(def prim-str '(s/def prim-str :- s/Str 123))
+(def bas-int '(s/def bas-int :- 123 s/Int))
+(def prim-str '(s/def prim-str :- "123" s/Str))
 (def prim-int '(s/def prim-int :- s/Int "not-a-number"))
 (def prim-num '(s/def prim-num :- s/Num "not-a-number"))
 (def prim-bool '(s/def prim-bool :- s/Bool "not-a-boolean"))
+
+;; Primitives with docstrings
+(def doc-str '(s/def doc-str "a string value" :- s/Str 123))
+(def doc-int '(s/def doc-int "an integer value" :- s/Int "not-a-number"))
+
+;; Primitives with metadata
+(def meta-str '(s/def ^{:doc {:type :string}} meta-str :- s/Str 123))
+(def meta-int '(s/def ^{:doc {:type :int}} meta-int :- s/Int "not-a-number"))
+
+;; Primitives with metadata and docstring
+(def meta-doc-str '(s/def ^{:doc {:type :string}} meta-doc-str "meta-doc hello" :- s/Str 123))
+(def meta-doc-int '(s/def ^{:doc {:type :int}} meta-doc-int "meta-doc int" :- s/Int "not-a-number"))
 
 ;; Referenced schemas
 (def pred-user-profile

@@ -1,8 +1,8 @@
 (ns schemallic.unit.internals.def-macro.clopen-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.internals.def-macro.clopen :refer [resolve-closed-flag apply-clopen-flag
-                                                  maybe-apply-clopen]]
+   [schemallic.internals.def-macro.clopen :refer [apply-clopen-flag maybe-apply-clopen
+                                                  resolve-closed-flag]]
    [schemallic.unit.internals.aux.def-macro.clopen :refer [make-var]]))
 
 (deftest resolve-closed-flag-test

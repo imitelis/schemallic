@@ -1,7 +1,8 @@
 (ns schemallic.fixtures.models-valued.valid
   (:require
    [schemallic.core :as s]
-   [schemallic.fixtures.aux.models-valued :refer [mk-def]]
+   [schemallic.fixtures.aux.models-valued :refer [mk-def mk-def-doc
+                                                  mk-def-meta mk-def-meta-doc]]
    [schemallic.fixtures.models.schema :as c]))
 
 ;; Basic primitives
@@ -11,6 +12,18 @@
 (def prim-int (mk-def 'prim-int c/PrimInt 42))
 (def prim-num (mk-def 'prim-num c/PrimNum 3.14))
 (def prim-bool (mk-def 'prim-bool c/PrimBool true))
+
+;; Primitives with docstrings
+(def doc-str (mk-def-doc 'doc-str "a string value" s/Str "hello"))
+(def doc-int (mk-def-doc 'doc-int "an integer value" s/Int 123))
+
+;; Primitives with metadata
+(def meta-str (mk-def-meta 'meta-str {:doc {:type :string}} s/Str "meta hello"))
+(def meta-int (mk-def-meta 'meta-int {:doc {:type :int}} s/Int 456))
+
+;; Primitives with metadata and docstring
+(def meta-doc-str (mk-def-meta-doc 'meta-doc-str {:doc {:type :string}} "meta-doc hello" s/Str "hello doc"))
+(def meta-doc-int (mk-def-meta-doc 'meta-doc-int {:doc {:type :int}} "meta-doc int" s/Int 789))
 
 ;; Referenced schemas
 (def pred-user-profile

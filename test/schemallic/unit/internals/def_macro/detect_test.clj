@@ -26,11 +26,11 @@
 
 (deftest validated-var-with-docstring?-test
   (testing "validated-var-with-docstring? detects 5-arg forms with docstring"
-    (doseq [[form expected] [[['my-var ':- 's/Int "doc" 42] true]
+    (doseq [[form expected] [[['my-var "doc" ':- 's/Int 42] true]
                              [['my-var ':- 's/Int 42] false]
-                             [['my-var ':- 's/Int "doc"] false]
+                             [['my-var "doc" ':- 's/Int] false]
                              [['my-var 's/Int "doc" 42] false]
-                             [['my-var ':- 's/Int 42 "doc"] false]
+                             [['my-var "doc" ':- 42 's/Int] true]
                              [nil false]]]
       (is (= expected (validated-var-with-docstring? form))))))
 

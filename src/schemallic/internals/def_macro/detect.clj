@@ -15,11 +15,11 @@
   (= 2 (count args)))
 
 (s/defn validated-var-with-docstring? :- s/Bool
-  "Check if args represent a validated variable form with docstring: (def name :- schema \"docstring\" value)"
+  "Check if args represent: (def name \"docstring\" :- schema value)"
   [args :- [s/Any]]
   (and (= 5 (count args))
-       (= ':- (second args))
-       (string? (nth args 3))))
+       (string? (second args))
+       (= ':- (nth args 2))))
 
 (s/defn regular-def-with-docstring? :- s/Bool
   "Check if args represent a regular def with docstring: (def name \"docstring\" value)"

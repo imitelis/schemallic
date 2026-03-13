@@ -4,7 +4,7 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ClopenOpts]]))
 
-(defn resolve-closed-flag 
+(defn resolve-closed-flag
   "Determines the value of the :closed flag based on provided options."
   [closed?]
   (cond

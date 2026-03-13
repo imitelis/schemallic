@@ -13,6 +13,18 @@
      ["PrimNum" v/prim-num i/prim-num]
      ["PrimBool" v/prim-bool i/prim-bool]
 
+     ;; Primitives with docstrings
+     ["DocStr"        v/doc-str        i/doc-str]
+     ["DocInt"        v/doc-int        i/doc-int]
+
+     ;; Primitives with metadata
+     ["MetaStr"       v/meta-str       i/meta-str]
+     ["MetaInt"       v/meta-int       i/meta-int]
+
+     ;; Primitives with metadata + docstring
+     ["MetaDocStr"    v/meta-doc-str   i/meta-doc-str]
+     ["MetaDocInt"    v/meta-doc-int   i/meta-doc-int]
+
      ;; Referenced schemas
      ["PredUserProfile" v/pred-user-profile i/pred-user-profile]
      ["Employee" v/employee i/employee]

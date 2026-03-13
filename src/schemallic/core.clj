@@ -252,14 +252,19 @@
    - Runtime validation for variables with initial values
   
    Syntax:
-   (def name schema)              ; Define reusable schema
-   (def name :- schema value)     ; Define validated variable"
+   ; Define reusable schema
+   (def name schema)
+   ; Define validated variable
+   (def name :- schema value)
+   (def name \"docstring\" :- schema value)
+   (def ^{:doc {:type :string}} name :- schema value)
+   (def ^{:doc {:type :string}} name \"docstring\" :- schema value)"
   [& args]
   (cond
 
-    ;; Case: (def name :- schema "docstring" value)
+    ;; Case: (def name "docstring" :- schema value)
     (validated-var-with-docstring? args)
-    (let [[sym _ schema docstring value] args]
+    (let [[sym docstring _ schema value] args]
       (validated-var-expansion sym schema docstring value))
 
     ;; Case: (def name :- schema value)
