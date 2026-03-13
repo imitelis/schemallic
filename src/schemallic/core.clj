@@ -254,11 +254,15 @@
    Syntax:
    ; Define reusable schema
    (def name schema)
+   (def ^:closed name schema)
+   (def name \"docstring\" schema)
+   (def name (with-meta schema docs))
+   (def name \"docstring\" (with-meta schema docs))
    ; Define validated variable
    (def name :- schema value)
    (def name \"docstring\" :- schema value)
-   (def ^{:doc {:type :string}} name :- schema value)
-   (def ^{:doc {:type :string}} name \"docstring\" :- schema value)"
+   (def ^{:doc {:any :map}} name :- schema value)
+   (def ^{:doc {:any :map}} name \"docstring\" :- schema value)"
   [& args]
   (cond
 
@@ -375,7 +379,24 @@
    Error Handling:
    - Argument validation: 'Argument validation failed: <details>'
    - Return validation: 'Return value validation failed: <details>'
-   - Includes expected vs actual values and Malli explanations"
+   - Includes expected vs actual values and Malli explanations
+   
+   Syntax:
+   ; Define reusable function
+   (defn fn-name :- ReturnSchema
+     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+     (function-body))
+   (defn fn-name :- ReturnSchema
+     \"docstring\" 
+     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+     (function-body))
+   (defn ^{:doc {:any :map}} fn-name :- ReturnSchema
+     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+     (function-body))
+   (defn ^{:doc {:any :map}} fn-name :- ReturnSchema
+     \"docstring\"
+     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+     (function-body))"
   [fn-name & args]
   (let [[return-type forms] (parse-return-type args)
         [docstring remaining-forms] (if (and (seq forms)

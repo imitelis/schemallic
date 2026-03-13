@@ -960,7 +960,7 @@
 (def createSetValueInput {:id 1 :name "Test"})
 (def createSetValueOutput #{"Test"})
 
-;; Multi-arity functions
+;; Multi-arity simple
 (def multiPrintGreetInput1 ["Alice"])
 (def multiPrintGreetOutput1 "Hello, Alice")
 (def multiPrintGreetInput2 ["Alice" "Hey"])
@@ -1002,7 +1002,7 @@
 (def multiDurationInSecondsInput4 [2 15 20])
 (def multiDurationInSecondsOutput4 8120)
 
-;; Nested multi-arity
+;; Multi-arity nested
 (def multiValidateConformsInput1 [5])
 (def multiValidateConformsOutput1 true)
 (def multiValidateConformsInput2 ["hello" 3])
@@ -1061,7 +1061,7 @@
 (def multiHandleAnimalInput4 [{:type :bird :name "Fuzz" :age 4 :owner {:name "Darwin" :phone "321"}} :dance 20])
 (def multiHandleAnimalOutput4 "Performing dance on :bird Fuzz for 20 minutes")
 
-;; Doc primitive
+;; Docstring simple
 (def docAddInput1 [2 3])
 (def docAddOutput1 5)
 (def docAddInput2 [10 -4])
@@ -1082,7 +1082,7 @@
 (def docCalculateTotalInput2 [100.0 0.2 10.0])
 (def docCalculateTotalOutput2 108.0)
 
-;; Doc nested
+;; Docstring nested
 (def docCreateAnimalInput1 [:dog "Buddy"])
 (def docCreateAnimalOutput1 {:type :dog :name "Buddy" :age nil :owner nil})
 (def docCreateAnimalInput2 [:cat "Luna" 3 "Eva" "555"])
@@ -1092,3 +1092,91 @@
 (def docCreatePredUserProfileOutput1 {:user {:age 25 :email "a@test.com" :scores [85]} :meta {:active true :created #inst "2026-01-25T19:03:23.229-00:00"}})
 (def docCreatePredUserProfileInput2 [30 "b@test.com" [90 95] false #inst "2026-01-25T19:03:23.236-00:00"])
 (def docCreatePredUserProfileOutput2 {:user {:age 30 :email "b@test.com" :scores [90 95]} :meta {:active false :created #inst "2026-01-25T19:03:23.236-00:00"}})
+
+;; Metadata simple
+(def metaAddInput1 [2 3])
+(def metaAddOutput1 5)
+(def metaAddInput2 [10 -4])
+(def metaAddOutput2 6)
+
+(def metaGreetInput1 ["Alice"])
+(def metaGreetOutput1 "Hello Alice")
+(def metaGreetInput2 ["John" "Doe"])
+(def metaGreetOutput2 "Hello John Doe")
+
+(def metaFormatNameInput1 ["Lara"])
+(def metaFormatNameOutput1 "Lara")
+(def metaFormatNameInput2 ["Lara" "Marie" "Croft"])
+(def metaFormatNameOutput2 "Lara Marie Croft")
+
+(def metaCalculateTotalInput1 [100.0])
+(def metaCalculateTotalOutput1 100.0)
+(def metaCalculateTotalInput2 [100.0 0.2 10.0])
+(def metaCalculateTotalOutput2 108.0)
+
+;; Metadata nested
+(def metaCreateAnimalInput1 [:dog "Buddy"])
+(def metaCreateAnimalOutput1
+  {:type :dog :name "Buddy" :age nil :owner nil})
+
+(def metaCreateAnimalInput2 [:cat "Luna" 3 "Eva" "555"])
+(def metaCreateAnimalOutput2
+  {:type :cat :name "Luna" :age 3 :owner {:name "Eva" :phone "555"}})
+
+(def metaCreatePredUserProfileInput1
+  [25 "a@test.com" #inst "2026-01-25T19:03:23.229-00:00"])
+
+(def metaCreatePredUserProfileOutput1
+  {:user {:age 25 :email "a@test.com" :scores [85]}
+   :meta {:active true :created #inst "2026-01-25T19:03:23.229-00:00"}})
+
+(def metaCreatePredUserProfileInput2
+  [30 "b@test.com" [90 95] false #inst "2026-01-25T19:03:23.236-00:00"])
+
+(def metaCreatePredUserProfileOutput2
+  {:user {:age 30 :email "b@test.com" :scores [90 95]}
+   :meta {:active false :created #inst "2026-01-25T19:03:23.236-00:00"}})
+
+;; Docstring and metadata simple
+(def docMetaAddInput1 [2 3])
+(def docMetaAddOutput1 5)
+(def docMetaAddInput2 [10 -4])
+(def docMetaAddOutput2 6)
+
+(def docMetaGreetInput1 ["Alice"])
+(def docMetaGreetOutput1 "Hello Alice")
+(def docMetaGreetInput2 ["John" "Doe"])
+(def docMetaGreetOutput2 "Hello John Doe")
+
+(def docMetaFormatNameInput1 ["Lara"])
+(def docMetaFormatNameOutput1 "Lara")
+(def docMetaFormatNameInput2 ["Lara" "Marie" "Croft"])
+(def docMetaFormatNameOutput2 "Lara Marie Croft")
+
+(def docMetaCalculateTotalInput1 [100.0])
+(def docMetaCalculateTotalOutput1 100.0)
+(def docMetaCalculateTotalInput2 [100.0 0.2 10.0])
+(def docMetaCalculateTotalOutput2 108.0)
+
+;; Docstring and metadata nested
+(def docMetaCreateAnimalInput1 [:dog "Buddy"])
+(def docMetaCreateAnimalOutput1
+  {:type :dog :name "Buddy" :age nil :owner nil})
+
+(def docMetaCreateAnimalInput2 [:cat "Luna" 3 "Eva" "555"])
+(def docMetaCreateAnimalOutput2
+  {:type :cat :name "Luna" :age 3 :owner {:name "Eva" :phone "555"}})
+
+(def docMetaCreatePredUserProfileInput1
+  [25 "a@test.com" #inst "2026-01-25T19:03:23.229-00:00"])
+
+(def docMetaCreatePredUserProfileOutput1
+  {:user {:age 25 :email "a@test.com" :scores [85]}
+   :meta {:active true :created #inst "2026-01-25T19:03:23.229-00:00"}})
+
+(def docMetaCreatePredUserProfileInput2
+  [30 "b@test.com" [90 95] false #inst "2026-01-25T19:03:23.236-00:00"])
+
+(def docMetaCreatePredUserProfileOutput2
+  {:user {:age 30 :email "b@test.com" :scores [90 95]}
+   :meta {:active false :created #inst "2026-01-25T19:03:23.236-00:00"}})

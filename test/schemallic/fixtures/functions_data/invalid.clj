@@ -162,7 +162,7 @@
 (def createVectorValueInput "not-int")
 (def createSetValueInput "not-map")
 
-;; Multi-arity functions
+;; Multi-arity simple
 (def multiPrintGreetInput1 [false])
 (def multiPrintGreetInput2 ["Alice" true])
 
@@ -186,7 +186,7 @@
 (def multiDurationInSecondsInput3 [1 2 "not-a-number"])
 (def multiDurationInSecondsInput4 [1 2 3 4])
 
-;; Nested multi-arity
+;; Multi-arity nested
 (def multiValidateConformsInput1 [-1])
 (def multiValidateConformsInput2 ["hi" 5])
 
@@ -222,7 +222,7 @@
 (def multiHandleAnimalInput3 [{:type :cat :name "Milo"} :walk 10 :extra])
 (def multiHandleAnimalInput4 [{:type :fish :name "Glob" :age 1 :owner {:name "Darwin" :phone "321"}} :dance 20])
 
-;; Doc primitive
+;; Docstring simple
 (def docAddInput1 ["2" 3])
 (def docAddInput2 [1 2 3])
 
@@ -235,9 +235,49 @@
 (def docCalculateTotalInput1 ["100"])
 (def docCalculateTotalInput2 [100 "0.2" 10])
 
-;; Doc nested
+;; Docstring nested
 (def docCreateAnimalInput1 [:fish "Nemo"])
 (def docCreateAnimalInput2 [:dog "Max" "old"])
 
 (def docCreatePredUserProfileInput1 ["25" "a@test.com"])
 (def docCreatePredUserProfileInput2 [30 "b@test.com" ["high" "low"]])
+
+;; Metadata simple
+(def metaAddInput1 ["2" 3])
+(def metaAddInput2 [1 2 3])
+
+(def metaGreetInput1 [42])
+(def metaGreetInput2 ["John" 99])
+
+(def metaFormatNameInput1 [nil])
+(def metaFormatNameInput2 ["Lara" 10 "Croft"])
+
+(def metaCalculateTotalInput1 ["100"])
+(def metaCalculateTotalInput2 [100 "0.2" 10])
+
+;; Metadata nested
+(def metaCreateAnimalInput1 [:fish "Nemo"])
+(def metaCreateAnimalInput2 [:dog "Max" "old"])
+
+(def metaCreatePredUserProfileInput1 ["25" "a@test.com"])
+(def metaCreatePredUserProfileInput2 [30 "b@test.com" ["high" "low"]])
+
+;; Docstring and metadata simple
+(def docMetaAddInput1 ["2" 3])
+(def docMetaAddInput2 [1 2 3])
+
+(def docMetaGreetInput1 [42])
+(def docMetaGreetInput2 ["John" 99])
+
+(def docMetaFormatNameInput1 [nil])
+(def docMetaFormatNameInput2 ["Lara" 10 "Croft"])
+
+(def docMetaCalculateTotalInput1 ["100"])
+(def docMetaCalculateTotalInput2 [100 "0.2" 10])
+
+;; Docstring and metadata nested
+(def docMetaCreateAnimalInput1 [:fish "Nemo"])
+(def docMetaCreateAnimalInput2 [:dog "Max" "old"])
+
+(def docMetaCreatePredUserProfileInput1 ["25" "a@test.com"])
+(def docMetaCreatePredUserProfileInput2 [30 "b@test.com" ["high" "low"]])

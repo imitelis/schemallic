@@ -165,7 +165,7 @@
      ["createVectorValue" f/create-vector-value v/createVectorValueInput v/createVectorValueOutput i/createVectorValueInput]
      ["createSetValue" f/create-set-value v/createSetValueInput v/createSetValueOutput i/createSetValueInput]
 
-     ;; Multi-arity functions
+     ;; Multi-arity simple
      ["multiPrintGreet1" f/multi-print-greet v/multiPrintGreetInput1 v/multiPrintGreetOutput1 i/multiPrintGreetInput1 i/multiPrintGreetInput2]
      ["multiPrintGreet2" f/multi-print-greet v/multiPrintGreetInput2 v/multiPrintGreetOutput2 i/multiPrintGreetInput1 i/multiPrintGreetInput2]
      ["multiPrintBool1" f/multi-print-bool v/multiPrintBoolInput1 v/multiPrintBoolOutput1 i/multiPrintBoolInput1]
@@ -185,7 +185,7 @@
      ["multiDurationInSeconds3" f/multi-duration-in-seconds v/multiDurationInSecondsInput3 v/multiDurationInSecondsOutput3 i/multiDurationInSecondsInput3]
      ["multiDurationInSeconds4" f/multi-duration-in-seconds v/multiDurationInSecondsInput4 v/multiDurationInSecondsOutput4 i/multiDurationInSecondsInput4]
 
-     ;; Nested multi-arity
+     ;; Multi-arity nested
      ["multiValidateConforms1" f/multi-validate-conforms v/multiValidateConformsInput1 v/multiValidateConformsOutput1 i/multiValidateConformsInput1]
      ["multiValidateConforms2" f/multi-validate-conforms v/multiValidateConformsInput2 v/multiValidateConformsOutput2 i/multiValidateConformsInput2]
      ["multiPrepareCourse1" f/multi-prepare-course v/multiPrepareCourseInput1 v/multiPrepareCourseOutput1 i/multiPrepareCourseInput1]
@@ -197,7 +197,7 @@
      ["multiHandleAnimal3" f/multi-handle-animal v/multiHandleAnimalInput3 v/multiHandleAnimalOutput3 i/multiHandleAnimalInput3]
      ["multiHandleAnimal4" f/multi-handle-animal v/multiHandleAnimalInput4 v/multiHandleAnimalOutput4 i/multiHandleAnimalInput4]
 
-     ;; 
+     ;; Docstring simple
      ["docAdd1" f/doc-add v/docAddInput1 v/docAddOutput1 i/docAddInput1]
      ["docAdd2" f/doc-add v/docAddInput2 v/docAddOutput2 i/docAddInput2]
      ["docGreet1" f/doc-greet v/docGreetInput1 v/docGreetOutput1 i/docGreetInput1]
@@ -207,8 +207,40 @@
      ["docCalculateTotal1" f/doc-calculate-total v/docCalculateTotalInput1 v/docCalculateTotalOutput1 i/docCalculateTotalInput1]
      ["docCalculateTotal2" f/doc-calculate-total v/docCalculateTotalInput2 v/docCalculateTotalOutput2 i/docCalculateTotalInput2]
 
-     ;; 
+     ;; Docstring nested
      ["docCreateAnimal1" f/doc-create-animal v/docCreateAnimalInput1 v/docCreateAnimalOutput1 i/docCreateAnimalInput1]
      ["docCreateAnimal2" f/doc-create-animal v/docCreateAnimalInput2 v/docCreateAnimalOutput2 i/docCreateAnimalInput2]
      ["docCreatePredUserProfile1" f/doc-create-pred-user-profile v/docCreatePredUserProfileInput1 v/docCreatePredUserProfileOutput1 i/docCreatePredUserProfileInput1]
-     ["docCreatePredUserProfile2" f/doc-create-pred-user-profile v/docCreatePredUserProfileInput2 v/docCreatePredUserProfileOutput2 i/docCreatePredUserProfileInput2]]))
+     ["docCreatePredUserProfile2" f/doc-create-pred-user-profile v/docCreatePredUserProfileInput2 v/docCreatePredUserProfileOutput2 i/docCreatePredUserProfileInput2]
+
+     ;; Metadata simple
+     ["metaAdd1" f/meta-add v/metaAddInput1 v/metaAddOutput1 i/metaAddInput1]
+     ["metaAdd2" f/meta-add v/metaAddInput2 v/metaAddOutput2 i/metaAddInput2]
+     ["metaGreet1" f/meta-greet v/metaGreetInput1 v/metaGreetOutput1 i/metaGreetInput1]
+     ["metaGreet2" f/meta-greet v/metaGreetInput2 v/metaGreetOutput2 i/metaGreetInput2]
+     ["metaFormatName1" f/meta-format-name v/metaFormatNameInput1 v/metaFormatNameOutput1 i/metaFormatNameInput1]
+     ["metaFormatName2" f/meta-format-name v/metaFormatNameInput2 v/metaFormatNameOutput2 i/metaFormatNameInput2]
+     ["metaCalculateTotal1" f/meta-calculate-total v/metaCalculateTotalInput1 v/metaCalculateTotalOutput1 i/metaCalculateTotalInput1]
+     ["metaCalculateTotal2" f/meta-calculate-total v/metaCalculateTotalInput2 v/metaCalculateTotalOutput2 i/metaCalculateTotalInput2]
+
+     ;; Metadata nested
+     ["metaCreateAnimal1" f/meta-create-animal v/metaCreateAnimalInput1 v/metaCreateAnimalOutput1 i/metaCreateAnimalInput1]
+     ["metaCreateAnimal2" f/meta-create-animal v/metaCreateAnimalInput2 v/metaCreateAnimalOutput2 i/metaCreateAnimalInput2]
+     ["metaCreatePredUserProfile1" f/meta-create-pred-user-profile v/metaCreatePredUserProfileInput1 v/metaCreatePredUserProfileOutput1 i/metaCreatePredUserProfileInput1]
+     ["metaCreatePredUserProfile2" f/meta-create-pred-user-profile v/metaCreatePredUserProfileInput2 v/metaCreatePredUserProfileOutput2 i/metaCreatePredUserProfileInput2]
+
+     ;; Docstring and metadata simple
+     ["docMetaAdd1" f/doc-meta-add v/docMetaAddInput1 v/docMetaAddOutput1 i/docMetaAddInput1]
+     ["docMetaAdd2" f/doc-meta-add v/docMetaAddInput2 v/docMetaAddOutput2 i/docMetaAddInput2]
+     ["docMetaGreet1" f/doc-meta-greet v/docMetaGreetInput1 v/docMetaGreetOutput1 i/docMetaGreetInput1]
+     ["docMetaGreet2" f/doc-meta-greet v/docMetaGreetInput2 v/docMetaGreetOutput2 i/docMetaGreetInput2]
+     ["docMetaFormatName1" f/doc-meta-format-name v/docMetaFormatNameInput1 v/docMetaFormatNameOutput1 i/docMetaFormatNameInput1]
+     ["docMetaFormatName2" f/doc-meta-format-name v/docMetaFormatNameInput2 v/docMetaFormatNameOutput2 i/docMetaFormatNameInput2]
+     ["docMetaCalculateTotal1" f/doc-meta-calculate-total v/docMetaCalculateTotalInput1 v/docMetaCalculateTotalOutput1 i/docMetaCalculateTotalInput1]
+     ["docMetaCalculateTotal2" f/doc-meta-calculate-total v/docMetaCalculateTotalInput2 v/docMetaCalculateTotalOutput2 i/docMetaCalculateTotalInput2]
+
+     ;; Docstring and metadata nested
+     ["docMetaCreateAnimal1" f/doc-meta-create-animal v/docMetaCreateAnimalInput1 v/docMetaCreateAnimalOutput1 i/docMetaCreateAnimalInput1]
+     ["docMetaCreateAnimal2" f/doc-meta-create-animal v/docMetaCreateAnimalInput2 v/docMetaCreateAnimalOutput2 i/docMetaCreateAnimalInput2]
+     ["docMetaCreatePredUserProfile1" f/doc-meta-create-pred-user-profile v/docMetaCreatePredUserProfileInput1 v/docMetaCreatePredUserProfileOutput1 i/docMetaCreatePredUserProfileInput1]
+     ["docMetaCreatePredUserProfile2" f/doc-meta-create-pred-user-profile v/docMetaCreatePredUserProfileInput2 v/docMetaCreatePredUserProfileOutput2 i/docMetaCreatePredUserProfileInput2]]))

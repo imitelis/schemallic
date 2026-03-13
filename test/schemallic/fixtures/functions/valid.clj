@@ -941,7 +941,7 @@
   [items :- {:id s/Int :name s/Str}]
   #{(:name items)})
 
-;; Multi-arity functions
+;; Multi-arity simple
 (s/defn multi-print-greet :- s/Str
   ([first-name :- s/Str]
    (multi-print-greet first-name "Hello"))
@@ -986,7 +986,7 @@
   ([hours :- s/Int minutes :- s/Int seconds :- s/Int]
    (+ (* 3600 hours) (* 60 minutes) seconds)))
 
-;; Nested multi-arity
+;; Multi-arity nested
 (s/defn  multi-validate-conforms :- s/Bool
   ([value :- s/Int]
    (int? value))
@@ -1022,7 +1022,7 @@
    (str "Performing " (name action) " on " (:type animal) " " (:name animal)
         " for " duration " minutes")))
 
-;; Doc primitive
+;; Docstring simple
 (s/defn doc-add :- s/Int
   "Adds two numbers together"
   [x :- s/Int y :- s/Int]
@@ -1053,7 +1053,7 @@
   ([price :- s/Num tax-rate :- s/Num discount :- s/Num]
    (* (- price discount) (+ 1 tax-rate))))
 
-;; Doc nested
+;; Docstring nested
 (s/defn doc-create-animal :- m/Animal
   "Creates an animal with flexible parameters"
   ([animal-type :- (s/enum :dog :cat :bird) animal-name :- s/Str]
@@ -1070,6 +1070,273 @@
 
 (s/defn doc-create-pred-user-profile :- m/PredUserProfile
   "Creates a validated user profile with flexible parameters"
+  ([age :- s/Int email :- s/Str created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores [85]}
+    :meta {:active true
+           :created created}})
+
+  ([age :- s/Int email :- s/Str scores :- [s/Int] created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores scores}
+    :meta {:active true
+           :created created}})
+
+  ([age :- s/Int email :- s/Str scores :- [s/Int] active :- s/Bool created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores scores}
+    :meta {:active active
+           :created created}}))
+
+;; Metadata simple
+(s/defn ^{:doc {:summary "Adds two numbers"
+                :params  [{:name :x :type s/Int}
+                          {:name :y :type s/Int}]
+                :returns {:type s/Int}}}
+  meta-add :- s/Int
+  [x :- s/Int y :- s/Int]
+  (+ x y))
+
+(s/defn ^{:doc {:summary "Greets a user"
+                :arities [{:args [:first-name]
+                           :desc "Simple greeting"}
+                          {:args [:first-name :last-name]
+                           :desc "Full name greeting"}]}}
+  meta-greet :- s/Str
+  ([first-name :- s/Str]
+   (str "Hello " first-name))
+
+  ([first-name :- s/Str last-name :- s/Str]
+   (str "Hello " first-name " " last-name)))
+
+(s/defn ^{:doc {:summary "Formats a person's name in various ways"
+                :arities [{:args [:first-name]
+                           :desc "Returns first name only"}
+                          {:args [:first-name :last-name]
+                           :desc "Returns first and last name"}
+                          {:args [:first-name :middle-name :last-name]
+                           :desc "Returns full name with middle name"}]
+                :returns {:type s/Str}}}
+  meta-format-name :- s/Str
+
+  ([first-name :- s/Str]
+   first-name)
+
+  ([first-name :- s/Str last-name :- s/Str]
+   (str first-name " " last-name))
+
+  ([first-name :- s/Str middle-name :- s/Str last-name :- s/Str]
+   (str first-name " " middle-name " " last-name)))
+
+(s/defn ^{:doc {:summary "Calculates total with optional tax and discount"
+                :arities [{:args [:price]
+                           :desc "Returns base price"}
+                          {:args [:price :tax-rate]
+                           :desc "Applies tax rate to price"}
+                          {:args [:price :tax-rate :discount]
+                           :desc "Applies discount then tax"}]
+                :returns {:type s/Num}}}
+  meta-calculate-total :- s/Num
+
+  ([price :- s/Num]
+   price)
+
+  ([price :- s/Num tax-rate :- s/Num]
+   (* price (+ 1 tax-rate)))
+
+  ([price :- s/Num tax-rate :- s/Num discount :- s/Num]
+   (* (- price discount) (+ 1 tax-rate))))
+
+;; Metadata nested
+(s/defn ^{:doc {:summary "Create animal entity"
+                :entity :animal
+                :fields {:type {:enum [:dog :cat :bird]}
+                         :name {:type s/Str}
+                         :age {:type s/Int :optional true}
+                         :owner {:type :owner :optional true}}}}
+  meta-create-animal :- m/Animal
+
+  ([animal-type :- (s/enum :dog :cat :bird)
+    animal-name :- s/Str]
+
+   {:type animal-type
+    :name animal-name
+    :age nil
+    :owner nil})
+
+  ([animal-type :- (s/enum :dog :cat :bird)
+    animal-name :- s/Str
+    age :- s/Int]
+
+   {:type animal-type
+    :name animal-name
+    :age age
+    :owner nil})
+
+  ([animal-type :- (s/enum :dog :cat :bird)
+    animal-name :- s/Str
+    age :- s/Int
+    owner-name :- s/Str
+    owner-phone :- s/Str]
+
+   {:type animal-type
+    :name animal-name
+    :age age
+    :owner {:name owner-name
+            :phone owner-phone}}))
+
+(s/defn ^{:doc {:summary "Creates a validated user profile with flexible parameters"
+                :entity :PredUserProfile
+                :arities [{:args [:age :email :created]
+                           :desc "Creates profile with default scores and active=true"}
+                          {:args [:age :email :scores :created]
+                           :desc "Creates profile with provided scores"}
+                          {:args [:age :email :scores :active :created]
+                           :desc "Creates profile with explicit active flag"}]
+                :returns {:type m/PredUserProfile
+                          :shape {:user {:age s/Int
+                                         :email s/Str
+                                         :scores [s/Int]}
+                                  :meta {:active s/Bool
+                                         :created s/Inst}}}}}
+  meta-create-pred-user-profile :- m/PredUserProfile
+
+  ([age :- s/Int email :- s/Str created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores [85]}
+    :meta {:active true
+           :created created}})
+
+  ([age :- s/Int email :- s/Str scores :- [s/Int] created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores scores}
+    :meta {:active true
+           :created created}})
+
+  ([age :- s/Int email :- s/Str scores :- [s/Int] active :- s/Bool created :- s/Inst]
+   {:user {:age age
+           :email email
+           :scores scores}
+    :meta {:active active
+           :created created}}))
+
+;; Docstring and metadata simple
+(s/defn ^{:doc {:summary "Adds two numbers"
+                :params [{:name :x :type s/Int}
+                         {:name :y :type s/Int}]
+                :returns {:type s/Int}}}
+  doc-meta-add :- s/Int
+  "Adds two numbers together"
+  [x :- s/Int y :- s/Int]
+  (+ x y))
+
+(s/defn ^{:doc {:summary "Greets a person"
+                :arities [{:args [:first-name]
+                           :desc "Simple greeting"}
+                          {:args [:first-name :last-name]
+                           :desc "Greeting with full name"}]
+                :returns {:type s/Str}}}
+  doc-meta-greet :- s/Str
+  "Greets a person with optional formatting"
+  ([first-name :- s/Str]
+   (str "Hello " first-name))
+
+  ([first-name :- s/Str last-name :- s/Str]
+   (str "Hello " first-name " " last-name)))
+
+(s/defn ^{:doc {:summary "Formats a person's name"
+                :arities [{:args [:first-name]}
+                          {:args [:first-name :last-name]}
+                          {:args [:first-name :middle-name :last-name]}]
+                :returns {:type s/Str}}}
+  doc-meta-format-name :- s/Str
+  "Formats a person's name in various ways"
+  ([first-name :- s/Str]
+   first-name)
+
+  ([first-name :- s/Str last-name :- s/Str]
+   (str first-name " " last-name))
+
+  ([first-name :- s/Str middle-name :- s/Str last-name :- s/Str]
+   (str first-name " " middle-name " " last-name)))
+
+(s/defn ^{:doc {:summary "Calculates total with optional tax and discount"
+                :arities [{:args [:price]}
+                          {:args [:price :tax-rate]}
+                          {:args [:price :tax-rate :discount]}]
+                :returns {:type s/Num}}}
+  doc-meta-calculate-total :- s/Num
+  "Calculates total with optional tax and discount"
+  ([price :- s/Num]
+   price)
+
+  ([price :- s/Num tax-rate :- s/Num]
+   (* price (+ 1 tax-rate)))
+
+  ([price :- s/Num tax-rate :- s/Num discount :- s/Num]
+   (* (- price discount) (+ 1 tax-rate))))
+
+;; Docstring and metadata nested
+(s/defn ^{:doc {:summary "Creates an animal entity"
+                :entity :animal
+                :fields {:type {:enum [:dog :cat :bird]}
+                         :name {:type s/Str}
+                         :age {:type s/Int :optional true}
+                         :owner {:type :owner :optional true}}}}
+  doc-meta-create-animal :- m/Animal
+  "Creates an animal with flexible parameters"
+
+  ([animal-type :- (s/enum :dog :cat :bird)
+    animal-name :- s/Str]
+
+   {:type animal-type
+    :name animal-name
+    :age nil
+    :owner nil})
+
+  ([animal-type :- (s/enum :dog :cat :bird)
+    animal-name :- s/Str
+    age :- s/Int]
+
+   {:type animal-type
+    :name animal-name
+    :age age
+    :owner nil})
+
+  ([animal-type :- (s/enum :dog :cat :bird)
+    animal-name :- s/Str
+    age :- s/Int
+    owner-name :- s/Str
+    owner-phone :- s/Str]
+
+   {:type animal-type
+    :name animal-name
+    :age age
+    :owner {:name owner-name
+            :phone owner-phone}}))
+
+(s/defn ^{:doc {:summary "Creates a validated user profile"
+                :entity :PredUserProfile
+                :arities [{:args [:age :email :created]
+                           :desc "Default scores and active=true"}
+                          {:args [:age :email :scores :created]
+                           :desc "Provided scores"}
+                          {:args [:age :email :scores :active :created]
+                           :desc "Explicit active flag"}]
+                :returns {:type m/PredUserProfile
+                          :shape {:user {:age s/Int
+                                         :email s/Str
+                                         :scores [s/Int]}
+                                  :meta {:active s/Bool
+                                         :created s/Inst}}}}}
+  doc-meta-create-pred-user-profile :- m/PredUserProfile
+  "Creates a validated user profile with flexible parameters"
+
   ([age :- s/Int email :- s/Str created :- s/Inst]
    {:user {:age age
            :email email

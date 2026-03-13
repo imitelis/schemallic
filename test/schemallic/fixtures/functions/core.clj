@@ -159,24 +159,44 @@
      ["CreateVectorValue" v/create-vector-value i/create-vector-value]
      ["CreateSetValue" v/create-set-value i/create-set-value]
 
-     ;; Multi-arity functions
+     ;; Multi-arity simple
      ["MultiPrintGreet" v/multi-print-greet i/multi-print-greet]
      ["MultiPrintBool" v/multi-print-bool i/multi-print-bool]
      ["MultiInBetween" v/multi-in-between i/multi-in-between]
      ["MultiLogMessage" v/multi-log-message i/multi-log-message]
      ["MultiDurationInSeconds" v/multi-duration-in-seconds i/multi-duration-in-seconds]
 
-     ;; Nested multi-arity
+     ;; Multi-arity nested
      ["MultiValidateConforms" v/multi-validate-conforms i/multi-validate-conforms]
      ["MultiPrepareCourse" v/multi-prepare-course i/multi-prepare-course]
      ["MultiHandleAnimal" v/multi-handle-animal i/multi-handle-animal]
 
-     ;; Doc primtive
+     ;; Docstring simple
      ["DocAdd" v/doc-add i/doc-add]
      ["DocGreet" v/doc-greet i/doc-greet]
      ["DocFormatName" v/doc-format-name i/doc-format-name]
      ["DocCalculateTotal" v/doc-calculate-total i/doc-calculate-total]
 
-     ;; Doc nested
+     ;; Docstring nested
      ["DocCreateAnimal" v/doc-create-animal i/doc-create-animal]
-     ["DocCreatePredUserProfile" v/doc-create-pred-user-profile i/doc-create-pred-user-profile]]))
+     ["DocCreatePredUserProfile" v/doc-create-pred-user-profile i/doc-create-pred-user-profile]
+
+     ;; Metadata simple
+     ["MetaAdd" v/meta-add i/meta-add]
+     ["MetaGreet" v/meta-greet i/meta-greet]
+     ["MetaFormatName" v/meta-format-name i/meta-format-name]
+     ["MetaCalculateTotal" v/meta-calculate-total i/meta-calculate-total]
+
+     ;; Metadata nested
+     ["MetaCreateAnimal" v/meta-create-animal i/meta-create-animal]
+     ["MetaCreatePredUserProfile" v/meta-create-pred-user-profile i/meta-create-pred-user-profile]
+
+     ;; Docstring and metadata simple
+     ["DocMetaAdd" v/doc-meta-add i/doc-meta-add]
+     ["DocMetaGreet" v/doc-meta-greet i/doc-meta-greet]
+     ["DocMetaFormatName" v/doc-meta-format-name i/doc-meta-format-name]
+     ["DocMetaCalculateTotal" v/doc-meta-calculate-total i/doc-meta-calculate-total]
+
+     ;; Docstring and metadata nested
+     ["DocMetaCreateAnimal" v/doc-meta-create-animal i/doc-meta-create-animal]
+     ["DocMetaCreatePredUserProfile" v/doc-meta-create-pred-user-profile i/doc-meta-create-pred-user-profile]]))
