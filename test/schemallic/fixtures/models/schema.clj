@@ -161,6 +161,121 @@
     :status (s/pred #{:pending :completed :failed})
     :notes [(s/pred string?)]}))
 
+;; Basic optional-key
+(s/def OptUser
+  {:name s/Str
+   (s/optional-key :age) s/Int
+   (s/optional-key :email) s/Str})
+
+(s/def OptProduct
+  {:id s/Int
+   :name s/Str
+   (s/optional-key :description) s/Str
+   (s/optional-key :price) s/Num
+   (s/optional-key :tags) #{s/Keyword}})
+
+;; Nested optional-key
+(s/def OptUserProfile
+  {:username s/Str
+   (s/optional-key :age) s/Int
+   (s/optional-key :email) s/Str
+   (s/optional-key :address) {:street s/Str
+                              :city s/Str
+                              :zip s/Int}})
+
+(s/def OptApiEndpoint
+  {:path s/Str
+   :method s/Keyword
+   :handler (s/pred fn?)
+   (s/optional-key :middleware) [(s/pred fn?)]
+   (s/optional-key :auth) s/Bool})
+
+(s/def OptGameCharacter
+  {:id s/Uuid
+   :stats {:level s/Int
+           :experience s/Int
+           :health s/Int}
+   (s/optional-key :inventory) {(s/pred keyword?) (s/pred map?)}})
+
+(s/def OptOrderItem
+  {:product s/Str
+   :quantity s/Int
+   :price s/Num
+   (s/optional-key :discount) s/Num
+   (s/optional-key :tags) [(s/pred string?)]
+   (s/optional-key :metadata) {:created_at s/Inst
+                               :updated_at s/Inst
+                               (s/optional-key :notes) [s/Str]}})
+
+;; Complex optional-key
+(s/def OptUserSettings
+  {:username s/Str
+   (s/optional-key :age) s/Int
+   (s/optional-key :email) s/Str
+   (s/optional-key :phone) s/Str
+   (s/optional-key :roles) [(s/enum :user :admin :guest)]
+   (s/optional-key :preferences) {:theme (s/enum :dark :light :auto)
+                                  (s/optional-key :notifications) s/Bool
+                                  (s/optional-key :languages) [s/Str]
+                                  (s/optional-key :privacy) {:share-email s/Bool
+                                                             :share-phone s/Bool}}
+   (s/optional-key :friends) [OptUserProfile]
+   (s/optional-key :history) [{:login-at s/Inst
+                               (s/optional-key :ip) s/Str
+                               (s/optional-key :actions) [s/Str]}]
+   (s/optional-key :metadata) {:created-at s/Inst
+                               :updated-at s/Inst}})
+
+(s/def OptApiRoute
+  {:endpoint {:url s/Str
+              :method (s/enum :get :post :put :delete)
+              :handler (s/pred fn?)}
+   (s/optional-key :security) {:authenticated s/Bool
+                               (s/optional-key :roles) [s/Keyword]
+                               (s/optional-key :oauth) {:provider s/Str
+                                                        :token s/Str}}
+   (s/optional-key :rate-limit) {:requests s/Int
+                                 :per-seconds s/Int
+                                 (s/optional-key :burst) s/Int
+                                 (s/optional-key :whitelist) [s/Keyword]}
+   (s/optional-key :tags) [s/Str]})
+
+(s/def OptGameCharacterSetttings
+  {:id uuid?
+   :stats {:level s/Int
+           :experience s/Int
+           :health s/Int
+           (s/optional-key :mana) s/Int
+           (s/optional-key :stamina) s/Int
+           (s/optional-key :buffs) [s/Symbol]}
+   (s/optional-key :inventory) {(s/pred keyword?) (s/pred map?)}
+   (s/optional-key :skills) {(s/pred keyword?) {:level s/Int
+                                                :cooldown s/Num}}
+   (s/optional-key :status-effects) [s/Keyword]
+   (s/optional-key :party) [(s/enum :ally :neutral :enemy)]
+   (s/optional-key :alignment) (s/enum :good :neutral :evil)
+   (s/optional-key :achievements) [{:title s/Str
+                                    :date s/Inst
+                                    (s/optional-key :rewards) [s/Str]}]})
+
+(s/def OptOrderEntry
+  {:product {:id s/Str
+             :price s/Num
+             :quantity s/Int
+             (s/optional-key :variant) s/Str
+             (s/optional-key :total-units) s/Int}
+   (s/optional-key :discount) s/Num
+   (s/optional-key :tags) [(s/pred string?)]
+   (s/optional-key :promotion) {:code s/Str
+                                :expires s/Inst
+                                (s/optional-key :type) (s/enum :seasonal :flash :loyalty)}
+   (s/optional-key :metadata) {:created_at s/Inst
+                               :updated_at s/Inst
+                               (s/optional-key :notes) [s/Str]
+                               (s/optional-key :extra) {:gift-wrapped s/Bool
+                                                        :coupon s/Str
+                                                        (s/optional-key :promos) [s/Keyword]}}})
+
 ;; Literal schemas
 (s/def LitString (s/eq "exact-match"))
 (s/def LitNumber (s/eq 42))
@@ -184,6 +299,9 @@
 (s/def LitMixedVector (s/eq [1 s/Str :world true]))
 (s/def LitMixedSet (s/eq #{:admin s/Keyword :guest}))
 (s/def LitMixedTuple (s/eq ["user" 42 s/Bool]))
+(s/def LitMixedNested (s/eq {:user {:user {:name "Alice" :age s/Int}
+                                    :settings {:theme :dark :notifications true}
+                                    :tags #{:admin :editor}}}))
 
 ;; Nested literals
 (s/def LitConfig

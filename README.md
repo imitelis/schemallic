@@ -9,9 +9,8 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Double check internals.def-macro.error types
   *  Tests for docstring, docmap, with-meta and mixed for models
   *  Tests for optional-key and with nested layers
-  *  Tests for s/=> convenience in param func def
   *  Funcs in param :keys destructuring and tests
-  *  Test cases, quality revisited
+  *  `(optional-key :actions) []` causing issues when converted
   *  `operators/` and new operator funcs with tests
   *  Schemallic tests for ops.equiv and ops.equal
   *  some gen tests sporadically failing `lein gen` and `lein generator`, ensure deterministic tests cases (same number of assertions)

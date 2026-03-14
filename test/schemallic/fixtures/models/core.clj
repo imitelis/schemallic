@@ -54,6 +54,22 @@
      ["CondPreOrderEntry" s/CondPreOrderEntry m/CondPreOrderEntry :or]
      ["CondPreTransactionRecord" s/CondPreTransactionRecord m/CondPreTransactionRecord :or]
 
+     ;; Basic optional-key
+     ["OptUser" s/OptUser m/OptUser :map]
+     ["OptProduct" s/OptProduct m/OptProduct :map]
+
+     ;; Nested optional-key
+     ["OptUserProfile" s/OptUserProfile m/OptUserProfile :map]
+     ["OptApiEndpoint" s/OptApiEndpoint m/OptApiEndpoint :map]
+     ["OptGameCharacter" s/OptGameCharacter m/OptGameCharacter :map]
+     ["OptOrderItem" s/OptOrderItem m/OptOrderItem :map]
+
+     ;; Complex optional-key 
+     ["OptUserSettings" s/OptUserSettings m/OptUserSettings :map]
+     ["OptApiRoute" s/OptApiRoute m/OptApiRoute :map]
+     ["OptGameCharacterSetttings" s/OptGameCharacterSetttings m/OptGameCharacterSetttings :map]
+     ["OptOrderEntry" s/OptOrderEntry m/OptOrderEntry :map]
+
      ;; Literal schemas
      ["LitString" s/LitString m/LitString :=]
      ["LitNumber" s/LitNumber m/LitNumber :=]
@@ -78,6 +94,7 @@
      ["LitMixedVector" s/LitMixedVector m/LitMixedVector :fn]
      ["LitMixedSet" s/LitMixedSet m/LitMixedSet :fn]
      ["LitMixedTuple" s/LitMixedTuple m/LitMixedTuple :fn]
+     ["LitMixedNested" s/LitMixedNested m/LitMixedNested :fn]
 
      ;; Nested literals
      ["LitConfig" s/LitConfig m/LitConfig :fn]

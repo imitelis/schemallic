@@ -187,6 +187,158 @@
     [:status [:fn #{:pending :completed :failed}]]
     [:notes [:vector [:fn string?]]]]])
 
+;; Basic optional-key
+(def OptUser
+  [:map
+   [:name :string]
+   [:age {:optional true} :int]
+   [:email {:optional true} :string]])
+
+(def OptProduct
+  [:map
+   [:id :int]
+   [:name :string]
+   [:description {:optional true} :string]
+   [:price {:optional true} :float]
+   [:tags {:optional true} [:set :keyword]]])
+
+;; Nested optional-key
+(def OptUserProfile
+  [:map
+   [:username :string]
+   [:age {:optional true} :int]
+   [:email {:optional true} :string]
+   [:address {:optional true} [:map [:street :string] [:city :string] [:zip :int]]]])
+
+(def OptApiEndpoint
+  [:map
+   [:path :string]
+   [:method :keyword]
+   [:handler [:fn fn?]]
+   [:middleware {:optional true} [:vector [:fn fn?]]]
+   [:auth {:optional true} :boolean]])
+
+(def OptGameCharacter
+  [:map
+   [:id :uuid]
+   [:stats [:map [:level :int] [:experience :int] [:health :int]]]
+   [:inventory {:optional true} [:map-of :keyword [:fn map?]]]])
+
+(def OptOrderItem
+  [:map
+   [:product :string]
+   [:quantity :int]
+   [:price :float]
+   [:discount {:optional true} :float]
+   [:tags {:optional true} [:vector [:fn string?]]]
+   [:metadata
+    {:optional true}
+    [:map
+     [:created_at inst?]
+     [:updated_at inst?]
+     [:notes {:optional true} [:vector :string]]]]])
+
+;; Complex optional-key
+(def OptUserSettings
+  [:map
+   [:preferences
+    {:optional true}
+    [:map
+     [:theme [:enum :dark :light :auto]]
+     [:notifications {:optional true} :boolean]
+     [:languages {:optional true} [:vector :string]]
+     [:privacy {:optional true} [:map [:share-email :boolean] [:share-phone :boolean]]]]]
+   [:email {:optional true} :string]
+   [:metadata
+    {:optional true}
+    [:map [:created-at inst?] [:updated-at inst?]]]
+   [:history
+    {:optional true}
+    [:vector
+     [:map
+      [:login-at inst?]
+      [:ip {:optional true} :string]
+      [:actions {:optional true} [:vector :string]]]]]
+   [:age {:optional true} :int]
+   [:username :string]
+   [:phone {:optional true} :string]
+   [:roles {:optional true} [:vector [:enum :admin :user :guest]]]
+   [:friends
+    {:optional true}
+    [:vector
+     [:map
+      [:username :string]
+      [:age {:optional true} :int]
+      [:email {:optional true} :string]
+      [:address {:optional true} [:map [:street :string] [:city :string] [:zip :int]]]]]]])
+
+(def OptApiRoute
+  [:map
+   [:endpoint
+    [:map [:url :string] [:method [:enum :get :delete :post :put]] [:handler [:fn fn?]]]]
+   [:security
+    {:optional true}
+    [:map
+     [:authenticated :boolean]
+     [:roles {:optional true} [:vector :keyword]]
+     [:oauth {:optional true} [:map [:provider :string] [:token :string]]]]]
+   [:rate-limit
+    {:optional true}
+    [:map
+     [:requests :int]
+     [:per-seconds :int]
+     [:burst {:optional true} :int]
+     [:whitelist {:optional true} [:vector :keyword]]]]
+   [:tags {:optional true} [:vector :string]]])
+
+(def OptGameCharacterSetttings
+  [:map
+   [:id [:fn uuid?]]
+   [:stats
+    [:map
+     [:level :int]
+     [:experience :int]
+     [:health :int]
+     [:mana {:optional true} :int]
+     [:stamina {:optional true} :int]
+     [:buffs {:optional true} [:vector :symbol]]]]
+   [:inventory {:optional true} [:map-of :keyword [:fn map?]]]
+   [:skills {:optional true} [:map-of :keyword [:map [:level :int] [:cooldown :float]]]]
+   [:status-effects {:optional true} [:vector :keyword]]
+   [:party {:optional true} [:vector [:enum :ally :neutral :enemy]]]
+   [:alignment {:optional true} [:enum :neutral :good :evil]]
+   [:achievements
+    {:optional true}
+    [:vector
+     [:map [:title :string] [:date inst?] [:rewards {:optional true} [:vector :string]]]]]])
+
+(def OptOrderEntry
+  [:map
+   [:product
+    [:map
+     [:id :string]
+     [:price :float]
+     [:quantity :int]
+     [:variant {:optional true} :string]
+     [:total-units {:optional true} :int]]]
+   [:discount {:optional true} :float]
+   [:tags {:optional true} [:vector [:fn string?]]]
+   [:promotion
+    {:optional true}
+    [:map
+     [:code :string]
+     [:expires inst?]
+     [:type {:optional true} [:enum :flash :seasonal :loyalty]]]]
+   [:metadata
+    {:optional true}
+    [:map
+     [:created_at inst?]
+     [:updated_at inst?]
+     [:notes {:optional true} [:vector :string]]
+     [:extra
+      {:optional true}
+      [:map [:gift-wrapped :boolean] [:coupon :string] [:promos {:optional true} [:vector :keyword]]]]]]])
+
 ;; Literal schemas
 (def LitString [:= "exact-match"])
 (def LitNumber [:= 42])
@@ -210,6 +362,9 @@
 (def LitMixedVector [:fn #(= % [1 s/Str :world true])])
 (def LitMixedSet [:fn #(= % #{:admin s/Keyword :guest})])
 (def LitMixedTuple [:fn #(= % ["user" 42 s/Bool])])
+(def LitMixedNested [:fn #(= % {:user {:name "Alice" :age s/Int}
+                                :settings {:theme :dark :notifications true}
+                                :tags #{:admin :editor}})])
 
 ;; Nested literals
 (def LitConfig [:fn #(= % {:config {:env "prod" :debug false}
