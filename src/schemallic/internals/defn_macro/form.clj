@@ -3,7 +3,7 @@
    [malli.core :as m]
    [schemallic.checks.malli :refer [malli-symbol?]]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transform.malli :refer [primitives->malli]]))
+   [schemallic.transforms.malli :refer [primitives->malli]]))
 
 (defn normalize-arities-form
   "Normalize function arities, preserving docstring if present.

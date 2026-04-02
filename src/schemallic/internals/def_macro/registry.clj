@@ -3,7 +3,7 @@
    [clojure.walk :as walk]
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transform.malli :refer [primitives->malli]]
+   [schemallic.transforms.malli :refer [primitives->malli]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 

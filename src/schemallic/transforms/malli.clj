@@ -1,4 +1,4 @@
-(ns schemallic.transform.malli
+(ns schemallic.transforms.malli
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]

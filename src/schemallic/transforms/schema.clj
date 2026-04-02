@@ -1,4 +1,4 @@
-(ns schemallic.transform.schema
+(ns schemallic.transforms.schema
   (:require
    [schema.core :as s]
    [schemallic.types.schema :refer [STypes ValResult]]))

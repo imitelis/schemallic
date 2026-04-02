@@ -25,7 +25,8 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Features
 
-
+  *  Multiplication table for unit and integration tests
+  *  folder`s` for internals, single for external modules
 
 ## What Works
 

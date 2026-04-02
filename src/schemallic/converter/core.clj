@@ -11,8 +11,8 @@
                                           handle-vector]]
    [schemallic.converter.helpers :refer [malli-schema? map-of-schema?
                                          wrap-bare-type?]]
-   [schemallic.transform.malli :refer [literal->malli]]
-   [schemallic.transform.schema :refer [primitive->type]]
+   [schemallic.transforms.malli :refer [literal->malli]]
+   [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]])
   (:import

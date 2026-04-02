@@ -1,7 +1,7 @@
 (ns schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.transform.malli :refer [branches->malli]]
+   [schemallic.transforms.malli :refer [branches->malli]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ConvFn SObject]])
   (:import

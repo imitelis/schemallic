@@ -1,9 +1,9 @@
-(ns schemallic.unit.transform.malli-test
+(ns schemallic.unit.transforms.malli-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.transform.malli :refer [branches->malli literal->malli primitives->malli]])
+   [schemallic.transforms.malli :refer [branches->malli literal->malli primitives->malli]])
   (:import [java.io File]))
 
 (deftest branches->malli-test

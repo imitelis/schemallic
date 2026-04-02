@@ -16,12 +16,12 @@
             "clj-kondo"   ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
             "ancient"     ["ancient" ":all"]
             "checks"      ["test" ":checks"]
+            "internals"   ["test" ":internals"]
+            "transforms"  ["test" ":transforms"]
             "comparer"    ["test" ":comparer"]
             "converter"   ["test" ":converter"]
             "generator"   ["test" ":generator"]
-            "internals"   ["test" ":internals"]
             "operator"    ["test" ":operator"]
-            "transform"   ["test" ":transform"]
             "unit"        ["test" ":unit"]
             "core"        ["test" ":core"]
             "gen"         ["test" ":gen"]
@@ -29,12 +29,12 @@
             "ops"         ["test" ":ops"]
             "integration" ["test" ":integration"]}
   :test-selectors {:checks      (fn [m] (.contains (str (:ns m)) "unit.checks"))
+                   :internals   (fn [m] (.contains (str (:ns m)) "unit.internals"))
+                   :transforms  (fn [m] (.contains (str (:ns m)) "unit.transforms"))
                    :comparer    (fn [m] (.contains (str (:ns m)) "unit.comparer"))
                    :converter   (fn [m] (.contains (str (:ns m)) "unit.converter"))
                    :generator   (fn [m] (.contains (str (:ns m)) "unit.generator"))
-                   :internals   (fn [m] (.contains (str (:ns m)) "unit.internals"))
                    :operator    (fn [m] (.contains (str (:ns m)) "unit.operator"))
-                   :transform   (fn [m] (.contains (str (:ns m)) "unit.transform"))
                    :unit        (fn [m] (.contains (str (:ns m)) "schemallic.unit"))
                    :core        (fn [m] (.contains (str (:ns m)) "integration.schemallic.core"))
                    :gen         (fn [m] (.contains (str (:ns m)) "integration.schemallic.gen"))

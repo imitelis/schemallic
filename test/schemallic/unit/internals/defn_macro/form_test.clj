@@ -31,7 +31,7 @@
           (is (seq? result))
           (is (= schema (second result)))
           (is (contains-node? result 'schemallic.converter.core/schema->malli))
-          (is (contains-node? result 'schemallic.transform.malli/primitives->malli))))))
+          (is (contains-node? result 'schemallic.transforms.malli/primitives->malli))))))
 
   (testing "complex schema expressions preserved"
     (doseq [schema ['(s/maybe {:a s/Int})

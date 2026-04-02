@@ -9,7 +9,7 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.transform.malli :refer [literal->malli]])
+   [schemallic.transforms.malli :refer [literal->malli]])
   (:import
    [clojure.lang ExceptionInfo]))
 

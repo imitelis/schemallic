@@ -1,8 +1,8 @@
-(ns schemallic.unit.transform.schema-test
+(ns schemallic.unit.transforms.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.transform.schema :refer [primitive->type]]))
+   [schemallic.transforms.schema :refer [primitive->type]]))
 
 (deftest primitive->type-test
   (testing "primitive schemas"
