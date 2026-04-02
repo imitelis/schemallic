@@ -4,7 +4,16 @@
    [schemallic.checks.schema :refer [raw-function?]]
    [schemallic.types.schema :refer [SObject]]))
 
+;; Forward declaration for recursive calls
 (declare literal-collection?)
+
+(s/def FooBar
+  {:foo s/Str
+   :bar s/Int})
+
+(s/def FooBars
+  {:foobars [FooBar]
+   :status s/Bool})
 
 (s/defn atomic-value? :- s/Bool
   "Returns true if value is an atomic EDN value.

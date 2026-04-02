@@ -19,8 +19,9 @@
             "comparer"    ["test" ":comparer"]
             "converter"   ["test" ":converter"]
             "generator"   ["test" ":generator"]
-            "transform"   ["test" ":transform"]
             "internals"   ["test" ":internals"]
+            "operator"    ["test" ":operator"]
+            "transform"   ["test" ":transform"]
             "unit"        ["test" ":unit"]
             "core"        ["test" ":core"]
             "gen"         ["test" ":gen"]
@@ -32,6 +33,7 @@
                    :converter   (fn [m] (.contains (str (:ns m)) "unit.converter"))
                    :generator   (fn [m] (.contains (str (:ns m)) "unit.generator"))
                    :internals   (fn [m] (.contains (str (:ns m)) "unit.internals"))
+                   :operator    (fn [m] (.contains (str (:ns m)) "unit.operator"))
                    :transform   (fn [m] (.contains (str (:ns m)) "unit.transform"))
                    :unit        (fn [m] (.contains (str (:ns m)) "schemallic.unit"))
                    :core        (fn [m] (.contains (str (:ns m)) "integration.schemallic.core"))

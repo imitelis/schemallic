@@ -42,6 +42,30 @@
   {(s/optional-key :closed?) s/Bool
    (s/optional-key :open?) s/Bool})
 
+(def SInfo
+  "Type definition for the comprehensive schema information map returned by schema-info."
+  {:schema
+   {:valid? s/Bool
+    :closed? s/Bool}
+
+   :structure
+   {:node-count s/Int
+    :max-depth s/Int
+    :nested-maps-count s/Int}
+
+   :keys
+   {:required #{s/Symbol}
+    :optional #{s/Symbol}}
+
+   :types
+   {:all #{s/Symbol}
+    :leaf #{s/Symbol}
+    :counts {s/Symbol s/Int}}
+
+   :behavior
+   {:has-fn? s/Bool
+    :custom-fns #{s/Symbol}}})
+
 (def ConvFn
   "Function that converts Schema objects to Malli objects"
   (s/=> MObject SObject))

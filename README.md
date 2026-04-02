@@ -5,6 +5,10 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Missing
   *  Proper `readme.md` carefully written docs
+  *  Remove `_`s from funcs and tests, name the ignored vars
+  *  Double check the `func*` notation for internal funcs
+  *  Double check the `{:optional true}` and flags in the operator
+  *  operator.patch func and ensure they all work with schemallic
   *  schemallic.internals.defn-macro strongly typed
   *  Double check internals.def-macro.error types
   *  Tests for docstring, docmap, with-meta and mixed for models
