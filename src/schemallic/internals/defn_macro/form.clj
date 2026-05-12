@@ -1,18 +1,22 @@
 (ns schemallic.internals.defn-macro.form
   (:require
    [malli.core :as m]
+   [schema.core :as s]
    [schemallic.checks.malli :refer [malli-symbol?]]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transforms.malli :refer [primitives->malli]]))
+   [schemallic.transforms.malli :refer [primitives->malli]]
+   [schemallic.types.schema :refer [SLiteral STypedFnArg]])
+  (:import
+   [clojure.lang ISeq]))
 
-(defn normalize-arities-form
+(s/defn normalize-arities-form :- [[SLiteral]]
   "Normalize function arities, preserving docstring if present.
-   
+
    Handles:
-   - Single arity: (\"doc\" [args] body) or ([args] body)  
+   - Single arity: (\"doc\" [args] body) or ([args] body)
    - Multi arity: (\"doc\" ([args1] body1) ([args2] body2))
    - Mixed: (\"doc\" [args] body) - single arity with docstring"
-  [forms]
+  [forms :- [SLiteral]]
   (cond
     ;; Empty forms
     (empty? forms)
@@ -43,9 +47,9 @@
     :else
     [forms]))
 
-(defn schema->malli-form
+(s/defn schema->malli-form :- (s/either s/Symbol s/Keyword ISeq)
   "Converts a schema type to a Malli schema if it isn’t already one."
-  [schema-type]
+  [schema-type :- SLiteral]
   ;; If the user already supplied a Malli schema, keep it as-is.
   ;; Otherwise, build a form that converts the schema type at runtime.
   (if (malli-symbol? schema-type)
@@ -56,12 +60,13 @@
          schema->malli
          primitives->malli)))
 
-(defn arg-validation-form
+(s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument."
-  [{:keys [sym schema]}]
+  [spec :- STypedFnArg]
   ;; Precompute the Malli schema *form* once so it can be reused
   ;; in both validation and error reporting.
-  (let [malli-schema (schema->malli-form schema)]
+  (let [{:keys [sym schema]} spec
+        malli-schema (schema->malli-form schema)]
     ;; Generate a runtime check that throws with rich context on failure.
     `(when-not (m/validate ~malli-schema ~sym)
        (throw (ex-info
@@ -72,10 +77,12 @@
                 :malli-schema ~malli-schema
                 :explanation (m/explain ~malli-schema ~sym)})))))
 
-(defn return-validation-form
+(s/defn return-validation-form :- ISeq
   "Generates a runtime Malli validation form for a function’s return value."
-  [fn-name return-type body]
-  ;; Convert the declared return type into a Malli schema form once. 
+  [fn-name :- s/Symbol
+   return-type :- SLiteral
+   body :- [SLiteral]]
+  ;; Convert the declared return type into a Malli schema form once.
   (let [malli-schema (schema->malli-form return-type)]
     ;; Wrap the function body so we can validate the produced value.
     `(let [result# (do ~@body)]

@@ -9,7 +9,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Double check the `func*` notation for internal funcs
   *  Double check the `{:optional true}` and flags in the operator
   *  operator.patch func and ensure they all work with schemallic
-  *  schemallic.internals.defn-macro strongly typed
   *  Double check internals.def-macro.error types
   *  Tests for docstring, docmap, with-meta and mixed for models
   *  Tests for optional-key and with nested layers
@@ -22,6 +21,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  Library versioning, `CD` releasing, maven checkout
+  *  Double check types/ vars names and notation
 
 ## Features
 

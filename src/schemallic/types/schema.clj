@@ -1,7 +1,9 @@
 (ns schemallic.types.schema
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MObject]]))
+   [schemallic.types.malli :refer [MObject]])
+  (:import
+   [clojure.lang IAtom]))
 
 (def SObject
   "Any valid Prismatic Schema object"
@@ -81,3 +83,26 @@
 (def RandGenFn
   "Function that generates a random Schema object based on depth, random schema generator, and random value generator"
   (s/=> s/Schema s/Int RandSchFn RandValFn s/Schema))
+
+(def STypedFnArg
+  "One typed binding from a `defn` arg vector (`sym :- schema`) or input to `arg-validation-form`."
+  {:sym    s/Symbol
+   :schema s/Any})
+
+(def SFnArgMeta
+  "Arg metadata for typed `defn` compile-time checks: production uses `:sym` / `:schema`; tests may use `:name` / `:type`."
+  (s/conditional
+   #(contains? % :sym) STypedFnArg
+   :else {:name s/Symbol :type s/Any}))
+
+(def CompileErrorOpts
+  "Optional fields for `compile-validation-error` in typed `defn` expansion."
+  {(s/optional-key :structure)        s/Any
+   (s/optional-key :allowed-values)   s/Any
+   (s/optional-key :parameter-type)   s/Any})
+
+(def FnCheckRegistryAtom
+  "Atom whose value is a map (symbol → Malli-like schema vector registry) for typed `defn` checks."
+  (s/pred #(and (instance? IAtom %)
+                (map? @%))
+          'registry-atom?))

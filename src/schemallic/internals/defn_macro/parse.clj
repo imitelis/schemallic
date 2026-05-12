@@ -1,8 +1,11 @@
-(ns schemallic.internals.defn-macro.parse)
+(ns schemallic.internals.defn-macro.parse
+  (:require
+   [schema.core :as s]
+   [schemallic.types.schema :refer [SLiteral STypedFnArg]]))
 
-(defn parse-args-type
+(s/defn parse-args-type :- [STypedFnArg]
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str]"
-  [arg-vec]
+  [arg-vec :- [SLiteral]]
   (loop [remaining arg-vec
          specs []]
     (if (< (count remaining) 3)
@@ -12,20 +15,20 @@
           (recur tail (conj specs {:sym sym :schema schema}))
           (recur (drop 1 remaining) specs))))))
 
-(defn parse-return-type
+(s/defn parse-return-type :- [(s/maybe SLiteral) [SLiteral]]
   "Parse return type annotation and separate it from function forms.
    Now handles optional docstring.
-   
+
    Examples:
    (parse-return-type '(:- s/Int [x] (+ x 1)))
    ;; => [s/Int '([x] (+ x 1))]
-   
+
    (parse-return-type '(:- s/Int \"Adds one\" [x] (+ x 1)))
    ;; => [s/Int '(\"Adds one\" [x] (+ x 1))]
-   
+
    (parse-return-type '(\"Just a docstring\" [x] (+ x 1)))
    ;; => [nil '(\"Adds one\" [x] (+ x 1))]"
-  [forms]
+  [forms :- [SLiteral]]
   (cond
     ;; Case: (:- ReturnType "docstring" [args] body...)
     (and (>= (count forms) 3)

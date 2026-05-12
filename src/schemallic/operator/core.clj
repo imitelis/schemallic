@@ -43,11 +43,11 @@
   (schema-intersect s1 s2))
 
 #_(s/defn schema-patch :- MObject
-  "Patches a Prismatic Schema by updating specific fields with new type definitions.
+    "Patches a Prismatic Schema by updating specific fields with new type definitions.
    Takes a base schema map and a patch map, returns the schema with updated field types."
-  [base-schema :- s/Schema
-   patch :- {s/Keyword s/Schema}]
-  (merge base-schema patch))
+    [base-schema :- s/Schema
+     patch :- {s/Keyword s/Schema}]
+    (merge base-schema patch))
 
 #_(s/defn malli-patch :- MObject
     "Patches a schema by converting to Malli, then updating specific fields.
