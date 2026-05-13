@@ -3,12 +3,12 @@
    [clojure.set :refer [intersection subset?]]
    [schema.core :as s]
    [schemallic.comparer.debug :refer [debug-mismatch]]
-   [schemallic.types.malli :refer [MDebugFn MEqFn MObject]]))
+   [schemallic.types.malli :refer [MDebugFn MEqualFn MObject]]))
 
 (s/defn enum-schema-equiv? :- s/Bool
   "Checks if enum schemas are compatible (subset/superset relationship)"
-  [malli-1    :- MObject
-   malli-2    :- MObject
+  [malli-1  :- MObject
+   malli-2  :- MObject
    debug-fn :- MDebugFn]
   (let [values-1 (set (rest malli-1))
         values-2 (set (rest malli-2))
@@ -24,7 +24,7 @@
    fields-2 :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
-   equal-fn :- MEqFn]
+   equal-fn :- MEqualFn]
   (let [map-1 (into {} (map (fn [[k v]] [k v]) fields-1))
         map-2 (into {} (map (fn [[k v]] [k v]) fields-2))
         common-keys (intersection (set (keys map-1))
@@ -37,11 +37,11 @@
 
 (s/defn map-schema-equiv? :- s/Bool
   "Compares two map schemas for compatibility, allowing extra keys"
-  [malli-1    :- MObject
-   malli-2    :- MObject
+  [malli-1  :- MObject
+   malli-2  :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
-   equal-fn :- MEqFn]
+   equal-fn :- MEqualFn]
   (let [fields-1 (rest malli-1)
         fields-2 (rest malli-2)]
     (map-fields-equiv? fields-1 fields-2 depth debug-fn equal-fn)))

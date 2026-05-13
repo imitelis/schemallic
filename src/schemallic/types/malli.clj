@@ -7,7 +7,7 @@
   "Any valid Malli schema object"
   m/Schema)
 
-(def MLiteral
+(def MLiteralMap
   "Maps Clojure literal values to their corresponding Malli schema types"
   (s/conditional
    integer? [:int]
@@ -17,11 +17,11 @@
    symbol?  [:symbol]
    :else    [:any]))
 
-(def MPrimitives
+(def MPrimSet
   "Set of primitive type keywords supported by Malli schemas"
   #{:string :int :boolean :number :double :keyword :symbol :uuid :nil})
 
-(def MCollections
+(def MCollSet
   "Set of collection and combinator schema types supported by Malli schemas"
   #{:vector :set :tuple :maybe :or :and})
 
@@ -29,20 +29,20 @@
   "Represents the path to a specific value within a nested Malli schema"
   (s/cond-pre s/Keyword s/Int s/Str))
 
-(def MError
+(def MValError
   "Represents a single validation error from Malli"
   {:path [MPath]
-   :value MPrimitives
+   :value MPrimSet
    :schema MObject})
 
-(def MErrors
+(def MValErrors
   "Represents a collection of validation errors from Malli"
-  {:errors [MError]})
+  {:errors [MValError]})
 
 (def MDebugFn
   "Function that handles debug output for Malli operations"
   (s/pred fn?))
 
-(def MEqFn
+(def MEqualFn
   "Function that compares two Malli objects for equality"
   (s/=> s/Bool MObject MObject s/Int))

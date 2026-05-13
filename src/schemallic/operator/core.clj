@@ -6,9 +6,9 @@
    [schemallic.operator.info :refer [schema-info]]
    [schemallic.operator.intersect :refer [schema-intersect]]
    [schemallic.types.malli :refer [MObject]]
-   [schemallic.types.schema :refer [SInfo]]))
+   [schemallic.types.schema :refer [SInfoMap]]))
 
-(s/defn malli-info :- SInfo
+(s/defn malli-info :- SInfoMap
   "Generates a comprehensive information map about a given Malli schema, 
    including its validity, structure, keys, types, and behavior by 
    utilizing various helper functions to analyze different aspects of the schema."

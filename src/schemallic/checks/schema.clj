@@ -1,7 +1,7 @@
 (ns schemallic.checks.schema
   (:require
    [schema.core :as s]
-   [schemallic.types.schema :refer [SObject SPrimitives]])
+   [schemallic.types.schema :refer [SObject SPrimSet]])
   (:import
    [java.util.regex Pattern]
    [schema.core Schema]))
@@ -12,7 +12,7 @@
    Recognizes types like s/Str, s/Int, s/Num, s/Bool, s/Keyword, s/Symbol, s/Uuid, and s/Inst.
    Used to identify elements that can be directly mapped to Malli primitives."
   [s :- SObject]
-  (contains? SPrimitives s))
+  (contains? SPrimSet s))
 
 (s/defn schema-element? :- s/Bool
   "Checks if an element is valid for Schema vector conversion.

@@ -5,7 +5,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Missing
   *  Proper `readme.md` carefully written docs
-  *  Remove `_`s from funcs and tests, name the ignored vars
+  *  Rename `_`s from funcs and tests, name the ignored vars
   *  Double check the `func*` notation for internal funcs
   *  Double check the `{:optional true}` and flags in the operator
   *  operator.patch func and ensure they all work with schemallic
@@ -21,7 +21,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  Library versioning, `CD` releasing, maven checkout
-  *  Double check types/ vars names and notation
 
 ## Features
 

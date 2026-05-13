@@ -4,9 +4,9 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ClopenOpts]]))
 
-(defn resolve-closed-flag
+(s/defn resolve-closed-flag :- s/Bool
   "Determines the value of the :closed flag based on provided options."
-  [closed?]
+  [closed? :- s/Bool]
   (cond
     (some? closed?) closed?
     :else           nil))
@@ -20,7 +20,7 @@
   
    Leaves non-map schemas unchanged."
   [schema :- MObject
-   & opts  :- [s/Any]]
+   & opts :- [s/Any]]
   (let [{:keys [closed?]}
         (s/validate ClopenOpts (apply hash-map opts))]
     (if (and (vector? schema) (= (first schema) :map))

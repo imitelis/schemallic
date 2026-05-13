@@ -7,7 +7,7 @@
                                            random-integer random-keyword
                                            random-pred random-set
                                            random-string random-symbol]]
-   [schemallic.types.schema :refer [SPredicates]])
+   [schemallic.types.schema :refer [SPrimPreds]])
   (:import
    [java.util Date]
    [schema.core Predicate]))
@@ -70,10 +70,10 @@
           "random-atomic-value should return a valid atomic value, class, or set"))))
 
 (deftest random-pred-test
-  (testing "Returns a predicate function from SPredicates"
+  (testing "Returns a predicate function from SPrimPreds"
     (let [p (random-pred)]
-      (is (some #{p} SPredicates)
-          "random-pred should return a function from SPredicates"))))
+      (is (some #{p} SPrimPreds)
+          "random-pred should return a function from SPrimPreds"))))
 
 (deftest random-fn-test
   (testing "Returns a schema s/pred wrapping a valid predicate"

@@ -3,7 +3,7 @@
    [schema.core :as s]
    [schemallic.transforms.malli :refer [branches->malli]]
    [schemallic.types.malli :refer [MObject]]
-   [schemallic.types.schema :refer [ConvFn SObject]])
+   [schemallic.types.schema :refer [ConverterFn SObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core
@@ -25,7 +25,7 @@
   "Converts Schema constrained to Malli :and schema.
    (s/constrained s/Int pos? even?) -> [:and :int pos? even?]"
   [schema  :- Constrained
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   (let [base-schema      (.-schema schema)
         post-cond        (.-postcondition schema)
         converted-schema (conv-fn base-schema)]
@@ -54,14 +54,14 @@
   "Converts Schema Maybe to Malli maybe schema.
    Wraps the inner schema in [:maybe inner-schema]."
   [schema  :- Maybe
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   [:maybe (conv-fn (:schema schema))])
 
 (s/defn handle-cond-pre :- MObject
   "Converts a conditional Schema (predicate-schema pairs) to a Malli schema.
    Maps each branch through `conv-fn` and combines them with `:or` correctly."
   [schema  :- CondPre
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   (let [branch (map conv-fn (:schemas schema))]
     (into [:or] branch)))
 
@@ -69,14 +69,14 @@
   "Converts Schema conditional to Malli or schema.
    Extracts schemas from predicate-schema pairs and combines them with [:or]."
   [schema  :- ConditionalSchema
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   (branches->malli
    (map (comp conv-fn second) (:preds-and-schemas schema))))
 
 (s/defn handle-fn :- MObject
   "Converts conv-fntion predicate to Malli conv-fntion schema.
    Wraps the conv-fntion in [:fn conv-fntion]."
-  [conv-fn :- ConvFn]
+  [conv-fn :- ConverterFn]
   [:fn conv-fn])
 
 (s/defn handle-re :- MObject
@@ -89,7 +89,7 @@
   "Converts Schema set to Malli set schema.
    Returns [:set element-types...] for one or more elements."
   [schema  :- SObject
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   (if (empty? schema)
     [:set]
     (into [:set] (map conv-fn schema))))
@@ -99,7 +99,7 @@
    Single element becomes [:vector element-type].
    Multiple elements become [:tuple type1 type2 ...]."
   [schema  :- SObject
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   (cond
     (empty? schema)         [:vector]
     (= 1 (count schema))    [:vector (conv-fn (first schema))]
@@ -110,7 +110,7 @@
    Takes first key-value pair as types: [:map-of key-type value-type].
    Empty map returns [:map-of]."
   [schema  :- SObject
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   (if-let [[k v] (first schema)]
     [:map-of (conv-fn k) (conv-fn v)]
     [:map-of]))
@@ -120,7 +120,7 @@
    Transforms {key schema} to [:map [key malli-schema] ...],
    while properly dealing with optional keys"
   [schema  :- SObject
-   conv-fn :- ConvFn]
+   conv-fn :- ConverterFn]
   (let [entries
         (mapv (fn [[k v]]
                 (if-let [optk (when (s/optional-key? k) (:k k))]

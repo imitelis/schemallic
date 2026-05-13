@@ -2,9 +2,9 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
-   [schemallic.types.malli :refer [MCollections MLiteral
-                                   MObject MPrimitives]]
-   [schemallic.types.schema :refer [SLiteral]]))
+   [schemallic.types.malli :refer [MCollSet MLiteralMap
+                                   MObject MPrimSet]]
+   [schemallic.types.schema :refer [SLiteralMap]]))
 
 (s/defn branches->malli :- MObject
   "Combines a sequence of Malli schema branches into a single schema.
@@ -18,13 +18,13 @@
     (= 1 (count m)) (first m)
     :else (into [:or] m)))
 
-(s/defn literal->malli :- MLiteral
+(s/defn literal->malli :- MLiteralMap
   "Convert EDN scalar literals to Malli literal-equality schemas.
        
    Non-EDN values (files, collections, records, etc.) are rejected.
    Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil).
    Pure literal collections are converted to equality predicates."
-  [v :- SLiteral]
+  [v :- SLiteralMap]
   (cond
     ;; Atomic literals
     (atomic-value? v) [:= v]
@@ -61,7 +61,7 @@
 
               ;; Single primitive at nested depth - unwrap
               (and (= 1 (count s))
-                   (MPrimitives (first s))
+                   (MPrimSet (first s))
                    (pos? depth))
               (first s)
 
@@ -76,7 +76,7 @@
                          (rest s)))
 
               ;; Collection schemas - process children  
-              (MCollections (first s))
+              (MCollSet (first s))
               (into [(first s)] (map #(walk % (inc depth)) (rest s)))
 
               ;; Map-of or other schemas - process children

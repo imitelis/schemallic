@@ -2,15 +2,15 @@
   (:require
    [schema.core :as s]
    [schemallic.internals.defn-macro.error :refer [compile-validation-error]]
-   [schemallic.types.schema :refer [FnCheckRegistryAtom SFnArgMeta SLiteral SObject]]))
+   [schemallic.types.schema :refer [CheckRegAtom SArgMeta SLiteralMap SObject]]))
 
 (def ^:private inner-registry (atom {}))
 
 (s/defn check-primitive-type :- (s/eq nil)
   "Validate primitive types at compile time. Returns nil or throws."
-  [fn-name :- s/Symbol
-   last-expr :- SLiteral
-   return-type :- (s/either s/Symbol SObject)]
+  [fn-name     :- s/Symbol
+   last-expr   :- SLiteralMap
+   return-type :- (s/cond-pre s/Symbol SObject)]
   (case return-type
     s/Bool (when-not (boolean? last-expr)
              (compile-validation-error fn-name last-expr return-type {}))
@@ -33,10 +33,10 @@
 
 (s/defn check-collection-type :- (s/eq nil)
   "Validate collection schema types at compile time. Returns nil or throws."
-  [fn-name :- s/Symbol
-   last-expr :- SLiteral
-   return-type :- (s/either s/Symbol SObject)
-   registry :- FnCheckRegistryAtom]
+  [fn-name     :- s/Symbol
+   last-expr   :- SLiteralMap
+   return-type :- (s/cond-pre s/Symbol SObject)
+   registry    :- CheckRegAtom]
   (when (and (symbol? return-type) (contains? @registry return-type))
     (let [schema-val (get @registry return-type)]
       (cond
@@ -68,10 +68,10 @@
 
 (s/defn check-mismatch-type :- (s/eq nil)
   "Check for parameter type mismatches. Returns nil or throws."
-  [fn-name :- s/Symbol
-   last-expr :- SLiteral
-   return-type :- (s/either s/Symbol SObject)
-   arg-specs :- [SFnArgMeta]]
+  [fn-name     :- s/Symbol
+   last-expr   :- SLiteralMap
+   return-type :- (s/cond-pre s/Symbol SObject)
+   arg-specs   :- [SArgMeta]]
   (when (symbol? last-expr)
     (when-let [param-type (->> arg-specs
                                (filter #(= (:name %) last-expr))
@@ -83,10 +83,10 @@
 (s/defn check-return-type :- (s/eq nil)
   "Perform compile-time validation of return type using a plain map registry.
    Returns nil or throws."
-  [fn-name :- s/Symbol
-   body :- [SLiteral]
-   return-type :- (s/maybe (s/either s/Symbol SObject))
-   arg-specs :- [SFnArgMeta]]
+  [fn-name     :- s/Symbol
+   body        :- [SLiteralMap]
+   return-type :- (s/maybe (s/cond-pre s/Symbol SObject))
+   arg-specs   :- [SArgMeta]]
   (when return-type
     (let [last-expr (last body)]
       (cond

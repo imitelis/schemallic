@@ -1,16 +1,16 @@
 (ns schemallic.internals.defn-macro.error
   (:require
    [schema.core :as s]
-   [schemallic.types.schema :refer [CompileErrorOpts SLiteral SObject]]))
+   [schemallic.types.schema :refer [CompValErrOpts SLiteralMap SObject]]))
 
 (s/defn compile-validation-error :- s/Any
   "Create a compile-time validation error (always throws `ex-info`).
 
    Pass `opts` as `{}` when no optional details apply."
-  [fn-name :- s/Symbol
-   last-expr :- SLiteral
-   return-type :- (s/either s/Symbol SObject)
-   opts :- CompileErrorOpts]
+  [fn-name     :- s/Symbol
+   last-expr   :- SLiteralMap
+   return-type :- (s/cond-pre s/Symbol SObject)
+   opts        :- CompValErrOpts]
   (let [{:keys [structure allowed-values parameter-type]} opts
         base-msg (str "Compile-time validation failed: function " fn-name
                       " returns " (pr-str last-expr) " but expects " return-type)

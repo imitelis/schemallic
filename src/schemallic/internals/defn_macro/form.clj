@@ -5,18 +5,18 @@
    [schemallic.checks.malli :refer [malli-symbol?]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.transforms.malli :refer [primitives->malli]]
-   [schemallic.types.schema :refer [SLiteral STypedFnArg]])
+   [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
    [clojure.lang ISeq]))
 
-(s/defn normalize-arities-form :- [[SLiteral]]
+(s/defn normalize-arities-form :- [[SLiteralMap]]
   "Normalize function arities, preserving docstring if present.
 
    Handles:
    - Single arity: (\"doc\" [args] body) or ([args] body)
    - Multi arity: (\"doc\" ([args1] body1) ([args2] body2))
    - Mixed: (\"doc\" [args] body) - single arity with docstring"
-  [forms :- [SLiteral]]
+  [forms :- [SLiteralMap]]
   (cond
     ;; Empty forms
     (empty? forms)
@@ -47,9 +47,9 @@
     :else
     [forms]))
 
-(s/defn schema->malli-form :- (s/either s/Symbol s/Keyword ISeq)
-  "Converts a schema type to a Malli schema if it isn’t already one."
-  [schema-type :- SLiteral]
+(s/defn schema->malli-form :- (s/cond-pre s/Symbol s/Keyword ISeq)
+  "Converts a schema type to a Malli schema if it isn't already one."
+  [schema-type :- SLiteralMap]
   ;; If the user already supplied a Malli schema, keep it as-is.
   ;; Otherwise, build a form that converts the schema type at runtime.
   (if (malli-symbol? schema-type)
@@ -62,7 +62,7 @@
 
 (s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument."
-  [spec :- STypedFnArg]
+  [spec :- STypedArg]
   ;; Precompute the Malli schema *form* once so it can be reused
   ;; in both validation and error reporting.
   (let [{:keys [sym schema]} spec
@@ -80,8 +80,8 @@
 (s/defn return-validation-form :- ISeq
   "Generates a runtime Malli validation form for a function’s return value."
   [fn-name :- s/Symbol
-   return-type :- SLiteral
-   body :- [SLiteral]]
+   return-type :- SLiteralMap
+   body :- [SLiteralMap]]
   ;; Convert the declared return type into a Malli schema form once.
   (let [malli-schema (schema->malli-form return-type)]
     ;; Wrap the function body so we can validate the produced value.

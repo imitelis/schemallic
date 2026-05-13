@@ -4,7 +4,7 @@
    [clojure.string :refer [join]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.types.malli :refer [MErrors MObject]]
+   [schemallic.types.malli :refer [MObject MValErrors]]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn malli-schema-message :- s/Str
@@ -49,7 +49,7 @@
   [vname :- s/Str
    osch  :- SObject
    sval  :- s/Any
-   expl  :- (s/maybe MErrors)]
+   expl  :- (s/maybe MValErrors)]
   (let [error-details (some->> expl
                                :errors
                                seq

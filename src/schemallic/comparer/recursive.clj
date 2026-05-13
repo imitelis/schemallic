@@ -2,15 +2,15 @@
   (:require
    [schema.core :as s]
    [schemallic.comparer.debug :refer [debug-mismatch]]
-   [schemallic.types.malli :refer [MDebugFn MEqFn MObject]]))
+   [schemallic.types.malli :refer [MDebugFn MEqualFn MObject]]))
 
 (s/defn regex-schema-equal? :- s/Bool
   "Compares two regex schemas by comparing their pattern parts"
-  [malli-1    :- MObject
-   malli-2    :- MObject
+  [malli-1  :- MObject
+   malli-2  :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
-   equal-fn :- MEqFn]
+   equal-fn :- MEqualFn]
   (let [result (equal-fn (second malli-1) (second malli-2) (inc depth))]
     (if result
       true
@@ -18,11 +18,11 @@
 
 (s/defn vector-equal? :- s/Bool
   "Compares two vectors element-wise with recursive equality checking"
-  [malli-1    :- MObject
-   malli-2    :- MObject
+  [malli-1  :- MObject
+   malli-2  :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
-   equal-fn :- MEqFn]
+   equal-fn :- MEqualFn]
   (let [result (and (= (count malli-1) (count malli-2))
                     (every? true? (map #(equal-fn %1 %2 (inc depth)) malli-1 malli-2)))]
     (if result
@@ -31,11 +31,11 @@
 
 (s/defn collection-equal? :- s/Bool
   "Compares two collections element-wise with recursive equality checking"
-  [malli-1    :- MObject
-   malli-2    :- MObject
+  [malli-1  :- MObject
+   malli-2  :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
-   equal-fn :- MEqFn]
+   equal-fn :- MEqualFn]
   (let [result (and (= (count malli-1) (count malli-2))
                     (every? true? (map #(equal-fn %1 %2 (inc depth)) malli-1 malli-2)))]
     (if result
@@ -48,7 +48,7 @@
    fields-2 :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
-   equal-fn :- MEqFn]
+   equal-fn :- MEqualFn]
   (let [keys-1 (map first fields-1)
         keys-2 (map first fields-2)]
     (cond
@@ -66,11 +66,11 @@
 
 (s/defn map-schema-equal? :- s/Bool
   "Compares two map schemas by extracting and comparing their field definitions"
-  [malli-1    :- MObject
-   malli-2    :- MObject
+  [malli-1  :- MObject
+   malli-2  :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
-   equal-fn :- MEqFn]
+   equal-fn :- MEqualFn]
   (let [fields-1 (rest malli-1)
         fields-2 (rest malli-2)]
     (map-fields-equal? fields-1 fields-2 depth debug-fn equal-fn)))

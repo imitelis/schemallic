@@ -2,8 +2,8 @@
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
-   [schemallic.types.base :refer [AlphaChars FnPreds]]
-   [schemallic.types.schema :refer [SPredicates]])
+   [schemallic.types.base :refer [AlphaNumChars CommPreds]]
+   [schemallic.types.schema :refer [SPrimPreds]])
   (:import
    [java.util Date]))
 
@@ -28,7 +28,7 @@
   "Generates a random string of length 1..7 equally likely."
   []
   (let [len (rand-nth (range 1 8))]
-    (join (repeatedly len #(rand-nth AlphaChars)))))
+    (join (repeatedly len #(rand-nth AlphaNumChars)))))
 
 (s/defn random-keyword :- s/Keyword
   "Generates a random keyword of length 1..7 equally likely."
@@ -75,11 +75,11 @@
     nil]))
 
 (s/defn random-pred :- s/pred
-  "Returns a random primitive predicate from SPredicates"
+  "Returns a random primitive predicate from SPrimPreds"
   []
-  (rand-nth SPredicates))
+  (rand-nth SPrimPreds))
 
 (s/defn random-fn :- s/Schema
   "Returns a random schema function predicate (s/pred)"
   []
-  (s/pred (rand-nth FnPreds)))
+  (s/pred (rand-nth CommPreds)))
