@@ -68,7 +68,7 @@
 
   (testing "Interaction between detection functions"
     (let [args1 ['name "docstring" 'value]
-          args2 ['User "A schema" {:id 's/Int}]]
+          args2 ['user "A schema" {:id 's/Int}]]
 
       (is (regular-def-with-docstring? args1))
       (is (not (validated-var-form? args1)))

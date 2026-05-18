@@ -5,9 +5,9 @@
 
 (defn make-debug-mock []
   (let [calls (atom [])
-        dbg (fn [& args] (swap! calls conj args))
+        debug (fn [& args] (swap! calls conj args))
         mock-equal (constantly false)]
-    {:dbg dbg :mock-equal mock-equal :calls calls}))
+    {:debug debug :mock-equal mock-equal :calls calls}))
 
 (defn with-mock-equal
   [& {:keys [always-return] :or {always-return true}}]

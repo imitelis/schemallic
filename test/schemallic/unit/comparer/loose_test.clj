@@ -26,8 +26,8 @@
     (is (true? (enum-schema-equiv? [:enum :a :b :a] [:enum :a :b :c] debug-fn))))
 
   (testing "Debug function called on incompatibility"
-    (let [{:keys [dbg calls]} (make-debug-mock)]
-      (is (false? (enum-schema-equiv? [:enum :a :b] [:enum :c :d] dbg)))
+    (let [{:keys [debug calls]} (make-debug-mock)]
+      (is (false? (enum-schema-equiv? [:enum :a :b] [:enum :c :d] debug)))
       (is (= ["Enum incompatible:" [:enum :a :b] [:enum :c :d]] (first @calls))))))
 
 (deftest map-fields-equiv?-test

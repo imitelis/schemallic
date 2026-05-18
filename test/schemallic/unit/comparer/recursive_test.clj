@@ -33,8 +33,8 @@
       (is (every? #(= 4 (nth % 2)) @calls))))
 
   (testing "Calls debug function on mismatch"
-    (let [{:keys [dbg mock-equal calls]} (make-debug-mock)]
-      (is (false? (vector-equal? [1 2] [3 4] 0 dbg mock-equal)))
+    (let [{:keys [debug mock-equal calls]} (make-debug-mock)]
+      (is (false? (vector-equal? [1 2] [3 4] 0 debug mock-equal)))
       (is (= ["Vector mismatch:" [1 2] [3 4]] (first @calls))))))
 
 (deftest collection-equal?-test
@@ -53,8 +53,8 @@
       (is (every? #(= 3 (nth % 2)) @calls))))
 
   (testing "Debug function called on mismatch"
-    (let [{:keys [dbg mock-equal calls]} (make-debug-mock)]
-      (is (false? (collection-equal? '(1 2) '(3 4) 0 dbg mock-equal)))
+    (let [{:keys [debug mock-equal calls]} (make-debug-mock)]
+      (is (false? (collection-equal? '(1 2) '(3 4) 0 debug mock-equal)))
       (is (= ["Coll mismatch:" '(1 2) '(3 4)] (first @calls))))))
 
 (deftest map-fields-equal?-test
@@ -71,8 +71,8 @@
     (doseq [[flds1 flds2 expected msg]
             [[[[:a :int]] [[:b :str]] false "Different map keys:"]
              [[[:key :int]] [[:key :str]] false "Mismatch at key:"]]]
-      (let [{:keys [dbg mock-equal calls]} (make-debug-mock)]
-        (is (= expected (map-fields-equal? flds1 flds2 0 dbg mock-equal)))
+      (let [{:keys [debug mock-equal calls]} (make-debug-mock)]
+        (is (= expected (map-fields-equal? flds1 flds2 0 debug mock-equal)))
         (is (= 1 (count @calls)))
         (is (= msg (first (first @calls))))))))
 
