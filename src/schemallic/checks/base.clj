@@ -11,24 +11,20 @@
   "Returns true if value is an atomic EDN value.
    
    Atomic values include:
-   - primitive types: string, integer, float, number, boolean
+   - primitive types: string, number, boolean
    - Clojure identifiers: keyword, symbol
-   - other EDN atomic types: UUID, instants, sets, or nil
+   - other EDN atomic types: UUID, instants or nil
    
-   Returns false for collections like vectors, maps, fns or lists."
+   Returns false for anything else."
   [v :- SObject]
-  (and (not (or (coll? v)
-                (fn? v)))
-       (or (string? v)
-           (integer? v)
-           (float? v)
-           (number? v)
-           (boolean? v)
-           (keyword? v)
-           (symbol? v)
-           (uuid? v)
-           (inst? v)
-           (nil? v))))
+  (or (nil? v)
+      (boolean? v)
+      (string? v)
+      (number? v)
+      (keyword? v)
+      (symbol? v)
+      (uuid? v)
+      (inst? v)))
 
 (s/defn literal-value? :- s/Bool
   "Check if a value is a literal EDN value (string, number, boolean, keyword, symbol, nil)

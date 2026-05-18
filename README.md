@@ -16,16 +16,15 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  After major `src.generator` refactor `schemallic.gen.models-schema-test`
  not starting
   *  `core.def` cases missing
+  *  sporadic `models-data-generated-validation-test` failures
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
-  *  Rename `_`s from funcs and tests, name the ignored vars
-  *  Double check the `func*` notation for internal funcs
   *  Double check the `{:optional true}` and flags in the operator
   *  operator.patch func and ensure they all work with schemallic
   *  `operators/` and new operator funcs with tests
   *  Schemallic tests for ops.equiv and ops.equal
-  *  check src/ args for `internals` and `operator
+  *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
 
 ### To Cursor:
@@ -33,6 +32,8 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Revisit test scenarios, symmetric tests
   *  Revisit comments quality, `src/`
   *  Revisit test notation and assertion naming
+  *  Rename `_`s from funcs and tests, name the ignored vars
+  *  Double check the `func*` notation for internal funcs
 
 ## Features
 

@@ -6,12 +6,12 @@
 (s/defn compile-validation-error :- s/Any
   "Create a compile-time validation error (always throws `ex-info`).
 
-   Pass `opts` as `{}` when no optional details apply."
+   Pass `opt-flds` as `{}` when no optional details apply."
   [fn-name     :- s/Symbol
    last-expr   :- SLiteralMap
    return-type :- (s/cond-pre s/Symbol SObject)
-   opts        :- CompValErrOpts]
-  (let [{:keys [structure allowed-values parameter-type]} opts
+   opt-flds    :- CompValErrOpts]
+  (let [{:keys [structure allowed-values parameter-type]} opt-flds
         base-msg (str "Compile-time validation failed: function " fn-name
                       " returns " (pr-str last-expr) " but expects " return-type)
         msg (cond
