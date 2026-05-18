@@ -1,9 +1,9 @@
-(ns schemallic.unit.converter.helpers-test
+(ns schemallic.unit.converter.shapes-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.helpers :refer [malli-schema? map-of-schema?
-                                         wrap-bare-type?]]))
+   [schemallic.converter.shapes :refer [malli-schema? map-of-schema?
+                                        wrap-bare-type?]]))
 
 (deftest malli-schema?-test
   (testing "True for vectors starting with keywords"

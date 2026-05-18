@@ -1,4 +1,4 @@
-(ns schemallic.converter.helpers
+(ns schemallic.converter.shapes
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject MPrimSet]]

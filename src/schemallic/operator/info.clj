@@ -134,11 +134,11 @@
     (vector? s)
     (let [[k metadata & _rest] s
           ;; if meta is a map and contains :optional true
-          opt? (and (map? metadata) (:optional metadata))
+          optional? (and (map? metadata) (:optional metadata))
           node-keys (map collect-optional-keys* s)]
       (apply union
              (cond-> node-keys
-               opt? (conj #{k}))))
+               optional? (conj #{k}))))
 
     ;; map (unlikely here) -> recurse on values
     (map? s)

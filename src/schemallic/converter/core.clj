@@ -9,8 +9,8 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.converter.helpers :refer [malli-schema? map-of-schema?
-                                         wrap-bare-type?]]
+   [schemallic.converter.shapes :refer [malli-schema? map-of-schema?
+                                        wrap-bare-type?]]
    [schemallic.transforms.malli :refer [literal->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
