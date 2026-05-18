@@ -65,10 +65,10 @@
 
 (deftest random-map-test
   (testing "Generates a random map or s/Str at depth 0"
-    (let [schema-1 (random-map 2 stub-gen)
-          schema-2 (random-map 0 stub-gen)]
-      (is (or (= schema-1 :stub) (= schema-1 s/Str)))
-      (is (= schema-2 s/Str)))))
+    (let [s1 (random-map 2 stub-gen)
+          s2 (random-map 0 stub-gen)]
+      (is (or (= s1 :stub) (= s1 s/Str)))
+      (is (= s2 s/Str)))))
 
 (deftest random-with-depth-test
   (testing "Calls recursive generator when depth > 1"

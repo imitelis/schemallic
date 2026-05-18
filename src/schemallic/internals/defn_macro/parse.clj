@@ -6,14 +6,14 @@
 (s/defn parse-args-type :- [STypedArg]
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str]"
   [arg-vec :- [SLiteralMap]]
-  (loop [remaining arg-vec
+  (loop [remain arg-vec
          specs []]
-    (if (< (count remaining) 3)
+    (if (< (count remain) 3)
       specs
-      (let [[sym arrow schema & tail] remaining]
+      (let [[sym arrow schema & tail] remain]
         (if (= arrow :-)
           (recur tail (conj specs {:sym sym :schema schema}))
-          (recur (drop 1 remaining) specs))))))
+          (recur (drop 1 remain) specs))))))
 
 (s/defn parse-return-type :- [(s/maybe SLiteralMap) [SLiteralMap]]
   "Parse return type annotation and separate it from function forms.

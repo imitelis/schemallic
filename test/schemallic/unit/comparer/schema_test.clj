@@ -7,77 +7,77 @@
 
 (deftest regex-schema?-test
   (testing "valid regex schemas"
-    (doseq [s [[:re #"test"]
+    (doseq [m [[:re #"test"]
                [:re #"^[a-z]+$"]
                [:re #""]
                [:re #"foo\d+"]]]
-      (ok? (regex-schema? s))))
+      (ok? (regex-schema? m))))
 
   (testing "invalid regex schemas"
-    (doseq [s [[:enum :a :b]
+    (doseq [m [[:enum :a :b]
                [:map [:key :value]]
                [:vector :int]
                [:tuple :int :str]
                [:set :int]
                [:fn pos?]
                [:= 42]]]
-      (not-ok? (regex-schema? s))))
+      (not-ok? (regex-schema? m))))
 
   (testing "non-vector inputs"
-    (doseq [s [{:re #"test"}
+    (doseq [m [{:re #"test"}
                '(:re #"test")
                #{:re #"test"}
                #"test"
                :re]]
-      (not-ok? (regex-schema? s))))
+      (not-ok? (regex-schema? m))))
 
   (testing "edge cases"
-    (doseq [s [[] [:re] nil 42 "string"]]
-      (not-ok? (regex-schema? s)))))
+    (doseq [m [[] [:re] nil 42 "string"]]
+      (not-ok? (regex-schema? m)))))
 
 (deftest enum-schema?-test
   (testing "valid enum schemas"
-    (doseq [s [[:enum :a :b :c]
+    (doseq [m [[:enum :a :b :c]
                [:enum 1 2 3]
                [:enum "x" "y"]
                [:enum :single]
                [:enum true false]
                [:enum nil]]]
-      (ok? (enum-schema? s))))
+      (ok? (enum-schema? m))))
 
   (testing "invalid enum schemas"
-    (doseq [s [[:re #"test"]
+    (doseq [m [[:re #"test"]
                [:map [:key :value]]
                [:vector :int]
                [:tuple :int :str]
                [:set :int]
                [:fn pos?]
                [:= 42]]]
-      (not-ok? (enum-schema? s))))
+      (not-ok? (enum-schema? m))))
 
   (testing "non-vector inputs"
-    (doseq [s [{:enum :a}
+    (doseq [m [{:enum :a}
                '(:enum :a)
                #{:enum :a}
                :enum
                #{:a :b}]]
-      (not-ok? (enum-schema? s))))
+      (not-ok? (enum-schema? m))))
 
   (testing "edge cases"
-    (doseq [s [[] [:enum] nil 42 "string"]]
-      (not-ok? (enum-schema? s)))))
+    (doseq [m [[] [:enum] nil 42 "string"]]
+      (not-ok? (enum-schema? m)))))
 
 (deftest map-schema?-test
   (testing "valid map schemas"
-    (doseq [s [[:map [:key1 :int] [:key2 :str]]
+    (doseq [m [[:map [:key1 :int] [:key2 :str]]
                [:map [:x :bool]]
                [:map [:nested [:enum :a :b]]]
                [:map]
                [:map [:optional-key {:optional true} :int]]]]
-      (ok? (map-schema? s))))
+      (ok? (map-schema? m))))
 
   (testing "invalid map schemas"
-    (doseq [s [[:re #"test"]
+    (doseq [m [[:re #"test"]
                [:enum :a :b]
                [:vector :int]
                [:tuple :int :str]
@@ -85,39 +85,39 @@
                [:fn pos?]
                [:= 42]
                [:map-of :keyword :any]]]
-      (not-ok? (map-schema? s))))
+      (not-ok? (map-schema? m))))
 
   (testing "non-vector inputs"
-    (doseq [s [{:map [:key :value]}
+    (doseq [m [{:map [:key :value]}
                '(:map [:key :value])
                #{:map [:key :value]}
                {:key :value}
                :map]]
-      (not-ok? (map-schema? s))))
+      (not-ok? (map-schema? m))))
 
   (testing "edge cases"
-    (doseq [s [[] nil 42 "string"]]
-      (not-ok? (map-schema? s)))))
+    (doseq [m [[] nil 42 "string"]]
+      (not-ok? (map-schema? m)))))
 
 (deftest schema-type-distinction-test
-  (let [regex      [:re #"test"]
-        enum       [:enum :a :b]
-        map-schema [:map [:key :value]]]
+  (let [m1 [:re #"test"]
+        m2 [:enum :a :b]
+        m3 [:map [:key :value]]]
 
     (testing "regex schema"
-      (ok? (regex-schema? regex))
-      (not-ok? (enum-schema? regex))
-      (not-ok? (map-schema? regex)))
+      (ok? (regex-schema? m1))
+      (not-ok? (enum-schema? m1))
+      (not-ok? (map-schema? m1)))
 
     (testing "enum schema"
-      (not-ok? (regex-schema? enum))
-      (ok? (enum-schema? enum))
-      (not-ok? (map-schema? enum)))
+      (not-ok? (regex-schema? m2))
+      (ok? (enum-schema? m2))
+      (not-ok? (map-schema? m2)))
 
     (testing "map schema"
-      (not-ok? (regex-schema? map-schema))
-      (not-ok? (enum-schema? map-schema))
-      (ok? (map-schema? map-schema)))))
+      (not-ok? (regex-schema? m3))
+      (not-ok? (enum-schema? m3))
+      (ok? (map-schema? m3)))))
 
 (deftest complex-nested-schemas-test
   (testing "root schema detection"
@@ -127,22 +127,22 @@
     (not-ok? (regex-schema? [:map [:pattern [:re #"test"]]])))
 
   (testing "real-world schemas"
-    (let [user-schema
+    (let [m1
           [:map
            [:id :uuid]
            [:name [:re #"^[A-Za-z ]+$"]]
            [:status [:enum :active :inactive]]
            [:metadata [:map-of :keyword :any]]]
 
-          response-schema
+          m2
           [:enum
            [:map [:success :bool] [:data :any]]
            [:map [:error :string] [:code :int]]]]
 
-      (ok? (map-schema? user-schema))
-      (not-ok? (enum-schema? user-schema))
-      (not-ok? (regex-schema? user-schema))
+      (ok? (map-schema? m1))
+      (not-ok? (enum-schema? m1))
+      (not-ok? (regex-schema? m1))
 
-      (ok? (enum-schema? response-schema))
-      (not-ok? (map-schema? response-schema))
-      (not-ok? (regex-schema? response-schema)))))
+      (ok? (enum-schema? m2))
+      (not-ok? (map-schema? m2))
+      (not-ok? (regex-schema? m2)))))

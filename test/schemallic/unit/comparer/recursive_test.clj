@@ -10,21 +10,21 @@
 
 (deftest regex-schema-equal?-test
   (testing "Delegates to equality function and handles various regexes"
-    (doseq [[s1 s2 expected depth-inc]
+    (doseq [[m1 m2 expected depth-inc]
             [[[:re #"test"] [:re #"test"] true 1]
              [[:re #"foo"]  [:re #"bar"]  false 1]
              [[:re #"x"]    [:re #"y"]    true 0]
              [[:re #"x"]    [:re #"y"]    false 0]]]
-      (check-equal regex-schema-equal? s1 s2 expected (+ 0 depth-inc)))))
+      (check-equal regex-schema-equal? m1 m2 expected (+ 0 depth-inc)))))
 
 (deftest vector-equal?-test
   (testing "Vector equality for lengths, mismatches, and empty vectors"
-    (doseq [[a b expected start-depth]
+    (doseq [[m1 m2 expected start-depth]
             [[[:1 :2 :3] [:4 :5 :6] true 0]
              [[1 2]       [1 2 3] false 0]
              [[1 2]       [3 4]   false 0]
              [[] []       true 0]]]
-      (check-equal vector-equal? a b expected start-depth)))
+      (check-equal vector-equal? m1 m2 expected start-depth)))
 
   (testing "Calls equality function with incremented depth"
     (let [[mock-equal calls] (with-mock-equal)]
@@ -39,12 +39,12 @@
 
 (deftest collection-equal?-test
   (testing "Collection equality, length and element mismatches"
-    (doseq [[c1 c2 expected]
+    (doseq [[m1 m2 expected]
             [['(1 2 3) '(4 5 6) true]
              ['(1 2)   '(1 2 3) false]
              ['(1 2)   '(3 4) false]
              ['()      '() true]]]
-      (check-equal collection-equal? c1 c2 expected)))
+      (check-equal collection-equal? m1 m2 expected)))
 
   (testing "Incremented depth passed to equality function"
     (let [[mock-equal calls] (with-mock-equal)]
@@ -59,20 +59,20 @@
 
 (deftest map-fields-equal?-test
   (testing "Various map-field scenarios"
-    (doseq [[f1 f2 expected]
+    (doseq [[flds1 flds2 expected]
             [[[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :str]] true]
              [[[:key1 :int]]                 [[:key2 :str]]           false]
              [[[:key1 :int] [:key2 :str]] [[:key2 :str] [:key1 :int]] true]
              [[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :bool]] false]
              [[] [] true]]]
-      (check-equal map-fields-equal? f1 f2 expected)))
+      (check-equal map-fields-equal? flds1 flds2 expected)))
 
   (testing "Debug function called on key/value mismatch"
-    (doseq [[f1 f2 expected msg]
+    (doseq [[flds1 flds2 expected msg]
             [[[[:a :int]] [[:b :str]] false "Different map keys:"]
              [[[:key :int]] [[:key :str]] false "Mismatch at key:"]]]
       (let [{:keys [dbg mock-equal calls]} (make-debug-mock)]
-        (is (= expected (map-fields-equal? f1 f2 0 dbg mock-equal)))
+        (is (= expected (map-fields-equal? flds1 flds2 0 dbg mock-equal)))
         (is (= 1 (count @calls)))
         (is (= msg (first (first @calls))))))))
 
@@ -84,22 +84,22 @@
 
   (testing "Correct field extraction for map-schema"
     (let [calls (atom [])
-          mock-fields-equal? (fn [a b depth _ _] (swap! calls conj [a b depth]) true)
-          schema-1 [:map [:a :int] [:b :str]]
-          schema-2 [:map [:a :int] [:b :str]]]
+          mock-fields-equal? (fn [m1 m2 depth _ _] (swap! calls conj [m1 m2 depth]) true)
+          m1 [:map [:a :int] [:b :str]]
+          m2 [:map [:a :int] [:b :str]]]
       (with-redefs [map-fields-equal? mock-fields-equal?]
-        (map-schema-equal? schema-1 schema-2 3 debug-fn (constantly true))
-        (let [[fields-1 fields-2 depth] (first @calls)]
-          (is (= [[:a :int] [:b :str]] fields-1))
-          (is (= [[:a :int] [:b :str]] fields-2))
+        (map-schema-equal? m1 m2 3 debug-fn (constantly true))
+        (let [[flds1 flds2 depth] (first @calls)]
+          (is (= [[:a :int] [:b :str]] flds1))
+          (is (= [[:a :int] [:b :str]] flds2))
           (is (= 3 depth)))))))
 
 (deftest recursive-functions-joined-test
   (testing "Integration with depth tracking across functions"
     (let [[mock-equal calls] (with-mock-equal)]
-      (doseq [[f a b depth] [[regex-schema-equal? [:re #"a"] [:re #"b"] 10]
-                             [vector-equal? [1] [2] 20]
-                             [collection-equal? '(1) '(2) 30]]]
-        (f a b depth debug-fn mock-equal))
+      (doseq [[f m1 m2 depth] [[regex-schema-equal? [:re #"a"] [:re #"b"] 10]
+                               [vector-equal? [1] [2] 20]
+                               [collection-equal? '(1) '(2) 30]]]
+        (f m1 m2 depth debug-fn mock-equal))
       (let [recorded-depths (map #(nth % 2) @calls)]
         (is (every? #(some #{%} recorded-depths) [11 21 31]))))))

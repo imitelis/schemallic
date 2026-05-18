@@ -18,8 +18,8 @@
    (random-schema num-keys 3))
   ([num-keys :- s/Int
     depth    :- s/Int]
-   (if-let [error (validate-keys-and-depth num-keys depth)]
-     error
+   (if-let [err (validate-keys-and-depth num-keys depth)]
+     err
      (random-schema-map num-keys depth random-schema))))
 
 (s/defn random-edn :- {s/Keyword s/Any}
@@ -32,8 +32,8 @@
    (random-edn num-keys 2))
   ([num-keys :- s/Int
     depth :- s/Int]
-   (if-let [error (validate-keys-and-depth num-keys depth)]
-     error
+   (if-let [err (validate-keys-and-depth num-keys depth)]
+     err
      (cond
        (zero? num-keys)
        {}
@@ -46,5 +46,5 @@
 
 (s/defn random-data :- s/Any
   "Generate a single random value that conforms to the given Malli schema."
-  [schema :- s/Schema]
-  (generate (generator schema)))
+  [s :- s/Schema]
+  (generate (generator s)))

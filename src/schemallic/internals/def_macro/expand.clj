@@ -28,8 +28,8 @@
       ;; Validate the value against the schema
       (when-not (m/validate malli-schema# value#)
         (let [explanation# (m/explain malli-schema# value#)
-              error-msg# (format-validation-error '~sym schema# value# explanation#)]
-          (throw (ex-info error-msg#
+              err-msg# (format-validation-error '~sym schema# value# explanation#)]
+          (throw (ex-info err-msg#
                           {:variable-name '~sym
                            :expected-schema schema#
                            :actual-value value#

@@ -9,18 +9,27 @@
 
 (def ^:private inner-registry (atom {}))
 
+(defn resolve-schema [s]
+  (walk/postwalk
+   (fn [v]
+     (if (and (symbol? v)
+              (contains? @inner-registry v))
+       (get @inner-registry v)
+       v))
+   s))
+
 (s/defn store-schema :- MObject
   "Converts a schema to Malli and stores it in the in-memory registry for macro usage."
   [sym :- s/Symbol
-   schema :- SObject]
-  (let [processed (walk/postwalk
-                   (fn [x]
-                     (if (and (symbol? x)
-                              (contains? @inner-registry x))
-                       (get @inner-registry x)
-                       x))
-                   schema)
-        m     (schema->malli processed)
+   s :- SObject]
+  (let [procss (walk/postwalk
+                (fn [v]
+                  (if (and (symbol? v)
+                           (contains? @inner-registry v))
+                    (get @inner-registry v)
+                    v))
+                s)
+        m     (schema->malli procss)
         final (primitives->malli m)]
     (swap! inner-registry assoc sym final)
     final))

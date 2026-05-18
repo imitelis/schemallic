@@ -171,10 +171,10 @@
    - The value is generated based on the depth:
    - If depth <= 0, generates an atomic schema value.
    - Otherwise, generates a nested schema using the provided schema generator function."
-  [key-name :- s/Str
-   depth :- s/Int
-   num-keys :- s/Int
-   rand-sch-fn]
+  [key-name    :- s/Str
+   depth       :- s/Int
+   num-keys    :- s/Int
+   rand-sch-fn :- (s/=> s/Schema s/Int s/Int)]
   [(maybe-optional-key key-name)
    (if (<= depth 0)
      (random-schema-value 0 rand-sch-fn)
@@ -187,8 +187,8 @@
    - The depth controls the level of nesting for the schema.
    - The number of keys determines the size of the map."
   [num-keys :- s/Int
-   depth :- s/Int
-   rand-schema :- s/Schema]
+   depth    :- s/Int
+   rand-sch :- s/Schema]
   (into {}
         (for [sch-key (repeatedly num-keys random-key)]
-          (random-schema-entry sch-key depth num-keys rand-schema))))
+          (random-schema-entry sch-key depth num-keys rand-sch))))

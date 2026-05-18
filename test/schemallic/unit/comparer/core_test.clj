@@ -109,12 +109,12 @@
 (deftest malli-equiv?-nested-test
   (testing "Nested and real-world schemas"
     (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _] false)]
-      (let [schema1 [:map [:user [:map [:id :int] [:profile [:map [:name :str]]]]]
-                     [:settings [:map [:theme :str]]]]
-            schema2 [:map [:user [:map [:id :int] [:email :str] [:profile [:map [:name :str] [:bio :str]]]]]
-                     [:settings [:map [:theme :str] [:lang :keyword]]]
-                     [:metadata [:map [:created :inst]]]]]
-        (is (true? (malli-equiv? schema1 schema2))))
+      (let [s1 [:map [:user [:map [:id :int] [:profile [:map [:name :str]]]]]
+                [:settings [:map [:theme :str]]]]
+            s2 [:map [:user [:map [:id :int] [:email :str] [:profile [:map [:name :str] [:bio :str]]]]]
+                [:settings [:map [:theme :str] [:lang :keyword]]]
+                [:metadata [:map [:created :inst]]]]]
+        (is (true? (malli-equiv? s1 s2))))
       (is (false? (malli-equiv? [:map [:role [:enum :admin :user]]]
                                 [:map [:role [:re #"admin|user"]]])))
       (is (true? (malli-equiv? nil nil)))

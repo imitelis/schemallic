@@ -7,22 +7,22 @@
   "Computes the structural intersection of two Malli map schemas.
    Keeps only keys present in both schemas and recursively intersects nested maps.
    For non-map schemas, returns the first schema."
-  [malli-1 :- MObject
-   malli-2 :- MObject]
+  [m1 :- MObject
+   m2 :- MObject]
 
   ;; if either isn't a form-like structure, return first
-  (if (and (sequential? malli-1)
-           (sequential? malli-2)
-           (= :map (first malli-1))
-           (= :map (first malli-2)))
+  (if (and (sequential? m1)
+           (sequential? m2)
+           (= :map (first m1))
+           (= :map (first m2)))
 
-    (let [entries-1 (into {} (map (fn [[k v]] [k v]) (rest malli-1)))
-          entries-2 (into {} (map (fn [[k v]] [k v]) (rest malli-2)))]
+    (let [flds1 (into {} (map (fn [[k v]] [k v]) (rest m1)))
+          flds2 (into {} (map (fn [[k v]] [k v]) (rest m2)))]
       (into
        [:map]
-       (for [[k schema-1] entries-1
-             :let [schema-2 (get entries-2 k)]
-             :when schema-2]
-         [k (schema-intersect schema-1 schema-2)])))
+       (for [[k s1] flds1
+             :let [s2 (get flds2 k)]
+             :when s2]
+         [k (schema-intersect s1 s2)])))
 
-    malli-1))
+    m1))

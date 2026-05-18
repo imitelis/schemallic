@@ -8,7 +8,7 @@
 
 (deftest enum-schema-equiv?-test
   (testing "Basic equivalence"
-    (doseq [[a b expected]
+    (doseq [[m1 m2 expected]
             [[[:enum :a :b :c] [:enum :a :b :c] true]
              [[:enum :a :b :c] [:enum :c :b :a] true]
              [[:enum :a :b] [:enum :a :b :c] true]
@@ -20,7 +20,7 @@
              [[:enum :a] [:enum] true]
              [[:enum :a 42 "str"] [:enum :a 42 "str" true] true]
              [[:enum :a 42] [:enum "str" true] false]]]
-      (check-equal enum-schema-equiv? a b expected)))
+      (check-equal enum-schema-equiv? m1 m2 expected)))
 
   (testing "Duplicates handled correctly"
     (is (true? (enum-schema-equiv? [:enum :a :b :a] [:enum :a :b :c] debug-fn))))
@@ -31,13 +31,13 @@
       (is (= ["Enum incompatible:" [:enum :a :b] [:enum :c :d]] (first @calls))))))
 
 (deftest map-fields-equiv?-test
-  (let [mock-equal (fn [a b _] (= a b))]
+  (let [mock-equal (fn [m1 m2 _] (= m1 m2))]
     (testing "Identical fields, extra keys, and reordered fields"
-      (doseq [[f1 f2 expected]
+      (doseq [[flds1 flds2 expected]
               [[[[:k1 :int] [:k2 :str]] [[:k1 :int] [:k2 :str]] true]
                [[[:k1 :int] [:k2 :str] [:extra :bool]] [[:k1 :int] [:k2 :str]] true]
                [[[:k1 :int] [:k2 :str]] [[:k1 :int] [:k2 :str] [:extra :bool]] true]]]
-        (is (= expected (map-fields-equiv? f1 f2 0 debug-fn mock-equal)))))
+        (is (= expected (map-fields-equiv? flds1 flds2 0 debug-fn mock-equal)))))
 
     (testing "Different field order and no common keys"
       (is (true? (map-fields-equiv? [[:a :int] [:b :str]] [[:b :str] [:a :int]] 0 debug-fn mock-equal)))
@@ -51,34 +51,34 @@
 
     (testing "Depth increment passed to equality function"
       (let [depths (atom [])]
-        (map-fields-equiv? [[:k1 :int]] [[:k1 :str]] 10 debug-fn (fn [_ _ d] (swap! depths conj d) true))
+        (map-fields-equiv? [[:k1 :int]] [[:k1 :str]] 10 debug-fn (fn [_ _ depth] (swap! depths conj depth) true))
         (is (= [11] @depths))))))
 
 (deftest map-schema-equiv?-test
   (let [mock-equal (constantly true)]
     (testing "Delegates to map-fields-equiv? with extracted fields"
       (let [calls (atom [])]
-        (with-redefs [map-fields-equiv? (fn [a b depth _ _] (swap! calls conj [a b depth]) true)]
+        (with-redefs [map-fields-equiv? (fn [m1 m2 depth _ _] (swap! calls conj [m1 m2 depth]) true)]
           (is (true? (map-schema-equiv? [:map [:a :int] [:b :str]]
                                         [:map [:a :int] [:b :str]] 3 debug-fn mock-equal)))
-          (let [[fields-1 fields-2 depth] (first @calls)]
-            (is (= [[:a :int] [:b :str]] fields-1))
-            (is (= [[:a :int] [:b :str]] fields-2))
+          (let [[flds1 flds2 depth] (first @calls)]
+            (is (= [[:a :int] [:b :str]] flds1))
+            (is (= [[:a :int] [:b :str]] flds2))
             (is (= 3 depth))))))
 
     (testing "Empty schemas"
       (let [calls (atom [])]
-        (with-redefs [map-fields-equiv? (fn [a b & _] (swap! calls conj [a b]) true)]
+        (with-redefs [map-fields-equiv? (fn [m1 m2 & _] (swap! calls conj [m1 m2]) true)]
           (map-schema-equiv? [:map] [:map] 0 debug-fn mock-equal)
-          (let [[a b] (first @calls)]
-            (is (= [] a))
-            (is (= [] b))))))
+          (let [[m1 m2] (first @calls)]
+            (is (= [] m1))
+            (is (= [] m2))))))
 
     (testing "Complex extraction"
       (let [calls (atom [])]
-        (with-redefs [map-fields-equiv? (fn [a b & _] (swap! calls conj [a b]) true)]
+        (with-redefs [map-fields-equiv? (fn [m1 m2 & _] (swap! calls conj [m1 m2]) true)]
           (map-schema-equiv? [:map [:id :uuid] [:name :string] [:active :bool]]
                              [:map [:id :uuid] [:email :string]] 0 debug-fn mock-equal)
-          (let [[a b] (first @calls)]
-            (is (= [[:id :uuid] [:name :string] [:active :bool]] a))
-            (is (= [[:id :uuid] [:email :string]] b))))))))
+          (let [[m1 m2] (first @calls)]
+            (is (= [[:id :uuid] [:name :string] [:active :bool]] m1))
+            (is (= [[:id :uuid] [:email :string]] m2))))))))

@@ -7,41 +7,41 @@
 
 (s/defn enum-schema-equiv? :- s/Bool
   "Checks if enum schemas are compatible (subset/superset relationship)"
-  [malli-1  :- MObject
-   malli-2  :- MObject
+  [m1  :- MObject
+   m2  :- MObject
    debug-fn :- MDebugFn]
-  (let [values-1 (set (rest malli-1))
-        values-2 (set (rest malli-2))
-        compatible? (or (subset? values-1 values-2)
-                        (subset? values-2 values-1))]
+  (let [vals1 (set (rest m1))
+        vals2 (set (rest m2))
+        compatible? (or (subset? vals1 vals2)
+                        (subset? vals2 vals1))]
     (if compatible?
       true
-      (debug-mismatch debug-fn "Enum incompatible:" malli-1 malli-2))))
+      (debug-mismatch debug-fn "Enum incompatible:" m1 m2))))
 
 (s/defn map-fields-equiv? :- s/Bool
   "Checks if map fields are compatible (allows extra keys)"
-  [fields-1 :- MObject
-   fields-2 :- MObject
+  [m1       :- MObject
+   m2       :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [map-1 (into {} (map (fn [[k v]] [k v]) fields-1))
-        map-2 (into {} (map (fn [[k v]] [k v]) fields-2))
-        common-keys (intersection (set (keys map-1))
-                                  (set (keys map-2)))]
+  (let [map1 (into {} (map (fn [[k v]] [k v]) m1))
+        map2 (into {} (map (fn [[k v]] [k v]) m2))
+        common-keys (intersection (set (keys map1))
+                                  (set (keys map2)))]
     (if (every? (fn [k]
-                  (equal-fn (get map-1 k) (get map-2 k) (inc depth)))
+                  (equal-fn (get map1 k) (get map2 k) (inc depth)))
                 common-keys)
       true
-      (debug-mismatch debug-fn "Map fields mismatch:" fields-1 fields-2))))
+      (debug-mismatch debug-fn "Map fields mismatch:" m1 m2))))
 
 (s/defn map-schema-equiv? :- s/Bool
   "Compares two map schemas for compatibility, allowing extra keys"
-  [malli-1  :- MObject
-   malli-2  :- MObject
+  [m1       :- MObject
+   m2       :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [fields-1 (rest malli-1)
-        fields-2 (rest malli-2)]
-    (map-fields-equiv? fields-1 fields-2 depth debug-fn equal-fn)))
+  (let [flds1 (rest m1)
+        flds2 (rest m2)]
+    (map-fields-equiv? flds1 flds2 depth debug-fn equal-fn)))
