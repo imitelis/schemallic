@@ -8,21 +8,23 @@
    [java.util Date]))
 
 (s/defn random-integer :- s/Int
-  "Generates a random integer with 1..5 digits equally likely, positive or negative."
+  "Generates a random integer with 1..5 digits equally likely, 
+   positive or negative."
   []
   (let [len (rand-nth (range 1 6))
         min-val (if (= len 1) 0 (long (Math/pow 10 (dec len))))
         max-val (dec (long (Math/pow 10 len)))
-        n (+ min-val (rand-int (inc (- max-val min-val))))
+        magn (+ min-val (rand-int (inc (- max-val min-val))))
         sign (rand-nth [1 -1])]
-    (* sign n)))
+    (* sign magn)))
 
 (s/defn random-float :- s/Num
-  "Generates a random float with integer part 1..5 digits equally likely."
+  "Generates a random float with integer part 1..5 digits 
+   equally likely."
   []
   (let [int-part (random-integer)
-        frac (/ (rand-int 1000) 1000.0)]
-    (+ int-part frac)))
+        float-part (/ (rand-int 1000) 1000.0)]
+    (+ int-part float-part)))
 
 (s/defn random-string :- s/Str
   "Generates a random string of length 1..7 equally likely."
@@ -54,13 +56,24 @@
         offset (long (- (* (rand 2) range-ms) range-ms))]
     (Date. (+ (System/currentTimeMillis) offset))))
 
-(s/defn random-set
+(s/defn random-set :- #{s/Any}
   "Generates a random set containing one schema type or nil"
   []
-  (rand-nth [#{s/Str} #{s/Int} #{s/Num} #{s/Bool} #{s/Keyword} #{s/Symbol} #{s/Uuid} #{s/Inst} #{s/Any} #{nil}]))
+  (rand-nth
+   [#{s/Str}
+    #{s/Int}
+    #{s/Num}
+    #{s/Bool}
+    #{s/Keyword}
+    #{s/Symbol}
+    #{s/Uuid}
+    #{s/Inst}
+    #{s/Any}
+    #{nil}]))
 
 (s/defn random-atomic-value :- (s/maybe s/Any)
-  "Generates a random atomic value (string, integer, float, bool, keyword, symbol, uuid, inst, set, or nil)"
+  "Generates a random atomic value (string, integer, float, bool, 
+   keyword, symbol, uuid, inst, set, or nil)"
   []
   (rand-nth
    [(random-string)
@@ -79,7 +92,7 @@
   []
   (rand-nth SPrimPreds))
 
-(s/defn random-fn :- s/Schema
+(s/defn random-fn :- s/pred
   "Returns a random schema function predicate (s/pred)"
   []
   (s/pred (rand-nth CommPreds)))

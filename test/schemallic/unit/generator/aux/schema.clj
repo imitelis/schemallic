@@ -1,39 +1,21 @@
 (ns schemallic.unit.generator.aux.schema
   (:require
    [schema.core :as s]
-   [schemallic.unit.generator.aux.core :refer [create-rand-int]])
-  (:import
-   [java.util.regex Pattern]))
+   [schemallic.unit.generator.aux.core :refer [seeded-int-gen]]))
 
-(defn stub-gen
-  ([_] :stub)
-  ([_ _] :stub))
+(s/defn stub-gen :- s/Any
+  ([_arg-1 :- s/Any] :stub)
+  ([_arg-1 :- s/Any _arg-2 :- s/Any] :stub))
 
-(defn valid-schema-value? [schema]
-  (or
-   (= schema :stub)
-   (map? schema)
-   (vector? schema)
-   (fn? schema)
-   (instance? Pattern schema)
-   (= schema s/Str)
-   (= schema s/Int)
-   (= schema s/Num)
-   (= schema s/Bool)
-   (= schema s/Keyword)
-   (= schema s/Symbol)
-   (= schema s/Uuid)
-   (= schema s/Inst)
-   (= schema s/Any)))
-
-(defn random-schema-at-depth
-  [d g]
-  (let [safe-rand-int (create-rand-int 42)]
+(s/defn random-schema-at-depth :- s/Schema
+  [depth  :- s/Int
+   gen-fn :- (s/=> s/Schema s/Int)]
+  (let [safe-rand-int (seeded-int-gen 42)]
     (cond
-      (<= d 0) :atomic
-      (= d 1) :atomic
+      (<= depth 0) :atomic
+      (= depth 1) :atomic
       :else
-      (let [child #(random-schema-at-depth (dec d) g)
+      (let [child #(random-schema-at-depth (dec depth) gen-fn)
             n (inc (safe-rand-int 2))
             vec-val (vec (repeatedly n child))
             map-val (into {} (repeatedly n #(vector :k (child))))

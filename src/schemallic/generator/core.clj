@@ -3,50 +3,46 @@
    [clojure.test.check.generators :refer [generate]]
    [malli.generator :refer [generator]]
    [schema.core :as s]
-   [schemallic.generator.edn :refer [random-edn-value]]
-   [schemallic.generator.key :refer [maybe-optional-key random-key]]
-   [schemallic.generator.schema :refer [random-schema-value]]))
+   [schemallic.generator.depth :refer [random-depth-map]]
+   [schemallic.generator.edn :refer [random-edn-map]]
+   [schemallic.generator.error :refer [validate-keys-and-depth]]
+   [schemallic.generator.schema :refer [random-schema-map]]))
 
 (s/defn random-schema :- s/Schema
-  "Generates a random schema map with given number of keys and depth.
-   Optionally takes number of keys and depth."
+  "Generates a random schema map with the given number of keys and depth.
+   Keys are random, values are random, but the number of keys and depth 
+   are deterministic."
   ([]
    (random-schema 5 3))
   ([num-keys :- s/Int]
    (random-schema num-keys 3))
   ([num-keys :- s/Int
     depth    :- s/Int]
-   (if (<= depth 0)
-     (random-schema-value 0 random-schema)
-     (let [n (if (pos? num-keys)
-               (inc (rand-int num-keys))
-               (inc (rand-int 5)))
-           ks (repeatedly n random-key)]
-       (into {}
-             (concat
-              [[(maybe-optional-key (first ks))
-                (random-schema num-keys (dec depth))]]
-              (for [k (rest ks)]
-                [(maybe-optional-key k)
-                 (random-schema-value (dec depth) random-schema)])))))))
+   (if-let [error (validate-keys-and-depth num-keys depth)]
+     error
+     (random-schema-map num-keys depth random-schema))))
 
 (s/defn random-edn :- {s/Keyword s/Any}
-  "Generate a random EDN map with keyword keys and depth-safe nested values."
+  "Generates a random EDN map with the given number of keys and depth.
+   Keys are random keywords, and values are random EDN values, with the depth
+   determining the level of nesting. The number of keys and depth are deterministic."
   ([]
-   (random-edn 3 3))
+   (random-edn 2 2))
   ([num-keys :- s/Int]
-   (random-edn num-keys 3))
+   (random-edn num-keys 2))
   ([num-keys :- s/Int
-    depth    :- s/Int]
-   (if (<= depth 0)
-     (random-edn-value 0)
-     (let [n (if (pos? num-keys)
-               (inc (rand-int num-keys))
-               (inc (rand-int 5)))
-           ks (repeatedly n random-key)]
-       (into {}
-             (for [k ks]
-               [k (random-edn-value (dec depth))]))))))
+    depth :- s/Int]
+   (if-let [error (validate-keys-and-depth num-keys depth)]
+     error
+     (cond
+       (zero? num-keys)
+       {}
+
+       (zero? depth)
+       (random-edn-map num-keys)
+
+       :else
+       (random-depth-map num-keys depth random-edn)))))
 
 (s/defn random-data :- s/Any
   "Generate a single random value that conforms to the given Malli schema."

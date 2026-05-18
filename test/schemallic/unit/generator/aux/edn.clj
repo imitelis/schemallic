@@ -1,10 +1,11 @@
 (ns schemallic.unit.generator.aux.edn
   (:require
-   [schemallic.unit.generator.aux.core :refer [create-rand-int]]))
+   [schema.core :as s]
+   [schemallic.unit.generator.aux.core :refer [seeded-int-gen]]))
 
-(defn random-edn-at-depth
-  [depth]
-  (let [safe-rand-int (create-rand-int 42)]
+(s/defn random-edn-at-depth :- {s/Keyword s/Any}
+  [depth :- s/Int]
+  (let [safe-rand-int (seeded-int-gen 42)]
     (cond
       (<= depth 0) :atomic
       (= depth 1) :atomic

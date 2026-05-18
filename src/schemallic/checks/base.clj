@@ -7,14 +7,6 @@
 ;; Forward declaration for recursive calls
 (declare literal-collection?)
 
-(s/def FooBar
-  {:foo s/Str
-   :bar s/Int})
-
-(s/def FooBars
-  {:foobars [FooBar]
-   :status s/Bool})
-
 (s/defn atomic-value? :- s/Bool
   "Returns true if value is an atomic EDN value.
    
@@ -23,9 +15,10 @@
    - Clojure identifiers: keyword, symbol
    - other EDN atomic types: UUID, instants, sets, or nil
    
-   Returns false for collections like vectors, maps, or lists."
+   Returns false for collections like vectors, maps, fns or lists."
   [v :- SObject]
-  (and (not (coll? v))
+  (and (not (or (coll? v)
+                (fn? v)))
        (or (string? v)
            (integer? v)
            (float? v)

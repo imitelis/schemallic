@@ -1,0 +1,36 @@
+(ns schemallic.generator.depth
+  (:require
+   [schema.core :as s]
+   [schemallic.generator.edn :refer [random-edn-value]]
+   [schemallic.generator.key :refer [random-key]]))
+
+(s/defn key->depth :- s/Int
+  "Determines the depth for a given key, ensuring one key
+    is forced to the max depth."
+  [forced-key :- s/Keyword
+   depth      :- s/Int
+   map-key    :- s/Keyword]
+  [map-key (if (= map-key forced-key)
+             depth
+             (rand-int (inc depth)))])
+
+(s/defn depth->random-value :- s/Any
+  "Generates a random value based on the depth for a given key."
+  [rand-edn :- {s/Keyword s/Any}
+   num-keys   :- s/Int
+   [map-key depth]      :- [s/Keyword s/Int]]
+  [map-key (if (zero? depth)
+             (random-edn-value 0)
+             (rand-edn num-keys (dec depth)))])
+
+(s/defn random-depth-map :- {s/Keyword s/Any}
+  "Generates a map with keys and values based on depth."
+  [num-keys :- s/Int
+   depth    :- s/Int
+   rand-edn :- {s/Keyword s/Any}]
+  (let [map-keys (repeatedly num-keys random-key)
+        forced-key (rand-nth (vec map-keys))
+        depth-map (map (partial key->depth forced-key depth) map-keys)]
+    (into {}
+          (map #(depth->random-value rand-edn num-keys %)
+               depth-map))))

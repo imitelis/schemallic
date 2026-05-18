@@ -9,16 +9,16 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Double check the `func*` notation for internal funcs
   *  Double check the `{:optional true}` and flags in the operator
   *  operator.patch func and ensure they all work with schemallic
-  *  Double check internals.def-macro.error types
   *  Tests for docstring, docmap, with-meta and mixed for models
   *  Tests for optional-key and with nested layers
   *  Funcs in param :keys destructuring and tests
   *  `(optional-key :actions) []` causing issues when converted
   *  `operators/` and new operator funcs with tests
   *  Schemallic tests for ops.equiv and ops.equal
-  *  some gen tests sporadically failing `lein gen` and `lein generator`, ensure deterministic tests cases (same number of assertions)
+  *  some gen tests sporadically failing `lein gen`, ensure deterministic tests cases (same number of assertions)
   *  `hooks/` validation warnings in coding time
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
+  *  `kebab-notation` / review args func notation
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  Library versioning, `CD` releasing, maven checkout
 
