@@ -50,9 +50,7 @@
    - Maximum nesting depth
    - Custom generators for specific schema types"
   (:require
-   [schemallic.generator.core :refer [random-data
-                                      random-edn
-                                      random-schema]]))
+   [schemallic.generator.core :refer [random-data random-edn random-schema]]))
 
 ;; Schemallic generators
 (defn gen-schema

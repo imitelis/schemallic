@@ -7,8 +7,6 @@
    [schemallic.unit.generator.aux.core :refer [max-depth]]
    [schemallic.unit.generator.aux.edn :refer [random-edn-at-depth]]))
 
-;; FIX: double check if atomic-value? is actually needed
-;; also see what the random-edns look like
 (deftest random-edn-value-test
   (testing "Returns a valid EDN value at depth 0"
     (let [value (random-edn-value 0)]

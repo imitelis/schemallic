@@ -10,7 +10,7 @@
 (deftest models-data-generated-validation-test
 
   (testing "Generated data conforms to converted models when possible"
-    (doseq [[label schema _ _] @models-data-sample]
+    (doseq [[label schema _valid _invalid] @models-data-sample]
       (let [malli (schema->malli schema)]
 
         (testing (str "Generated data for: " label)
