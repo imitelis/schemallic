@@ -1,6 +1,8 @@
 (ns schemallic.checks.malli
   (:require
-   [schema.core :as s]))
+   [malli.core :as m]
+   [schema.core :as s]
+   [schemallic.types.malli :refer [MObject]]))
 
 (s/defn malli-symbol? :- s/Bool
   "Detect if a symbol is a Malli schema."
@@ -8,3 +10,40 @@
   (and (symbol? sym)
        (or (.startsWith (str sym) "m/")
            (.contains (str sym) "malli"))))
+
+(s/defn malli-valid? :- s/Bool
+  "Checks if the given schema is a valid Malli schema by attempting 
+   to create a validator."
+  [s :- MObject]
+  (try
+    (m/validator s)
+    true
+    (catch Exception _err
+      false)))
+
+(s/defn malli-closed? :- s/Bool
+  "Determines if a Malli map schema is closed (does not allow extra keys) 
+   by checking for the :closed option in the schema definition."
+  [s :- MObject]
+  (and
+   (vector? s)
+   (= :map (first s))
+   (boolean (get (second s) :closed false))))
+
+(s/defn malli-has-fn? :- s/Bool
+  "Recursively checks if a Malli schema contains any function nodes 
+   by traversing the schema structure and identifying any elements 
+   that are functions."
+  [s :- MObject]
+  (boolean
+   (cond
+     (fn? s) true
+
+     (vector? s)
+     (some malli-has-fn? (rest s))
+
+     (map? s)
+     (some malli-has-fn? (vals s))
+
+     :else
+     false)))
