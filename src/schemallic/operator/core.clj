@@ -3,7 +3,6 @@
    [malli.util :as mu]
    [schema.core :as s]
    [schemallic.checks.malli :refer [malli-closed? malli-has-fn? malli-valid?]]
-   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.operator.collect :refer [collect-all-types* collect-custom-fns*
                                         collect-leaf-types*
                                         collect-optional-keys*
@@ -17,15 +16,17 @@
 (s/defn malli-extend :- MObject
   "Extends a Malli schema by merging it with another schema, allowing for 
    the combination of their properties and constraints. 
+   
    Takes two Malli schemas and returns a new schema that incorporates 
    the definitions from both."
   [m1 :- MObject
    m2 :- MObject]
-  (mu/merge m1 (schema->malli m2)))
+  (mu/merge m1 m2))
 
 (s/defn malli-merge :- MObject
   "Merges two Malli schemas by combining their definitions, allowing for 
    the integration of properties and constraints from both schemas. 
+   
    Takes two Malli schemas and returns a new schema that represents the 
    union of their definitions."
   [m1 :- MObject
@@ -35,6 +36,7 @@
 (s/defn malli-intersect :- MObject
   "Intersects two Malli schemas by creating a new schema that represents 
    the common properties and constraints shared between them. 
+   
    Takes two Malli schemas and returns a new schema that captures the 
    intersection of their definitions."
   [m1 :- MObject
@@ -57,20 +59,41 @@
 
     m1))
 
-#_(s/defn schema-patch :- MObject
-    "Patches a Prismatic Schema by updating specific fields with new type definitions.
-   Takes a base schema map and a patch map, returns the schema with updated field types."
-    [base-schema :- s/Schema
-     patch :- {s/Keyword s/Schema}]
-    (merge base-schema patch))
+(s/defn malli-patch :- MObject
+  "Recursively patches m1 with the structure and keys from m2.
+   If a key exists in both schemas, the value from m2 replaces the value in m1.
+   If a key exists only in m2, it is added to m1.
+   
+   Works recursively for nested schemas."
+  [m1 :- MObject
+   m2 :- MObject]
+  (cond
+    ;; If both schemas are maps, merge their fields recursively
+    (and (sequential? m1)
+         (sequential? m2)
+         (= :map (first m1))
+         (= :map (first m2)))
 
-#_(s/defn malli-patch :- MObject
-    "Patches a schema by converting to Malli, then updating specific fields.
-     Takes a Prismatic Schema and patch map, returns updated Malli schema."
-    [base-schema :- s/Schema
-     patch :- {s/Keyword s/Schema}]
-    (let [patched-schema (schema-patch base-schema patch)]
-      (schema->malli patched-schema)))
+    (let [flds1 (into {} (rest m1))
+          flds2 (into {} (rest m2))
+          patched-fields
+
+          ;; Recursively patch fields
+          (merge-with malli-patch flds1 flds2)]
+      ;; Convert back to Malli schema format
+      (into [:map] patched-fields))
+
+    ;; If m1 is not a map but m2 is, replace m1 with m2
+    (and (sequential? m2) (= :map (first m2)))
+    m2
+
+    ;; If m1 is a map but m2 is not, keep m1
+    (and (sequential? m1) (= :map (first m1)))
+    m1
+
+    ;; For all other cases, replace m1 with m2
+    :else
+    m2))
 
 (s/defn malli-info :- SInfoMap
   "Generates a comprehensive information map about a given Malli schema, 

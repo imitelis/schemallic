@@ -17,14 +17,8 @@
    [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
-   [schema.core
-    ConditionalSchema
-    CondPre
-    Constrained
-    EnumSchema
-    EqSchema
-    Maybe
-    Predicate]))
+   [schema.core ConditionalSchema CondPre Constrained
+    EnumSchema EqSchema Maybe Predicate]))
 
 (s/defn s->m :- MObject
   "Converts Schema objects to their Malli equivalents using pattern matching

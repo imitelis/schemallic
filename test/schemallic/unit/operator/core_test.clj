@@ -55,14 +55,14 @@
         (is (= [:a :b] @called)))))
 
   (testing "Non-map schemas return the first schema"
-    (doseq [[a b expected]
+    (doseq [[m1 m2 expected]
             [[42 100 42]
              [:int :string :int]
              [[:vector :int] [:vector :string] [:vector :int]]]]
-      (is (= expected (malli-intersect a b)))))
+      (is (= expected (malli-intersect m1 m2)))))
 
   (testing "Map schemas keep only common keys"
-    (doseq [[a b expected]
+    (doseq [[m1 m2 expected]
             [[[:map [:id :int] [:name :string]]
               [:map [:id :int] [:email :string]]
               [:map [:id :int]]]
@@ -74,23 +74,23 @@
              [[:map [:x :int]]
               [:map [:y :int]]
               [:map]]]]
-      (is (= expected (malli-intersect a b)))))
+      (is (= expected (malli-intersect m1 m2)))))
 
   (testing "Recursively intersects nested maps"
-    (let [schema-a [:map
-                    [:user [:map
-                            [:id :int]
-                            [:name :string]]]
-                    [:active :boolean]]
+    (let [m1 [:map
+              [:user [:map
+                      [:id :int]
+                      [:name :string]]]
+              [:active :boolean]]
 
-          schema-b [:map
-                    [:user [:map
-                            [:id :int]
-                            [:email :string]]]
-                    [:active :boolean]
-                    [:extra :string]]
+          m2 [:map
+              [:user [:map
+                      [:id :int]
+                      [:email :string]]]
+              [:active :boolean]
+              [:extra :string]]
 
-          result (malli-intersect schema-a schema-b)]
+          result (malli-intersect m1 m2)]
 
       (is (= [:map
               [:user [:map [:id :int]]]
@@ -98,13 +98,13 @@
              result))))
 
   (testing "Nested maps with no shared keys"
-    (let [schema-a [:map
-                    [:config [:map [:timeout :int]]]]
+    (let [m1 [:map
+              [:config [:map [:timeout :int]]]]
 
-          schema-b [:map
-                    [:config [:map [:retries :int]]]]
+          m2 [:map
+              [:config [:map [:retries :int]]]]
 
-          result (malli-intersect schema-a schema-b)]
+          result (malli-intersect m1 m2)]
 
       (is (= [:map
               [:config [:map]]]
@@ -115,31 +115,132 @@
            (malli-intersect [:map] [:map]))))
 
   (testing "Intersection with additional keys"
-    (let [schema-a [:map [:a :int] [:b :string]]
-          schema-b [:map [:a :int] [:b :string] [:c :keyword]]]
+    (let [m1 [:map [:a :int] [:b :string]]
+          m2 [:map [:a :int] [:b :string] [:c :keyword]]]
       (is (= [:map [:a :int] [:b :string]]
-             (malli-intersect schema-a schema-b)))))
+             (malli-intersect m1 m2)))))
 
   (testing "Deep recursive structures"
-    (let [schema-a [:map
-                    [:user [:map
-                            [:profile [:map
-                                       [:name :string]
-                                       [:age :int]]]]]]
+    (let [m1 [:map
+              [:user [:map
+                      [:profile [:map
+                                 [:name :string]
+                                 [:age :int]]]]]]
 
-          schema-b [:map
-                    [:user [:map
-                            [:profile [:map
-                                       [:name :string]
-                                       [:email :string]]]]]]
+          m2 [:map
+              [:user [:map
+                      [:profile [:map
+                                 [:name :string]
+                                 [:email :string]]]]]]
 
-          result (malli-intersect schema-a schema-b)]
+          result (malli-intersect m1 m2)]
 
       (is (= [:map
               [:user [:map
                       [:profile [:map
                                  [:name :string]]]]]]
              result)))))
+
+#_((deftest malli-extend-test
+     (testing "Extends schema1 with schema2"
+       (is (= (normalize-schema [:map [:a :int] [:b :string]])
+              (normalize-schema (malli-extend [:map [:a :int]] [:map [:b :string]])))))
+
+     (testing "Handles empty schemas"
+       (is (= (normalize-schema [:map [:a :int]])
+              (normalize-schema (malli-extend [:map [:a :int]] [:map]))))
+
+       (is (= (normalize-schema [:map [:b :string]])
+              (normalize-schema (malli-extend [:map] [:map [:b :string]])))))
+
+     (testing "Replaces conflicting keys"
+       (is (= (normalize-schema [:map [:a :string]])
+              (normalize-schema (malli-extend [:map [:a :int]] [:map [:a :string]])))))
+
+     (testing "Keeps keys from schema1 if not in schema2"
+       (is (= (normalize-schema [:map [:a :int] [:b :string]])
+              (normalize-schema (malli-extend [:map [:a :int] [:b :string]] [:map [:a :int]]))))))
+
+   (deftest malli-merge-test
+     (testing "Merges schema1 and schema2"
+       (is (= (normalize-schema [:map [:a :int] [:b :string]])
+              (normalize-schema (malli-merge [:map [:a :int]] [:map [:b :string]])))))
+
+     (testing "Handles empty schemas"
+       (is (= (normalize-schema [:map [:a :int]])
+              (normalize-schema (malli-merge [:map [:a :int]] [:map]))))
+
+       (is (= (normalize-schema [:map [:b :string]])
+              (normalize-schema (malli-merge [:map] [:map [:b :string]])))))
+
+     (testing "Replaces conflicting keys"
+       (is (= (normalize-schema [:map [:a :string]])
+              (normalize-schema (malli-merge [:map [:a :int]] [:map [:a :string]])))))
+
+     (testing "Keeps all keys from both schemas"
+       (is (= (normalize-schema [:map [:a :int] [:b :string]])
+              (normalize-schema (malli-merge [:map [:a :int]] [:map [:b :string]]))))))
+
+   (deftest malli-intersect-test
+     (testing "Finds common keys between schemas"
+       (is (= [:map [:a :int]]
+              (malli-intersect [:map [:a :int]] [:map [:a :int] [:b :string]]))))
+
+     (testing "Handles empty schemas"
+       (is (= [:map]
+              (malli-intersect [:map [:a :int]] [:map])))
+
+       (is (= [:map]
+              (malli-intersect [:map] [:map [:b :string]]))))
+
+     (testing "Keeps shared keys with schema2's type"
+       (is (= [:map [:a :string]]
+              (malli-intersect [:map [:a :int]] [:map [:a :string]]))))
+
+     (testing "Recursively intersects nested maps"
+       (let [m1 [:map [:a [:map [:b :int]]]]
+             m2 [:map [:a [:map [:b :string]]]]]
+         (is (= [:map [:a [:map [:b :string]]]]
+                (malli-intersect m1 m2)))))
+
+     (testing "Deeply nested structures"
+       (let [m1 [:map [:a [:map [:b [:map [:c :int]]]]]]
+             m2 [:map [:a [:map [:b [:map [:c :string]]]]]]
+             result (malli-intersect m1 m2)]
+         (is (= [:map [:a [:map [:b [:map [:c :string]]]]]]
+                result)))))
+
+   (deftest malli-patch-test
+     (testing "Patches schema1 with schema2"
+       (is (= (normalize-schema [:map [:a :int] [:b :string]])
+              (normalize-schema (malli-patch [:map [:a :int]] [:map [:b :string]])))))
+
+     (testing "Handles empty schemas"
+       (is (= (normalize-schema [:map [:a :int]])
+              (normalize-schema (malli-patch [:map [:a :int]] [:map]))))
+
+       (is (= (normalize-schema [:map [:b :string]])
+              (normalize-schema (malli-patch [:map] [:map [:b :string]])))))
+
+     (testing "Recursively patches nested maps"
+       (let [m1 [:map [:a [:map [:b :int]]]]
+             m2 [:map [:a [:map [:c :string]]]]]
+         (is (= (normalize-schema [:map [:a [:map [:b :int] [:c :string]]]])
+                (normalize-schema (malli-patch m1 m2))))))
+
+     (testing "Deeply nested structures"
+       (let [m1 [:map [:a [:map [:b [:map [:c :int]]]]]]
+             m2 [:map [:a [:map [:b [:map [:d :string]]]]]]]
+         (is (= (normalize-schema [:map [:a [:map [:b [:map [:c :int] [:d :string]]]]]])
+                (normalize-schema (malli-patch m1 m2))))))
+
+     (testing "Replaces conflicting keys"
+       (is (= (normalize-schema [:map [:a :string]])
+              (normalize-schema (malli-patch [:map [:a :int]] [:map [:a :string]])))))
+
+     (testing "Keeps keys from schema1 if not in schema2"
+       (is (= (normalize-schema [:map [:a :int] [:b :string]])
+              (normalize-schema (malli-patch [:map [:a :int] [:b :string]] [:map [:a :int]])))))))
 
 #_(deftest malli-info-test
     (testing "Delegates to schema-info"

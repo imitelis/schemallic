@@ -15,7 +15,7 @@
 
    ;; Validate data against schemas
    (m/validate User {:id 1 :name \"John\" :email \"john@example.com\"})  ; => true
-   (m/explain User {:id \"invalid\" :name \"John\"})                      ; => error details
+   (m/explain User {:id \"invalid\" :name \"John\"})                     ; => error details
 
    ;; Introspect schemas
    (m/form User)            ; Get Malli form representation

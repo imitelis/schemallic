@@ -13,6 +13,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  `core.def` cases missing
   *  sporadic `models-data-generated-validation-test` failures
+  *  Proper `schemallic.operator` unit tests and `schemallic.ops` integration tests
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
