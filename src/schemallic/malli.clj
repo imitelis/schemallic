@@ -2,48 +2,51 @@
   "Malli ecosystem integration and validation for Schemallic schemas.
 
    This module bridges Schemallic schemas with the Malli ecosystem, providing
-   validation, coercion, and integration with tools like Reitit.
+   validation, coercion, and integration with tools like Reitit. All functions
+   work with both Schemallic-defined schemas (via s/def) and plain Clojure maps
+   using Schemallic types directly.
 
    The Bridge Concept:
-   Write schemas in schema.core syntax -> Schemallic converts to Malli -> 
+   Write schemas in schema.core syntax -> Schemallic converts to Malli ->
    Use with Reitit middleware, Malli coercion, and the full Malli ecosystem
 
    ## Quick Start
 
    (require '[schemallic.core :as s]
-            '[schemallic.malli :as m])
+            '[schemallic.malli :as m]
+            '[schemallic.gen :as g])
+
+   (s/def User {:id s/Int :name s/Str})
 
    ;; Validate data against schemas
-   (m/validate User {:id 1 :name \"John\" :email \"john@example.com\"})  ; => true
-   (m/explain User {:id \"invalid\" :name \"John\"})                     ; => error details
+   (m/validate User {:id 1 :name \"John\"})   ; => true
+   (m/explain User {:id \"invalid\"})          ; => error details
+
+   ;; Works great with schemallic.gen for property-based testing
+   (m/validate User (g/gen-data User))        ; => true
 
    ;; Introspect schemas
-   (m/form User)            ; Get Malli form representation
-   (m/type User)            ; Get Malli type information
+   (m/form User)   ; => [:map [:id :int] [:name :string]]
+   (m/type User)   ; => :map
 
-   ## Validation Functions
+   ## Functions
 
+   Validation:
    - validate       ; Boolean validation (true/false)
    - explain        ; Detailed error explanations (nil if valid)
+
+   Introspection:
    - form           ; Convert to Malli form representation
    - type           ; Get Malli type information
 
    ## Why Malli Integration?
 
    - High-performance validation
-   - Rich error messages with path information  
+   - Rich error messages with path information
    - Seamless Reitit middleware compatibility
    - Advanced coercion capabilities
    - JSON Schema generation
    - OpenAPI integration
-
-   ## Error Messages
-
-   Validation errors show clear path information:
-   {:schema [:map [:name :string] [:email :string]]
-    :value {:name 123 :email \"test@example.com\"}
-    :errors [{:path [:name] :in [:name] 
-             :message \"should be a string\"}]}
 
    ## Best Practices
 
@@ -58,25 +61,60 @@
 
 ;; Malli wrappers
 (defn form
-  "Returns a Malli-style validation result for a schema.core schema and value."
+  "Returns the Malli form representation of a schema.
+  
+   ## Examples:
+  
+   (s/def User {:id s/Int :name s/Str})
+   (m/form User)
+   ;; => [:map [:id :int] [:name :string]]
+  
+   Args: schema
+   Returns: Malli form vector"
   [schema]
-  (let [malli (schema->malli schema)]
-    (m/form malli)))
+  (m/form (schema->malli schema)))
 
 (defn type
-  "Returns a Malli-style schema type for a schema.core schema."
+  "Returns the Malli type of a schema.
+  
+   ## Examples:
+  
+   (s/def User {:id s/Int :name s/Str})
+   (m/type User)   ; => :map
+   (m/type s/Int)  ; => :int
+  
+   Args: schema
+   Returns: Malli type keyword"
   [schema]
-  (let [malli (schema->malli schema)]
-    (m/type malli)))
+  (m/type (schema->malli schema)))
 
 (defn validate
-  "Validates a value against a given schema. Returns true if the value conforms, false otherwise."
+  "Validates a value against a schema. Returns true if valid, false otherwise.
+  
+   ## Examples:
+  
+   (s/def User {:id s/Int :name s/Str})
+   (m/validate User {:id 1 :name \"John\"})   ; => true
+   (m/validate User {:id \"x\" :name \"John\"}) ; => false
+  
+   Args: schema, value
+   Returns: Boolean"
   [schema value]
-  (let [malli (schema->malli schema)]
-    (m/validate malli value)))
+  (m/validate (schema->malli schema) value))
 
 (defn explain
-  "Checks a value against a given schema and returns nil if valid, or a detailed explanation map if invalid."
+  "Returns nil if value is valid, or a detailed error map if not.
+  
+   ## Examples:
+  
+   (s/def User {:id s/Int :name s/Str})
+   (m/explain User {:id 1 :name \"John\"})    ; => nil
+   (m/explain User {:id \"x\" :name \"John\"})
+   ;; => {:schema [:map [:id :int] [:name :string]]
+   ;;     :value  {:id \"x\" :name \"John\"}
+   ;;     :errors [{:path [:id] :message \"should be an integer\"}]}
+  
+   Args: schema, value
+   Returns: nil if valid, error map if invalid"
   [schema value]
-  (let [malli (schema->malli schema)]
-    (m/explain malli value)))
+  (m/explain (schema->malli schema) value))
