@@ -2,8 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.fixtures.aux.models-operated :refer [entry-key]]
    [schemallic.fixtures.models-operated.merge :refer [merge-sample]]
+   [schemallic.integration.schemallic.aux.ops.core :refer [entry-key]]
    [schemallic.ops :as o]))
 
 (deftest merge-test

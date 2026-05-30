@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.functions.valid
   (:require
    [schemallic.core :as s]
-   [schemallic.fixtures.aux.models :as u]
+   [schemallic.fixtures.helpers.models :as h]
    [schemallic.fixtures.models.schema :as m]))
 
 ;; Primitive types
@@ -654,7 +654,7 @@
                           :port (s/eq 5432)
                           :ssl (s/conditional true? (s/eq :required)
                                               false? (s/eq :disabled))})
-   auth-fn :- (s/maybe u/valid-auth-fn?)
+   auth-fn :- (s/maybe h/valid-auth-fn?)
    log-level :- (s/enum :debug :info :warn :error)]
   {:service_name 'user-service
    :port port
@@ -664,9 +664,9 @@
 
 (s/defn create-user-profile :- m/UserProfile
   [id :- s/Uuid
-   username :- u/username-valid?
+   username :- h/username-valid?
    permissions :- #{(s/enum :read :write :admin)}
-   metadata :- (s/maybe {s/Keyword u/metadata-value-valid?})
+   metadata :- (s/maybe {s/Keyword h/metadata-value-valid?})
    created-at :- s/Inst
    validator-fn :- (s/maybe fn?)]
   {:id id
@@ -681,9 +681,9 @@
   [path :- s/Str
    handler :- fn?
    middleware :- [(s/maybe fn?)]
-   params :- (s/maybe {s/Keyword u/params-value-valid?})
-   response-validator :- (s/maybe u/response-validator?)
-   auth :- u/auth-valid?]
+   params :- (s/maybe {s/Keyword h/params-value-valid?})
+   response-validator :- (s/maybe h/response-validator?)
+   auth :- h/auth-valid?]
   {:path path
    :method 'POST
    :handler handler
@@ -696,12 +696,12 @@
   [entity-type :- (s/enum 'player 'npc 'item 'terrain)
    id :- s/Uuid
    x :- number? y :- number? z :- (s/maybe number?)
-   properties :- {s/Keyword u/property-value-valid?}
+   properties :- {s/Keyword h/property-value-valid?}
    behavior :- (s/maybe {:ai_fn (s/maybe fn?)
                          :trigger_condition (s/eq 'on_interaction)
-                         :state u/behavior-state-valid?})
+                         :state h/behavior-state-valid?})
    metadata :- (s/maybe {:creator (s/eq 'system)
-                         :version u/version-string?
+                         :version h/version-string?
                          :tags #{s/Symbol}})]
   {:entity_type entity-type
    :id id
@@ -713,9 +713,9 @@
 (s/defn create-workflow-step :- m/WorkflowStep
   [step-id :- s/Symbol
    step-type :- (s/enum 'transform 'validate 'aggregate)
-   function :- u/function-valid?
-   inputs :- [(s/maybe {s/Keyword u/input-value-valid?})]
-   output-validator :- (s/maybe u/arity-1-fn?)]
+   function :- h/function-valid?
+   inputs :- [(s/maybe {s/Keyword h/input-value-valid?})]
+   output-validator :- (s/maybe h/arity-1-fn?)]
   {:step_id step-id
    :type step-type
    :function function
@@ -907,11 +907,11 @@
    x :- number?
    y :- number?
    z :- (s/maybe number?)
-   properties :- {s/Keyword u/property-value-valid?}
+   properties :- {s/Keyword h/property-value-valid?}
    ai-fn :- (s/maybe fn?)
-   behavior-state :- (s/maybe u/behavior-state-valid?)
+   behavior-state :- (s/maybe h/behavior-state-valid?)
    metadata-creator :- (s/maybe (s/eq 'system))
-   metadata-version :- (s/maybe u/version-string?)
+   metadata-version :- (s/maybe h/version-string?)
    metadata-tags :- (s/maybe #{s/Symbol})]
   {:entity_type entity-type
    :id id

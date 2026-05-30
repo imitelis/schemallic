@@ -1,4 +1,4 @@
-(ns schemallic.integration.schemallic.core.models-valued-test
+(ns schemallic.integration.schemallic.core.def-valued-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-valued.core :refer [models-valued-sample]]
@@ -6,19 +6,19 @@
   (:import
    (clojure.lang Compiler$CompilerException)))
 
-(deftest models-valued-validation-test
+(deftest def-valued-test
 
-  (testing "Valid and invalid models are correctly evaluated"
+  (testing "s/def with value validates and defines var"
     (doseq [[label valid-form invalid-form] @models-valued-sample]
 
-      (testing (str "Valid: " label)
+      (testing (str label " - valid value is accepted and var is defined")
         (with-temp-ns
           (eval valid-form)
           (let [v (resolve (second valid-form))]
             (is (some? v))
             (is (true? (-> v meta :schemallic/validated-var))))))
 
-      (testing (str "Invalid: " label)
+      (testing (str label " - invalid value throws at compile time")
         (with-temp-ns
           (is (thrown?
                Compiler$CompilerException

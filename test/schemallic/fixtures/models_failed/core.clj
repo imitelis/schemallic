@@ -1,10 +1,10 @@
-(ns schemallic.fixtures.failures.core
+(ns schemallic.fixtures.models-failed.core
   (:require
-   [schemallic.fixtures.failures.schema :as f]))
+   [schemallic.fixtures.models-failed.schema :as f]))
 
-(def failures-sample
+(def failed-sample
   (delay
-    [;; Failures schemas
+    [;; Failed schemas
      ["JavaColorVal" f/JavaColorVal]
      ["JavaFileVal" f/JavaFileVal]
      ["JavaThreadVal" f/JavaThreadVal]

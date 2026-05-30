@@ -4,7 +4,6 @@
 
 (s/def OpsUser    {:id s/Int :name s/Str :email s/Str})
 (s/def OpsAddress {:street s/Str :city s/Str :country s/Str})
-(s/def OpsNested  {:user {:id s/Int :name s/Str} :active s/Bool})
 
 (def equal-sample
   (delay

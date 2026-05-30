@@ -1,8 +1,8 @@
-(ns schemallic.fixtures.performance.schema
+(ns schemallic.fixtures.models-performed.schema
   (:require
    [schema.core :as s]))
 
-;; Performance schemas
+;; Performed schemas
 (def small-schema
   {:id (s/pred int?)
    :username (s/pred string?)

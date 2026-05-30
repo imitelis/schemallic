@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.aux.functions)
+(ns schemallic.fixtures.helpers.functions)
 
 (defn api-handler
   []

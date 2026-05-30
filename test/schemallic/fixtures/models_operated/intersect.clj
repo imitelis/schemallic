@@ -3,7 +3,6 @@
    [schemallic.core :as s]))
 
 (s/def OpsUser    {:id s/Int :name s/Str :email s/Str})
-(s/def OpsProduct {:sku s/Str :price s/Num :in_stock s/Bool})
 
 (def intersect-sample
   (delay

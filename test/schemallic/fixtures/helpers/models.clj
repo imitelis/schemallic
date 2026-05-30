@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.aux.models
+(ns schemallic.fixtures.helpers.models
   (:import [java.time Instant]))
 
 (defn instant [] (Instant/now))

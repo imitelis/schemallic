@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.models.malli
   (:require
    [schema.core :as s]
-   [schemallic.fixtures.aux.models :as u]))
+   [schemallic.fixtures.helpers.models :as h]))
 
 ;; Primitive types
 (def PrimStr [:string])
@@ -512,7 +512,7 @@
          [:imagePullSecrets [:vector [:map [:name [:= "registry-secret"]]]]]]]]]]]])
 
 ;; Function predicates
-(def FnCustom [:fn u/custom-string-fn])
+(def FnCustom [:fn h/custom-string-fn])
 (def FnNumber [:fn pos?])
 (def FnCollection [:fn coll?])
 
@@ -689,18 +689,18 @@
                         [:host :string]
                         [:port [:= 5432]]
                         [:ssl [:or [:= :required] [:= :disabled]]]]]]
-   [:auth_fn [:maybe [:fn u/valid-auth-fn?]]]
+   [:auth_fn [:maybe [:fn h/valid-auth-fn?]]]
    [:log_level [:enum :debug :info :warn :error]]])
 
 (def UserProfile
   [:map
    [:id :uuid]
-   [:username [:fn u/username-valid?]]
+   [:username [:fn h/username-valid?]]
    [:status [:enum 'active]]
    [:permissions [:set [:enum :read :write :admin]]]
    [:metadata
     [:maybe [:map-of :keyword
-             [:fn u/metadata-value-valid?]]]]
+             [:fn h/metadata-value-valid?]]]]
    [:created_at inst?]
    [:validator_fn [:maybe [:fn fn?]]]])
 
@@ -713,10 +713,10 @@
    [:validation [:map
                  [:params
                   [:maybe
-                   [:map-of :keyword [:fn u/params-value-valid?]]]]
+                   [:map-of :keyword [:fn h/params-value-valid?]]]]
                  [:response_validator
-                  [:maybe [:fn u/response-validator?]]]]]
-   [:auth [:fn u/auth-valid?]]])
+                  [:maybe [:fn h/response-validator?]]]]]
+   [:auth [:fn h/auth-valid?]]])
 
 (def GameEntity
   [:map
@@ -727,25 +727,25 @@
                [:y [:fn number?]]
                [:z [:maybe [:fn number?]]]]]
    [:properties
-    [:map-of :keyword [:fn u/property-value-valid?]]]
+    [:map-of :keyword [:fn h/property-value-valid?]]]
    [:behavior [:maybe [:map
                        [:ai_fn [:maybe [:fn fn?]]]
                        [:trigger_condition [:= 'on_interaction]]
-                       [:state [:fn u/behavior-state-valid?]]]]]
+                       [:state [:fn h/behavior-state-valid?]]]]]
    [:metadata [:maybe [:map
                        [:creator [:= 'system]]
-                       [:version [:fn u/version-string?]]
+                       [:version [:fn h/version-string?]]
                        [:tags [:set :symbol]]]]]])
 
 (def WorkflowStep
   [:map
    [:step_id :symbol]
    [:type [:enum 'transform 'validate 'aggregate]]
-   [:function [:fn u/function-valid?]]
+   [:function [:fn h/function-valid?]]
    [:inputs
     [:vector [:maybe
-              [:map-of :keyword [:fn u/input-value-valid?]]]]]
-   [:output_validator [:maybe [:fn u/arity-1-fn?]]]
+              [:map-of :keyword [:fn h/input-value-valid?]]]]]
+   [:output_validator [:maybe [:fn h/arity-1-fn?]]]
    [:error_handler [:= 'default]]])
 
 ;; Medium complex
@@ -1184,7 +1184,7 @@
 
 (def CommTask
   [:map
-   [:title [:and :string [:fn u/longer-than-3?]]]
+   [:title [:and :string [:fn h/longer-than-3?]]]
    [:priority [:enum :medium :high :low]]
    [:completed :boolean]
    [:tags [:set :keyword]]])

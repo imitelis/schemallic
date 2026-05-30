@@ -2,8 +2,6 @@
   (:require
    [schemallic.core :as s]))
 
-(s/def OpsUser {:id s/Int :name s/Str :email s/Str})
-
 (def patch-sample
   (delay
     [["patch adds new field"

@@ -1,10 +1,9 @@
-(ns schemallic.integration.schemallic.core.functions-data-test
+(ns schemallic.integration.schemallic.core.defn-data-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.functions-data.core :refer [functions-data-sample]]))
 
-(deftest functions-data-validation-test
-
+(deftest defn-data-test
   (testing "Valid and invalid function executions with test data"
     (doseq [[sym func valid-input expected-output _] @functions-data-sample]
 

@@ -1,11 +1,10 @@
-(ns schemallic.integration.schemallic.core.functions-validate-test
+(ns schemallic.integration.schemallic.core.defn-valid-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.functions.core :refer [functions-sample]]
    [schemallic.integration.schemallic.aux.sandbox :refer [with-temp-ns]]))
 
-(deftest functions-defn-validation-test
-
+(deftest defn-valid-test
   (testing "Valid and invalid functions against defn macros"
     (doseq [[sym valid invalid] @functions-sample]
 

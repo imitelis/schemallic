@@ -1,17 +1,17 @@
 (ns schemallic.fixtures.models-valued.valid
   (:require
    [schemallic.core :as s]
-   [schemallic.fixtures.aux.models-valued :refer [mk-def mk-def-doc
-                                                  mk-def-doc-meta mk-def-meta]]
-   [schemallic.fixtures.models.schema :as c]))
+   [schemallic.fixtures.helpers.models-valued :refer [mk-def mk-def-doc
+                                                      mk-def-doc-meta mk-def-meta]]
+   [schemallic.fixtures.models.schema :as m]))
 
 ;; Basic primitives
 (def bas-str (mk-def 'bas-str s/Str "hello world"))
 (def bas-int (mk-def 'bas-int s/Int 42))
-(def prim-str (mk-def 'prim-str c/PrimStr "hello world"))
-(def prim-int (mk-def 'prim-int c/PrimInt 42))
-(def prim-num (mk-def 'prim-num c/PrimNum 3.14))
-(def prim-bool (mk-def 'prim-bool c/PrimBool true))
+(def prim-str (mk-def 'prim-str m/PrimStr "hello world"))
+(def prim-int (mk-def 'prim-int m/PrimInt 42))
+(def prim-num (mk-def 'prim-num m/PrimNum 3.14))
+(def prim-bool (mk-def 'prim-bool m/PrimBool true))
 
 ;; Primitives docstring
 (def doc-str (mk-def-doc 'doc-str "a string value" s/Str "hello"))
@@ -28,7 +28,7 @@
 ;; Referenced schemas
 (def pred-user-profile
   (mk-def 'pred-user-profile
-          c/PredUserProfile
+          m/PredUserProfile
           {:user {:age 25
                   :email "user@example.com"
                   :scores [0 55 100]}
@@ -37,7 +37,7 @@
 
 (def employee
   (mk-def 'employee
-          c/Employee
+          m/Employee
           {:id #uuid "550e8400-e29b-41d4-a716-446655440000"
            :personal {:name "Alice Smith"
                       :email "alice@company.com"
@@ -50,7 +50,7 @@
 
 (def student
   (mk-def 'student
-          c/Student
+          m/Student
           {:id 123
            :info {:name "Alice Johnson"
                   :email "alice@example.com"
@@ -65,7 +65,7 @@
 (def doc-pred-user-profile
   (mk-def-doc 'doc-pred-user-profile
               "A validated user profile"
-              c/PredUserProfile
+              m/PredUserProfile
               {:user {:age 42
                       :email "docuser@example.com"
                       :scores [10 50 90]}
@@ -75,7 +75,7 @@
 (def doc-employee
   (mk-def-doc 'doc-employee
               "Employee data"
-              c/Employee
+              m/Employee
               {:id #uuid "123e4567-e89b-12d3-a456-426614174000"
                :personal {:name "Bob Jones"
                           :email "bob@company.com"
@@ -90,7 +90,7 @@
 (def meta-student
   (mk-def-meta 'meta-student
                {:doc {:description "Student record with courses and grades"}}
-               c/Student
+               m/Student
                {:id 456
                 :info {:name "Carol White"
                        :email "carol@example.com"
@@ -102,7 +102,7 @@
 (def meta-pred-user-profile
   (mk-def-meta 'meta-pred-user-profile
                {:doc {:description "Validated user profile metadata"}}
-               c/PredUserProfile
+               m/PredUserProfile
                {:user {:age 33
                        :email "metauser@example.com"
                        :scores [70 80]}
@@ -114,7 +114,7 @@
   (mk-def-doc-meta 'doc-meta-student
                    {:doc {:description "Doc+meta student"}}
                    "Student with docstring and metadata"
-                   c/Student
+                   m/Student
                    {:id 789
                     :info {:name "Daniel Green"
                            :email "daniel@example.com"
@@ -126,12 +126,12 @@
 ;; Closed schemas
 (def closed-user
   (mk-def 'closed-user
-          c/ClosedUser
+          m/ClosedUser
           {:name "Alice" :age 30}))
 
 (def closed-company
   (mk-def 'closed-company
-          c/ClosedCompany
+          m/ClosedCompany
           {:name "TechCorp"
            :employees [{:id 1 :name "Alice" :role :engineer}
                        {:id 2 :name "Bob" :role :designer}]
@@ -139,7 +139,7 @@
 
 (def closed-config
   (mk-def 'closed-config
-          c/ClosedConfig
+          m/ClosedConfig
           {:database {:host "localhost" :port 5432}
            :api {:version "v1.2" :timeout 30}
            :features #{:auth :logging :metrics}}))
@@ -148,13 +148,13 @@
 (def doc-closed-user
   (mk-def-doc 'doc-closed-user
               "A closed user record"
-              c/ClosedUser
+              m/ClosedUser
               {:name "Eve" :age 40}))
 
 (def doc-closed-company
   (mk-def-doc 'doc-closed-company
               "Closed company structure"
-              c/ClosedCompany
+              m/ClosedCompany
               {:name "InnoTech"
                :employees [{:id 1 :name "Alice" :role :engineer}
                            {:id 2 :name "Bob" :role :designer}]
@@ -164,7 +164,7 @@
 (def meta-closed-config
   (mk-def-meta 'meta-closed-config
                {:doc {:description "Closed configuration with DB, API, features"}}
-               c/ClosedConfig
+               m/ClosedConfig
                {:database {:host "127.0.0.1" :port 3306}
                 :api {:version "v2.0" :timeout 60}
                 :features #{:auth :metrics :monitoring}}))
@@ -174,13 +174,13 @@
   (mk-def-doc-meta 'doc-meta-closed-user
                    {:doc {:description "Doc+meta closed user"}}
                    "Closed user with doc+meta"
-                   c/ClosedUser
+                   m/ClosedUser
                    {:name "Frank" :age 55}))
 
 ;; Open schemas
 (def open-user
   (mk-def 'open-user
-          c/OpenUser
+          m/OpenUser
           {:name "Jane Doe"
            :email "jane@example.com"
            :age 28
@@ -189,7 +189,7 @@
 
 (def open-project
   (mk-def 'open-project
-          c/OpenProject
+          m/OpenProject
           {:id 101
            :name "Mobile App"
            :team {:lead "Sarah" :members ["John" "Lisa" "Mike"]}
@@ -200,7 +200,7 @@
 
 (def open-order
   (mk-def 'open-order
-          c/OpenOrder
+          m/OpenOrder
           {:order_id "ORD-12345"
            :customer {:name "John Customer"
                       :email "john@email.com"
@@ -216,14 +216,14 @@
 (def doc-open-user
   (mk-def-doc 'doc-open-user
               "Open user record with extra fields"
-              c/OpenUser
+              m/OpenUser
               {:name "Grace" :email "grace@example.com" :age 29
                :location "Boston" :preferences {:theme :light}}))
 
 (def doc-open-project
   (mk-def-doc 'doc-open-project
               "Open project with flexible metadata"
-              c/OpenProject
+              m/OpenProject
               {:id 102 :name "Web App"
                :team {:lead "Tom" :members ["Anna" "Mike"]}
                :budget 75000
@@ -235,7 +235,7 @@
 (def meta-open-order
   (mk-def-meta 'meta-open-order
                {:doc {:description "Open order with extended fields"}}
-               c/OpenOrder
+               m/OpenOrder
                {:order_id "ORD-67890"
                 :customer {:name "Laura" :email "laura@example.com" :loyalty_tier :silver}
                 :items [{:product "Gadget" :price 29.99} {:product "Widget" :price 19.99}]
@@ -249,7 +249,7 @@
   (mk-def-doc-meta 'doc-meta-open-project
                    {:doc {:description "Doc+meta open project"}}
                    "Open project with doc+metadata"
-                   c/OpenProject
+                   m/OpenProject
                    {:id 103
                     :name "API Platform"
                     :team {:lead "Mia" :members ["Leo" "Nina"]}
