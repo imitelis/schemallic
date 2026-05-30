@@ -13,7 +13,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  `core.def` cases missing
   *  sporadic `gen.gen-data` failures
-  *  Proper `schemallic.operator` unit tests and `schemallic.ops` integration tests
+  *  `schemallic.ops` integration tests
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
@@ -27,7 +27,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ### To Cursor:
   *  Revisit vars and args names both in `src/` and `test/`
-  *  Revisit test scenarios, symmetric tests
+  *  Revisit test scenarios, symmetric tests (comparer, converter, internals, transforms)
   *  Revisit comments quality, `src/`
   *  Revisit test notation and assertion naming
   *  Rename `_`s from funcs and tests, name the ignored vars
