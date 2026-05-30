@@ -12,8 +12,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  `core.def` cases missing
-  *  `gen-data` tests with seeds
-  *  sporadic `models-data-generated-validation-test` failures
+  *  sporadic `gen.gen-data` failures
   *  Proper `schemallic.operator` unit tests and `schemallic.ops` integration tests
 
 ### Medium:
@@ -34,6 +33,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Rename `_`s from funcs and tests, name the ignored vars
   *  Double check the `func*` notation for internal funcs
   *  Funcs in param :keys destructuring and tests
+  *  When to place error msgs in their own files and tests?
 
 ## Features
 
