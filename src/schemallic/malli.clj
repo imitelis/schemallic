@@ -59,7 +59,6 @@
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]))
 
-;; Malli wrappers
 (defn form
   "Returns the Malli form representation of a schema.
   

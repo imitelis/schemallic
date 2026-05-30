@@ -25,7 +25,10 @@
    
    ## Quick Start
 
-   (require '[schemallic.core :as s])
+   (require '[schemallic.core :as s]
+            '[schemallic.malli :as m]
+            '[schemallic.ops :as o]
+            '[schemallic.gen :as g])
 
    ;; 1. Define reusable schemas
    (s/def User {:id s/Int :name s/Str :email s/Str})
@@ -42,10 +45,22 @@
       :name (:name req) 
       :email (:email req)})
 
-   ;; 4. Use with validation and coercion modules
-   (require '[schemallic.malli :as m])
-   (m/validate User current-user)                      ; => true
-   (m/explain User {:id \"invalid\"})                  ; => detailed errors
+   Once schemas are defined here, the rest of the ecosystem operates on them:
+
+   schemallic.malli  - Validate data and introspect schemas
+   (m/validate User {:id 1 :name \"Alice\"})   ; => true
+   (m/explain User {:id \"bad\"})              ; => error details
+   (m/form User)                              ; => [:map [:id :int] ...]
+
+   schemallic.ops    - Compare and combine schemas
+   (o/equal User CreateUserRequest)           ; => false
+   (o/extend User {:age s/Int})               ; => [:map ...]
+   (o/merge User {:id s/Str})                 ; => [:map ...]
+
+   schemallic.gen    - Generate random schemas and test data
+   (g/gen-data User)                          ; => {:id 42, :name \"abc\", ...}
+   (g/gen-data User {:id 99})                 ; => {:id 99, :name \"xyz\", ...}
+   (g/gen-schema 3 2)                         ; => random schema map
 
    ## Reitit Integration
 
@@ -89,7 +104,7 @@
    [schemallic.internals.defn-macro.parse :refer [parse-args-type
                                                   parse-return-type]]))
 
-;; Schema primitives
+;; Schema.core wrappers
 (def Int
   "Any integral number."
   s/Int)
@@ -126,7 +141,6 @@
   "Any value, including nil."
   s/Any)
 
-;; Schema predicates
 (def pred
   "Schema predicate validator."
   s/pred)
@@ -144,112 +158,107 @@
   s/enum)
 
 (def cond-pre
-  "A replacement for either that constructs a conditional schema based on the schema spec preconditions of 
-   the component schemas.
+  "Conditional schema that selects a branch based on each schema's precondition.
 
-   Given a datum, the preconditions for each schema (which typically check just the outermost class) are tested 
-   against the datum in turn. The first schema whose precondition matches is greedily selected, and the datum 
-   is validated against that schema. Unlike either, a validation failure is final (and there is no backtracking to 
-   try other schemas that might match).
+   Tests each schema's precondition in order - the first match is used and
+   validated against. Unlike either, there is no backtracking on failure.
 
-   Thus, cond-pre is only suitable for schemas with mutually exclusive preconditions (e.g., s/Int and s/Str). If 
-   this doesn't hold (e.g. {:a s/Int} and {:b s/Str}), you must use conditional instead and provide an explicit 
-   condition for distinguishing the cases."
+   Only suitable for mutually exclusive types (e.g. Int vs Str).
+   For overlapping shapes (e.g. two maps), use conditional with explicit predicates.
+
+   ## Examples:
+
+   (s/def NumOrStr (s/cond-pre s/Int s/Str))
+   (m/validate NumOrStr 42)    ; => true
+   (m/validate NumOrStr \"hi\") ; => true"
   s/cond-pre)
 
 (def constrained
-  "A schema with an additional post-condition. Differs from conditional with a single schema, in that the 
-   predicate checked after the main schema. This can lead to better error messages, and is often better suited 
-   for coercion."
+  "A schema with an additional post-condition predicate.
+
+   Validates the value against the base schema first, then runs the predicate.
+   Produces better error messages than wrapping with pred alone, and
+   works well with coercion since the predicate runs after coercion.
+
+   ## Examples:
+
+   (s/def PositiveInt (s/constrained s/Int pos?))
+   (m/validate PositiveInt 5)  ; => true
+   (m/validate PositiveInt -1) ; => false"
   s/constrained)
 
 (def conditional
-  "Define a conditional schema. Takes args like cond, (conditional pred1 schema1 pred2 schema2 ...), and checks 
-   the first schemaX where predX (an ordinary Clojure function that returns true or false) returns true on the 
-   value. Unlike cond, throws if the value does not match any condition. :else may be used as a final condition in 
-   the place of (constantly true). More efficient than either, since only one schema must be checked. An optional 
-   final argument can be passed, a symbol to appear in error messages when none of the conditions match."
+  "Conditional schema with explicit predicates, like cond for schemas.
+
+   Takes pairs of (pred schema), validates against the first schema whose
+   pred returns true. Throws if no condition matches. Use :else as a fallback.
+   More efficient than either - only one schema is checked.
+
+   ## Examples:
+
+   (s/def IdOrName (s/conditional integer? s/Int string? s/Str))
+   (m/validate IdOrName 1)      ; => true
+   (m/validate IdOrName \"bob\") ; => true
+
+   (s/def Shape (s/conditional #(= :circle (:type %)) Circle
+                               #(= :rect   (:type %)) Rect
+                               :else                  s/Any))"
   s/conditional)
 
 (def optional-key
-  "An optional key in a map"
+  "Marks a map key as optional. Absent keys are valid, present ones are validated.
+
+   ## Examples:
+
+   (s/def User {:id s/Int :name s/Str (s/optional-key :age) s/Int})
+   (m/validate User {:id 1 :name \"Alice\"})         ; => true
+   (m/validate User {:id 1 :name \"Alice\" :age 30}) ; => true"
   s/optional-key)
 
-;; Schema macros
 (defmacro =>
-  "(macro)
-   
-  Convenience macro for defining function schemas with a single arity; like =>*, but there is no vector around the 
-  argument schemas for this arity."
+  "Defines a function schema for a single arity.
+
+   ## Examples:
+
+   (s/def add-fn (s/=> s/Int s/Int s/Int))  ; (Int, Int) -> Int
+   (s/def greet  (s/=> s/Str s/Str))        ; Str -> Str
+
+   Args: return-schema, arg-schemas..."
   [& args]
   `(s/=> ~@args))
 
 ;; Schemallic macros
 (defmacro def
-  "Define a named schema OR create a validated variable with Schema.core type annotations.
+  "Define a named schema OR a validated variable with Schema.core type annotations.
 
-   This macro supports two forms:
-   1. Schema definitions (like type aliases)
-   2. Validated variables with initial values (like schema.core/def)
-  
-   What it does:
-   1. Converts the provided Schema.core schema to Malli format
-   2. Registers the schema for recursive/nested references
-   3. Applies closed/open map behavior based on metadata:
-      - ^:closed -> creates a closed map schema
-      - ^:open   -> creates an open map schema (default)
-   4. Preserves original schema metadata on both value and Var
-   5. Adds :schemallic/schema metadata for tooling support
+   ## Examples:
 
-   Two Usage Patterns:
-   
-   ## 1. Schema Definitions (Reusable Types)
+   ;; Schema definitions (reusable types)
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def Post {:author User :content s/Str :created s/Inst})
-   
-   ## 2. Validated Variables (Runtime Validation)
-   (s/def username :- s/Str \"john\")           ; Creates validated variable
-   (s/def config :- {:port s/Int} {:port 3000}) ; Validates map structure
-   
-   ## Schema Features
-   
-   Closed vs Open Schemas:
-   (s/def ^:closed StrictUser {:id s/Int :name s/Str})     ; No extra keys allowed
-   (s/def ^:open FlexibleUser {:id s/Int :name s/Str})     ; Extra keys allowed (default)
-   
-   Use in Function Definitions:
-   (s/defn create-user :- User
-     [name :- s/Str email :- s/Str]
-     {:id (rand-int 1000) :name name :email email})
-   
+
+   ;; Validated variables (runtime validation)
+   (s/def username :- s/Str \"john\")
+   (s/def config :- {:port s/Int} {:port 3000})
+
+   ;; Closed vs open schemas
+   (s/def ^:closed StrictUser {:id s/Int :name s/Str})  ; no extra keys allowed
+   (s/def ^:open FlexibleUser {:id s/Int :name s/Str})  ; extra keys allowed (default)
+
    ## Validation Behavior
-   
+
+   For schema definitions (name schema):
+   - Registers schema for use in nested/recursive references
+   - Applies closed/open map semantics based on ^:closed / ^:open metadata
+
    For validated variables (name :- schema value):
    - Initial value is validated against schema at definition time
-   - Validation failures throw ExceptionInfo with detailed explanations
-   - Shows original Schema.core syntax in error messages
-   - Uses Malli for fast, accurate validation under the hood
-  
-   For schema definitions (name schema):
-   - Creates reusable schema that can be referenced by other schemas
-   - Applies closed/open map semantics based on metadata
-   - Registers schema in internal registry for recursive references
+   - Failures throw ExceptionInfo with detailed Malli explanations
 
-   ## Error Messages
-   
-   Validation errors show the original Schema.core syntax:
-   Expected: [:map [:name :string] [:port :int]]
-   Actual value: {:name \"test\", :port \"not-a-number\"}
-   Validation errors:
-     - Value at path [:port] should be an integer, got: \"not-a-number\"
-  
-   Features:
-   - 100% compatible with Schema.core syntax
-   - Works with nested and recursive schema references
-   - Supports both Schema.core and Malli type mixing  
-   - Metadata preservation for tooling integration
-   - Compile-time schema registration and validation
-   - Runtime validation for variables with initial values
+   ## Limitations
+
+   - Schema docstrings should use with-meta instead of a docstring literal:
+     (s/def User (with-meta {:id s/Int} {:doc \"A user schema\"}))
   
    Syntax:
    ; Define reusable schema
@@ -258,6 +267,7 @@
    (def name \"docstring\" schema)
    (def name (with-meta schema docs))
    (def name \"docstring\" (with-meta schema docs))
+
    ; Define validated variable
    (def name :- schema value)
    (def name \"docstring\" :- schema value)
@@ -313,73 +323,42 @@
 (defmacro defn
   "Define a function with Schema.core type annotations using Malli validation.
   
-   Like schema.core/defn, but with enhanced validation and error reporting via Malli.
-   Preserves the familiar schema.core/defn interface while providing:
-   - Compile-time schema validation and error detection
-   - Runtime argument and return value validation using Malli
-   - Better error messages with detailed validation explanations
-   - Support for both Schema.core and Malli schema types
-  
-   Syntax (identical to schema.core/defn):
-   (defn function-name :- ReturnSchema
-     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
-  
-   Examples:
+   Like schema.core/defn, but always validates - no need for with-fn-validation.
+   Uses Malli under the hood for faster validation and richer error messages.
+
+   ## Examples:
+
    ;; Basic function with validation
    (s/defn add-numbers :- s/Num
      [x :- s/Num y :- s/Num]
      (+ x y))
-  
+
    ;; Function with complex schemas
-   (s/defn create-user :- {:id s/Int :name s/Str}
+   (s/defn create-user :- User
      [name :- s/Str age :- s/Int]
      {:id (rand-int 1000) :name name :age age})
-  
+
    ;; Multi-arity functions (all arities share same return schema)
    (s/defn greet :- s/Str
-     ([name :- s/Str] 
+     ([name :- s/Str]
       (str \"Hello \" name))
      ([first :- s/Str last :- s/Str]
       (str \"Hello \" first \" \" last)))
-  
-   Key Differences from schema.core/defn:
-   - Uses Malli for validation (faster, better errors)
-   - Performs compile-time validation to catch errors early
-   - Provides detailed validation failure explanations
-   - Always validates (no need for with-fn-validation)
-  
-   Schema Types Supported:
-   - All schema.core types: Int, Str, Num, Bool, etc.
-   - Complex schemas: maps, vectors, sets, custom predicates
-   - Nested and recursive schema references
-  
-   Validation Behavior:
-   - Arguments are validated on function entry
-   - Return values are validated before function exit  
-   - Validation failures throw ExceptionInfo with detailed explanations
-   - Validation overhead is minimal for valid inputs
-  
-   Limitations:
-   - Return schema must be on function name (like schema.core/defn)
+
+   ## Validation Behavior
+
+   - Arguments validated on function entry
+   - Return value validated before exit
+   - Failures throw ExceptionInfo:
+     - 'Argument validation failed: <details>'
+     - 'Return value validation failed: <details>'
+
+   ## Limitations
+
+   - Return schema must be on function name (not the arg vector)
    - Schema metadata only processed on top-level arguments
    - Limited destructuring support (same as schema.core/defn)
    - No final attr-map support on multi-arity functions
-  
-   Compile-time Validation:
-   - Detects type mismatches between parameters and return values
-   - Warns about potential schema validation issues
-   - Catches arity and destructuring problems early
-  
-   Runtime Validation:
-   - Validates all function arguments against their schemas
-   - Validates return value against declared return schema
-   - Provides detailed error messages on validation failure
-  
-   Error Handling:
-   - Argument validation: 'Argument validation failed: <details>'
-   - Return validation: 'Return value validation failed: <details>'
-   - Includes expected vs actual values and Malli explanations
    
    Syntax:
    ; Define reusable function
