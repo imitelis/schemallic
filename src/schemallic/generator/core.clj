@@ -6,7 +6,8 @@
    [schemallic.generator.depth :refer [random-depth-map]]
    [schemallic.generator.edn :refer [random-edn-map]]
    [schemallic.generator.error :refer [validate-keys-and-depth]]
-   [schemallic.generator.schema :refer [random-schema-map]]))
+   [schemallic.generator.schema :refer [random-schema-map]]
+   [schemallic.operator.core :refer [malli-patch]]))
 
 (s/defn random-schema :- s/Schema
   "Generates a random schema map with the given number of keys and depth.
@@ -45,6 +46,15 @@
        (random-depth-map num-keys depth random-edn)))))
 
 (s/defn random-data :- s/Any
-  "Generate a single random value that conforms to the given Malli schema."
-  [s :- s/Schema]
-  (generate (generator s)))
+  "Generate a single random value that conforms to the given Malli schema.
+   
+   If a seed (as a Malli map) is provided, it patches the schema with the seed
+   to ensure specific fields have fixed values. If the schema is nil, returns nil."
+  ([s :- (s/maybe s/Schema)]
+   (random-data s nil))
+  ([s :- (s/maybe s/Schema)
+    seed :- (s/maybe {s/Keyword s/Any})]
+   (if (nil? s)
+     nil
+     (let [patched-schema (if seed (malli-patch s seed) s)]
+       (generate (generator patched-schema))))))

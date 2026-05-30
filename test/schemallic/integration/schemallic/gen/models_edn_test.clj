@@ -5,7 +5,6 @@
    [schemallic.gen :as g]))
 
 (deftest schema-models-meta-test
-
   (testing "Attach random EDN as metadata to existing schemas"
     (doseq [[label schema _malli _type] @models-sample]
 

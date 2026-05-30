@@ -4,6 +4,11 @@
    This module provides utilities for generating random schemas and test data,
    useful for property-based testing, fuzzing, and development workflows.
 
+   Generated keys, values, and structures are highly random - expect anything
+   from plain keywords to optional keys, regex patterns, enums, uuids, instants,
+   nested maps, and more. All functions work with both Schemallic-defined schemas
+   (via s/def) and plain Clojure maps using Schemallic types directly.
+
    ## Quick Start
 
    (require '[schemallic.core :as s]
@@ -17,8 +22,10 @@
    (g/gen-edn)              ; 5 keys, depth 3 (default)
    (g/gen-edn 4 1)          ; 4 keys, depth 1
 
-   ;; Generate data from existing schemas
-   (g/gen-data User)        ; Generate data matching User schema
+   ;; Generate data from existing schemas - works with s/def schemas or direct maps
+   (s/def User {:id s/Int :name s/Str})
+   (g/gen-data User)                    ; Schemallic schema
+   (g/gen-data {:id s/Int :name s/Str}) ; Direct map - same result
 
    ## Functions
 
@@ -50,9 +57,9 @@
    - Maximum nesting depth
    - Custom generators for specific schema types"
   (:require
+   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.generator.core :refer [random-data random-edn random-schema]]))
 
-;; Schemallic generators
 (defn gen-schema
   "Generates a random schema map with a specified number of keys and depth.
    Each key can be optionally wrapped with s/optional-key, and values are
@@ -61,7 +68,25 @@
    Can be called with 0, 1, or 2 arguments:
    - 0 args: defaults to 5 keys, depth 3
    - 1 arg: number of keys, default depth 3
-   - 2 args: number of keys and depth"
+   - 2 args: number of keys and depth
+   
+   ## Examples:
+
+   ;; Default schema generation
+   (g/gen-schema)
+   ;; => {:e0u0vz8 s/Int, :l3r6d5v s/Str, {:k :sdvup} s/Any, ...}
+   ;;                                      ^^^^^^^^^^
+   ;;                                      same as (s/optional-key :sdvup)
+
+   ;; Custom number of keys and depth
+   (g/gen-schema 3 1)
+   ;; => {:a6ss37y {:baa82lb s/Int}, :j5qc6eg s/Str, :rdedw s/Bool}
+
+   Args:
+   - num-keys: Number of keys in the schema (default: 5)
+   - depth: Maximum nesting depth (default: 3)
+
+   Returns: A random schema map."
   ([]
    (gen-schema 5 3))
   ([num-keys]
@@ -75,7 +100,24 @@
    Can be called with 0, 1, or 2 arguments:
    - 0 args: defaults to 5 keys, depth 3
    - 1 arg: number of keys, default depth 3
-   - 2 args: number of keys and depth"
+   - 2 args: number of keys and depth
+   
+   ## Examples:
+   
+   ;; Default EDN generation
+   (g/gen-edn)
+   ;; => {:kx5a0c 57, :g4u4 \"dwb08g6\", :okrba9 {:befhv9x true}, ...}
+
+   ;; Custom number of keys and depth
+   (g/gen-edn 2 1)
+   ;; => {:D2t3MN7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"}, 
+          :rm0zg :ylpd8ls}
+   
+   Args:
+   - num-keys: Number of keys in the EDN map (default: 5)
+   - depth: Maximum nesting depth (default: 3)
+
+   Returns: A random EDN map."
   ([]
    (gen-edn 5 3))
   ([num-keys]
@@ -89,10 +131,24 @@
    This is a thin wrapper around `random-data`, provided for consistency
    with other generators such as `gen-schema` and `gen-edn`.
 
-   Can be called with 0 or 1 arguments:
-   - 0 args: uses a default schema (`any?`)
-   - 1 arg: a Schemallic schema used to generate a conforming value"
+   ## Examples:
+
+   ;; Generate data for a predefined schema
+   (g/gen-data User)
+   ;; => {:id 20504835, :email \"1q5P80svB147DfTcS3123EG\", :name \"dgOn7HL384\"}
+
+   ;; Generate data with seed values
+   (g/gen-data User {:id 99})
+   ;; => {:id 99, :email \"voT3Lv5E7UrBf3A5HS9\", :name \"QYeD6y96j0\"}
+   
+   Args: 
+   - schema: The base Schemallic schema (or direct map) to generate data for.
+   - seed: An optional map of seed data to include in the generated data.
+
+   Returns: Random data conforming to the schema, with the seed data included."
   ([]
    (gen-data any?))
   ([schema]
-   (random-data schema)))
+   (random-data (schema->malli schema)))
+  ([schema seed]
+   (random-data (schema->malli schema) (schema->malli seed))))

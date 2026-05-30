@@ -5,7 +5,6 @@
    [schemallic.gen :as g]))
 
 (deftest models-generator-conversion-test
-
   (testing "Randomly generated schemas can be converted to Malli"
     (doseq [num-keys (range 0 11)
             depth (range 0 4)]
