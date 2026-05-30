@@ -13,7 +13,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  `core.def` cases missing
   *  sporadic `gen.gen-data` failures
-  *  `schemallic.ops` integration tests
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
@@ -34,6 +33,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Double check the `func*` notation for internal funcs
   *  Funcs in param :keys destructuring and tests
   *  When to place error msgs in their own files and tests?
+  *  More symmetry for `lein ops` tests
 
 ## Features
 
