@@ -1,4 +1,4 @@
-(ns schemallic.integration.schemallic.aux.gen.models-data
+(ns schemallic.integration.schemallic.aux.gen.gen-data
   (:require
    [schemallic.generator.core :refer [random-data]])
   (:import

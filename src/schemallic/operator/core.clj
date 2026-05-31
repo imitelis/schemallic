@@ -63,35 +63,34 @@
   "Recursively patches m1 with the structure and keys from m2.
    If a key exists in both schemas, the value from m2 replaces the value in m1.
    If a key exists only in m2, it is added to m1.
-   
+     
    Works recursively for nested schemas."
   [m1 :- MObject
    m2 :- MObject]
   (cond
-    ;; If both schemas are maps, merge their fields recursively
-    (and (sequential? m1)
-         (sequential? m2)
-         (= :map (first m1))
-         (= :map (first m2)))
-
+    ;; Both are :map schemas — merge recursively
+    (and (sequential? m1) (sequential? m2)
+         (= :map (first m1)) (= :map (first m2)))
     (let [flds1 (into {} (rest m1))
           flds2 (into {} (rest m2))
-          patched-fields
-
-          ;; Recursively patch fields
-          (merge-with malli-patch flds1 flds2)]
-      ;; Convert back to Malli schema format
+          patched-fields (merge-with malli-patch flds1 flds2)]
       (into [:map] patched-fields))
 
-    ;; If m1 is not a map but m2 is, replace m1 with m2
+    ;; Both are :vector schemas — keep m1's schema but constrain size to seed's size
+    (and (sequential? m1) (sequential? m2)
+         (= :vector (first m1)) (= :vector (first m2)))
+    (let [seed-items (rest m2)
+          seed-count (count seed-items)]
+      [:vector {:min seed-count :max seed-count} (second m1)])
+
+    ;; m2 is :map but m1 is not — replace with m2
     (and (sequential? m2) (= :map (first m2)))
     m2
 
-    ;; If m1 is a map but m2 is not, keep m1
+    ;; m1 is :map but m2 is not — keep m1
     (and (sequential? m1) (= :map (first m1)))
     m1
 
-    ;; For all other cases, replace m1 with m2
     :else
     m2))
 

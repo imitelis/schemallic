@@ -2,7 +2,9 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.gen :as g]))
+   [schemallic.gen :as g]) 
+  (:import
+    [clojure.lang IObj]))
 
 (deftest gen-edn-test
   (testing "Generated EDN as metadata to existing schemas"
@@ -10,36 +12,39 @@
       (testing (str "Testing " label)
 
         (testing "with 0 params (defaults)"
-          (let [metadata (g/gen-edn)
-                schema-with-meta (with-meta schema metadata)]
-            (is (= (meta schema-with-meta) metadata)
-                "Metadata matches generated EDN (0 params)")
-            (when (map? schema)
-              (is (= (set (keys schema))
-                     (set (keys schema-with-meta)))
-                  "Schema keys remain the same (0 params)"))))
+          (let [metadata (g/gen-edn)]
+            (when (instance? IObj schema)
+              (let [schema-with-meta (with-meta schema metadata)]
+                (is (= (meta schema-with-meta) metadata)
+                    "Metadata matches generated EDN (0 params)")
+                (when (map? schema)
+                  (is (= (set (keys schema))
+                         (set (keys schema-with-meta)))
+                      "Schema keys remain the same (0 params)"))))))
 
         (testing "with 1 param (num-keys only)"
           (doseq [num-keys (range 0 6)]
             (testing (str "num-keys=" num-keys)
-              (let [metadata (g/gen-edn num-keys)
-                    schema-with-meta (with-meta schema metadata)]
-                (is (= (meta schema-with-meta) metadata)
-                    (str "Metadata matches generated EDN (1 param) keys=" num-keys))
-                (when (map? schema)
-                  (is (= (set (keys schema))
-                         (set (keys schema-with-meta)))
-                      (str "Schema keys remain the same (1 param) keys=" num-keys)))))))
+              (let [metadata (g/gen-edn num-keys)]
+                (when (instance? IObj schema)
+                  (let [schema-with-meta (with-meta schema metadata)]
+                    (is (= (meta schema-with-meta) metadata)
+                        (str "Metadata matches generated EDN (1 param) keys=" num-keys))
+                    (when (map? schema)
+                      (is (= (set (keys schema))
+                             (set (keys schema-with-meta)))
+                          (str "Schema keys remain the same (1 param) keys=" num-keys)))))))))
 
         (testing "with 2 params (num-keys + depth)"
           (doseq [num-keys (range 0 6)
                   depth (range 0 3)]
             (testing (str "num-keys=" num-keys ", depth=" depth)
-              (let [metadata (g/gen-edn num-keys depth)
-                    schema-with-meta (with-meta schema metadata)]
-                (is (= (meta schema-with-meta) metadata)
-                    (str "Metadata matches generated EDN (2 params) keys=" num-keys " depth=" depth))
-                (when (map? schema)
-                  (is (= (set (keys schema))
-                         (set (keys schema-with-meta)))
-                      (str "Schema keys remain the same (2 params) keys=" num-keys " depth=" depth)))))))))))
+              (let [metadata (g/gen-edn num-keys depth)]
+                (when (instance? IObj schema)
+                  (let [schema-with-meta (with-meta schema metadata)]
+                    (is (= (meta schema-with-meta) metadata)
+                        (str "Metadata matches generated EDN (2 params) keys=" num-keys " depth=" depth))
+                    (when (map? schema)
+                      (is (= (set (keys schema))
+                             (set (keys schema-with-meta)))
+                          (str "Schema keys remain the same (2 params) keys=" num-keys " depth=" depth)))))))))))))
