@@ -50,7 +50,7 @@
    schemallic.malli  - Validate data and introspect schemas
    (m/validate User {:id 1 :name \"Alice\"})   ; => true
    (m/explain User {:id \"bad\"})              ; => error details
-   (m/form User)                              ; => [:map [:id :int] ...]
+   (m/form User)                               ; => [:map [:id :int] ...]
 
    schemallic.ops    - Compare and combine schemas
    (o/equal User CreateUserRequest)           ; => false

@@ -1,3 +1,0 @@
-{:lint-as {schemallic.core/defn schema.core/defn
-           schemallic.core/def clojure.core/def}
- :linters {:redefined-var {:exclude [schemallic.core/defn]}}}

@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models-operated.equal
   (:require
-   [schemallic.core :as s]))
+   [schema.core :as s]))
 
 (s/def OpsUser    {:id s/Int :name s/Str :email s/Str})
 (s/def OpsAddress {:street s/Str :city s/Str :country s/Str})

@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.functions.valid
   (:require
-   [schemallic.core :as s]
+   [schema.core :as s]
    [schemallic.fixtures.helpers.models :as h]
    [schemallic.fixtures.models.schema :as m]))
 

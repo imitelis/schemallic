@@ -4,9 +4,12 @@
 
 #_(s/def my-var "doc" :- 42 s/Int)
 
-(s/defn ^{:doc {:any :map}} my-fn
-  "Docstring for my-fn"
-  [x :- s/Int]
-  (inc x))
+(s/defn my-fn :- s/Int
+  ([x :- s/Int] x)
+  ([x :- s/Int, y :- s/Int] (+ x y)))
 
 (my-fn 5)
+
+(my-fn 3 5)
+
+(s/def HOli {:id s/Int :name s/Str})

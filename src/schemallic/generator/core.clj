@@ -54,7 +54,6 @@
    (random-data s nil))
   ([s :- (s/maybe s/Schema)
     seed :- (s/maybe {s/Keyword s/Any})]
-   (if (nil? s)
-     nil
+   (when-not (nil? s)
      (let [patched-schema (if seed (malli-patch s seed) s)]
        (generate (generator patched-schema))))))

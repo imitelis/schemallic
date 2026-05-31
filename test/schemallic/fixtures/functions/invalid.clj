@@ -1,5 +1,5 @@
 (ns schemallic.fixtures.functions.invalid
-  (:require [schemallic.core :as s]
+  (:require [schema.core :as s]
             [schemallic.fixtures.models.schema :as m]))
 
 (comment s/defn s/Bool m/PrimStr m/PrimInt)

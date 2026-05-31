@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.functions-data.valid
   (:require
-   [schemallic.core :as s]
-   [schemallic.fixtures.aux.functions :as f]))
+   [schema.core :as s]
+   [schemallic.fixtures.helpers.functions :as h]))
 
 ;; Primitive types
 (def boolToStringInput true)
@@ -397,12 +397,12 @@
             :achievements ["achievement1"]}
    :inventory {:sword {:damage 10}}})
 
-(def createCondPreApiRouteInputs ["https://api.test.com" :post f/api-handler true [:admin :user]])
+(def createCondPreApiRouteInputs ["https://api.test.com" :post h/api-handler true [:admin :user]])
 (def createCondPreApiRouteOutput
   {:endpoint
    {:url "https://api.test.com"
     :method :post
-    :handler f/api-handler}
+    :handler h/api-handler}
    :security {:authenticated true :roles [:admin :user]}})
 
 (def createCondPreOrderEntryInputs ["prod-001" 99.99 2 0.1 ["tag1" "tag2"]])
@@ -442,7 +442,7 @@
    #{:featured :sale}
    #inst "2024-01-01T00:00:00.000-00:00"
    nil
-   f/valid-product?
+   h/valid-product?
    "https://example.com/image.jpg"])
 (def createProductOutput
   {:sku "PROD-001"
@@ -454,7 +454,7 @@
    :tags #{:featured :sale}
    :metadata {:created #inst "2024-01-01T00:00:00.000-00:00"
               :updated nil
-              :validation_fn f/valid-product?
+              :validation_fn h/valid-product?
               :image_pattern "https://example.com/image.jpg"}})
 
 (def createEmployeeInputs
@@ -575,25 +575,25 @@
 
 (def createApiEndpointInputs
   ["/users"
-   f/endpoint-handler
-   [f/endpoint-middleware]
+   h/endpoint-handler
+   [h/endpoint-middleware]
    {:id :required
     :name string?
     :age 'pos-int?}
-   f/endpoint-validator
+   h/endpoint-validator
    {:type :jwt
-    :validator f/endpoint-auth}])
+    :validator h/endpoint-auth}])
 (def createApiEndpointOutput
   {:path "/users"
    :method 'POST
-   :handler f/endpoint-handler
-   :middleware [f/endpoint-middleware]
+   :handler h/endpoint-handler
+   :middleware [h/endpoint-middleware]
    :validation {:params {:id :required
                          :name string?
                          :age 'pos-int?}
-                :response_validator f/endpoint-validator}
+                :response_validator h/endpoint-validator}
    :auth {:type :jwt
-          :validator f/endpoint-auth}})
+          :validator h/endpoint-auth}})
 
 (def createGameEntityInputs
   ['player
@@ -613,19 +613,19 @@
 (def createWorkflowStepInputs
   ['step1
    'transform
-   f/two-arg-fn
+   h/two-arg-fn
    [{:param1 "value"
      :param2 'auto
-     :param3 f/identity-fn}]
-   f/arity-1-fn])
+     :param3 h/identity-fn}]
+   h/arity-1-fn])
 (def createWorkflowStepOutput
   {:step_id 'step1
    :type 'transform
-   :function f/two-arg-fn
+   :function h/two-arg-fn
    :inputs [{:param1 "value"
              :param2 'auto
-             :param3 f/identity-fn}]
-   :output_validator f/arity-1-fn
+             :param3 h/identity-fn}]
+   :output_validator h/arity-1-fn
    :error_handler 'default})
 
 ;; Medium complex

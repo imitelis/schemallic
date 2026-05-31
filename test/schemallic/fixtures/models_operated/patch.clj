@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models-operated.patch
   (:require
-   [schemallic.core :as s]))
+   [schema.core :as s]))
 
 (def patch-sample
   (delay
