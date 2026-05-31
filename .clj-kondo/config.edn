@@ -4,8 +4,7 @@
            :unused-referred-var {:level :warning}
            :unused-private-var {:level :warning}
            :consistent-alias {:level :warning}
-           :unresolved-symbol {:level :error
-                               :exclude [handler]}
+           :unresolved-symbol {:level :error}
            :redefined-var {:level :warning}
            :shadowed-var {:level :warning}
            :misplaced-docstring {:level :warning}
@@ -14,4 +13,6 @@
            :format {:level :warning}
            :redundant-do {:level :warning}
            :redundant-let {:level :warning}}
- :config-paths ["resources/clj-kondo"]}
+ :config-paths ["resources/clj-kondo"]
+ :hooks {:analyze-call {schemallic.core/def hooks.schemallic.core/def-hook
+                        schemallic.core/defn hooks.schemallic.core/defn-hook}}}

@@ -8,7 +8,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Tests for docstring, docmap, with-meta and mixed for models
   *  Tests for optional-key and with nested layers
   *  `(optional-key :actions) []` causing issues when converted
-  *  `hooks/` validation warnings in coding time
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  schemallic.gen gen-data-with-seed func, valid and invalid flags
   *  `core.def` cases missing

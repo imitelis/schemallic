@@ -1,0 +1,67 @@
+(ns hooks.schemallic.core
+  (:require [clj-kondo.hooks-api :as api]))
+
+(defn- meaningful? [node]
+  (not (contains? #{:whitespace :newline :comma} (api/tag node))))
+
+(defn- schema-separator? [node]
+  (try (= :- (api/sexpr node))
+       (catch Exception _ false)))
+
+(defn- strip-schema-args [args-node]
+  (when args-node
+    (let [children (filter meaningful? (:children args-node))
+          stripped (loop [nodes children result []]
+                     (cond
+                       (empty? nodes) result
+                       (schema-separator? (first nodes))
+                       (recur (drop 2 nodes) result)
+                       :else
+                       (recur (rest nodes) (conj result (first nodes)))))]
+      (api/vector-node stripped))))
+
+(defn- strip-arity-node [list-node]
+  (let [children (:children list-node)
+        new-children (map (fn [n]
+                            (if (= :vector (api/tag n))
+                              (strip-schema-args n)
+                              n))
+                          children)]
+    (api/list-node new-children)))
+
+(defn def-hook [{:keys [node]}]
+  (let [[_ var-name & rest-args] (:children node)
+        meaningful-rest (filter meaningful? rest-args)
+        ;; strip optional docstring
+        meaningful-rest (if (= :token (api/tag (first meaningful-rest)))
+                          (let [v (api/sexpr (first meaningful-rest))]
+                            (if (string? v) (rest meaningful-rest) meaningful-rest))
+                          meaningful-rest)
+        ;; strip :- Type
+        meaningful-rest (if (schema-separator? (first meaningful-rest))
+                          (drop 2 meaningful-rest)
+                          meaningful-rest)
+        value-node (first meaningful-rest)
+        new-node (api/list-node
+                  (list (api/token-node 'def)
+                        var-name
+                        value-node))]
+    {:node new-node}))
+
+(defn defn-hook [{:keys [node]}]
+  (let [[_ fn-name & rest-args] (:children node)
+        meaningful-rest (vec (filter meaningful? rest-args))
+        rest-args (if (schema-separator? (first meaningful-rest))
+                    (vec (filter meaningful? (drop 2 meaningful-rest)))
+                    meaningful-rest)
+        new-rest (vec (map (fn [n]
+                             (cond
+                               (= :vector (api/tag n)) (strip-schema-args n)
+                               (= :list   (api/tag n)) (strip-arity-node n)
+                               :else n))
+                           rest-args))
+        new-node (api/list-node
+                  (list* (api/token-node 'defn)
+                         fn-name
+                         new-rest))]
+    {:node new-node}))
