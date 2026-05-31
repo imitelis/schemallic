@@ -106,55 +106,147 @@
 
 ;; Schema.core wrappers
 (def Int
-  "Any integral number."
+  "Any integral number (Long, Integer, BigInteger, etc.).
+
+   ## Examples:
+
+   (s/def UserId s/Int)
+   (m/validate UserId 42)    ; => true
+   (m/validate UserId 3.14)  ; => false
+   (m/validate UserId \"42\") ; => false"
   s/Int)
 
 (def Str
-  "A string."
+  "A string value.
+
+   ## Examples:
+
+   (s/def Username s/Str)
+   (m/validate Username \"alice\") ; => true
+   (m/validate Username 42)       ; => false
+   (m/validate Username nil)      ; => false"
   s/Str)
 
 (def Keyword
-  "A keyword."
+  "A Clojure keyword.
+
+   ## Examples:
+
+   (s/def Status s/Keyword)
+   (m/validate Status :active)   ; => true
+   (m/validate Status \"active\") ; => false
+   (m/validate Status :a/b)      ; => true (namespaced keywords too)"
   s/Keyword)
 
 (def Symbol
-  "A symbol."
+  "A Clojure symbol.
+
+   ## Examples:
+
+   (s/def FnName s/Symbol)
+   (m/validate FnName 'my-fn)  ; => true
+   (m/validate FnName :my-fn)  ; => false"
   s/Symbol)
 
 (def Num
-  "Any number."
+  "Any number (Long, Double, BigDecimal, etc.).
+
+   ## Examples:
+
+   (s/def Price s/Num)
+   (m/validate Price 9.99)  ; => true
+   (m/validate Price 42)    ; => true
+   (m/validate Price \"9\")  ; => false"
   s/Num)
 
 (def Bool
-  "Boolean true or false."
+  "Boolean true or false. Does not coerce truthy/falsy values.
+
+   ## Examples:
+
+   (s/def IsActive s/Bool)
+   (m/validate IsActive true)  ; => true
+   (m/validate IsActive false) ; => true
+   (m/validate IsActive 1)     ; => false
+   (m/validate IsActive nil)   ; => false"
   s/Bool)
 
 (def Inst
-  "A representation of #inst."
+  "A java.util.Date / #inst timestamp.
+
+   ## Examples:
+
+   (s/def CreatedAt s/Inst)
+   (m/validate CreatedAt #inst \"2024-01-01\") ; => true
+   (m/validate CreatedAt \"2024-01-01\")       ; => false"
   s/Inst)
 
 (def Uuid
-  "A representation of #uuid."
+  "A java.util.UUID / #uuid value.
+
+   ## Examples:
+
+   (s/def TraceId s/Uuid)
+   (m/validate TraceId #uuid \"550e8400-e29b-41d4-a716-446655440000\") ; => true
+   (m/validate TraceId \"550e8400-e29b-41d4-a716-446655440000\")       ; => false"
   s/Uuid)
 
 (def Any
-  "Any value, including nil."
+  "Any value, including nil. Use as a wildcard or escape hatch.
+
+   ## Examples:
+
+   (s/def Metadata {s/Keyword s/Any})
+   (m/validate Metadata {:foo 1 :bar \"x\" :baz nil}) ; => true"
   s/Any)
 
 (def pred
-  "Schema predicate validator."
+  "Schema defined by an arbitrary predicate function.
+
+   ## Examples:
+
+   (s/def PositiveInt (s/pred pos? 'pos?))
+   (m/validate PositiveInt 5)  ; => true
+   (m/validate PositiveInt -1) ; => false
+   (m/validate PositiveInt 0)  ; => false"
   s/pred)
 
 (def eq
-  "A value that must be (= v)."
+  "A schema that only accepts a single specific value.
+
+   ## Examples:
+
+   (s/def AdminRole (s/eq :admin))
+   (m/validate AdminRole :admin)  ; => true
+   (m/validate AdminRole :user)   ; => false
+
+   (s/def Zero (s/eq 0))
+   (m/validate Zero 0)  ; => true
+   (m/validate Zero 1)  ; => false"
   s/eq)
 
 (def maybe
-  "A value that must either be nil or satisfy the schema."
+  "A value that must either be nil or satisfy the given schema.
+
+   ## Examples:
+
+   (s/def OptionalName (s/maybe s/Str))
+   (m/validate OptionalName \"Alice\") ; => true
+   (m/validate OptionalName nil)      ; => true
+   (m/validate OptionalName 42)       ; => false"
   s/maybe)
 
 (def enum
-  "A value that must be = to some element of vs."
+  "A value that must be equal to one of the given options.
+
+   ## Examples:
+
+   (s/def Role (s/enum :admin :user :guest))
+   (m/validate Role :admin)  ; => true
+   (m/validate Role :guest)  ; => true
+   (m/validate Role :owner)  ; => false
+
+   (s/def Direction (s/enum \"north\" \"south\" \"east\" \"west\"))"
   s/enum)
 
 (def cond-pre

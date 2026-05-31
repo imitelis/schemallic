@@ -17,7 +17,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Proper `readme.md` carefully written docs
   *  Double check the `{:optional true}` and flags in the operator
   *  operator.patch func and ensure they all work with schemallic
-  *  Schemallic tests for ops.equiv and ops.equal
   *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
   *  See if `gen-schema` can be optimized after full `ops` module
