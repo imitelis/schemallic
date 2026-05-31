@@ -1,4 +1,4 @@
-(ns schemallic.integration.schemallic.malli.models-explain-test
+(ns schemallic.integration.schemallic.malli.explain-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]
@@ -6,7 +6,6 @@
    [schemallic.malli :as m]))
 
 (deftest models-data-explain-test
-
   (testing "Valid and invalid data against converted models using explain"
     (doseq [[label schema valid-data invalid-data] @models-data-sample]
       (let [malli (schema->malli schema)]

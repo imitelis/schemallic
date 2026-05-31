@@ -5,15 +5,16 @@
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.gen :as g]
    [schemallic.integration.schemallic.aux.gen.gen-data :refer [generatable?
-                                                                  seed-preserved?]]))
+                                                               seed-preserved?]]))
 
 (deftest gen-data-test
   (testing "Generated data conforms to converted schemas"
     (doseq [[label schema valid _invalid] @models-data-sample]
+
       (testing (str "Testing " label)
         (let [malli-schema (try (schema->malli schema)
                                 (catch Exception _ nil))]
-          
+
           (testing "without seed"
             (when (and malli-schema (generatable? malli-schema))
               (let [generated (try (g/gen-data schema)

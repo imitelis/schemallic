@@ -1,12 +1,11 @@
-(ns schemallic.integration.schemallic.malli.models-form-test
+(ns schemallic.integration.schemallic.malli.form-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.integration.schemallic.aux.malli.models-form :refer [sanitize]]
+   [schemallic.integration.schemallic.aux.malli.form :refer [sanitize]]
    [schemallic.malli :as m]))
 
 (deftest schema-models-form-test
-
   (testing "s/form returns the expected Malli form for each schema (soft check)"
     (doseq [[label schema malli-schema _] @models-sample]
 

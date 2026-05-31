@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-performed.core :refer [performed-sample]]
-   [schemallic.integration.schemallic.aux.core.models-performance :refer [timed-schema->malli]]))
+   [schemallic.integration.schemallic.aux.core.def-performed :refer [timed-schema->malli]]))
 
 (deftest def-performed-test
   (testing "s/def conversion stays within performance threshold"

@@ -1,4 +1,4 @@
-(ns schemallic.integration.schemallic.aux.core.models-performance
+(ns schemallic.integration.schemallic.aux.core.def-performed
   (:require
    [schemallic.converter.core :refer [schema->malli]]))
 

@@ -2,15 +2,15 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.gen :as g]) 
+   [schemallic.gen :as g])
   (:import
-    [clojure.lang IObj]))
+   [clojure.lang IObj]))
 
 (deftest gen-edn-test
   (testing "Generated EDN as metadata to existing schemas"
     (doseq [[label schema _malli _type] @models-sample]
-      (testing (str "Testing " label)
 
+      (testing (str "Testing " label)
         (testing "with 0 params (defaults)"
           (let [metadata (g/gen-edn)]
             (when (instance? IObj schema)
