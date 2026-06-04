@@ -2,8 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
-   [schemallic.integration.schemallic.aux.core.def-clopen :refer [closed? force-closed force-open
-                                                                  map-schema?]]))
+   [schemallic.integration.schemallic.aux.core :refer [closed? force-closed
+                                                       force-open map-schema?]]))
 
 (deftest def-clopen-test
   (testing "s/def map schemas can be forced open or closed"

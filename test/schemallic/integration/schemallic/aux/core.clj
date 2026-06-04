@@ -1,4 +1,6 @@
-(ns schemallic.integration.schemallic.aux.core.def-clopen)
+(ns schemallic.integration.schemallic.aux.core
+  (:require
+   [schemallic.converter.core :refer [schema->malli]]))
 
 (defn map-schema? [schema]
   (and (vector? schema) (= (first schema) :map)))
@@ -21,3 +23,9 @@
           entries (drop 2 schema)]
       (into (if (empty? opts) [:map] [:map opts]) entries))
     schema))
+
+(defn timed-schema->malli [schema]
+  (let [start (System/nanoTime)
+        _ (schema->malli schema)
+        end   (System/nanoTime)]
+    (/ (- end start) 1e6))) ;; convert ns -> ms

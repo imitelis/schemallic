@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.fixtures.models-operated.extend :refer [extend-sample]]
-   [schemallic.integration.schemallic.aux.ops.core :refer [entry-key]]
+   [schemallic.integration.schemallic.aux.ops :refer [entry-key]]
    [schemallic.ops :as o]))
 
 (deftest extend-test

@@ -4,8 +4,8 @@
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.gen :as g]
-   [schemallic.integration.schemallic.aux.gen.gen-data :refer [generatable?
-                                                               seed-preserved?]]))
+   [schemallic.integration.schemallic.aux.gen :refer [generatable?
+                                                      seed-preserved?]]))
 
 (deftest gen-data-test
   (testing "Generated data conforms to converted schemas"
