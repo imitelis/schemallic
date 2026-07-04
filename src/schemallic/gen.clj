@@ -151,4 +151,4 @@
   ([schema]
    (random-data (schema->malli schema)))
   ([schema seed]
-   (random-data (schema->malli schema) (schema->malli seed))))
+   (random-data (schema->malli schema) seed)))

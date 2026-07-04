@@ -3,6 +3,7 @@
    [clojure.test.check.generators :refer [generate]]
    [malli.generator :refer [generator]]
    [schema.core :as s]
+   [schemallic.converter.core :refer [data->malli]]
    [schemallic.generator.depth :refer [random-depth-map]]
    [schemallic.generator.edn :refer [random-edn-map]]
    [schemallic.generator.error :refer [validate-keys-and-depth]]
@@ -48,12 +49,13 @@
 (s/defn random-data :- s/Any
   "Generate a single random value that conforms to the given Malli schema.
    
-   If a seed (as a Malli map) is provided, it patches the schema with the seed
+   If a seed is provided, it patches the schema with the seed constraints
    to ensure specific fields have fixed values. If the schema is nil, returns nil."
   ([s :- (s/maybe s/Schema)]
    (random-data s nil))
   ([s :- (s/maybe s/Schema)
     seed :- (s/maybe {s/Keyword s/Any})]
    (when-not (nil? s)
-     (let [patched-schema (if seed (malli-patch s seed) s)]
+     (let [seed-schema    (when seed (data->malli seed))
+           patched-schema (if seed-schema (malli-patch s seed-schema) s)]
        (generate (generator patched-schema))))))

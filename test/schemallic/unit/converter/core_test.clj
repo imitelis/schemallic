@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.core :refer [s->m schema->malli]]
+   [schemallic.converter.core :refer [data->malli s->m schema->malli]]
    [schemallic.converter.handlers :refer [handle-conditional
                                           handle-constrained handle-enum
                                           handle-eq handle-fn handle-map
@@ -11,57 +11,59 @@
                                           handle-vector]]
    [schemallic.transforms.malli :refer [literal->malli]])
   (:import
-   [clojure.lang ExceptionInfo]))
+   [clojure.lang ExceptionInfo]
+   [java.time Instant]
+   [java.util Date UUID]))
 
 (deftest s->m-test
   (testing "dispatches to the right handler based on type"
-    (let [p (s/pred odd?)]
+    (let [pred-schema (s/pred odd?)]
       (is (= :handled-pred (with-redefs [handle-pred (fn [_] :handled-pred)]
-                             (s->m p)))))
+                             (s->m pred-schema)))))
 
-    (let [c (s/constrained s/Int pos?)]
+    (let [constrained-schema (s/constrained s/Int pos?)]
       (is (= :handled-constrained (with-redefs [handle-constrained (fn [_ _] :handled-constrained)]
-                                    (s->m c)))))
+                                    (s->m constrained-schema)))))
 
-    (let [e (s/eq 42)]
+    (let [eq-schema (s/eq 42)]
       (is (= :handled-eq (with-redefs [handle-eq (fn [_] :handled-eq)]
-                           (s->m e)))))
+                            (s->m eq-schema)))))
 
-    (let [en (s/enum :a :b)]
+    (let [enum-schema (s/enum :a :b)]
       (is (= :handled-enum (with-redefs [handle-enum (fn [_] :handled-enum)]
-                             (s->m en)))))
+                             (s->m enum-schema)))))
 
-    (let [m (s/maybe s/Int)]
+    (let [maybe-schema (s/maybe s/Int)]
       (is (= :handled-maybe (with-redefs [handle-maybe (fn [_ _] :handled-maybe)]
-                              (s->m m)))))
+                              (s->m maybe-schema)))))
 
-    (let [cs (s/conditional odd? s/Int even? s/Str)]
+    (let [conditional-schema (s/conditional odd? s/Int even? s/Str)]
       (is (= :handled-cond (with-redefs [handle-conditional (fn [_ _] :handled-cond)]
-                             (s->m cs)))))
+                             (s->m conditional-schema)))))
 
     (let [dummy-fn (fn [x] x)]
       (is (= :handled-fn (with-redefs [handle-fn (fn [_] :handled-fn)]
                            (s->m dummy-fn)))))
 
-    (let [r #"foo"]
+    (let [regex-pattern #"foo"]
       (is (= :handled-re (with-redefs [handle-re (fn [_] :handled-re)]
-                           (s->m r)))))
+                            (s->m regex-pattern)))))
 
-    (let [st #{s/Int}]
+    (let [set-schema #{s/Int}]
       (is (= :handled-set (with-redefs [handle-set (fn [_ _] :handled-set)]
-                            (s->m st)))))
+                             (s->m set-schema)))))
 
-    (let [v [s/Int s/Str]]
+    (let [vector-schema [s/Int s/Str]]
       (is (= :handled-vector (with-redefs [handle-vector (fn [_ _] :handled-vector)]
-                               (s->m v)))))
+                               (s->m vector-schema)))))
 
-    (let [mo {s/Int s/Str}]
+    (let [map-of-schema {s/Int s/Str}]
       (is (= :handled-map-of (with-redefs [handle-map-of (fn [_ _] :handled-map-of)]
-                               (s->m mo)))))
+                               (s->m map-of-schema)))))
 
-    (let [m {:a s/Int}]
+    (let [map-schema {:a s/Int}]
       (is (= :handled-map (with-redefs [handle-map (fn [_ _] :handled-map)]
-                            (s->m m))))))
+                            (s->m map-schema))))))
 
   (testing "falls back to literal->malli for unhandled literals"
     (is (= :handled-literal (with-redefs [literal->malli (fn [_] :handled-literal)]
@@ -122,3 +124,67 @@
     (is (thrown-with-msg? ExceptionInfo
                           #"Schema conversion failed"
                           (schema->malli (Object.))))))
+
+(deftest data->malli-test
+  (testing "primitives"
+    (is (= (data->malli 42) [:= 42]))
+    (is (= (data->malli "hello") [:= "hello"]))
+    (is (= (data->malli :foo) [:= :foo]))
+    (is (= (data->malli true) [:= true]))
+    (is (= (data->malli false) [:= false]))
+    (is (= (data->malli 'sym) [:= 'sym])))
+
+  (testing "nil"
+    (is (= (data->malli nil) [:nil])))
+
+  (testing "empty collections"
+    (is (= (data->malli {}) [:map]))
+    (is (= (data->malli []) [:tuple]))
+    (is (= (data->malli #{}) [:set {:min 0 :max 0} [:enum]])))
+
+  (testing "simple map"
+    (is (= (data->malli {:a 1 :b "two"})
+           [:map [:a [:= 1]] [:b [:= "two"]]])))
+
+  (testing "nested map"
+    (is (= (data->malli {:user {:name "Alice" :age 30}})
+           [:map [:user [:map [:name [:= "Alice"]] [:age [:= 30]]]]])))
+
+  (testing "vector"
+    (is (= (data->malli [1 2 3])
+           [:tuple [:= 1] [:= 2] [:= 3]])))
+
+  (testing "vector with nil"
+    (is (= (data->malli ["a" nil])
+           [:tuple [:= "a"] [:nil]])))
+
+  (testing "single element set"
+    (is (= (data->malli #{42})
+           [:set {:min 1 :max 1} [:= 42]])))
+
+  (testing "multi element set"
+    (let [result (data->malli #{:a :b :c})]
+      (is (= :set (first result)))
+      (is (= {:min 3 :max 3} (second result)))
+      (is (= :enum (first (nth result 2))))
+      (is (= #{:a :b :c} (set (rest (nth result 2)))))))
+
+  (testing "nested structures"
+    (let [result (data->malli {:id 1
+                               :tags #{:a :b}
+                               :items [{:x 10} nil]})]
+      (is (= (first result) :map))
+      (is (some #(= % [:id [:= 1]]) (rest result)))
+      (is (some #(and (= :tags (first %))
+                      (= :set (first (last %)))
+                      (= {:min 2 :max 2} (second (last %))))
+                (rest result)))
+      (is (some #(and (= :items (first %))
+                      (= :tuple (first (last %))))
+                (rest result)))))
+
+  (testing "uuid and inst"
+    (let [uuid-val (UUID/randomUUID)
+          instant-val (Date/from (Instant/now))]
+      (is (= (data->malli uuid-val) [:= uuid-val]))
+      (is (= (data->malli instant-val) [:= instant-val])))))

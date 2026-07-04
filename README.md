@@ -11,7 +11,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  `core.def` cases missing
   *  sporadic `gen.gen-data` failures
-  *  schemallic.gen gen-data-with-seed func, valid and invalid flags
 
 ### Medium:
   *  Proper `readme.md` carefully written docs

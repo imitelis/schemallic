@@ -61,38 +61,48 @@
 
 (s/defn malli-patch :- MObject
   "Recursively patches m1 with the structure and keys from m2.
+ 
    If a key exists in both schemas, the value from m2 replaces the value in m1.
    If a key exists only in m2, it is added to m1.
-     
+       
    Works recursively for nested schemas."
   [m1 :- MObject
    m2 :- MObject]
   (cond
-    ;; Both are :map schemas — merge recursively
     (and (sequential? m1) (sequential? m2)
          (= :map (first m1)) (= :map (first m2)))
-    (let [flds1 (into {} (rest m1))
-          flds2 (into {} (rest m2))
-          patched-fields (merge-with malli-patch flds1 flds2)]
-      (into [:map] patched-fields))
+    (let [m1-fields (filter vector? (rest m1))
+          m2-fields (filter vector? (rest m2))
+          entry->kv (fn [entry] [(first entry) entry])
+          flds1     (into {} (map entry->kv m1-fields))
+          flds2     (into {} (map entry->kv m2-fields))
+          patched   (merge-with
+                     (fn [e1 e2]
+                       (let [k    (first e1)
+                             ;; drop :optional when seed supplies this key
+                             opts (when (= 3 (count e1))
+                                    (let [o (dissoc (second e1) :optional)]
+                                      (when (seq o) o)))
+                             s1   (last e1)
+                             s2   (last e2)
+                             ps   (malli-patch s1 s2)]
+                         (if opts [k opts ps] [k ps])))
+                     flds1 flds2)]
+      (into [:map] (vals patched)))
 
-    ;; Both are :vector schemas — keep m1's schema but constrain size to seed's size
     (and (sequential? m1) (sequential? m2)
-         (= :vector (first m1)) (= :vector (first m2)))
-    (let [seed-items (rest m2)
-          seed-count (count seed-items)]
-      [:vector {:min seed-count :max seed-count} (second m1)])
+         (= :map-of (first m1)) (= :map-of (first m2)))
+    (let [props?  (fn [s] (and (>= (count s) 4) (map? (nth s 1))))
+          key-idx (fn [s] (if (props? s) 2 1))
+          val-idx (fn [s] (if (props? s) 3 2))
+          m1-val  (nth m1 (val-idx m1) nil)
+          m2-key  (nth m2 (key-idx m2) nil)
+          m2-val  (nth m2 (val-idx m2) nil)]
+      (if (and m1-val m2-key m2-val)
+        [:map-of m2-key (malli-patch m1-val m2-val)]
+        m1))
 
-    ;; m2 is :map but m1 is not — replace with m2
-    (and (sequential? m2) (= :map (first m2)))
-    m2
-
-    ;; m1 is :map but m2 is not — keep m1
-    (and (sequential? m1) (= :map (first m1)))
-    m1
-
-    :else
-    m2))
+    :else m2))  ;; seed wins — preserves [:= val] and resolves :or branches
 
 (s/defn malli-info :- SInfoMap
   "Generates a comprehensive information map about a given Malli schema, 
