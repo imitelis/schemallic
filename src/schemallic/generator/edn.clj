@@ -22,7 +22,7 @@
           size (inc (rand-int 3))
           vec-val (vec (repeatedly size gen-child))
           map-val (into {} (repeatedly size #(vector (random-key) (gen-child))))
-          set-val (set (repeatedly size random-atomic-value))]
+          set-val (set (repeatedly size gen-child))]
       (rand-nth [(random-atomic-value) vec-val map-val set-val]))))
 
 (s/defn random-edn-map :- {s/Keyword s/Any}

@@ -18,7 +18,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
   *  See if `gen-schema` can be optimized after full `ops` module
-  *  `gen-edn` shouldn't be generating values as `#{Int}`
 
 ### To Cursor:
   *  Revisit vars and args names both in `src/` and `test/`

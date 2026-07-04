@@ -84,7 +84,6 @@
     (random-symbol)
     (random-uuid)
     (random-inst)
-    (random-set)
     nil]))
 
 (s/defn random-pred :- s/pred
