@@ -170,7 +170,8 @@
    - The key is optionally wrapped as an optional key.
    - The value is generated based on the depth:
    - If depth <= 0, generates an atomic schema value.
-   - Otherwise, generates a nested schema using the provided schema generator function."
+   - Otherwise, generates a nested schema using the provided schema generator function.
+   - Sub-maps get a random key count between 1..num-keys to keep the tree manageable."
   [key-name    :- s/Str
    depth       :- s/Int
    num-keys    :- s/Int
@@ -178,17 +179,28 @@
   [(maybe-optional-key key-name)
    (if (<= depth 0)
      (random-schema-value 0 rand-sch-fn)
-     (rand-sch-fn num-keys (dec depth)))])
+     (rand-sch-fn (inc (rand-int (max 1 num-keys))) (dec depth)))])
 
 (s/defn random-schema-map :- s/Schema
   "Generates a map schema with the specified number of keys and depth.
    - Each key is generated using `random-key`.
    - Each value is generated using `random-schema-entry`:
    - The depth controls the level of nesting for the schema.
+   - At least one key gets the full depth; the rest are weighted toward
+     shallow (mostly 0–1, occasionally 2, rarely 3).
    - The number of keys determines the size of the map."
   [num-keys :- s/Int
    depth    :- s/Int
    rand-sch :- s/Schema]
-  (into {}
-        (for [sch-key (repeatedly num-keys random-key)]
-          (random-schema-entry sch-key depth num-keys rand-sch))))
+  (let [schema-keys (repeatedly num-keys random-key)
+        depths (if (pos? depth)
+                 (take num-keys
+                       (cons depth
+                             (repeatedly (dec num-keys)
+                                         #(min (rand-nth [0 0 0 0 1 1 1 2 2 3])
+                                               depth))))
+                 (repeat num-keys 0))]
+    (into {}
+          (map (fn [k d]
+                 (random-schema-entry k d num-keys rand-sch))
+               schema-keys depths))))

@@ -107,8 +107,8 @@
           [sch-key sch-value] (random-schema-entry key-name depth num-keys rand-sch-fn)]
       (is (or (= sch-key key-name)
               (= sch-key (s/optional-key key-name))))
-      (is (= sch-value {:num-keys num-keys
-                        :depth (dec depth)}))))
+      (is (<= 1 (:num-keys sch-value) num-keys))
+      (is (= (dec depth) (:depth sch-value)))))
 
   (testing "random-schema-entry generates atomic values when depth <= 0"
     (let [key-name :test-key
