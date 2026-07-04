@@ -1,15 +1,9 @@
 (ns schemallic.integration.schemallic.aux.gen
   (:require
-   [malli.generator :refer [generator]])
+   [malli.generator :refer [generator]]
+   [schemallic.types.malli :refer [MNonGeneratable]])
   (:import
    [clojure.lang ExceptionInfo]))
-
-(def not-generatable-types
-  "Exception types from Malli's generator that mean a schema structurally
-   cannot produce data (as opposed to runtime generation failures like
-   such-that limits)."
-  #{:malli.generator/no-generator
-    :test-chuck-not-available})
 
 (defn generatable?
   "Returns true if Malli can construct a generator for the given schema.
@@ -21,7 +15,7 @@
     true
     (catch ExceptionInfo e
       (let [t (:type (ex-data e))]
-        (if (not-generatable-types t)
+        (if (MNonGeneratable t)
           false
           (throw e))))))
 

@@ -25,6 +25,13 @@
   "Set of collection and combinator schema types supported by Malli schemas"
   #{:vector :set :tuple :maybe :or :and})
 
+(def MNonGeneratable
+  "Exception type keywords from Malli's generator that indicate a schema
+   structurally cannot produce data (as opposed to runtime generation
+   failures like such-that limits)."
+  #{:malli.generator/no-generator
+    :test-chuck-not-available})
+
 (def MPath
   "Represents the path to a specific value within a nested Malli schema"
   (s/cond-pre s/Keyword s/Int s/Str))

@@ -85,8 +85,9 @@
 (defn extend
   "Extends a schema with additional fields from another schema.
    
-   Adds new keys only - existing fields are never overwritten.
-   For non-map schemas, returns the original schema unchanged.
+   Adds new keys only — existing fields are never overwritten.
+   For nested maps, extends recursively. For non-map schemas,
+   returns the base schema unchanged.
 
    ## Examples:
 

@@ -14,21 +14,43 @@
    [schemallic.types.schema :refer [SInfoMap]]))
 
 (s/defn malli-extend :- MObject
-  "Extends a Malli schema by merging it with another schema, allowing for 
-   the combination of their properties and constraints. 
-   
-   Takes two Malli schemas and returns a new schema that incorporates 
-   the definitions from both."
+  "Extends a Malli schema with fields from another schema.
+   Only adds NEW keys — existing keys in m1 are never overwritten.
+   For nested maps, extends recursively. For non-map schemas,
+   returns m1 unchanged (extension is additive by nature)."
   [m1 :- MObject
    m2 :- MObject]
-  (mu/merge m1 m2))
+  ;; Non-map schemas (e.g. :or, [:= val]) are opaque — nothing to extend.
+  (if (and (sequential? m1) (sequential? m2)
+           (= :map (first m1)) (= :map (first m2)))
+    (let [m1-fields (filter vector? (rest m1))
+          m2-fields (filter vector? (rest m2))
+          flds1     (into {} (map (fn [e] [(first e) e]) m1-fields))
+          flds2     (into {} (map (fn [e] [(first e) e]) m2-fields))]
+      (into [:map]
+            (concat
+             (for [[k e1] flds1]
+               (if-let [e2 (get flds2 k)]
+                 (let [s1 (last e1)
+                       s2 (last e2)]
+                   (if (and (sequential? s1) (sequential? s2)
+                            (= :map (first s1)) (= :map (first s2)))
+                     (let [extended (malli-extend s1 s2)]
+                       (if (= 3 (count e1))
+                         [(first e1) (second e1) extended]
+                         [(first e1) extended]))
+                     e1))  ;; conflict on non-map — keep m1's value
+                 e1))
+             (for [e2 m2-fields
+                   :when (not (contains? flds1 (first e2)))]
+               e2))))
+    m1))
 
 (s/defn malli-merge :- MObject
-  "Merges two Malli schemas by combining their definitions, allowing for 
-   the integration of properties and constraints from both schemas. 
-   
-   Takes two Malli schemas and returns a new schema that represents the 
-   union of their definitions."
+  "Merges two Malli schemas, with m2 taking precedence on conflicts.
+   Unlike extend, merge overwrites existing keys — m2's values win
+   when both schemas define the same field. For nested maps, merges
+   recursively with the same second-wins semantics."
   [m1 :- MObject
    m2 :- MObject]
   (mu/merge m1 m2))
@@ -36,18 +58,18 @@
 (s/defn malli-intersect :- MObject
   "Intersects two Malli schemas by creating a new schema that represents 
    the common properties and constraints shared between them. 
-   
+    
    Takes two Malli schemas and returns a new schema that captures the 
    intersection of their definitions."
   [m1 :- MObject
    m2 :- MObject]
 
-  ;; if either isn't a form-like structure, return first
+  ;; Non-map schemas have no shared structure — return m1.
   (if (and (sequential? m1)
            (sequential? m2)
            (= :map (first m1))
            (= :map (first m2)))
-
+    ;; (into {} (rest m1)) works: entries are [key schema] pairs.
     (let [flds1 (into {} (rest m1))
           flds2 (into {} (rest m2))]
       (into
@@ -61,17 +83,21 @@
 
 (s/defn malli-patch :- MObject
   "Recursively patches m1 with the structure and keys from m2.
- 
+  
    If a key exists in both schemas, the value from m2 replaces the value in m1.
    If a key exists only in m2, it is added to m1.
-       
+   Map properties (e.g. :closed) from m1 are preserved.
+        
    Works recursively for nested schemas."
   [m1 :- MObject
    m2 :- MObject]
   (cond
+    ;; :map — per-key merge: m2 keys overwrite m1 keys.
     (and (sequential? m1) (sequential? m2)
          (= :map (first m1)) (= :map (first m2)))
-    (let [m1-fields (filter vector? (rest m1))
+    (let [props   (when (and (>= (count m1) 2) (map? (second m1)))
+                    (second m1))
+          m1-fields (filter vector? (rest m1))
           m2-fields (filter vector? (rest m2))
           entry->kv (fn [entry] [(first entry) entry])
           flds1     (into {} (map entry->kv m1-fields))
@@ -79,7 +105,7 @@
           patched   (merge-with
                      (fn [e1 e2]
                        (let [k    (first e1)
-                             ;; drop :optional when seed supplies this key
+                             ;; Seed guarantees this key — strip :optional.
                              opts (when (= 3 (count e1))
                                     (let [o (dissoc (second e1) :optional)]
                                       (when (seq o) o)))
@@ -88,8 +114,11 @@
                              ps   (malli-patch s1 s2)]
                          (if opts [k opts ps] [k ps])))
                      flds1 flds2)]
-      (into [:map] (vals patched)))
+      (if props
+        (into [:map props] (vals patched))
+        (into [:map] (vals patched))))
 
+    ;; :map-of — patch value schema, adopt key schema from m2.
     (and (sequential? m1) (sequential? m2)
          (= :map-of (first m1)) (= :map-of (first m2)))
     (let [props?  (fn [s] (and (>= (count s) 4) (map? (nth s 1))))
@@ -102,7 +131,8 @@
         [:map-of m2-key (malli-patch m1-val m2-val)]
         m1))
 
-    :else m2))  ;; seed wins — preserves [:= val] and resolves :or branches
+    ;; Seed wins: handles [:= val] literals and resolves :or branches.
+    :else m2))
 
 (s/defn malli-info :- SInfoMap
   "Generates a comprehensive information map about a given Malli schema, 

@@ -9,12 +9,12 @@
                                      malli-patch]]))
 
 (deftest malli-extend-test
-  (testing "merges two flat maps"
+  (testing "adds new keys from m2 into m1"
     (is (= [:map [:a :int] [:b :string]]
            (m/form (malli-extend [:map [:a :int]] [:map [:b :string]])))))
 
-  (testing "second schema overrides first on conflict"
-    (is (= [:map [:a :string]]
+  (testing "first schema wins on conflict — existing keys never overwritten"
+    (is (= [:map [:a :int]]
            (m/form (malli-extend [:map [:a :int]] [:map [:a :string]])))))
 
   (testing "preserves all keys from both schemas"
@@ -32,11 +32,11 @@
     (is (= [:map [:a :string]]
            (m/form (malli-merge [:map [:a :int]] [:map [:a :string]])))))
 
-  (testing "malli-merge and malli-extend produce same result"
+  (testing "extend is additive, merge overrides — they differ on conflict"
     (let [m1 [:map [:a :int] [:b :boolean]]
           m2 [:map [:c :string] [:a :keyword]]]
-      (is (= (m/form (malli-merge m1 m2))
-             (m/form (malli-extend m1 m2)))))))
+      (is (not= (m/form (malli-merge m1 m2))
+                (m/form (malli-extend m1 m2)))))))
 
 (deftest malli-intersect-test
   (testing "returns only shared keys"
@@ -70,8 +70,8 @@
       (is (some #(= % [:a :string]) (rest result)))
       (is (not (some #(= % [:a :int]) (rest result))))))
 
-  (testing "non-map m2 falls back to m1"
-    (is (= [:map [:a :int]]
+  (testing "non-map m2 replaces m1 (seed wins)"
+    (is (= :string
            (m/form (malli-patch [:map [:a :int]] :string)))))
 
   (testing "recursive patch on nested maps"
