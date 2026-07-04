@@ -82,22 +82,22 @@
     ;; map     -> [:map [k constraint] ...], recurse into values
     (map? data)
     (into [:map] (map (fn [[k v]] [k (data->malli v)]) data))
-    
+
     ;; vector  -> [:tuple constraint ...], one constraint per element
     (vector? data)
     (into [:tuple] (map data->malli data))
-    
+
     ;; set     -> [:set {:min n :max n} [:enum vals...]], constrain size & elements
     (set? data)
     (let [elems (seq data)
           n (count elems)]
       [:set {:min n :max n}
        (if (= 1 n) [:= (first elems)] (into [:enum] elems))])
-    
+
     ;; nil     -> [:nil] (Malli rejects [:= nil])
     (nil? data)
     [:nil]
-    
+
     ;; scalar  -> [:= val]
     :else
     [:= data]))

@@ -1,12 +1,12 @@
 (ns schemallic.generator.core
   (:require
-   [clojure.test.check.generators :refer [generate]]
    [malli.generator :refer [generator]]
    [schema.core :as s]
    [schemallic.converter.core :refer [data->malli]]
    [schemallic.generator.depth :refer [random-depth-map]]
    [schemallic.generator.edn :refer [random-edn-map]]
    [schemallic.generator.error :refer [validate-keys-and-depth]]
+   [schemallic.generator.retry :refer [retry-generate]]
    [schemallic.generator.schema :refer [random-schema-map]]
    [schemallic.operator.core :refer [malli-patch]]))
 
@@ -48,6 +48,9 @@
 
 (s/defn random-data :- s/Any
   "Generate a single random value that conforms to the given Malli schema.
+   Retries on :malli.generator/such-that-failure so schemas with demanding
+   such-that constraints (e.g. strictly increasing vectors) reliably produce
+   data.
    
    If a seed is provided, it patches the schema with the seed constraints
    to ensure specific fields have fixed values. If the schema is nil, returns nil."
@@ -58,4 +61,4 @@
    (when-not (nil? s)
      (let [seed-schema    (when seed (data->malli seed))
            patched-schema (if seed-schema (malli-patch s seed-schema) s)]
-       (generate (generator patched-schema))))))
+       (retry-generate (generator patched-schema))))))

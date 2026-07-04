@@ -10,7 +10,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  `(optional-key :actions) []` causing issues when converted
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  `core.def` cases missing
-  *  sporadic `gen.gen-data` failures
 
 ### Medium:
   *  Proper `readme.md` carefully written docs

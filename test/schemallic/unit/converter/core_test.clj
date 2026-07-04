@@ -27,7 +27,7 @@
 
     (let [eq-schema (s/eq 42)]
       (is (= :handled-eq (with-redefs [handle-eq (fn [_] :handled-eq)]
-                            (s->m eq-schema)))))
+                           (s->m eq-schema)))))
 
     (let [enum-schema (s/enum :a :b)]
       (is (= :handled-enum (with-redefs [handle-enum (fn [_] :handled-enum)]
@@ -47,11 +47,11 @@
 
     (let [regex-pattern #"foo"]
       (is (= :handled-re (with-redefs [handle-re (fn [_] :handled-re)]
-                            (s->m regex-pattern)))))
+                           (s->m regex-pattern)))))
 
     (let [set-schema #{s/Int}]
       (is (= :handled-set (with-redefs [handle-set (fn [_ _] :handled-set)]
-                             (s->m set-schema)))))
+                            (s->m set-schema)))))
 
     (let [vector-schema [s/Int s/Str]]
       (is (= :handled-vector (with-redefs [handle-vector (fn [_ _] :handled-vector)]
