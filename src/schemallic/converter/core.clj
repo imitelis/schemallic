@@ -63,8 +63,8 @@
   (try
     (s->m s)
     (catch Exception e
-      (throw (ex-info "Schema conversion failed"
-                      {:schema s}
+      (throw (ex-info (str "Schema conversion failed: " (.getMessage e))
+                      {:schema s :type (type s)}
                       e)))))
 
 (s/defn data->malli :- MObject

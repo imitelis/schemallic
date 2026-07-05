@@ -82,7 +82,7 @@
 
     ;; leaf node (keyword/symbol/type)
     :else
-    #{m}))
+    (if (nil? m) #{} #{m})))
 
 (s/defn collect-leaf-types* :- #{s/Symbol}
   "Recursively collects only the leaf type keywords from a Malli 

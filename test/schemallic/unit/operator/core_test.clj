@@ -6,7 +6,9 @@
                                      malli-info
                                      malli-intersect
                                      malli-merge
-                                     malli-patch]]))
+                                     malli-patch]])
+  (:import
+   [clojure.lang ExceptionInfo]))
 
 (deftest malli-extend-test
   (testing "adds new keys from m2 into m1"
@@ -150,5 +152,42 @@
       (is (= #{:y} (set (get-in info [:keys :required]))))
       (is (= #{:x} (set (get-in info [:keys :optional]))))
       (is (true? (get-in info [:behavior :has-fn?]))))))
+
+(deftest malli-extend-error-test
+  (testing "throws on nil m1"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-extend nil [:map [:a :int]]))))
+  (testing "throws on nil m2"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-extend [:map [:a :int]] nil)))))
+
+(deftest malli-merge-error-test
+  (testing "throws on nil m1"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-merge nil [:map [:a :int]]))))
+  (testing "throws on nil m2"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-merge [:map [:a :int]] nil)))))
+
+(deftest malli-intersect-error-test
+  (testing "throws on nil m1"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-intersect nil [:map [:a :int]]))))
+  (testing "throws on nil m2"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-intersect [:map [:a :int]] nil)))))
+
+(deftest malli-patch-error-test
+  (testing "throws on nil m1"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-patch nil [:map [:a :int]]))))
+  (testing "throws on nil m2"
+    (is (thrown-with-msg? ExceptionInfo #"must not be nil"
+                          (malli-patch [:map [:a :int]] nil)))))
+
+(deftest malli-info-error-test
+  (testing "processes nil schema gracefully"
+    (let [info (malli-info nil)]
+      (is (false? (get-in info [:schema :valid?]))))))
 
 

@@ -44,6 +44,7 @@
   (:require
    [schemallic.comparer.core :refer [malli-equal? malli-equiv?]]
    [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.operator.check :refer [check-not-nil]]
    [schemallic.operator.core :refer [malli-extend malli-info malli-intersect
                                      malli-merge malli-patch]]))
 
@@ -63,7 +64,8 @@
    Args: schema1, schema2
    Returns: Boolean"
   [schema1 schema2]
-  (malli-equal? (schema->malli schema1) (schema->malli schema2)))
+  (malli-equal? (schema->malli (check-not-nil schema1 :schema1))
+                (schema->malli (check-not-nil schema2 :schema2))))
 
 (defn equiv
   "Schema compatibility checking.
@@ -80,7 +82,8 @@
    Args: source-schema, target-schema
    Returns: Boolean"
   [source-schema target-schema]
-  (malli-equiv? (schema->malli source-schema) (schema->malli target-schema)))
+  (malli-equiv? (schema->malli (check-not-nil source-schema :source-schema))
+                (schema->malli (check-not-nil target-schema :target-schema))))
 
 (defn extend
   "Extends a schema with additional fields from another schema.
@@ -101,7 +104,8 @@
    Args: base-schema, extension-schema
    Returns: New schema with added fields"
   [base-schema extension-schema]
-  (malli-extend (schema->malli base-schema) (schema->malli extension-schema)))
+  (malli-extend (schema->malli (check-not-nil base-schema :base-schema))
+                (schema->malli (check-not-nil extension-schema :extension-schema))))
 
 (defn merge
   "Structural merge of two schemas.
@@ -117,7 +121,8 @@
    Args: schema1, schema2
    Returns: New schema with merged fields"
   [schema1 schema2]
-  (malli-merge (schema->malli schema1) (schema->malli schema2)))
+  (malli-merge (schema->malli (check-not-nil schema1 :schema1))
+               (schema->malli (check-not-nil schema2 :schema2))))
 
 (defn intersect
   "Structural intersection of two schemas.
@@ -133,7 +138,8 @@
    Args: schema1, schema2
    Returns: New schema with only shared fields"
   [schema1 schema2]
-  (malli-intersect (schema->malli schema1) (schema->malli schema2)))
+  (malli-intersect (schema->malli (check-not-nil schema1 :schema1))
+                   (schema->malli (check-not-nil schema2 :schema2))))
 
 (defn patch
   "Recursively patches schema1 with the structure and keys from schema2.
@@ -149,7 +155,8 @@
    Args: schema1, schema2
    Returns: New schema with schema1 patched by schema2"
   [schema1 schema2]
-  (malli-patch (schema->malli schema1) (schema->malli schema2)))
+  (malli-patch (schema->malli (check-not-nil schema1 :schema1))
+               (schema->malli (check-not-nil schema2 :schema2))))
 
 (defn info
   "Schema introspection and analysis.
@@ -165,4 +172,4 @@
    Args: schema
    Returns: Map with type info and nested structure"
   [schema]
-  (malli-info (schema->malli schema)))
+  (malli-info (schema->malli (check-not-nil schema :schema))))

@@ -133,6 +133,26 @@
                           #"Schema conversion failed"
                           (schema->malli (Object.))))))
 
+(deftest schema->malli-error-test
+  (testing "throws with improved error message including type info"
+    (let [obj (Object.)]
+      (try
+        (schema->malli obj)
+        (is false "Expected exception")
+        (catch Exception e
+          (is (instance? ExceptionInfo e))
+          (is (re-find #"Schema conversion failed" (.getMessage e)))
+          (is (= obj (-> e ex-data :schema)))
+          (is (instance? Exception (.getCause e)))))))
+
+  (testing "includes cause and type info"
+    (let [obj (Object.)]
+      (try
+        (schema->malli obj)
+        (is false "Expected exception")
+        (catch Exception e
+          (is (= java.lang.Object (-> e ex-data :type))))))))
+
 (deftest data->malli-test
   (testing "primitives"
     (is (= (data->malli 42) [:= 42]))
