@@ -2,14 +2,15 @@
   (:require
    [clojure.test :refer [use-fixtures]]
    [clojure.test.check.clojure-test :refer [defspec]]
-   [clojure.test.check.generators :as gen]
-   [clojure.test.check.properties :as prop]
-   [schemallic.comparer.core :refer [malli-equal?]]
+    [clojure.test.check.generators :as gen]
+    [clojure.test.check.properties :as prop]
+    [malli.core :as m]
+    [schemallic.comparer.core :refer [malli-equal?]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.gen :as g]
    [schemallic.operator.core :refer [malli-extend malli-info
-                                     malli-intersect
-                                     malli-patch]]
+                                      malli-intersect malli-merge
+                                      malli-patch]]
    [schemallic.unit.aux.property :refer [silent-fixture]]))
 
 (use-fixtures :once silent-fixture)
@@ -30,6 +31,18 @@
                       m-keys  (set (map first (filter vector? (rest m))))
                       r-keys  (set (map first (filter vector? (rest result))))]
                   (every? #(contains? r-keys %) m-keys))))
+
+(defspec t-merge-preserves-all-keys 50
+  (prop/for-all [m1 map-schema-gen
+                 m2 map-schema-gen]
+                (let [merged (try (m/form (malli-merge m1 m2))
+                                  (catch Exception _ ::invalid))]
+                  (if (= ::invalid merged)
+                    true
+                    (let [r-keys  (set (map first (filter vector? (rest merged))))
+                          m1-keys (set (map first (filter vector? (rest m1))))
+                          m2-keys (set (map first (filter vector? (rest m2))))]
+                      (every? #(contains? r-keys %) (into m1-keys m2-keys)))))))
 
 (defspec t-extend-first-wins-on-conflict 50
   (prop/for-all [m1 map-schema-gen

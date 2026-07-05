@@ -21,7 +21,14 @@
     (let [result (m/form (malli-extend [:map [:a :int] [:b :boolean]] [:map [:c :string]]))]
       (is (some #(= % [:a :int]) (rest result)))
       (is (some #(= % [:b :boolean]) (rest result)))
-      (is (some #(= % [:c :string]) (rest result))))))
+      (is (some #(= % [:c :string]) (rest result)))))
+
+  (testing "non-map m1 is returned unchanged"
+    (is (= :int (malli-extend :int [:map [:a :string]])))
+    (is (= [:= 1] (malli-extend [:= 1] [:map [:a :string]]))))
+
+  (testing "non-map m2 is ignored (m1 returned)"
+    (is (= [:map [:a :int]] (m/form (malli-extend [:map [:a :int]] :string))))))
 
 (deftest malli-merge-test
   (testing "merges two flat maps"
@@ -57,7 +64,14 @@
           nested (second (first (filter #(= (first %) :nested) (rest result))))]
       (is (some #(= % [:x :int]) (rest nested)))
       (is (not (some #(= (first %) :y) (rest nested))))
-      (is (not (some #(= (first %) :z) (rest nested)))))))
+      (is (not (some #(= (first %) :z) (rest nested))))))
+
+  (testing "non-map m1 is returned unchanged"
+    (is (= :int (malli-intersect :int [:map [:a :string]])))
+    (is (= [:= 1] (malli-intersect [:= 1] [:map [:a :string]]))))
+
+  (testing "non-map m2 is ignored (m1 returned)"
+    (is (= [:map [:a :int]] (m/form (malli-intersect [:map [:a :int]] :string))))))
 
 (deftest malli-patch-test
   (testing "adds new keys from m2 into m1"
@@ -80,7 +94,12 @@
           nested (second (first (filter #(= (first %) :nested) (rest result))))]
       (is (some #(= % [:x :keyword]) (rest nested)))
       (is (some #(= % [:y :string]) (rest nested)))
-      (is (some #(= % [:z :boolean]) (rest nested))))))
+      (is (some #(= % [:z :boolean]) (rest nested)))))
+
+  (testing "patches :map-of value schema, adopts key schema from m2"
+    (let [result (m/form (malli-patch [:map-of :int :string]
+                                      [:map-of :keyword :boolean]))]
+      (is (= [:map-of :keyword :boolean] result)))))
 
 (deftest malli-info-test
   (let [schema [:map [:name :string] [:age :int]]
@@ -102,19 +121,34 @@
       (is (contains? (:structure info) :total-nodes))
       (is (contains? (:structure info) :max-depth))
       (is (contains? (:structure info) :nested-maps))
-      (is (pos? (get-in info [:structure :total-nodes]))))
+      (is (pos? (get-in info [:structure :total-nodes])))
+      (is (= 3 (get-in info [:structure :max-depth])))
+      (is (= 1 (get-in info [:structure :nested-maps]))))
 
     (testing ":keys section"
       (is (contains? (:keys info) :required))
       (is (contains? (:keys info) :optional))
-      (is (= #{:name :age} (set (get-in info [:keys :required])))))
+      (is (= #{:name :age} (set (get-in info [:keys :required]))))
+      (is (empty? (get-in info [:keys :optional]))))
 
     (testing ":types section"
       (is (contains? (:types info) :all))
       (is (contains? (:types info) :leaf))
-      (is (contains? (:types info) :counts)))
+      (is (contains? (:types info) :counts))
+      (is (= #{:string :int} (set (get-in info [:types :leaf]))))
+      (is (pos? (get-in info [:types :counts :int]))))
 
     (testing ":behavior section"
       (is (contains? (:behavior info) :has-fn?))
       (is (contains? (:behavior info) :custom-fns))
-      (is (false? (get-in info [:behavior :has-fn?]))))))
+      (is (false? (get-in info [:behavior :has-fn?])))
+      (is (empty? (get-in info [:behavior :custom-fns])))))
+
+  (testing "with optional keys and fns"
+    (let [schema [:map [:x {:optional true} [:fn string?]] [:y :int]]
+          info   (malli-info schema)]
+      (is (= #{:y} (set (get-in info [:keys :required]))))
+      (is (= #{:x} (set (get-in info [:keys :optional]))))
+      (is (true? (get-in info [:behavior :has-fn?]))))))
+
+
