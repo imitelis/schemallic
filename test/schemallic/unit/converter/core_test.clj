@@ -70,10 +70,10 @@
                               (s->m 42)))))
 
   (testing "primitive schemas"
-    (is (= (s->m s/Str) :string))
-    (is (= (s->m s/Int) :int))
-    (is (= (s->m s/Bool) :boolean))
-    (is (= (s->m s/Keyword) :keyword)))
+    (is (= (s->m s/Str) [:string]))
+    (is (= (s->m s/Int) [:int]))
+    (is (= (s->m s/Bool) [:boolean]))
+    (is (= (s->m s/Keyword) [:keyword])))
 
   (testing "eq literal schemas"
     (is (= (s->m (s/eq 42)) [:= 42]))
@@ -81,31 +81,31 @@
     (is (= (s->m (s/eq :foo)) [:= :foo])))
 
   (testing "maybe schemas"
-    (is (= (s->m (s/maybe s/Str)) [:maybe :string]))
-    (is (= (s->m (s/maybe s/Int)) [:maybe :int])))
+    (is (= (s->m (s/maybe s/Str)) [:maybe [:string]]))
+    (is (= (s->m (s/maybe s/Int)) [:maybe [:int]])))
 
   (testing "collections"
-    (is (= (s->m [s/Int]) [:vector :int]))
-    (is (= (s->m #{s/Str}) [:set :string]))
-    (is (= (s->m [s/Int s/Bool s/Str]) [:tuple :int :boolean :string])))
+    (is (= (s->m [s/Int]) [:vector [:int]]))
+    (is (= (s->m #{s/Str}) [:set [:string]]))
+    (is (= (s->m [s/Int s/Bool s/Str]) [:tuple [:int] [:boolean] [:string]])))
 
   (testing "maps and nested maps"
     (let [schema {:name s/Str
                   (s/optional-key :age) s/Int
                   :user {:id s/Int :profile {:name s/Str}}}
           expected [:map
-                    [:name :string]
-                    [:age {:optional true} :int]
-                    [:user [:map [:id :int] [:profile [:map [:name :string]]]]]]]
+                    [:name [:string]]
+                    [:age {:optional true} [:int]]
+                    [:user [:map [:id [:int]] [:profile [:map [:name [:string]]]]]]]]
       (is (= (s->m schema) expected))))
 
   (testing "sole optional-key entry — not misrouted as map-of"
     (is (= (s->m {(s/optional-key :actions) []})
            [:map [:actions {:optional true} [:vector]]]))
     (is (= (s->m {(s/optional-key :name) s/Str})
-           [:map [:name {:optional true} :string]]))
+           [:map [:name {:optional true} [:string]]]))
     (is (= (s->m {(s/optional-key :x) s/Int (s/optional-key :y) s/Bool})
-           [:map [:x {:optional true} :int] [:y {:optional true} :boolean]])))
+           [:map [:x {:optional true} [:int]] [:y {:optional true} [:boolean]]])))
 
   (testing "fallback literals"
     (is (= (s->m 42) [:= 42]))

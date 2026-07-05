@@ -14,6 +14,6 @@
           (doseq [k expected-keys]
             (is (some #(= (first %) k) (rest form))
                 (str "Expected key " k " in patched result")))
-          (doseq [[k _v] overrides]
+          (doseq [[k _val] overrides]
             (is (some #(= (first %) k) (rest form))
                 (str "Expected overridden key " k " still present"))))))))

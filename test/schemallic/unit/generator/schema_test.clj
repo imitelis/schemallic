@@ -93,7 +93,7 @@
 
   (testing "Respect depth in schema generation"
     (let [depth 3]
-      (doseq [_i (range 10)]
+      (doseq [_idx (range 10)]
         (let [value (random-schema-at-depth depth nil)]
           (is (<= (max-depth value) (inc depth))
               (str "Max depth exceeded: " (max-depth value) " for value " value)))))))

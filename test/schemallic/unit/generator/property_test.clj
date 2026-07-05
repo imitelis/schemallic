@@ -17,10 +17,10 @@
   (prop/for-all [num-keys (gen/choose 1 5)
                  depth    (gen/choose 1 2)]
                 (let [schema    (g/gen-schema num-keys depth)
-                      malli-sch (try (schema->malli schema) (catch Exception _ex nil))]
+                      malli-sch (try (schema->malli schema) (catch Exception _exc nil))]
                   (if (and malli-sch
-                           (try (generatable? malli-sch) (catch Exception _ex false)))
-                    (let [data (try (g/gen-data schema) (catch Exception _ex ::fail))]
+                           (try (generatable? malli-sch) (catch Exception _exc false)))
+                    (let [data (try (g/gen-data schema) (catch Exception _exc ::fail))]
                       (if (= data ::fail)
                         true
                         (m/validate malli-sch data)))
@@ -37,13 +37,13 @@
                                     [:int] [:string] [:boolean]
                                     [:keyword] [:vector int?]
                                     [:map [:x int?] [:y string?]]])]
-                (some? (try (g/gen-data sch) (catch Exception _ex ::fail)))))
+                (some? (try (g/gen-data sch) (catch Exception _exc ::fail)))))
 
 (defspec t-random-schema-converts 100
   (prop/for-all [num-keys (gen/choose 1 5)
                  depth    (gen/choose 1 2)]
                 (let [malli-sch (try (schema->malli (g/gen-schema num-keys depth))
-                                     (catch Exception _ex nil))]
+                                     (catch Exception _exc nil))]
                   (some? malli-sch))))
 
 (defspec t-gen-data-round-trip-via-primitives 50

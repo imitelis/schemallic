@@ -21,7 +21,7 @@
 
   (testing "throws original exception for non-such-that errors"
     (let [g (gen/fmap (fn [_val] (throw (ex-info "some other error"
-                                              {:type :something-else})))
+                                                 {:type :something-else})))
                       gen/small-integer)]
       (is (thrown-with-msg? ExceptionInfo
                             #"some other error"

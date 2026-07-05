@@ -47,7 +47,7 @@
     (is (map? (random-schema 0 2))))
 
   (testing "Repeated calls do not throw"
-    (dotimes [_i 10]
+    (dotimes [_idx 10]
       (is (map? (random-schema 3 2))))))
 
 (deftest random-edn-test
@@ -82,7 +82,7 @@
            (random-edn 3 -2))))
 
   (testing "Repeated calls do not throw"
-    (dotimes [_i 10]
+    (dotimes [_idx 10]
       (is (map? (random-edn 3 2))))))
 
 (deftest random-data-test
@@ -124,7 +124,7 @@
       (is (m/validate schema value))))
 
   (testing "Repeated calls do not throw"
-    (dotimes [_i 10]
+    (dotimes [_idx 10]
       (is (some? (random-data [:vector int?])))))
 
   (testing "Simple schemas generate simple values"

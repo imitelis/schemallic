@@ -1,7 +1,7 @@
 (ns schemallic.converter.shapes
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MObject MPrimSet]]
+   [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]])
   (:import
    [schema.core OptionalKey]))
@@ -21,10 +21,3 @@
        (not (keyword? (ffirst s)))
        (not (instance? OptionalKey (ffirst s)))))
 
-(s/defn wrap-bare-type? :- s/Bool
-  "True if the converted result should be wrapped in a vector."
-  [s :- SObject
-   m :- MObject]
-  (and (keyword? m)
-       (not (and (keyword? s)
-                 (MPrimSet s)))))

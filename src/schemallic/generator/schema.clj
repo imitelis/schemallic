@@ -63,7 +63,7 @@
    rand-val  :- RandValGenFn]
   (let [len (inc (rand-int 3))
         pairs (mapcat
-               (fn [_i]
+               (fn [_idx]
                  [random-pred
                   (rand-val (dec depth) rand-sch)])
                (range len))

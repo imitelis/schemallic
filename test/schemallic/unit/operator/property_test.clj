@@ -2,15 +2,15 @@
   (:require
    [clojure.test :refer [use-fixtures]]
    [clojure.test.check.clojure-test :refer [defspec]]
-    [clojure.test.check.generators :as gen]
-    [clojure.test.check.properties :as prop]
-    [malli.core :as m]
-    [schemallic.comparer.core :refer [malli-equal?]]
+   [clojure.test.check.generators :as gen]
+   [clojure.test.check.properties :as prop]
+   [malli.core :as m]
+   [schemallic.comparer.core :refer [malli-equal?]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.gen :as g]
    [schemallic.operator.core :refer [malli-extend malli-info
-                                      malli-intersect malli-merge
-                                      malli-patch]]
+                                     malli-intersect malli-merge
+                                     malli-patch]]
    [schemallic.unit.aux.property :refer [silent-fixture]]))
 
 (use-fixtures :once silent-fixture)
@@ -36,7 +36,7 @@
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
                 (let [merged (try (m/form (malli-merge m1 m2))
-                                  (catch Exception _ex ::invalid))]
+                                  (catch Exception _exc ::invalid))]
                   (if (= ::invalid merged)
                     true
                     (let [r-keys  (set (map first (filter vector? (rest merged))))
