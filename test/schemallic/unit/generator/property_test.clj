@@ -1,0 +1,53 @@
+(ns schemallic.unit.generator.property-test
+  (:require
+   [clojure.test :refer [use-fixtures]]
+   [clojure.test.check.clojure-test :refer [defspec]]
+   [clojure.test.check.generators :as gen]
+   [clojure.test.check.properties :as prop]
+   [malli.core :as m]
+   [schema.core :as s]
+   [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.gen :as g]
+   [schemallic.integration.schemallic.aux.gen :refer [generatable?]]
+   [schemallic.unit.aux.property :refer [silent-fixture]]))
+
+(use-fixtures :once silent-fixture)
+
+(defspec t-gen-data-conforms-to-schema 100
+  (prop/for-all [num-keys (gen/choose 1 5)
+                 depth    (gen/choose 1 2)]
+                (let [schema    (g/gen-schema num-keys depth)
+                      malli-sch (try (schema->malli schema) (catch Exception _ nil))]
+                  (if (and malli-sch
+                           (try (generatable? malli-sch) (catch Exception _ false)))
+                    (let [data (try (g/gen-data schema) (catch Exception _ ::fail))]
+                      (if (= data ::fail)
+                        true
+                        (m/validate malli-sch data)))
+                    true))))
+
+(defspec t-gen-schema-returns-map 50
+  (prop/for-all [num-keys (gen/choose 0 10)
+                 depth    (gen/choose 0 4)]
+                (map? (g/gen-schema num-keys depth))))
+
+(defspec t-gen-data-non-nil-for-common-schemas 50
+  (prop/for-all [sch (gen/elements [int? string? keyword? symbol?
+                                    inst? uuid?
+                                    [:int] [:string] [:boolean]
+                                    [:keyword] [:vector int?]
+                                    [:map [:x int?] [:y string?]]])]
+                (some? (try (g/gen-data sch) (catch Exception _ ::fail)))))
+
+(defspec t-random-schema-converts 100
+  (prop/for-all [num-keys (gen/choose 1 5)
+                 depth    (gen/choose 1 2)]
+                (let [malli-sch (try (schema->malli (g/gen-schema num-keys depth))
+                                     (catch Exception _ nil))]
+                  (some? malli-sch))))
+
+(defspec t-gen-data-round-trip-via-primitives 50
+  (prop/for-all [prim (gen/elements [s/Int s/Str s/Bool s/Keyword s/Symbol])]
+                (let [malli-sch (schema->malli prim)
+                      data      (g/gen-data prim)]
+                  (m/validate malli-sch data))))

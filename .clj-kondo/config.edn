@@ -14,5 +14,6 @@
            :redundant-do {:level :warning}
            :redundant-let {:level :warning}}
  :config-paths ["resources/clj-kondo"]
+ :lint-as {clojure.test.check.clojure-test/defspec clojure.test/deftest}
  :hooks {:analyze-call {schemallic.core/def hooks.schemallic.core/def-hook
                         schemallic.core/defn hooks.schemallic.core/defn-hook}}}

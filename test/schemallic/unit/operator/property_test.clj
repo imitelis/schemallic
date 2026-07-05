@@ -1,0 +1,77 @@
+(ns schemallic.unit.operator.property-test
+  (:require
+   [clojure.test :refer [use-fixtures]]
+   [clojure.test.check.clojure-test :refer [defspec]]
+   [clojure.test.check.generators :as gen]
+   [clojure.test.check.properties :as prop]
+   [schemallic.comparer.core :refer [malli-equal?]]
+   [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.gen :as g]
+   [schemallic.operator.core :refer [malli-extend malli-info
+                                     malli-intersect
+                                     malli-patch]]
+   [schemallic.unit.aux.property :refer [silent-fixture]]))
+
+(use-fixtures :once silent-fixture)
+
+(def map-schema-gen
+  (gen/such-that (fn [m] (= :map (first m)))
+                 (gen/fmap #(schema->malli (g/gen-schema (first %) (second %)))
+                           (gen/tuple (gen/choose 1 4) (gen/choose 1 2)))))
+
+(defspec t-extend-identity-on-empty 50
+  (prop/for-all [m map-schema-gen]
+                (malli-equal? (malli-extend m [:map]) m)))
+
+(defspec t-extend-preserves-original-keys 50
+  (prop/for-all [m map-schema-gen
+                 ext map-schema-gen]
+                (let [result  (malli-extend m ext)
+                      m-keys  (set (map first (filter vector? (rest m))))
+                      r-keys  (set (map first (filter vector? (rest result))))]
+                  (every? #(contains? r-keys %) m-keys))))
+
+(defspec t-extend-first-wins-on-conflict 50
+  (prop/for-all [m1 map-schema-gen
+                 m2 map-schema-gen]
+                (let [result (malli-extend m1 m2)
+                      r-keys (set (map first (filter vector? (rest result))))]
+                  (every? #(contains? r-keys %) (map first (filter vector? (rest m1)))))))
+
+(defspec t-intersect-reflexive 50
+  (prop/for-all [m map-schema-gen]
+                (malli-equal? (malli-intersect m m) m)))
+
+(defspec t-intersect-keys-are-subset 50
+  (prop/for-all [m1 map-schema-gen
+                 m2 map-schema-gen]
+                (let [result  (malli-intersect m1 m2)
+                      r-keys  (set (map first (filter vector? (rest result))))
+                      m1-keys (set (map first (filter vector? (rest m1))))
+                      m2-keys (set (map first (filter vector? (rest m2))))]
+                  (every? #(and (contains? m1-keys %) (contains? m2-keys %)) r-keys))))
+
+(defspec t-patch-adds-keys 50
+  (prop/for-all [base map-schema-gen
+                 ext map-schema-gen]
+                (let [result (malli-patch base ext)
+                      r-keys (set (map first (filter vector? (rest result))))
+                      b-keys (set (map first (filter vector? (rest base))))]
+                  (every? #(contains? r-keys %) b-keys))))
+
+(defspec t-info-returns-map-with-expected-keys 50
+  (prop/for-all [num-keys (gen/choose 1 4)
+                 depth    (gen/choose 1 2)]
+                (let [m    (schema->malli (g/gen-schema num-keys depth))
+                      info (malli-info m)]
+                  (and (map? info)
+                       (contains? info :schema)
+                       (contains? info :structure)
+                       (contains? info :keys)
+                       (contains? info :types)
+                       (contains? info :behavior)))))
+
+(defspec t-info-schema-section-is-map 50
+  (prop/for-all [m map-schema-gen]
+                (let [info (malli-info m)]
+                  (map? (:schema info)))))

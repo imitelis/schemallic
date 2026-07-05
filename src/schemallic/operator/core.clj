@@ -69,15 +69,22 @@
            (sequential? m2)
            (= :map (first m1))
            (= :map (first m2)))
-    ;; (into {} (rest m1)) works: entries are [key schema] pairs.
-    (let [flds1 (into {} (rest m1))
-          flds2 (into {} (rest m2))]
+    (let [props     (when (and (>= (count m1) 2) (map? (second m1)))
+                      (second m1))
+          entries   (filter vector? (rest m1))
+          flds1     (into {} (map (fn [e] [(first e) e]) entries))
+          entries   (filter vector? (rest m2))
+          flds2     (into {} (map (fn [e] [(first e) e]) entries))]
       (into
-       [:map]
-       (for [[k s1] flds1
-             :let [s2 (get flds2 k)]
-             :when s2]
-         [k (malli-intersect s1 s2)])))
+       (if props [:map props] [:map])
+       (for [[k e1] flds1
+             :let [e2 (get flds2 k)]
+             :when e2]
+         (let [s1 (last e1)
+               s2 (last e2)]
+           (if (= 3 (count e1))
+             [(first e1) (second e1) (malli-intersect s1 s2)]
+             [(first e1) (malli-intersect s1 s2)])))))
 
     m1))
 

@@ -14,7 +14,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 ### Medium:
   *  Proper `readme.md` carefully written docs
   *  Double check the `{:optional true}` and flags in the operator
-  *  operator.patch func and ensure they all work with schemallic
   *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
 
