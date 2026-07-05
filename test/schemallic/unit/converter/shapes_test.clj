@@ -59,7 +59,11 @@
 
   (testing "Handles complex schema keys"
     (is (map-of-schema? {[s/Int] s/Str}))
-    (is (map-of-schema? {#{s/Bool} s/Any}))))
+    (is (map-of-schema? {#{s/Bool} s/Any})))
+
+  (testing "False for optional-key maps (regular Schema maps)"
+    (is (not (map-of-schema? {(s/optional-key :actions) []})))
+    (is (not (map-of-schema? {(s/optional-key :name) s/Str})))))
 
 (deftest wrap-bare-type?-test
   (testing "True when result is keyword and input was not a primitive"
