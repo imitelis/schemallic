@@ -15,11 +15,11 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Double check the `{:optional true}` and flags in the operator
   *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
+  *  Check nested funcs and singular funcs need
 
 ## Features
 
-  *  Multiplication table for unit and integration tests
-  *  folder`s` for internals, single for external modules
+  *  s
 
 ## What Works
 
@@ -35,11 +35,73 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Usage
 
-## Testing
-
-
+## Source (/src)
 
 ## Function Conventions
+
+| Suffix | Meaning | Usage in lib | Examples |
+|--------|---------|-------------|---------|
+| `?`   | Predicate — returns boolean | 35 — type checks, shape detection, equality predicates | `malli-schema?`, `map-of-schema?`, `literal-value?` |
+| `*`   | Internal helper — not part of public API | 21 — handler dispatchers, tree collectors, depth counters | `handle-map*`, `collect-leaf-types*`, `count-max-depth*` |
+| `->`  | Conversion — transforms A to B | 10 — schema converters, key/depth resolvers, type mappers | `schema->malli`, `key->depth`, `literal->malli` |
+| `!`   | Mutation — side-effectful/destructive variant | 0 — no mutation needed (pure functions throughout) | (not used in this lib) |
+
+### Folder Naming Convention
+
+| Style | Folders | Role |
+|-------|---------|------|
+| **Plural** | `checks/`, `internals/`, `transforms/`, `types/` | Foundational — collections of helpers, predicates and utilities consumed by the modules below |
+| **Singular** | `comparer/`, `converter/`, `generator/`, `operator/` | Composed modules — each represents a single named capability, built on top of the plural layers |
+
+Plural names signal *"a bag of related tools"*. Singular names signal *"one cohesive thing you call by name"*.
+
+### Predicate Placement
+
+Not every `?` function belongs in `checks/`. Scope decides placement:
+
+| Situation | Where it lives | Example |
+|-----------|---------------|---------|
+| Used by **2+ modules** | `checks/` | `malli-schema?`, `schema-primitive?` |
+| Used **only inside one module** | inside that module | `regex-schema?` in `comparer/`, `map-of-shape?` in `converter/` |
+
+`checks/` grows only when a predicate gets required by a second module — that's the trigger to promote it, not just the `?` suffix. This keeps `checks/` honest and prevents composed modules from becoming thin wrappers around a bloated shared folder.
+
+## Testing (/test)
+
+### Testing Structure
+
+| Directory | Type | Contents | Assertions |
+|-----------|------|----------|-----------|
+| `unit/` | Module tests | 7 subdirs — checks, comparer, converter, generator, internals, operator, transforms | 1,310 |
+| `integration/` | End-to-end | 4 subdirs — core, gen, malli, ops (mirrors src/) | 9,037 |
+| `fixtures/models_*` | Schema variants | 7 plural-named dirs — data, failed, operated, performed, valued | — |
+
+### Test Selectors
+
+Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>` or directly as `lein <selector>` (e.g. `lein generator`, `lein core`, `lein unit`):
+
+**Unit**
+
+| Selector | Namespace filter | Source module | Role | Assertions |
+|----------|-----------------|---------------|------|-----------|
+| `checks` | `unit.checks` | `src/checks` | Predicate / shape detection | — |
+| `internals` | `unit.internals` | `src/internals` | Internal helpers | — |
+| `transforms` | `unit.transforms` | `src/transforms` | Data transformation | — |
+| `comparer` | `unit.comparer` | `src/comparer` | Comparison module | — |
+| `converter` | `unit.converter` | `src/converter` | Conversion module | — |
+| `generator` | `unit.generator` | `src/generator` | Generator module | — |
+| `operator` | `unit.operator` | `src/operator` | Operator module | — |
+| `unit` *(all)* | `schemallic.unit` | all above | Full unit suite | **1,310** |
+
+**Integration**
+
+| Selector | Namespace filter | Mirrors src | Role | Assertions |
+|----------|-----------------|-------------|------|-----------|
+| `core` | `integration.schemallic.core` | `src/core` | Core e2e | — |
+| `gen` | `integration.schemallic.gen` | `src/gen` | Generator e2e | — |
+| `malli` | `integration.schemallic.malli` | `src/malli` | Malli output e2e | — |
+| `ops` | `integration.schemallic.ops` | `src/ops` | Operator e2e | — |
+| `integration` *(all)* | `schemallic.integration` | all above | Full integration suite | **9,037** |
 
 ## Guidelines
 
