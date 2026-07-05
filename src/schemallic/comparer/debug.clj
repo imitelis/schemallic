@@ -11,7 +11,7 @@
     (fn [& args] (apply println indent args))))
 
 (s/defn debug-mismatch :- s/Bool
-  "Prints debug message for mismatched values and returns false"
+  "Logs mismatch via print-fn and returns false"
   [print-fn :- (s/=> s/Any s/Any)
    msg      :- s/Str
    & vs     :- [s/Any]]

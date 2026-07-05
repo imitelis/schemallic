@@ -58,7 +58,8 @@
     :else (literal->malli s)))
 
 (s/defn schema->malli :- MObject
-  "Converts a Schema object to its equivalent Malli schema representation."
+  "Converts a Schema object to its equivalent Malli schema representation.
+   Wraps s->m with error handling for robust conversion."
   [s :- SObject]
   (try
     (s->m s)

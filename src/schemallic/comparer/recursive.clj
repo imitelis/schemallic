@@ -43,7 +43,7 @@
       (debug-mismatch debug-fn "Coll mismatch:" m1 m2))))
 
 (s/defn map-fields-equal? :- s/Bool
-  "Compares map field collections by checking keys match and values are equal"
+  "Compares map field collections: keys must match exactly; shared fields compared via equal-fn"
   [m1       :- MObject
    m2       :- MObject
    depth    :- s/Int

@@ -5,7 +5,7 @@
    [schemallic.types.malli :refer [MObject]]))
 
 (s/defn malli-symbol? :- s/Bool
-  "Detect if a symbol is a Malli schema."
+  "Returns true if the symbol is likely a Malli schema reference (prefixed with m/ or containing \"malli\")."
   [sym :- s/Symbol]
   (and (symbol? sym)
        (or (.startsWith (str sym) "m/")

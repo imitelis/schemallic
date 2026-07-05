@@ -14,6 +14,7 @@
   :aliases {"lint"        ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
             "lint-fix"    ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
             "clj-kondo"   ["shell" "clj-kondo" "--lint" "src" "--config-path" ".clj-kondo/config.edn"]
+            "eastwood"    ["eastwood"]
             "ancient"     ["ancient" ":all"]
             "checks"      ["test" ":checks"]
             "internals"   ["test" ":internals"]

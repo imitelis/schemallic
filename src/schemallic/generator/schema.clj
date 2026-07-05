@@ -117,7 +117,7 @@
     {key-sch val-sch}))
 
 (s/defn random-map :- s/Schema
-  "Generates a random map schema or s/Str if depth exhausted"
+  "Generates a random map schema; falls back to s/Str when depth is 0"
   [depth    :- s/Int
    rand-sch :- RandSchGenFn]
   (if (pos? depth)
