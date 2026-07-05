@@ -99,6 +99,14 @@
                     [:user [:map [:id :int] [:profile [:map [:name :string]]]]]]]
       (is (= (s->m schema) expected))))
 
+  (testing "sole optional-key entry — not misrouted as map-of"
+    (is (= (s->m {(s/optional-key :actions) []})
+           [:map [:actions {:optional true} [:vector]]]))
+    (is (= (s->m {(s/optional-key :name) s/Str})
+           [:map [:name {:optional true} :string]]))
+    (is (= (s->m {(s/optional-key :x) s/Int (s/optional-key :y) s/Bool})
+           [:map [:x {:optional true} :int] [:y {:optional true} :boolean]])))
+
   (testing "fallback literals"
     (is (= (s->m 42) [:= 42]))
     (is (= (s->m "hello") [:= "hello"]))
