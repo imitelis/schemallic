@@ -64,7 +64,7 @@
           schema (s/constrained s/Str length-fn)
           input-fn identity
           result (handle-constrained schema input-fn)
-          [_ base-schema [_ pred-fn]] result]
+          [_and-kw base-schema [_fn-kw pred-fn]] result]
       (is (= base-schema s/Str))
       (is (fn? pred-fn))))
 
@@ -74,7 +74,7 @@
           schema (s/constrained base pred)
           input-fn identity
           result (handle-constrained schema input-fn)
-          [_ extracted-base [_ extracted-pred]] result]
+          [_and-kw extracted-base [_fn-kw extracted-pred]] result]
       (is (= extracted-base s/Int))
       (is (= extracted-pred even?)))))
 
@@ -149,7 +149,7 @@
 
   (testing "Wraps an anonymous function"
     (let [func #(+ % 10)
-          [_ pred] (handle-fn func)]
+          [_fn-kw pred] (handle-fn func)]
       (is (fn? pred))))
 
   (testing "Wraps a multi-arity function"

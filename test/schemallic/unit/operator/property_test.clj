@@ -36,7 +36,7 @@
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
                 (let [merged (try (m/form (malli-merge m1 m2))
-                                  (catch Exception _ ::invalid))]
+                                  (catch Exception _ex ::invalid))]
                   (if (= ::invalid merged)
                     true
                     (let [r-keys  (set (map first (filter vector? (rest merged))))

@@ -18,6 +18,6 @@
     [eq-fn calls]))
 
 (defn check-equal [f a b expected & [depth]]
-  (let [[mock-equal _] (with-mock-equal :always-return expected)
+  (let [[mock-equal _calls] (with-mock-equal :always-return expected)
         depth (or depth 0)]
     (is (= expected (f a b depth debug-fn mock-equal)))))

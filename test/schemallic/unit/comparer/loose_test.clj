@@ -31,7 +31,7 @@
       (is (= ["Enum incompatible:" [:enum :a :b] [:enum :c :d]] (first @calls))))))
 
 (deftest map-fields-equiv?-test
-  (let [mock-equal (fn [m1 m2 _] (= m1 m2))]
+  (let [mock-equal (fn [m1 m2 _depth] (= m1 m2))]
     (testing "Identical fields, extra keys, and reordered fields"
       (doseq [[flds1 flds2 expected]
               [[[[:k1 :int] [:k2 :str]] [[:k1 :int] [:k2 :str]] true]
@@ -45,20 +45,20 @@
 
     (testing "Common keys with different values fail"
       (let [called (atom 0)
-            fail-fn (fn [_ _ _] (swap! called inc) false)]
+            fail-fn (fn [_m1 _m2 _depth] (swap! called inc) false)]
         (is (false? (map-fields-equiv? [[:k :int]] [[:k :str]] 0 debug-fn fail-fn)))
         (is (= 1 @called))))
 
     (testing "Depth increment passed to equality function"
       (let [depths (atom [])]
-        (map-fields-equiv? [[:k1 :int]] [[:k1 :str]] 10 debug-fn (fn [_ _ depth] (swap! depths conj depth) true))
+        (map-fields-equiv? [[:k1 :int]] [[:k1 :str]] 10 debug-fn (fn [_m1 _m2 depth] (swap! depths conj depth) true))
         (is (= [11] @depths))))))
 
 (deftest map-schema-equiv?-test
   (let [mock-equal (constantly true)]
     (testing "Delegates to map-fields-equiv? with extracted fields"
       (let [calls (atom [])]
-        (with-redefs [map-fields-equiv? (fn [m1 m2 depth _ _] (swap! calls conj [m1 m2 depth]) true)]
+        (with-redefs [map-fields-equiv? (fn [m1 m2 depth _debug _equal] (swap! calls conj [m1 m2 depth]) true)]
           (is (true? (map-schema-equiv? [:map [:a :int] [:b :str]]
                                         [:map [:a :int] [:b :str]] 3 debug-fn mock-equal)))
           (let [[flds1 flds2 depth] (first @calls)]
@@ -68,7 +68,7 @@
 
     (testing "Empty schemas"
       (let [calls (atom [])]
-        (with-redefs [map-fields-equiv? (fn [m1 m2 & _] (swap! calls conj [m1 m2]) true)]
+        (with-redefs [map-fields-equiv? (fn [m1 m2 & _rest] (swap! calls conj [m1 m2]) true)]
           (map-schema-equiv? [:map] [:map] 0 debug-fn mock-equal)
           (let [[m1 m2] (first @calls)]
             (is (= [] m1))
@@ -76,7 +76,7 @@
 
     (testing "Complex extraction"
       (let [calls (atom [])]
-        (with-redefs [map-fields-equiv? (fn [m1 m2 & _] (swap! calls conj [m1 m2]) true)]
+        (with-redefs [map-fields-equiv? (fn [m1 m2 & _rest] (swap! calls conj [m1 m2]) true)]
           (map-schema-equiv? [:map [:id :uuid] [:name :string] [:active :bool]]
                              [:map [:id :uuid] [:email :string]] 0 debug-fn mock-equal)
           (let [[m1 m2] (first @calls)]

@@ -5,7 +5,7 @@
 
 (deftest defn-data-test
   (testing "Valid and invalid function executions with test data"
-    (doseq [[sym func valid-input expected-output _] @functions-data-sample]
+    (doseq [[sym func valid-input expected-output _unused] @functions-data-sample]
 
       (testing (str "Valid execution: " sym)
         (try

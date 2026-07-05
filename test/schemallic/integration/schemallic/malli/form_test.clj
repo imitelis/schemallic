@@ -7,7 +7,7 @@
 
 (deftest schema-models-form-test
   (testing "s/form returns the expected Malli form for each schema (soft check)"
-    (doseq [[label schema malli-schema _] @models-sample]
+    (doseq [[label schema malli-schema _unused] @models-sample]
 
       (testing (str "Checking form: " label)
         (let [form1 (m/form schema)

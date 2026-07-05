@@ -21,8 +21,8 @@
 (def MixedVectorVal [s/Str "literal-string" s/Int 42])
 (def ComplexMixedVectorVal [s/Str 123 :keyword s/Bool "another-literal"])
 (def CustomSchemaVal (reify s/Schema
-                       (spec [_] 'custom-schema)
-                       (explain [_] "Custom schema explanation")))
+                       (spec [_this] 'custom-schema)
+                       (explain [_this] "Custom schema explanation")))
 
 #_{:clj-kondo/ignore [:deprecated-var]}
 (def UnsupportedComboVal (s/both s/Str (s/pred #(> (count %) 10))))

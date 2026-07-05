@@ -318,7 +318,7 @@
                :port 5432
                :ssl :required}
    :auth_fn (with-meta
-              (fn [_ _] true)
+              (fn [_req _ctx] true)
               {:arglists '([a b])})
    :log_level :info})
 
@@ -336,7 +336,7 @@
 (def api-endpoint
   {:path "/api/users"
    :method 'POST
-   :handler (fn [_] {:status 200})
+   :handler (fn [_req] {:status 200})
    :middleware [(fn [handler] handler)]
    :validation {:params {:name :required
                          :email identity

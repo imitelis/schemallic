@@ -20,7 +20,7 @@
       (is (pos? (retry-generate g)))))
 
   (testing "throws original exception for non-such-that errors"
-    (let [g (gen/fmap (fn [_] (throw (ex-info "some other error"
+    (let [g (gen/fmap (fn [_val] (throw (ex-info "some other error"
                                               {:type :something-else})))
                       gen/small-integer)]
       (is (thrown-with-msg? ExceptionInfo

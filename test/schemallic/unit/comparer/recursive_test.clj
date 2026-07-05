@@ -84,7 +84,7 @@
 
   (testing "Correct field extraction for map-schema"
     (let [calls (atom [])
-          mock-fields-equal? (fn [m1 m2 depth _ _] (swap! calls conj [m1 m2 depth]) true)
+          mock-fields-equal? (fn [m1 m2 depth _debug _equal] (swap! calls conj [m1 m2 depth]) true)
           m1 [:map [:a :int] [:b :str]]
           m2 [:map [:a :int] [:b :str]]]
       (with-redefs [map-fields-equal? mock-fields-equal?]

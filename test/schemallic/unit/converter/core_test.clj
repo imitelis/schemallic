@@ -18,55 +18,55 @@
 (deftest s->m-test
   (testing "dispatches to the right handler based on type"
     (let [pred-schema (s/pred odd?)]
-      (is (= :handled-pred (with-redefs [handle-pred (fn [_] :handled-pred)]
+      (is (= :handled-pred (with-redefs [handle-pred (fn [_schema] :handled-pred)]
                              (s->m pred-schema)))))
 
     (let [constrained-schema (s/constrained s/Int pos?)]
-      (is (= :handled-constrained (with-redefs [handle-constrained (fn [_ _] :handled-constrained)]
+      (is (= :handled-constrained (with-redefs [handle-constrained (fn [_schema _conv-fn] :handled-constrained)]
                                     (s->m constrained-schema)))))
 
     (let [eq-schema (s/eq 42)]
-      (is (= :handled-eq (with-redefs [handle-eq (fn [_] :handled-eq)]
+      (is (= :handled-eq (with-redefs [handle-eq (fn [_schema] :handled-eq)]
                            (s->m eq-schema)))))
 
     (let [enum-schema (s/enum :a :b)]
-      (is (= :handled-enum (with-redefs [handle-enum (fn [_] :handled-enum)]
+      (is (= :handled-enum (with-redefs [handle-enum (fn [_schema] :handled-enum)]
                              (s->m enum-schema)))))
 
     (let [maybe-schema (s/maybe s/Int)]
-      (is (= :handled-maybe (with-redefs [handle-maybe (fn [_ _] :handled-maybe)]
+      (is (= :handled-maybe (with-redefs [handle-maybe (fn [_schema _conv-fn] :handled-maybe)]
                               (s->m maybe-schema)))))
 
     (let [conditional-schema (s/conditional odd? s/Int even? s/Str)]
-      (is (= :handled-cond (with-redefs [handle-conditional (fn [_ _] :handled-cond)]
+      (is (= :handled-cond (with-redefs [handle-conditional (fn [_schema _conv-fn] :handled-cond)]
                              (s->m conditional-schema)))))
 
     (let [dummy-fn (fn [x] x)]
-      (is (= :handled-fn (with-redefs [handle-fn (fn [_] :handled-fn)]
+      (is (= :handled-fn (with-redefs [handle-fn (fn [_schema] :handled-fn)]
                            (s->m dummy-fn)))))
 
     (let [regex-pattern #"foo"]
-      (is (= :handled-re (with-redefs [handle-re (fn [_] :handled-re)]
+      (is (= :handled-re (with-redefs [handle-re (fn [_schema] :handled-re)]
                            (s->m regex-pattern)))))
 
     (let [set-schema #{s/Int}]
-      (is (= :handled-set (with-redefs [handle-set (fn [_ _] :handled-set)]
+      (is (= :handled-set (with-redefs [handle-set (fn [_schema _conv-fn] :handled-set)]
                             (s->m set-schema)))))
 
     (let [vector-schema [s/Int s/Str]]
-      (is (= :handled-vector (with-redefs [handle-vector (fn [_ _] :handled-vector)]
+      (is (= :handled-vector (with-redefs [handle-vector (fn [_schema _conv-fn] :handled-vector)]
                                (s->m vector-schema)))))
 
     (let [map-of-schema {s/Int s/Str}]
-      (is (= :handled-map-of (with-redefs [handle-map-of (fn [_ _] :handled-map-of)]
+      (is (= :handled-map-of (with-redefs [handle-map-of (fn [_schema _conv-fn] :handled-map-of)]
                                (s->m map-of-schema)))))
 
     (let [map-schema {:a s/Int}]
-      (is (= :handled-map (with-redefs [handle-map (fn [_ _] :handled-map)]
+      (is (= :handled-map (with-redefs [handle-map (fn [_schema _conv-fn] :handled-map)]
                             (s->m map-schema))))))
 
   (testing "falls back to literal->malli for unhandled literals"
-    (is (= :handled-literal (with-redefs [literal->malli (fn [_] :handled-literal)]
+    (is (= :handled-literal (with-redefs [literal->malli (fn [_schema] :handled-literal)]
                               (s->m 42)))))
 
   (testing "primitive schemas"

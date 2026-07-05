@@ -10,7 +10,7 @@
 
 (def endpoint-validator
   (with-meta
-    (fn [_] true)
+    (fn [_input] true)
     {:schema :ok}))
 
 (defn endpoint-handler

@@ -13,7 +13,7 @@
 
       (testing (str "Testing " label)
         (let [malli-schema (try (schema->malli schema)
-                                (catch Exception _ nil))]
+                                (catch Exception _ex nil))]
 
           (testing "without seed"
             (when (and malli-schema (generatable? malli-schema))

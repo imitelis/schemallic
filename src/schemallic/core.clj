@@ -370,12 +370,12 @@
 
     ;; Case: (def name "docstring" :- schema value)
     (validated-var-with-docstring? args)
-    (let [[sym docstring _ schema value] args]
+    (let [[sym docstring _arrow schema value] args]
       (validated-var-expansion sym schema docstring value))
 
     ;; Case: (def name :- schema value)
     (validated-var-form? args)
-    (let [[sym _ schema value] args]
+    (let [[sym _arrow schema value] args]
       (validated-var-expansion sym schema value))
 
     ;; Case: (def name "docstring" schema)

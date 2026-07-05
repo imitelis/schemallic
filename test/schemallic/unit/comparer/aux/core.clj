@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [is]]))
 
-(def debug-fn (fn [& _] nil))
+(def debug-fn (fn [& _args] nil))
 
 (defn ok? [expr] (is (true? expr)))
 

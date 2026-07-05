@@ -1,3 +1,3 @@
 (ns schemallic.unit.comparer.aux.simple)
 
-(def noop (fn [& _] nil))
+(def noop (fn [& _args] nil))
