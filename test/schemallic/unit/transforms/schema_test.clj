@@ -6,19 +6,19 @@
 
 (deftest primitive->type-test
   (testing "primitive schemas"
-    (doseq [[schema expected] [[s/Str [:string]]
-                               [s/Int [:int]]
-                               [s/Num [:float]]
-                               [s/Bool [:boolean]]
-                               [s/Keyword [:keyword]]
-                               [s/Symbol [:symbol]]
-                               [s/Uuid [:uuid]]
+    (doseq [[schema expected] [[s/Str :string]
+                               [s/Int :int]
+                               [s/Num :float]
+                               [s/Bool :boolean]
+                               [s/Keyword :keyword]
+                               [s/Symbol :symbol]
+                               [s/Uuid :uuid]
                                [s/Inst inst?]]]
       (is (= (primitive->type schema) expected))))
 
   (testing "literal and any schemas"
     (is (= (primitive->type s/eq) :eq))
-    (is (= (primitive->type s/Any) [:any])))
+    (is (= (primitive->type s/Any) :any)))
 
   (testing "unknown schemas return nil"
     (is (= (primitive->type :not-a-schema) nil))

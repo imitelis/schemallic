@@ -9,7 +9,8 @@
                                           handle-map-of handle-maybe
                                           handle-pred handle-re handle-set
                                           handle-vector]]
-   [schemallic.converter.shapes :refer [malli-schema? map-of-schema?]]
+   [schemallic.converter.shapes :refer [malli-schema? map-of-schema?
+                                        wrap-bare-type?]]
    [schemallic.transforms.malli :refer [literal->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
@@ -58,10 +59,13 @@
     :else (literal->malli s)))
 
 (s/defn schema->malli :- MObject
-  "Converts a Schema object to its equivalent Malli schema representation."
+  "Converts a Schema object to its equivalent Malli schema representation
+   Wraps bare types in vectors and provides detailed error information on failure"
   [s :- SObject]
   (try
-    (s->m s)
+    (let [m (s->m s)]
+      (cond-> m
+        (wrap-bare-type? s m) vector))
     (catch Exception e
       (throw (ex-info "Schema conversion failed"
                       {:schema s}

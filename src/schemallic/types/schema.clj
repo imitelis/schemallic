@@ -35,7 +35,6 @@
 (def ValidRes
   "Maps schema validation results to their corresponding Schema types"
   (s/conditional
-   vector? s/Any
    keyword? s/Keyword
    fn?     s/Any
    nil?    s/Any))
