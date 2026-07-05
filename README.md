@@ -36,14 +36,20 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Usage
 
-
-
 ## Testing
 
 
 
-## Guidelines
+## Function Conventions
 
+| Suffix | Meaning | Usage in lib | Examples |
+|--------|---------|-------------|---------|
+| `?`   | Predicate — returns boolean | 35 — type checks, shape detection, equality predicates | `malli-schema?`, `map-of-schema?`, `literal-value?` |
+| `*`   | Internal helper — not part of public API | 21 — handler dispatchers, tree collectors, depth counters | `handle-map*`, `collect-leaf-types*`, `count-max-depth*` |
+| `->`  | Conversion — transforms A to B | 10 — schema converters, key/depth resolvers, type mappers | `schema->malli`, `key->depth`, `literal->malli` |
+| `!`   | Mutation — side-effectful/destructive variant | 0 — no mutation needed (pure functions throughout) | (not used in this lib) |
+
+## Guidelines
 
 ## Contributing
 

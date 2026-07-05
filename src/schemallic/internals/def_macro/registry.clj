@@ -7,7 +7,7 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 
-(def ^:private inner-registry (atom {}))
+(def inner-registry (atom {}))
 
 (s/defn resolve-schema :- MObject
   "Recursively resolves schema references in the provided schema using the in-memory registry."

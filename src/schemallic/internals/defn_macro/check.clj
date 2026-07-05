@@ -1,10 +1,9 @@
 (ns schemallic.internals.defn-macro.check
   (:require
    [schema.core :as s]
+   [schemallic.internals.def-macro.registry :as registry]
    [schemallic.internals.defn-macro.error :refer [compile-validation-error]]
    [schemallic.types.schema :refer [CheckRegAtom SArgMeta SLiteralMap SObject]]))
-
-(def ^:private inner-registry (atom {}))
 
 (s/defn check-primitive-type :- (s/eq nil)
   "Validate primitive types at compile time. Returns nil or throws."
@@ -94,7 +93,7 @@
         (and (not (list? last-expr)) (not (symbol? last-expr)))
         (do
           (check-primitive-type fn-name last-expr return-type)
-          (check-collection-type fn-name last-expr return-type inner-registry))
+          (check-collection-type fn-name last-expr return-type registry/inner-registry))
 
         ;; Parameter mismatches
         (symbol? last-expr)
