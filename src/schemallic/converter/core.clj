@@ -71,29 +71,32 @@
   "Converts raw data to a Malli schema form with [:= val] constraints.
 
    {:id 99, :name \"Alice\"} -> [:map [:id [:= 99]] [:name [:= \"Alice\"]]]
+   [1 2 3]                   -> [:tuple [:= 1] [:= 2] [:= 3]]
+   #{:a :b}                   -> [:set {:min 2 :max 2} [:enum :a :b]]
 
    Useful for converting seed data into constraints for schema patching."
   [data :- SObject]
   (cond
-    ;; map     -> [:map [k constraint] ...], recurse into values
+    ;; map        -> [:map [k constraint] ...], recurse into values
     (map? data)
     (into [:map] (map (fn [[k v]] [k (data->malli v)]) data))
 
-    ;; vector  -> [:tuple constraint ...], one constraint per element
-    (vector? data)
+    ;; sequential -> [:tuple constraint ...], one per element
+    ;; covers vectors, lists, lazy seqs, and other seq types
+    (sequential? data)
     (into [:tuple] (map data->malli data))
 
-    ;; set     -> [:set {:min n :max n} [:enum vals...]], constrain size & elements
+    ;; set        -> [:set {:min n :max n} [:enum vals...]]
     (set? data)
     (let [elems (seq data)
           n (count elems)]
       [:set {:min n :max n}
        (if (= 1 n) [:= (first elems)] (into [:enum] elems))])
 
-    ;; nil     -> [:nil] (Malli rejects [:= nil])
+    ;; nil        -> [:nil] (Malli rejects [:= nil])
     (nil? data)
     [:nil]
 
-    ;; scalar  -> [:= val]
+    ;; scalar     -> [:= val]
     :else
     [:= data]))

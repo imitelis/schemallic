@@ -211,6 +211,14 @@
                       (= :tuple (first (last %))))
                 (rest result)))))
 
+  (testing "list"
+    (is (= (data->malli '(1 2 3))
+           [:tuple [:= 1] [:= 2] [:= 3]])))
+
+  (testing "lazy seq"
+    (is (= (data->malli (range 4))
+           [:tuple [:= 0] [:= 1] [:= 2] [:= 3]])))
+
   (testing "uuid and inst"
     (let [uuid-val (UUID/randomUUID)
           instant-val (Date/from (Instant/now))]
