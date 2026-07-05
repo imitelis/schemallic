@@ -8,24 +8,13 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Tests for docstring, docmap, with-meta and mixed for models
   *  Tests for optional-key and with nested layers
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
-  *  `core.def` cases missing
+  *  `core.def` define metadata case
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
   *  Double check the `{:optional true}` and flags in the operator
   *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
-
-### To Cursor:
-  *  Revisit vars and args names both in `src/` and `test/`
-  *  Revisit test scenarios, symmetric tests (comparer, converter, internals, transforms)
-  *  Revisit comments quality, `src/`
-  *  Revisit test notation and assertion naming
-  *  Rename `_`s from funcs and tests, name the ignored vars
-  *  Double check the `func*` notation for internal funcs
-  *  Funcs in param :keys destructuring and tests
-  *  When to place error msgs in their own files and tests?
-  *  More symmetry for `lein ops` tests
 
 ## Features
 

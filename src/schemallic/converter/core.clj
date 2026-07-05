@@ -3,12 +3,12 @@
    [schema.core :as s]
    [schemallic.checks.schema :refer [raw-function? single-element-set?
                                      valid-schema-vector?]]
-   [schemallic.converter.handlers :refer [handle-cond-pre handle-conditional
-                                          handle-constrained handle-enum
-                                          handle-eq handle-fn handle-map
-                                          handle-map-of handle-maybe
-                                          handle-pred handle-re handle-set
-                                          handle-vector]]
+   [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
+                                          handle-constrained* handle-enum*
+                                          handle-eq* handle-fn* handle-map*
+                                          handle-map-of* handle-maybe*
+                                          handle-pred* handle-re* handle-set*
+                                          handle-vector*]]
    [schemallic.converter.shapes :refer [malli-schema? map-of-schema?]]
    [schemallic.transforms.malli :refer [literal->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
@@ -36,23 +36,23 @@
     (primitive->type s)             (primitive->type s)
 
     ;; Schema wrapper types
-    (instance? Predicate s)         (handle-pred s)
-    (instance? CondPre s)           (handle-cond-pre s s->m)
-    (instance? Constrained s)       (handle-constrained s s->m)
-    (instance? EqSchema s)          (handle-eq s)
-    (instance? EnumSchema s)        (handle-enum s)
-    (instance? Maybe s)             (handle-maybe s s->m)
-    (instance? ConditionalSchema s) (handle-conditional s s->m)
+    (instance? Predicate s)         (handle-pred* s)
+    (instance? CondPre s)           (handle-cond-pre* s s->m)
+    (instance? Constrained s)       (handle-constrained* s s->m)
+    (instance? EqSchema s)          (handle-eq* s)
+    (instance? EnumSchema s)        (handle-enum* s)
+    (instance? Maybe s)             (handle-maybe* s s->m)
+    (instance? ConditionalSchema s) (handle-conditional* s s->m)
 
     ;; Bare types
-    (raw-function? s)               (handle-fn s)
-    (instance? Pattern s)           (handle-re s)
+    (raw-function? s)               (handle-fn* s)
+    (instance? Pattern s)           (handle-re* s)
 
     ;; Collections
-    (single-element-set? s)         (handle-set s s->m)
-    (valid-schema-vector? s)        (handle-vector s s->m)
-    (map-of-schema? s)              (handle-map-of s s->m)
-    (map? s)                        (handle-map s s->m)
+    (single-element-set? s)         (handle-set* s s->m)
+    (valid-schema-vector? s)        (handle-vector* s s->m)
+    (map-of-schema? s)              (handle-map-of* s s->m)
+    (map? s)                        (handle-map* s s->m)
 
     ;; Fallback
     :else (literal->malli s)))
