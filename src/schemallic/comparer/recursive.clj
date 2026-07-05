@@ -57,8 +57,8 @@
 
       :else
       (every? (fn [k]
-                (let [flds1 (second (first (filter #(= (first %) k) m1)))
-                      flds2 (second (first (filter #(= (first %) k) m2)))]
+                (let [flds1 (last (first (filter #(= (first %) k) m1)))
+                      flds2 (last (first (filter #(= (first %) k) m2)))]
                   (if (equal-fn flds1 flds2 (inc depth))
                     true
                     (debug-mismatch debug-fn "Mismatch at key:" k))))

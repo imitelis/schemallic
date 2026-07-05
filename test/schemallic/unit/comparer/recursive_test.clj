@@ -74,7 +74,16 @@
       (let [{:keys [debug mock-equal calls]} (make-debug-mock)]
         (is (= expected (map-fields-equal? flds1 flds2 0 debug mock-equal)))
         (is (= 1 (count @calls)))
-        (is (= msg (first (first @calls))))))))
+        (is (= msg (first (first @calls)))))))
+
+  (testing "3-element optional-key entries extract schema value correctly"
+    (let [mock-equal (fn [m1 m2 _depth] (= m1 m2))]
+      (is (true? (map-fields-equal? [[:name {:optional true} :string]]
+                                    [[:name {:optional true} :string]] 0 debug-fn mock-equal)))
+      (is (true? (map-fields-equal? [[:age :int] [:name {:optional true} :string]]
+                                    [[:name {:optional true} :string] [:age :int]] 0 debug-fn mock-equal)))
+      (is (false? (map-fields-equal? [[:name {:optional true} :string]]
+                                     [[:name {:optional true} :int]] 0 debug-fn mock-equal))))))
 
 (deftest map-schema-equal?-test
   (testing "Delegates to map-fields-equal? and handles empty schemas"

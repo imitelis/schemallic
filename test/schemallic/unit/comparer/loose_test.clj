@@ -52,7 +52,15 @@
     (testing "Depth increment passed to equality function"
       (let [depths (atom [])]
         (map-fields-equiv? [[:k1 :int]] [[:k1 :str]] 10 debug-fn (fn [_m1 _m2 depth] (swap! depths conj depth) true))
-        (is (= [11] @depths))))))
+        (is (= [11] @depths))))
+
+    (testing "3-element optional-key entries extract schema value correctly"
+      (is (true? (map-fields-equiv? [[:name {:optional true} :string]]
+                                    [[:name {:optional true} :string]] 0 debug-fn mock-equal)))
+      (is (true? (map-fields-equiv? [[:age :int] [:name {:optional true} :string]]
+                                    [[:name {:optional true} :string] [:age :int]] 0 debug-fn mock-equal)))
+      (is (false? (map-fields-equiv? [[:name {:optional true} :string]]
+                                     [[:name {:optional true} :int]] 0 debug-fn mock-equal))))))
 
 (deftest map-schema-equiv?-test
   (let [mock-equal (constantly true)]

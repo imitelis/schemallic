@@ -25,8 +25,9 @@
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [map1 (into {} (map (fn [[k v]] [k v]) m1))
-        map2 (into {} (map (fn [[k v]] [k v]) m2))
+  (let [entry->kv (fn [e] [(first e) (last e)])
+        map1 (into {} (map entry->kv m1))
+        map2 (into {} (map entry->kv m2))
         common-keys (intersection (set (keys map1))
                                   (set (keys map2)))]
     (if (every? (fn [k]

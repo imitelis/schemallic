@@ -1,9 +1,6 @@
 (ns schemallic.pplay
   (:require
-   [schema.core :as s]
-   [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.gen :as g]
-   [schemallic.operator.core :refer [malli-patch]]))
+   [schema.core :as s]))
 
 #_(s/def my-var "doc" :- 42 s/Int)
 

@@ -15,6 +15,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Double check the `{:optional true}` and flags in the operator
   *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
+  *  Check nested funcs and singular funcs need
 
 ## Features
 
