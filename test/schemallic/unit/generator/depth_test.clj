@@ -27,15 +27,18 @@
           key-depth [:key 0]
           [map-key value] (depth->random-value rand-edn num-keys key-depth)]
       (is (= map-key :key))
-      (is (= 2 (count [map-key value])))))
+      (is (some? value))))
 
-  (testing "Generates nested values at depth > 0"
-    (let [rand-edn (fn [num-keys depth] {:num-keys num-keys :depth depth})
+  (testing "Generates value via rand-edn or random-edn-value at depth > 0"
+    (let [rand-edn-stub (fn [num-keys depth] {:num-keys num-keys :depth depth})
           num-keys 3
           key-depth [:key 2]
-          [map-key value] (depth->random-value rand-edn num-keys key-depth)]
-      (is (= map-key :key))
-      (is (= value {:num-keys num-keys :depth 1})))))
+          result (depth->random-value rand-edn-stub num-keys key-depth)]
+      (is (= 2 (count result)))
+      (is (= :key (first result)))
+      (let [value (second result)]
+        (is (some? value)
+            (str "Expected a non-nil value, got: nil"))))))
 
 (deftest random-depth-map-test
   (testing "Generates a map with a valid number of keys"

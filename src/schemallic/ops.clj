@@ -44,9 +44,9 @@
   (:require
    [schemallic.comparer.core :refer [malli-equal? malli-equiv?]]
    [schemallic.converter.core :refer [schema->malli]]
-    [schemallic.operator.guard :refer [check-not-nil]]
    [schemallic.operator.core :refer [malli-extend malli-info malli-intersect
-                                     malli-merge malli-patch]]))
+                                     malli-merge malli-patch]]
+   [schemallic.operator.guard :refer [check-not-nil]]))
 
 (defn equal
   "Strict structural equality between schemas.

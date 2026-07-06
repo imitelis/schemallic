@@ -8,7 +8,13 @@
   (let [safe-rand-int (seeded-int-gen 42)]
     (cond
       (<= depth 0) :atomic
-      (= depth 1) :atomic
+      (= depth 1)
+      (let [n (inc (safe-rand-int 2))
+            child (constantly :atomic)]
+        (rand-nth [:atomic
+                   (vec (repeatedly n child))
+                   (into {} (repeatedly n #(vector :k (child))))
+                   (set (repeatedly n child))]))
       :else
       (let [child #(random-edn-at-depth (dec depth))
             n (inc (safe-rand-int 2))

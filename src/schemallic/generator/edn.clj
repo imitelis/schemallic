@@ -15,7 +15,11 @@
     (random-atomic-value)
 
     (= depth 1)
-    (random-atomic-value)
+    (let [size (inc (rand-int 3))
+          vec-val (vec (repeatedly size random-atomic-value))
+          map-val (into {} (repeatedly size #(vector (random-key) (random-atomic-value))))
+          set-val (set (repeatedly size random-atomic-value))]
+      (rand-nth [vec-val map-val set-val]))
 
     :else
     (let [gen-child #(random-edn-value (dec depth))
@@ -28,7 +32,10 @@
 (s/defn random-edn-map :- {s/Keyword s/Any}
   "Generate a random EDN map with the specified number of keys
    and depth-safe nested values."
-  [num-keys :- s/Int]
-  (into {}
-        (repeatedly num-keys
-                    #(vector (random-key) (random-edn-value 0)))))
+  ([num-keys :- s/Int]
+   (random-edn-map num-keys 0))
+  ([num-keys :- s/Int
+    depth :- s/Int]
+   (into {}
+         (repeatedly num-keys
+                     #(vector (random-key) (random-edn-value depth))))))
