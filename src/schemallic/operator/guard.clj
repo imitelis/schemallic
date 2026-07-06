@@ -1,4 +1,4 @@
-(ns schemallic.operator.check
+(ns schemallic.operator.guard
   (:require
    [schema.core :as s]))
 

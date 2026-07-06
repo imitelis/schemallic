@@ -1,7 +1,7 @@
-(ns schemallic.unit.operator.check-test
+(ns schemallic.unit.operator.guard-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.operator.check :refer [check-not-nil]])
+   [schemallic.operator.guard :refer [check-not-nil]])
   (:import
    [clojure.lang ExceptionInfo]))
 
