@@ -116,26 +116,17 @@
    map of types, while ignoring keys and structural elements."
   [m :- MObject]
   (cond
-    ;; vector schema
+    ;; vector schema: skip leading tag (key name or structural keyword),
+    ;; count type keywords among the remaining elements
     (vector? m)
-    (let [[_map-key maybe-meta maybe-type & _rest] m
-          ;; the actual type node is the last element if it's a leaf type
-          type-node (cond
-                      (and maybe-type (keyword? maybe-type) (not= maybe-type :map)) maybe-type
-                      (and maybe-meta (keyword? maybe-meta) (not= maybe-meta :map)) maybe-meta
-                      :else nil)
-          counts (if type-node {type-node 1} {})
-          ;; recursively process nodes, skipping the key and optional meta
-          node-counts (apply merge-with +
-                             (map collect-type-counts*
-                                  (filter #(and (vector? %) (keyword? (first %))) m)))]
-      (merge-with + counts node-counts))
+    (let [[_tag & nodes] m]
+      (apply merge-with + (map collect-type-counts* nodes)))
 
     ;; map metadata -> ignore
     (map? m)
     {}
 
-    ;; leaf -> only count if it’s a true type (ignore keys and :map)
+    ;; leaf -> only count if it's a true type (ignore keys and :map)
     (keyword? m)
     (if (#{:map} m) {} {m 1})
 

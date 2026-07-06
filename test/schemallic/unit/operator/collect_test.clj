@@ -73,6 +73,35 @@
   (testing "Collects vector schemas"
     (is (= {:int 1} (collect-type-counts* [:vector :int]))))
 
+  (testing "Collects map-of with both key and value types"
+    (is (= {:keyword 1, :int 1} (collect-type-counts* [:map-of :keyword :int]))))
+
+  (testing "Collects tuple with multiple type keywords"
+    (is (= {:int 1, :string 1, :boolean 1} (collect-type-counts* [:tuple :int :string :boolean]))))
+
+  (testing "Collects or/and with multiple branches"
+    (is (= {:int 1, :string 1} (collect-type-counts* [:or :int :string])))
+    (is (= {:int 1, :string 1} (collect-type-counts* [:and :int :string]))))
+
+  (testing "Collects maybe"
+    (is (= {:int 1} (collect-type-counts* [:maybe :int]))))
+
+  (testing "Collects set"
+    (is (= {:int 1} (collect-type-counts* [:set :int]))))
+
+  (testing "Collects map entries correctly, excluding key names"
+    (is (= {:int 1, :string 1} (collect-type-counts* [:map [:id :int] [:name :string]])))
+    (is (= {:int 1, :string 1} (collect-type-counts* [:map {:closed true} [:id :int] [:name :string]]))))
+
+  (testing "Collects nested schemas"
+    (is (= {:int 1, :string 1}
+           (collect-type-counts* [:map [:user [:map [:id :int] [:name :string]]]]))))
+
+  (testing "Collects complex schemas with multiple occurrences"
+    (is (= {:int 3, :string 2}
+           (collect-type-counts* [:map [:a :int] [:b :int] [:c :string]
+                                  [:d [:tuple :int :string]]]))))
+
   (testing "Collects ignores metadata"
     (is (= {} (collect-type-counts* {:optional true})))))
 
