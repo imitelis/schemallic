@@ -875,31 +875,37 @@
    :results ResultsSpec})
 
 ;; Closed schemas
-(s/def ^:closed ClosedUser
+(s/def ClosedUser
+  ^{:closed true}
   {:name s/Str
    :age s/Int})
 
-(s/def ^:closed ClosedCompany
+(s/def ClosedCompany
+  ^{:closed true}
   {:name s/Str
    :employees [{:id s/Int :name s/Str :role s/Keyword}]
    :headquarters {:city s/Str :country s/Str}})
 
-(s/def ^:closed ClosedConfig
+(s/def ClosedConfig
+  ^{:closed true}
   {:database {:host s/Str :port s/Int}
    :api {:version s/Str :timeout s/Int}
    :features #{s/Keyword}})
 
 ;; Open schemas
-(s/def ^:open OpenUser
+(s/def OpenUser
+  ^{:open true}
   {:name s/Str
    :age s/Int})
 
-(s/def ^:open OpenProject
+(s/def OpenProject
+  ^{:open true}
   {:id s/Int
    :name s/Str
    :team {:lead s/Str :members [s/Str]}})
 
-(s/def ^:open OpenOrder
+(s/def OpenOrder
+  ^{:open true}
   {:order_id s/Str
    :customer {:name s/Str}
    :items [{:product s/Str :price s/Num}]})

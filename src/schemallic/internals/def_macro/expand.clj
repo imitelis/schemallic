@@ -3,8 +3,8 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.internals.def-macro.clopen :refer [maybe-apply-clopen]]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
+   [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.internals.def-macro.registry :refer [store-schema]]
    [schemallic.types.schema :refer [SObject]])
   (:import
@@ -43,36 +43,90 @@
         ~@(when docstring [docstring])
         ~value))))
 
+(defn- extract-entry-metadata
+  "Extract ^{} entry-level metadata from map entry values at MACRO TIME.
+
+   Reader metadata on leaf symbols (like ^{:required true} s/Str) is lost once
+   the symbol resolves to its runtime value (e.g. java.lang.String) because
+   Class objects don't implement IObj. We extract the metadata here while the
+   original symbol forms are still available, then embed it in the map's own
+   ^{} under :schemallic/entry-meta, which survives eval since maps are IObj.
+
+   At conversion time, handle-map* reads :schemallic/entry-meta from the map's
+   metadata and passes it to entry->malli, which uses it as a fallback when
+   (meta v) returns nil for non-IObj values.
+
+   Container values (maps, sets) are left alone — their metadata survives eval
+   since they implement IObj, and handle-map*/entry->malli reads (meta v)
+   directly for those."
+  [form]
+  (if (map? form)
+    (let [form-meta (meta form)
+          [clean-map entry-meta]
+          (reduce-kv
+           (fn [[acc-map acc-meta] k v]
+             (if (or (map? v) (set? v))
+               ;; containers keep their own metadata — survives eval as IObj
+               [(assoc acc-map k v) acc-meta]
+               (if-let [m (seq (meta v))]
+                 ;; non-IObj values: strip ^{} from the form and stash in entry-meta
+                 [(assoc acc-map k (vary-meta v dissoc (keys m)))
+                  (assoc acc-meta k m)]
+                 [(assoc acc-map k v) acc-meta])))
+           [{} {}]
+           form)
+          merged-meta (cond-> form-meta
+                        (seq entry-meta) (assoc :schemallic/entry-meta entry-meta))]
+      (if (seq merged-meta)
+        (with-meta clean-map merged-meta)
+        clean-map))
+    form))
+
 (s/defn schema-def-expansion :- ISeq
   "Generate expansion for schema definition case:
-   (def name schema) or (def name \"docstring\" schema)"
+   (def name schema) or (def name \"docstring\" schema)
+
+   Pipeline:
+   1. extract-entry-metadata — saves ^{} from leaf symbols into
+      :schemallic/entry-meta (they'd vanish once resolved to Class objects)
+   2. store-schema — resolves symbol refs, converts Schema → Malli via
+      schema->malli/handle-map*, and registers the result in inner-registry.
+      NOTE: resolve-schema uses postwalk which strips map metadata, so the
+      Malli form comes out bare — no ^{:closed true} etc.
+   3. apply-meta — re-applies whatever ^{} was on the original schema value
+      back onto the Malli form as map properties.
+
+   Schema-level ^{} is accessible via (meta s) at runtime since maps are IObj.
+   Entry-level ^{} on leaf symbols is handled by extract-entry-metadata above.
+   Var metadata comes from alter-meta! below, not from the def form itself."
   ([sym :- s/Symbol
     schema :- SObject]
    (schema-def-expansion sym nil schema))
   ([sym :- s/Symbol
-    docstring :- s/Str
+    docstring :- (s/maybe s/Str)
     schema :- SObject]
-   (let [lit `(quote ~schema)]
-     `(let [schema-val# ~schema
+   (let [;; step 1: save ^{} from leaf symbols before they resolve to Classes
+         cleaned (extract-entry-metadata schema)
+         ;; keep a quoted copy of the original form for var metadata
+         lit `(quote ~(if docstring (vary-meta cleaned dissoc :doc) cleaned))]
+     `(let [schema-val# ~(if docstring
+                           `(vary-meta ~cleaned assoc :doc ~docstring)
+                           cleaned)
+             ;; step 2: capture metadata BEFORE store-schema strips it
             schema-meta# (meta schema-val#)
+             ;; store-schema → resolve-schema strips metadata → schema->malli → bare Malli
             raw-schema# (store-schema '~sym schema-val#)
-            result# (maybe-apply-clopen '~sym raw-schema#)
-            final-result# (cond-> result#
-                            schema-meta# (with-meta schema-meta#))]
+             ;; step 3: re-apply metadata as Malli map properties
+            result# (apply-meta schema-meta# raw-schema#)]
 
-        ;; Attach the schemallic/schema meta to track the original schema.core form
-        ;; Also include docstring in metadata if provided
-        (def ~(with-meta sym (cond-> {:schemallic/schema lit}
-                               docstring (assoc :doc docstring)))
-          ~@(when docstring [docstring])
-          final-result#)
+        (def ~sym result#)
 
-        ;; Merge any original value metadata into the var itself
-        (when schema-meta#
-          (alter-meta! #'~sym merge schema-meta#))
+         ;; reflect :doc from schema metadata onto the var for tooling
+        (alter-meta! #'~sym merge
+                     (cond-> {:schemallic/schema ~lit}
+                       (some? (:doc schema-meta#)) (assoc :doc (:doc schema-meta#))))
 
-        ;; Return the var
-        final-result#))))
+        result#))))
 
 (s/defn regular-def-expansion :- ISeq
   "Generate expansion for regular def: 

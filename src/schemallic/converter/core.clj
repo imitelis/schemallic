@@ -4,11 +4,11 @@
    [schemallic.checks.schema :refer [raw-function? single-element-set?
                                      valid-schema-vector?]]
    [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
-                                          handle-constrained* handle-enum*
-                                          handle-eq* handle-fn* handle-map*
-                                          handle-map-of* handle-maybe*
-                                          handle-pred* handle-re* handle-set*
-                                          handle-vector*]]
+                                           handle-constrained* handle-enum*
+                                           handle-eq* handle-fn* handle-map*
+                                           handle-map-of* handle-maybe*
+                                           handle-meta* handle-pred* handle-re*
+                                           handle-set* handle-vector*]]
    [schemallic.converter.shapes :refer [malli-schema? map-of-schema?]]
    [schemallic.transforms.malli :refer [literal->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
@@ -52,7 +52,7 @@
     (single-element-set? s)         (handle-set* s s->m)
     (valid-schema-vector? s)        (handle-vector* s s->m)
     (map-of-schema? s)              (handle-map-of* s s->m)
-    (map? s)                        (handle-map* s s->m)
+    (map? s)                        (handle-meta* s (handle-map* s s->m))
 
     ;; Fallback
     :else (literal->malli s)))

@@ -3,12 +3,12 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
    [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
-                                          handle-constrained* handle-enum*
-                                          handle-eq* handle-fn* handle-map*
-                                          handle-map-of* handle-maybe*
-                                          handle-pred* handle-re* handle-set*
-                                          handle-vector*]]
-   [schemallic.transforms.malli :refer [branches->malli]]))
+                                           handle-constrained* handle-enum*
+                                           handle-eq* handle-fn* handle-map*
+                                           handle-map-of* handle-maybe*
+                                           handle-meta* handle-pred* handle-re*
+                                           handle-set* handle-vector*]]
+   [schemallic.transforms.malli :refer [branches->malli entry->malli]]))
 
 (deftest handle-pred*-test
   (testing "Converts predicate to [:fn predicate]"
@@ -219,6 +219,14 @@
     (testing "Empty map-of"
       (is (= (handle-map-of* {} func) [:map-of])))))
 
+(defn- schema->malli-kw
+  [v]
+  (cond (= v s/Str) :string
+        (= v s/Int) :int
+        (= v s/Bool) :boolean
+        (= v s/Keyword) :keyword
+        :else v))
+
 (deftest handle-map*-test
   (let [func identity]
     (testing "Converts map to [:map [key schema] ...]"
@@ -284,4 +292,71 @@
     (testing "Applies conversion function to optional key values"
       (let [convert-fn (fn [schema] (if (= schema :string) [:string {:min 1}] schema))]
         (is (= (handle-map* {(s/optional-key :name) :string} convert-fn)
-               [:map [:name {:optional true} [:string {:min 1}]]]))))))
+               [:map [:name {:optional true} [:string {:min 1}]]]))))
+
+    (testing "Entry-level :schemallic/entry-meta applied to entries"
+      (let [flat schema->malli-kw]
+        (is (= (handle-map* (with-meta {:email s/Str}
+                              {:schemallic/entry-meta {:email {:required true :doc "email"}}}) flat)
+               [:map [:email {:required true :doc "email"} :string]]))))
+
+    (testing "Optional key with entry metadata"
+      (let [flat schema->malli-kw]
+        (is (= (handle-map* (with-meta {(s/optional-key :email) s/Str}
+                              {:schemallic/entry-meta {(s/optional-key :email) {:description "Primary email"}}}) flat)
+               [:map [:email {:optional true :description "Primary email"} :string]]))))
+
+    (testing "Entry-level (meta v) on IObj value takes precedence over entry-meta"
+      (let [flat schema->malli-kw]
+        (is (= (handle-map* (with-meta {:x (with-meta 'int {:tag "from-value"})}
+                              {:schemallic/entry-meta {:x {:tag "from-entry-meta"}}}) flat)
+               [:map [:x {:tag "from-value"} 'int]]))))))
+
+(deftest handle-meta*-test
+  (let [flat schema->malli-kw]
+    (testing "No metadata on map wraps unconverted entries"
+      (is (= (handle-meta* {:x :int} (handle-map* {:x :int} identity))
+             [:map [:x :int]])))
+
+    (testing "^{:closed true} adds {:closed true} props"
+      (is (= (handle-meta* (with-meta {:x s/Int} {:closed true})
+              (handle-map* {:x s/Int} flat))
+             [:map {:closed true} [:x :int]])))
+
+    (testing "^{:open true} becomes {:closed false}"
+      (is (= (handle-meta* (with-meta {:x s/Int} {:open true})
+              (handle-map* {:x s/Int} flat))
+             [:map {:closed false} [:x :int]])))
+
+    (testing "Multiple schema-level properties"
+      (is (= (handle-meta* (with-meta {:name s/Str :age s/Int}
+                            {:closed true :doc "User schema"})
+              (handle-map* {:name s/Str :age s/Int} flat))
+             [:map {:closed true :doc "User schema"}
+              [:name :string]
+              [:age :int]])))
+
+    (testing ":schemallic/entry-meta stripped from properties"
+      (is (= (handle-meta* (with-meta {:x s/Int}
+                            {:closed true :schemallic/entry-meta {:x {:required true}}})
+              (handle-map* {:x s/Int} flat))
+             [:map {:closed true} [:x :int]])))
+
+    (testing "Non-map metadata properties ignored"
+      (is (= (handle-meta* (with-meta {:x s/Int} {:some-prop "val"})
+              (handle-map* {:x s/Int} flat))
+             [:map {:some-prop "val"} [:x :int]])))))
+
+(deftest entry->malli-meta-fallback-test
+  (testing "(meta v) on IObj value used directly"
+    (let [v (with-meta 'int {:required true})]
+      (is (= (entry->malli [:key v] identity) [:key {:required true} 'int]))))
+
+  (testing "(meta v) takes precedence over entry-meta"
+    (let [v (with-meta 'int {:from-value true})]
+      (is (= (entry->malli [:key v] identity {:key {:from-entry true}})
+             [:key {:from-value true} 'int]))))
+
+  (testing "non-IObj value falls back to entry-meta"
+    (is (= (entry->malli [:key :int] identity {:key {:required true}})
+           [:key {:required true} :int]))))

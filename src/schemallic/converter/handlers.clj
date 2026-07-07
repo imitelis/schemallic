@@ -1,7 +1,7 @@
 (ns schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli]]
+   [schemallic.transforms.malli :refer [branches->malli entry->malli]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ConverterFn SObject]])
   (:import
@@ -109,16 +109,34 @@
     [:map-of (conv-fn k) (conv-fn v)]
     [:map-of]))
 
+(s/defn handle-meta* :- MObject
+  "Apply schema-level ^{} metadata as Malli :map properties.
+   Wraps a bare [:map entries...] form with properties like
+   {:closed true}, :title, :doc etc. that were on the original schema map.
+
+   This is a post-processing step — call after handle-map*."
+  [s :- SObject
+   malli-form :- MObject]
+  (let [metadata (meta s)
+        props (cond-> (dissoc metadata :schemallic/entry-meta)
+                (:open metadata) (-> (dissoc :open) (assoc :closed false)))]
+    (if (seq props)
+      (let [has-opts? (map? (second malli-form))
+            sch-opts (if has-opts? (second malli-form) {})
+            flds (if has-opts? (drop 2 malli-form) (drop 1 malli-form))]
+        (into [:map (merge sch-opts props)] flds))
+      malli-form)))
+
 (s/defn handle-map*
-  "Converts Schema map to Malli map schema.
-   Transforms {key schema} to [:map [key malli-schema] ...],
-   while properly dealing with optional keys"
+  "Convert Schema map entries to a bare [:map entries...] form.
+   Entry-level ^{} metadata is handled via entry->malli.
+
+   Does NOT apply schema-level ^{} metadata as :map properties —
+   call handle-meta* as a post-processing step for that.
+   Entry-level ^{} on non-IObj values (like s/Str resolving to a Java Class)
+   must be extracted at macro time via :schemallic/entry-meta."
   [s  :- SObject
    conv-fn :- ConverterFn]
-  (let [entries
-        (mapv (fn [[k v]]
-                (if-let [optk (when (s/optional-key? k) (:k k))]
-                  [optk {:optional true} (conv-fn v)]
-                  [k (conv-fn v)]))
-              s)]
+  (let [entry-meta (:schemallic/entry-meta (meta s))
+        entries (mapv #(entry->malli % conv-fn entry-meta) s)]
     (into [:map] entries)))

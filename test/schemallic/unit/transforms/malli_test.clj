@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli literal->malli primitives->malli]])
+   [schemallic.transforms.malli :refer [branches->malli entry->malli literal->malli primitives->malli]])
   (:import [java.io File]))
 
 (deftest branches->malli-test
@@ -86,3 +86,66 @@
                       [:privacy {:optional true} [:map-of :keyword :boolean]]]]
                     [:social {:optional true} [:vector [:maybe :string]]]]]
       (is (= (primitives->malli input) expected)))))
+
+(deftest entry->malli-test
+  (let [;; conv-fn that wraps maps in [:map ...] and sets in [:set ...], propagating metadata
+        ->malliform (fn ->malliform [v]
+                      (cond (map? v)
+                            (let [m (meta v)
+                                  entries (mapv (fn [[k v2]] [k (->malliform v2)]) v)]
+                              (if (seq m)
+                                (into [:map m] entries)
+                                (into [:map] entries)))
+                            (set? v)
+                            (let [m (meta v)
+                                  elems (mapv ->malliform (seq v))]
+                              (if (seq m)
+                                (into [:set m] elems)
+                                (into [:set] elems)))
+                            :else v))]
+    (testing "basic entry without metadata"
+      (is (= (entry->malli [:x 'int] ->malliform)
+             [:x 'int])))
+
+    (testing "entry with ^{} metadata on value"
+      (let [v (with-meta 'int {:required true})]
+        (is (= (entry->malli [:x v] ->malliform)
+               [:x {:required true} 'int]))))
+
+    (testing "entry-meta fallback for non-IObj value"
+      (is (= (entry->malli [:x 'int] ->malliform {:x {:required true}})
+             [:x {:required true} 'int])))
+
+    (testing "^{} on value takes precedence over entry-meta"
+      (let [v (with-meta 'int {:from-value true})]
+        (is (= (entry->malli [:x v] ->malliform {:x {:from-entry true}})
+               [:x {:from-value true} 'int]))))
+
+    (testing "nested map value keeps its own metadata"
+      (let [v (with-meta {:bio 'string} {:closed true})]
+        (is (= (entry->malli [:profile v] ->malliform)
+               [:profile [:map {:closed true} [:bio 'string]]]))))
+
+    (testing "nested set value keeps its own metadata"
+      (let [v (with-meta #{'keyword} {:description "tags"})]
+        (is (= (entry->malli [:tags v] ->malliform)
+               [:tags [:set {:description "tags"} 'keyword]]))))
+
+    (testing "optional key becomes [:key {:optional true} type]"
+      (is (= (entry->malli [(s/optional-key :email) 'string] ->malliform)
+             [:email {:optional true} 'string])))
+
+    (testing "optional key with ^{} metadata"
+      (let [v (with-meta 'string {:description "Primary email"})]
+        (is (= (entry->malli [(s/optional-key :email) v] ->malliform)
+               [:email {:optional true :description "Primary email"} 'string]))))
+
+    (testing "optional key with entry-meta fallback"
+      (is (= (entry->malli [(s/optional-key :email) 'string] ->malliform
+                           {(s/optional-key :email) {:required true}})
+             [:email {:optional true :required true} 'string])))
+
+    (testing "nested map under optional key keeps its metadata"
+      (let [v (with-meta {:name 'string} {:closed true})]
+        (is (= (entry->malli [(s/optional-key :profile) v] ->malliform)
+               [:profile {:optional true} [:map {:closed true} [:name 'string]]]))))))

@@ -5,10 +5,9 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Missing
 ### Hard:
-  *  Tests for docstring, docmap, with-meta and mixed for models
+  *  Tests for docstring and mixed for models
   *  Tests for optional-key and with nested layers
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
-  *  `core.def` define metadata case in macros
 
 ### Medium:
   *  Proper `readme.md` carefully written docs

@@ -1095,20 +1095,24 @@
 
 ;; Meta schema schemas
 (def MetaSchemaProfile
-  [:map
+  [:map {:doc "User profile without a docstring in def"}
    [:username [:string]]
    [:age [:int]]
    [:active [:boolean]]])
 
 (def MetaSchemaProduct
-  [:map
+  [:map {:doc "Product schema with category validation"
+         :version "1.0"
+         :author "product-team"}
    [:name [:string]]
    [:category [:enum :books :clothing :electronics]]
    [:price [:float]]
    [:discount [:maybe [:float]]]])
 
 (def MetaSchemaApiResponse
-  [:map
+  [:map {:doc "Standard API response format"
+         :examples [{:status 200 :success true :data {:users []}}]
+         :version "2.1"}
    [:status [:int]]
    [:success [:boolean]]
    [:data [:any]]
@@ -1139,13 +1143,15 @@
 
 ;; Meta mixed schemas
 (def MetaMixedProfile
-  [:map
+  [:map {:doc "User profile without a docstring in def"}
    [:username [:string]]
    [:age [:int]]
    [:active [:boolean]]])
 
 (def MetaMixedOrder
-  [:map
+  [:map {:doc "Complete order schema with customer and items"
+         :examples [{:order_id "ORD-001" :total 99.99}]
+         :validation-notes "Ensure total matches sum of item prices"}
    [:order_id [:string]]
    [:customer [:map [:name [:string]] [:email [:string]]]]
    [:items [:vector [:map [:product [:string]] [:quantity [:int]] [:price [:float]]]]]
@@ -1153,7 +1159,10 @@
    [:total [:float]]])
 
 (def MetaMixedNotification
-  [:map
+  [:map {:doc "Notification system message schema"
+         :schema-version "3.2"
+         :backwards-compatible ["3.0" "3.1"]
+         :migration-notes "Added delivery_status field in v3.2"}
    [:id [:uuid]]
    [:type [:enum :email :push :webhook :sms]]
    [:recipient [:string]]

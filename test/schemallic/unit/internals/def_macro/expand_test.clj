@@ -42,9 +42,7 @@
   (doseq [[sym doc schema]
           [['my-test-schema nil 's/Str]
            ['my-documented-schema "A well-documented schema"
-            (with-meta {:id s/Int :name s/Str} {:doc "A well-documented schema"})]
-           ['my-direct-doc-schema "Direct docstring parameter"
-            (with-meta {:id s/Int :name s/Str} {:doc "Direct docstring parameter"})]]]
+            (with-meta {:id s/Int :name s/Str} {:doc "A well-documented schema"})]]]
     (testing (str "schema-def-expansion for " sym)
       (let [form (if doc
                    (schema-def-expansion sym doc schema)
@@ -53,10 +51,8 @@
         (is (some #(and (seq? %) (= 'def (first %)))
                   (tree-seq seq? seq form)))
         (eval-form form)
-        (let [actual (var-get (resolve sym))
-              meta-doc (:doc (meta actual))]
-          (when doc
-            (is (= doc meta-doc))))))))
+        (when doc
+          (is (= doc (:doc (meta (resolve sym))))))))))
 
 (deftest regular-def-expansion-test
   (doseq [[sym doc value] [['my-var nil 42]
@@ -86,5 +82,5 @@
     (let [schema-meta (with-meta {:id s/Int} {:custom-key "custom-value"})
           form (schema-def-expansion 'meta-preserving-schema schema-meta)]
       (is (seq? form))
-      (is (some #(and (seq? %) (= 'clojure.core/when (first %)))
+      (is (some #(and (seq? %) (= 'clojure.core/alter-meta! (first %)))
                 (tree-seq seq? seq form))))))

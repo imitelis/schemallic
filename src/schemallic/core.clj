@@ -333,32 +333,32 @@
    (s/def username :- s/Str \"john\")
    (s/def config :- {:port s/Int} {:port 3000})
 
-   ;; Closed vs open schemas
-   (s/def ^:closed StrictUser {:id s/Int :name s/Str})  ; no extra keys allowed
-   (s/def ^:open FlexibleUser {:id s/Int :name s/Str})  ; extra keys allowed (default)
+    ;; Closed vs open schemas (via ^{} reader metadata on the map)
+    (s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})  ; no extra keys allowed
+    (s/def FlexibleUser ^{:closed false} {:id s/Int :name s/Str})  ; extra keys allowed
 
-   ## Validation Behavior
+    ;; Entry-level metadata (via ^{} on individual schema values)
+    (s/def User {:id s/Int
+                 :name s/Str
+                 :email ^{:required true :doc \"Primary email\"} s/Str})
 
-   For schema definitions (name schema):
-   - Registers schema for use in nested/recursive references
-   - Applies closed/open map semantics based on ^:closed / ^:open metadata
+    ## Validation Behavior
 
-   For validated variables (name :- schema value):
-   - Initial value is validated against schema at definition time
-   - Failures throw ExceptionInfo with detailed Malli explanations
+    For schema definitions (name schema):
+    - Registers schema for use in nested/recursive references
+    - Applies closed/open map semantics based on ^{} metadata on the schema map
+    - Entry-level ^{} metadata becomes Malli entry properties
 
-   ## Limitations
-
-   - Schema docstrings should use with-meta instead of a docstring literal:
-     (s/def User (with-meta {:id s/Int} {:doc \"A user schema\"}))
-  
-   Syntax:
-   ; Define reusable schema
-   (def name schema)
-   (def ^:closed name schema)
-   (def name \"docstring\" schema)
-   (def name (with-meta schema docs))
-   (def name \"docstring\" (with-meta schema docs))
+    For validated variables (name :- schema value):
+    - Initial value is validated against schema at definition time
+    - Failures throw ExceptionInfo with detailed Malli explanations
+   
+    Syntax:
+    ; Define reusable schema
+    (def name schema)
+    (def name ^{:closed true} schema)
+    (def name \"docstring\" schema)
+    (def name ^{:doc \"...\"} schema)
 
    ; Define validated variable
    (def name :- schema value)
@@ -381,10 +381,7 @@
     ;; Case: (def name "docstring" schema)
     (schema-def-with-docstring? args)
     (let [[sym docstring schema] args]
-      `(def ~sym
-         (with-meta
-           ~(schema-def-expansion sym schema)
-           {:doc ~docstring})))
+      (schema-def-expansion sym docstring schema))
 
     ;; Case: (def name "docstring" value)
     (regular-def-with-docstring? args)
