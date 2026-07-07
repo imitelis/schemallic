@@ -4,7 +4,7 @@
    [schemallic.checks.base :refer [atomic-value?]]
    [schemallic.generator.edn :refer [random-edn-map random-edn-value]]
    [schemallic.unit.generator.aux.core :refer [max-depth]]
-   [schemallic.unit.generator.aux.edn :refer [random-edn-at-depth all-atomic?]]))
+   [schemallic.unit.generator.aux.edn :refer [all-atomic? random-edn-at-depth]]))
 
 (deftest random-edn-value-test
   (testing "Returns an atomic value at depth 0"

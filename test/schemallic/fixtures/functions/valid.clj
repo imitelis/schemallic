@@ -974,7 +974,7 @@
    (str "[" level "] " msg " | context: " context))
 
   ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any} & tags :- [s/Keyword]]
-   (str "[" level "] " msg " | context: " context " | tags: " tags)))
+   (str "[" level "] " msg " | context: " context " | tags: " (first tags))))
 
 (s/defn multi-duration-in-seconds :- s/Int
   ([seconds :- s/Int]

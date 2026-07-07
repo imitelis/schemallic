@@ -6,8 +6,9 @@
                                            handle-constrained* handle-enum*
                                            handle-eq* handle-fn* handle-map*
                                            handle-map-of* handle-maybe*
-                                           handle-meta* handle-pred* handle-re*
+                                           handle-pred* handle-re*
                                            handle-set* handle-vector*]]
+   [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.transforms.malli :refer [branches->malli entry->malli]]
    [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
 
@@ -305,39 +306,34 @@
                               {:schemallic/entry-meta {:x {:tag "from-entry-meta"}}}) flat)
                [:map [:x {:tag "from-value"} 'int]]))))))
 
-(deftest handle-meta*-test
+(deftest apply-meta-test
   (let [flat schema->malli-kw]
-    (testing "No metadata on map wraps unconverted entries"
-      (is (= (handle-meta* {:x :int} (handle-map* {:x :int} identity))
+    (testing "No metadata leaves map unchanged"
+      (is (= (apply-meta (meta {:x :int}) (handle-map* {:x :int} identity))
              [:map [:x :int]])))
 
     (testing "^{:closed true} adds {:closed true} props"
-      (is (= (handle-meta* (with-meta {:x s/Int} {:closed true})
-              (handle-map* {:x s/Int} flat))
+      (is (= (apply-meta {:closed true} (handle-map* {:x s/Int} flat))
              [:map {:closed true} [:x :int]])))
 
     (testing "^{:open true} becomes {:closed false}"
-      (is (= (handle-meta* (with-meta {:x s/Int} {:open true})
-              (handle-map* {:x s/Int} flat))
+      (is (= (apply-meta {:open true} (handle-map* {:x s/Int} flat))
              [:map {:closed false} [:x :int]])))
 
     (testing "Multiple schema-level properties"
-      (is (= (handle-meta* (with-meta {:name s/Str :age s/Int}
-                            {:closed true :doc "User schema"})
+      (is (= (apply-meta {:closed true :doc "User schema"}
               (handle-map* {:name s/Str :age s/Int} flat))
              [:map {:closed true :doc "User schema"}
               [:name :string]
               [:age :int]])))
 
     (testing ":schemallic/entry-meta stripped from properties"
-      (is (= (handle-meta* (with-meta {:x s/Int}
-                            {:closed true :schemallic/entry-meta {:x {:required true}}})
+      (is (= (apply-meta {:closed true :schemallic/entry-meta {:x {:required true}}}
               (handle-map* {:x s/Int} flat))
              [:map {:closed true} [:x :int]])))
 
-    (testing "Non-map metadata properties ignored"
-      (is (= (handle-meta* (with-meta {:x s/Int} {:some-prop "val"})
-              (handle-map* {:x s/Int} flat))
+    (testing "Arbitrary metadata preserved as map properties"
+      (is (= (apply-meta {:some-prop "val"} (handle-map* {:x s/Int} flat))
              [:map {:some-prop "val"} [:x :int]])))))
 
 (deftest entry->malli-meta-fallback-test
