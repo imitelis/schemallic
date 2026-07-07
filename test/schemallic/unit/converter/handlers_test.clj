@@ -8,7 +8,8 @@
                                            handle-map-of* handle-maybe*
                                            handle-meta* handle-pred* handle-re*
                                            handle-set* handle-vector*]]
-   [schemallic.transforms.malli :refer [branches->malli entry->malli]]))
+   [schemallic.transforms.malli :refer [branches->malli entry->malli]]
+   [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
 
 (deftest handle-pred*-test
   (testing "Converts predicate to [:fn predicate]"
@@ -218,14 +219,6 @@
 
     (testing "Empty map-of"
       (is (= (handle-map-of* {} func) [:map-of])))))
-
-(defn- schema->malli-kw
-  [v]
-  (cond (= v s/Str) :string
-        (= v s/Int) :int
-        (= v s/Bool) :boolean
-        (= v s/Keyword) :keyword
-        :else v))
 
 (deftest handle-map*-test
   (let [func identity]

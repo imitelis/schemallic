@@ -1,6 +1,7 @@
 (ns schemallic.unit.generator.aux.edn
   (:require
    [schema.core :as s]
+   [schemallic.checks.base :refer [atomic-value?]]
    [schemallic.unit.generator.aux.core :refer [seeded-int-gen]]))
 
 (s/defn random-edn-at-depth :- {s/Keyword s/Any}
@@ -22,3 +23,10 @@
             map-val (into {} (repeatedly n #(vector :k (child))))
             set-val (set (repeatedly n (constantly :atomic)))]
         (rand-nth [:atomic vec-val map-val set-val])))))
+
+(s/defn all-atomic? :- s/Bool
+  [v :- s/Any]
+  (every? atomic-value?
+          (cond (map? v)    (vals v)
+                (coll? v)   (seq v)
+                :else       [v])))

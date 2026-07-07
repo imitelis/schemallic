@@ -2,16 +2,9 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.checks.base :refer [atomic-value?]]
-   [schemallic.checks.schema :refer [schema-primitive?]]
    [schemallic.generator.edn :refer [random-edn-map random-edn-value]]
    [schemallic.unit.generator.aux.core :refer [max-depth]]
-   [schemallic.unit.generator.aux.edn :refer [random-edn-at-depth]]))
-
-(defn- all-atomic? [v]
-  (every? atomic-value?
-          (cond (map? v)    (vals v)
-                (coll? v)   (seq v)
-                :else       [v])))
+   [schemallic.unit.generator.aux.edn :refer [random-edn-at-depth all-atomic?]]))
 
 (deftest random-edn-value-test
   (testing "Returns an atomic value at depth 0"
