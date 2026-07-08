@@ -201,11 +201,9 @@
 (def open-order
   (mk-def 'open-order
           m/OpenOrder
-          {:order_id "ORD-12345"
-           :customer {:name "John Customer"
-                      :email "john@email.com"
-                      :loyalty_tier :gold}
-           :items [{:product "Widget" :price 19.99}
+           {:order_id "ORD-12345"
+            :customer {:name "John Customer"}
+            :items [{:product "Widget" :price 19.99}
                    {:product "Gadget" :price 29.99}]
            :shipping_address {:street "123 Main St" :city "Portland"}
            :payment_method :credit_card
@@ -237,7 +235,7 @@
                {:doc {:description "Open order with extended fields"}}
                m/OpenOrder
                {:order_id "ORD-67890"
-                :customer {:name "Laura" :email "laura@example.com" :loyalty_tier :silver}
+                :customer {:name "Laura"}
                 :items [{:product "Gadget" :price 29.99} {:product "Widget" :price 19.99}]
                 :shipping_address {:street "789 Pine St" :city "Portland"}
                 :payment_method :paypal

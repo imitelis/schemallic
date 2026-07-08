@@ -18,7 +18,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Features
 
-  *  s
+  *  Maps default to closed (`:closed true`) — extra keys are rejected unless explicitly opted out via `^{:closed false}` or `^{:open true}`. This matches Prismatic Schema's default strictness and avoids silent data corruption from unexpected keys. The `handle-map*` converter enforces this at the outermost map level; nested maps are individually closed as well.
 
 ## What Works
 

@@ -26,8 +26,10 @@
               (let [m1-fields (filter vector? (rest m1))
                     m2-fields (filter vector? (rest m2))
                     flds1     (into {} (map (fn [e] [(first e) e]) m1-fields))
-                    flds2     (into {} (map (fn [e] [(first e) e]) m2-fields))]
-                (into [:map]
+                    flds2     (into {} (map (fn [e] [(first e) e]) m2-fields))
+                    opts      (when (map? (second m1)) (second m1))
+                    base      (if opts [:map opts] [:map])]
+                (into base
                       (concat
                        (for [[k e1] flds1]
                          (if-let [e2 (get flds2 k)]

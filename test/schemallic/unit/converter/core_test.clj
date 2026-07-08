@@ -93,19 +93,19 @@
     (let [schema {:name s/Str
                   (s/optional-key :age) s/Int
                   :user {:id s/Int :profile {:name s/Str}}}
-          expected [:map
+          expected [:map {:closed true}
                     [:name [:string]]
                     [:age {:optional true} [:int]]
-                    [:user [:map [:id [:int]] [:profile [:map [:name [:string]]]]]]]]
+                    [:user [:map {:closed true} [:id [:int]] [:profile [:map {:closed true} [:name [:string]]]]]]]]
       (is (= (s->m schema) expected))))
 
   (testing "sole optional-key entry — not misrouted as map-of"
     (is (= (s->m {(s/optional-key :actions) []})
-           [:map [:actions {:optional true} [:vector]]]))
+           [:map {:closed true} [:actions {:optional true} [:vector]]]))
     (is (= (s->m {(s/optional-key :name) s/Str})
-           [:map [:name {:optional true} [:string]]]))
+           [:map {:closed true} [:name {:optional true} [:string]]]))
     (is (= (s->m {(s/optional-key :x) s/Int (s/optional-key :y) s/Bool})
-           [:map [:x {:optional true} [:int]] [:y {:optional true} [:boolean]]])))
+           [:map {:closed true} [:x {:optional true} [:int]] [:y {:optional true} [:boolean]]])))
 
   (testing "fallback literals"
     (is (= (s->m 42) [:= 42]))
@@ -122,10 +122,10 @@
   (testing "preserves already wrapped or complex schemas"
     (is (= [:int :str] (schema->malli [:int :str])))
 
-    (is (= [:map [:a [:= :int]]]
+    (is (= [:map {:closed true} [:a [:= :int]]]
            (schema->malli {:a :int})))
 
-    (is (= [:map [:user [:map [:id [:= :int]]]]]
+    (is (= [:map {:closed true} [:user [:map {:closed true} [:id [:= :int]]]]]
            (schema->malli {:user {:id :int}}))))
 
   (testing "throws ex-info with schema and error info on unsupported input"
@@ -166,17 +166,17 @@
     (is (= (data->malli nil) [:nil])))
 
   (testing "empty collections"
-    (is (= (data->malli {}) [:map]))
+    (is (= (data->malli {}) [:map {:closed true}]))
     (is (= (data->malli []) [:tuple]))
     (is (= (data->malli #{}) [:set {:min 0 :max 0} [:enum]])))
 
   (testing "simple map"
     (is (= (data->malli {:a 1 :b "two"})
-           [:map [:a [:= 1]] [:b [:= "two"]]])))
+           [:map {:closed true} [:a [:= 1]] [:b [:= "two"]]])))
 
-  (testing "nested map"
-    (is (= (data->malli {:user {:name "Alice" :age 30}})
-           [:map [:user [:map [:name [:= "Alice"]] [:age [:= 30]]]]])))
+    (testing "nested map"
+      (is (= (data->malli {:user {:name "Alice" :age 30}})
+             [:map {:closed true} [:user [:map {:closed true} [:name [:= "Alice"]] [:age [:= 30]]]]])))
 
   (testing "vector"
     (is (= (data->malli [1 2 3])

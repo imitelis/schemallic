@@ -48,6 +48,9 @@
        (and (map-schema? m1) (map-schema? m2))
        (map-schema-equal? m1 m2 depth print-debug malli-equal?)
 
+       (and (map? m1) (map? m2))
+       (value-equal? m1 m2 print-debug)
+
        (and (vector? m1) (vector? m2))
        (vector-equal? m1 m2 depth print-debug malli-equal?)
 

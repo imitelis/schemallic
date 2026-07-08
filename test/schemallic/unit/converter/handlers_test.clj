@@ -224,54 +224,54 @@
 (deftest handle-map*-test
   (let [func identity]
     (testing "Converts map to [:map [key schema] ...]"
-      (is (= (handle-map* {:a :int :b :string} func) [:map [:a :int] [:b :string]])))
+      (is (= (handle-map* {:a :int :b :string} func) [:map {:closed true} [:a :int] [:b :string]])))
 
     (testing "Map with single entry"
-      (is (= (handle-map* {:x :bool} func) [:map [:x :bool]])))
+      (is (= (handle-map* {:x :bool} func) [:map {:closed true} [:x :bool]])))
 
     (testing "Map with nested schema"
-      (is (= (handle-map* {:y [:enum 1 2]} func) [:map [:y [:enum 1 2]]])))
+      (is (= (handle-map* {:y [:enum 1 2]} func) [:map {:closed true} [:y [:enum 1 2]]])))
 
     (testing "Empty map"
-      (is (= (handle-map* {} func) [:map])))
+      (is (= (handle-map* {} func) [:map {:closed true}])))
 
     (testing "Handles optional keys"
       (is (= (handle-map* {(s/optional-key :name) :string} func)
-             [:map [:name {:optional true} :string]])))
+             [:map {:closed true} [:name {:optional true} :string]])))
 
     (testing "Mixed required and optional keys"
       (is (= (handle-map* {:id :int (s/optional-key :email) :string} func)
-             [:map [:id :int] [:email {:optional true} :string]])))
+             [:map {:closed true} [:id :int] [:email {:optional true} :string]])))
 
     (testing "Multiple optional keys"
       (is (= (handle-map* {(s/optional-key :first) :string
                            (s/optional-key :last) :string} func)
-             [:map [:first {:optional true} :string]
+             [:map {:closed true} [:first {:optional true} :string]
               [:last {:optional true} :string]])))
 
     (testing "Optional keys with nested schemas"
       (is (= (handle-map* {(s/optional-key :tags) [:vector :string]} func)
-             [:map [:tags {:optional true} [:vector :string]]])))
+             [:map {:closed true} [:tags {:optional true} [:vector :string]]])))
 
     (testing "Complex map with mixed key types"
       (is (= (handle-map* {:id :int
                            :name :string
                            (s/optional-key :email) :string
                            (s/optional-key :age) :int} func)
-             [:map [:id :int]
+             [:map {:closed true} [:id :int]
               [:name :string]
               [:email {:optional true} :string]
               [:age {:optional true} :int]])))
 
     (testing "Optional key with enum schema"
       (is (= (handle-map* {(s/optional-key :status) [:enum "active" "inactive"]} func)
-             [:map [:status {:optional true} [:enum "active" "inactive"]]])))
+             [:map {:closed true} [:status {:optional true} [:enum "active" "inactive"]]])))
 
     (testing "Nested optional structures"
       (is (= (handle-map* {(s/optional-key :profile) {:name :string
-                                                      (s/optional-key :bio) :string}} func)
-             [:map [:profile {:optional true} {:name :string
-                                               (s/optional-key :bio) :string}]])))
+                                                       (s/optional-key :bio) :string}} func)
+             [:map {:closed true} [:profile {:optional true} {:name :string
+                                                                (s/optional-key :bio) :string}]])))
 
     (testing "Optional key ordering preserved"
       (let [input {(s/optional-key :b) :string
@@ -286,31 +286,31 @@
     (testing "Applies conversion function to optional key values"
       (let [convert-fn (fn [schema] (if (= schema :string) [:string {:min 1}] schema))]
         (is (= (handle-map* {(s/optional-key :name) :string} convert-fn)
-               [:map [:name {:optional true} [:string {:min 1}]]]))))
+               [:map {:closed true} [:name {:optional true} [:string {:min 1}]]]))))
 
     (testing "Entry-level :schemallic/entry-meta applied to entries"
       (let [flat schema->malli-kw]
         (is (= (handle-map* (with-meta {:email s/Str}
                               {:schemallic/entry-meta {:email {:required true :doc "email"}}}) flat)
-               [:map [:email {:required true :doc "email"} :string]]))))
+               [:map {:closed true} [:email {:required true :doc "email"} :string]]))))
 
     (testing "Optional key with entry metadata"
       (let [flat schema->malli-kw]
         (is (= (handle-map* (with-meta {(s/optional-key :email) s/Str}
                               {:schemallic/entry-meta {(s/optional-key :email) {:description "Primary email"}}}) flat)
-               [:map [:email {:optional true :description "Primary email"} :string]]))))
+               [:map {:closed true} [:email {:optional true :description "Primary email"} :string]]))))
 
     (testing "Entry-level (meta v) on IObj value takes precedence over entry-meta"
       (let [flat schema->malli-kw]
         (is (= (handle-map* (with-meta {:x (with-meta 'int {:tag "from-value"})}
                               {:schemallic/entry-meta {:x {:tag "from-entry-meta"}}}) flat)
-               [:map [:x {:tag "from-value"} 'int]]))))))
+               [:map {:closed true} [:x {:tag "from-value"} 'int]]))))))
 
 (deftest apply-meta-test
   (let [flat schema->malli-kw]
     (testing "No metadata leaves map unchanged"
       (is (= (apply-meta (meta {:x :int}) (handle-map* {:x :int} identity))
-             [:map [:x :int]])))
+             [:map {:closed true} [:x :int]])))
 
     (testing "^{:closed true} adds {:closed true} props"
       (is (= (apply-meta {:closed true} (handle-map* {:x s/Int} flat))
@@ -334,7 +334,7 @@
 
     (testing "Arbitrary metadata preserved as map properties"
       (is (= (apply-meta {:some-prop "val"} (handle-map* {:x s/Int} flat))
-             [:map {:some-prop "val"} [:x :int]])))))
+             [:map {:closed true :some-prop "val"} [:x :int]])))))
 
 (deftest entry->malli-meta-fallback-test
   (testing "(meta v) on IObj value used directly"

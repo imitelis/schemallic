@@ -65,12 +65,17 @@
               keys1))))
 
 (s/defn map-schema-equal? :- s/Bool
-  "Compares two map schemas by extracting and comparing their field definitions"
+  "Compares two map schemas by extracting and comparing their field definitions.
+   Handles optional map properties (e.g. {:closed true}) as the second element."
   [m1  :- MObject
    m2  :- MObject
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [flds1 (rest m1)
-        flds2 (rest m2)]
-    (map-fields-equal? flds1 flds2 depth debug-fn equal-fn)))
+  (let [opts1 (when (map? (second m1)) (second m1))
+        opts2 (when (map? (second m2)) (second m2))
+        flds1 (if opts1 (drop 2 m1) (rest m1))
+        flds2 (if opts2 (drop 2 m2) (rest m2))]
+    (and (if (and opts1 opts2) (equal-fn opts1 opts2 (inc depth))
+            (= opts1 opts2 nil))
+         (map-fields-equal? flds1 flds2 depth debug-fn equal-fn))))

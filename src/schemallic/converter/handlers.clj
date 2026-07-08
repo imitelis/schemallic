@@ -23,9 +23,7 @@
   (let [base-sch  (.-schema s)
         post-cond (.-postcondition s)
         conv-sch  (conv-fn base-sch)]
-    (if (and (vector? conv-sch) (= :map (first conv-sch)))
-      [:and (into [:map {:closed true}] (rest conv-sch)) [:fn post-cond]]
-      [:and conv-sch [:fn post-cond]])))
+    [:and conv-sch [:fn post-cond]]))
 
 (s/defn handle-eq* :- MObject
   "Converts Schema EqSchema to Malli equality or conv-fntion schema.
@@ -121,4 +119,4 @@
    conv-fn :- ConverterFn]
   (let [entry-meta (:schemallic/entry-meta (meta s))
         entries (mapv #(entry->malli % conv-fn entry-meta) s)]
-    (into [:map] entries)))
+    (into [:map {:closed true}] entries)))

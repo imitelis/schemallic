@@ -81,7 +81,7 @@
   (cond
     ;; map        -> [:map [k constraint] ...], recurse into values
     (map? data)
-    (into [:map] (map (fn [[k v]] [k (data->malli v)]) data))
+    (into [:map {:closed true}] (map (fn [[k v]] [k (data->malli v)]) data))
 
     ;; sequential -> [:tuple constraint ...], one per element
     ;; covers vectors, lists, lazy seqs, and other seq types

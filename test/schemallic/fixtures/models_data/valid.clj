@@ -383,8 +383,7 @@
    :availability {:in_stock 50 :warehouse :east}
    :tags #{:new :featured :bestseller}
    :metadata {:created (h/instant)
-              :updated (h/instant)
-              :validation_fn pos?
+              :updated nil
               :image_pattern "https://example.com/image.jpg"}})
 
 (def api-config

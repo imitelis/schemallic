@@ -11,7 +11,7 @@
     (store-schema 'simple {:a int?})
     (let [schema {:ref 'simple}]
       (is (= (resolve-schema schema)
-             {:ref [:map [:a [:fn int?]]]})
+             {:ref [:map {:closed true} [:a [:fn int?]]]})
           "Direct schema references should be resolved")))
 
   (testing "Resolves nested schema references"
@@ -19,7 +19,7 @@
     (store-schema 'base {:x int?})
     (store-schema 'nested {:y 'base})
     (let [schema {:z 'nested}]
-      (is (= (resolve-schema schema) {:z [:map [:y [:map [:x [:fn int?]]]]]}))
+      (is (= (resolve-schema schema) {:z [:map {:closed true} [:y [:map {:closed true} [:x [:fn int?]]]]]}))
       "Nested schema references should be resolved"))
 
   (testing "Handles circular references"
@@ -28,7 +28,7 @@
     (store-schema 's2 {:a 's1})
     (let [schema {:c 's1}]
       (is (= (resolve-schema schema)
-             {:c [:map [:b [:= 's2]]]}))
+             {:c [:map {:closed true} [:b [:= 's2]]]}))
       "Circular references should not cause infinite loops"))
 
   (testing "Leaves non-existent references as symbols"
@@ -36,7 +36,7 @@
     (store-schema 'existing {:x int?})
     (let [schema {:ref 'non-existent :valid 'existing}]
       (is (= (resolve-schema schema)
-             {:ref 'non-existent, :valid [:map [:x [:fn int?]]]})
+             {:ref 'non-existent, :valid [:map {:closed true} [:x [:fn int?]]]})
           "Non-existent references should remain as symbols")))
 
   (testing "Handles complex nested structures"
@@ -45,13 +45,13 @@
     (store-schema 'group {:users ['user] :admin 'user})
     (let [schema {:group 'group}]
       (is (= (resolve-schema schema)
-             {:group [:map
-                      [:users [:vector [:map
-                                        [:id [:fn int?]]
-                                        [:name [:fn string?]]]]]
-                      [:admin [:map
-                               [:id [:fn int?]]
-                               [:name [:fn string?]]]]]})
+             {:group [:map {:closed true}
+                       [:users [:vector [:map {:closed true}
+                                         [:id [:fn int?]]
+                                         [:name [:fn string?]]]]]
+                       [:admin [:map {:closed true}
+                                [:id [:fn int?]]
+                                [:name [:fn string?]]]]]})
           "Complex nested structures should be resolved correctly"))))
 
 (deftest store-schema-test
