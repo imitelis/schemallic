@@ -20,13 +20,15 @@
           (throw e))))))
 
 (defn mean-ms
-  "Return the mean wall-clock time of f in milliseconds over n iterations.
-   Runs 5 warm-up calls first to prime JIT, then times n calls."
-  [f n]
-  (dotimes [_ 5] (f))
-  (let [start (System/nanoTime)]
-    (dotimes [_ n] (f))
-    (/ (- (System/nanoTime) start) n 1e6)))
+  "Return the mean wall-clock time of f in milliseconds over n timed iterations.
+   Runs warmup warm-up calls first (default 5) to prime JIT."
+  ([f n]
+   (mean-ms f n 5))
+  ([f n warmup]
+   (dotimes [_ warmup] (f))
+   (let [start (System/nanoTime)]
+     (dotimes [_ n] (f))
+     (/ (- (System/nanoTime) start) n 1e6))))
 
 (defn fmt [ms] (format "%.3f" ms))
 

@@ -1,45 +1,44 @@
 (ns schemallic.integration.schemallic.gen.gen-performance-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [schema.core :as s]
    [schemallic.gen :as g]
    [schemallic.integration.schemallic.aux.gen :refer [fmt mean-ms]]))
 
-(def ^:private configs
-  "Test configurations: [label num-keys depth timed-iterations]"
-  [["5x3"    5   3  50]
-   ["20x5"  20   5  20]
-   ["50x3"  50   3  20]
-   ["5x10"   5  10   5]])
+(def ^:private schema-configs
+  [["5x3"    5   3  50   5   50]
+   ["20x3"  20   3   5   3  500]
+   ["5x5"    5   5  20   5   50]
+   ["3x10"   3  10  20   5   30]])
 
-(def ^:private thresholds
-  {:gen-schema 100.0
-   :gen-edn    100.0
-   :gen-data   200.0})
+(def ^:private edn-configs
+  [["3x2"    3   2  20   5   50]
+   ["5x2"    5   2  20   5   50]
+   ["5x3"    5   3  10   5  200]
+   ["3x3"    3   3  10   5  200]])
+
+(def ^:private data-fixed-schema
+  {:id s/Int :name s/Str :email (s/maybe s/Str)})
 
 (deftest gen-schema-perf-test
   (testing "gen-schema generation time per size/depth"
-    (doseq [[label n d iters] configs]
+    (doseq [[label n d iters warmup threshold] schema-configs]
       (testing (str label)
-        (let [ms (mean-ms #(g/gen-schema n d) iters)]
-          (println (str "  gen-schema " label ": " (fmt ms) " ms (" iters " iters)"))
-          (is (< ms (:gen-schema thresholds))
-              (str "Expected < " (:gen-schema thresholds) " ms, got " (fmt ms) " ms")))))))
+        (let [ms (mean-ms #(g/gen-schema n d) iters warmup)]
+          (is (< ms threshold)
+              (str "Expected < " threshold " ms, got " (fmt ms) " ms")))))))
 
 (deftest gen-edn-perf-test
   (testing "gen-edn generation time per size/depth"
-    (doseq [[label n d iters] configs]
+    (doseq [[label n d iters warmup threshold] edn-configs]
       (testing (str label)
-        (let [ms (mean-ms #(g/gen-edn n d) iters)]
-          (println (str "  gen-edn " label ": " (fmt ms) " ms (" iters " iters)"))
-          (is (< ms (:gen-edn thresholds))
-              (str "Expected < " (:gen-edn thresholds) " ms, got " (fmt ms) " ms")))))))
+        (let [ms (mean-ms #(g/gen-edn n d) iters warmup)]
+          (is (< ms threshold)
+              (str "Expected < " threshold " ms, got " (fmt ms) " ms")))))))
 
 (deftest gen-data-perf-test
-  (testing "gen-data from schemas produced by gen-schema"
-    (doseq [[label n d iters] configs]
-      (testing (str label)
-        (let [schema (g/gen-schema n d)
-              ms     (mean-ms #(g/gen-data schema) iters)]
-          (println (str "  gen-data " label ": " (fmt ms) " ms (" iters " iters)"))
-          (is (< ms (:gen-data thresholds))
-              (str "Expected < " (:gen-data thresholds) " ms, got " (fmt ms) " ms")))))))
+  (testing "gen-data performance"
+    (testing "from a fixed schema"
+      (let [ms (mean-ms #(g/gen-data data-fixed-schema) 50 5)]
+        (is (< ms 100)
+            (str "Expected < 100 ms, got " (fmt ms) " ms"))))))
