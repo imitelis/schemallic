@@ -29,7 +29,7 @@
    Keys are random keywords, and values are random EDN values, with the depth
    determining the level of nesting. The number of keys and depth are deterministic."
   ([]
-   (random-edn 2 2))
+   (random-edn 5 3))
   ([num-keys :- s/Int]
    (random-edn num-keys 2))
   ([num-keys :- s/Int

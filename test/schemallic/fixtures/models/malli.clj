@@ -291,7 +291,7 @@
      [:whitelist {:optional true} [:vector [:keyword]]]]]
    [:tags {:optional true} [:vector [:string]]]])
 
-(def OptGameCharacterSetttings
+(def OptGameCharacterSettings
   [:map {:closed true}
    [:id [:fn uuid?]]
    [:stats

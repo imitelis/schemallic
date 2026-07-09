@@ -240,7 +240,7 @@
                                  (s/optional-key :whitelist) [s/Keyword]}
    (s/optional-key :tags) [s/Str]})
 
-(s/def OptGameCharacterSetttings
+(s/def OptGameCharacterSettings
   {:id uuid?
    :stats {:level s/Int
            :experience s/Int

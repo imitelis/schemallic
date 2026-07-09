@@ -41,7 +41,7 @@
      ["CondPreAMapOrCMap" s/CondPreAMapOrCMap m/CondPreAMapOrCMap :or]
 
      ;; Nested cond-pre
-     ["CondPreIdl" s/CondPreIdk m/CondPreIdk :or]
+     ["CondPreIdk" s/CondPreIdk m/CondPreIdk :or]
      ["CondPreUsername" s/CondPreUsername m/CondPreUsername :or]
      ["CondPrePet" s/CondPrePet m/CondPrePet :or]
      ["CondPreMixed" s/CondPreMixed m/CondPreMixed :or]
@@ -67,7 +67,7 @@
      ;; Complex optional-key 
      ["OptUserSettings" s/OptUserSettings m/OptUserSettings :map]
      ["OptApiRoute" s/OptApiRoute m/OptApiRoute :map]
-     ["OptGameCharacterSetttings" s/OptGameCharacterSetttings m/OptGameCharacterSetttings :map]
+     ["OptGameCharacterSettings" s/OptGameCharacterSettings m/OptGameCharacterSettings :map]
      ["OptOrderEntry" s/OptOrderEntry m/OptOrderEntry :map]
 
      ;; Literal schemas
@@ -86,7 +86,6 @@
      ["LitMap" s/LitMap m/LitMap :fn]
      ["LitEmptyVector" s/LitEmptyVector m/LitEmptyVector :fn]
      ["LitEmptySet" s/LitEmptySet m/LitEmptySet :fn]
-     ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap :fn]
      ["LitEmptyMap" s/LitEmptyMap m/LitEmptyMap :fn]
 
      ;; Mixed literals
