@@ -15,80 +15,65 @@
    [java.time Instant]
    [java.util Date UUID]))
 
-(deftest s->m-test
+(deftest s->m-dispatch-test
   (testing "dispatches to the right handler based on type"
     (let [pred-schema (s/pred odd?)]
       (is (= :handled-pred (with-redefs [handle-pred* (fn [_schema] :handled-pred)]
                              (s->m pred-schema)))))
-
     (let [constrained-schema (s/constrained s/Int pos?)]
       (is (= :handled-constrained (with-redefs [handle-constrained* (fn [_schema _conv-fn] :handled-constrained)]
                                     (s->m constrained-schema)))))
-
     (let [eq-schema (s/eq 42)]
       (is (= :handled-eq (with-redefs [handle-eq* (fn [_schema] :handled-eq)]
                            (s->m eq-schema)))))
-
     (let [enum-schema (s/enum :a :b)]
       (is (= :handled-enum (with-redefs [handle-enum* (fn [_schema] :handled-enum)]
                              (s->m enum-schema)))))
-
     (let [maybe-schema (s/maybe s/Int)]
       (is (= :handled-maybe (with-redefs [handle-maybe* (fn [_schema _conv-fn] :handled-maybe)]
                               (s->m maybe-schema)))))
-
     (let [conditional-schema (s/conditional odd? s/Int even? s/Str)]
       (is (= :handled-cond (with-redefs [handle-conditional* (fn [_schema _conv-fn] :handled-cond)]
                              (s->m conditional-schema)))))
-
     (let [dummy-fn (fn [x] x)]
       (is (= :handled-fn (with-redefs [handle-fn* (fn [_schema] :handled-fn)]
                            (s->m dummy-fn)))))
-
     (let [regex-pattern #"foo"]
       (is (= :handled-re (with-redefs [handle-re* (fn [_schema] :handled-re)]
                            (s->m regex-pattern)))))
-
     (let [set-schema #{s/Int}]
       (is (= :handled-set (with-redefs [handle-set* (fn [_schema _conv-fn] :handled-set)]
                             (s->m set-schema)))))
-
     (let [vector-schema [s/Int s/Str]]
       (is (= :handled-vector (with-redefs [handle-vector* (fn [_schema _conv-fn] :handled-vector)]
                                (s->m vector-schema)))))
-
     (let [map-of-schema {s/Int s/Str}]
       (is (= :handled-map-of (with-redefs [handle-map-of* (fn [_schema _conv-fn] :handled-map-of)]
                                (s->m map-of-schema)))))
-
     (let [map-schema {:a s/Int}]
       (is (= :handled-map (with-redefs [handle-map* (fn [_schema _conv-fn] :handled-map)]
                             (s->m map-schema))))))
-
   (testing "falls back to literal->malli for unhandled literals"
     (is (= :handled-literal (with-redefs [literal->malli (fn [_schema] :handled-literal)]
-                              (s->m 42)))))
+                              (s->m 42))))))
 
+(deftest s->m-conversion-test
   (testing "primitive schemas"
     (is (= (s->m s/Str) [:string]))
     (is (= (s->m s/Int) [:int]))
     (is (= (s->m s/Bool) [:boolean]))
     (is (= (s->m s/Keyword) [:keyword])))
-
   (testing "eq literal schemas"
     (is (= (s->m (s/eq 42)) [:= 42]))
     (is (= (s->m (s/eq "hello")) [:= "hello"]))
     (is (= (s->m (s/eq :foo)) [:= :foo])))
-
   (testing "maybe schemas"
     (is (= (s->m (s/maybe s/Str)) [:maybe [:string]]))
     (is (= (s->m (s/maybe s/Int)) [:maybe [:int]])))
-
   (testing "collections"
     (is (= (s->m [s/Int]) [:vector [:int]]))
     (is (= (s->m #{s/Str}) [:set [:string]]))
     (is (= (s->m [s/Int s/Bool s/Str]) [:tuple [:int] [:boolean] [:string]])))
-
   (testing "maps and nested maps"
     (let [schema {:name s/Str
                   (s/optional-key :age) s/Int
@@ -98,7 +83,6 @@
                     [:age {:optional true} [:int]]
                     [:user [:map {:closed true} [:id [:int]] [:profile [:map {:closed true} [:name [:string]]]]]]]]
       (is (= (s->m schema) expected))))
-
   (testing "sole optional-key entry — not misrouted as map-of"
     (is (= (s->m {(s/optional-key :actions) []})
            [:map {:closed true} [:actions {:optional true} [:vector]]]))
@@ -106,7 +90,6 @@
            [:map {:closed true} [:name {:optional true} [:string]]]))
     (is (= (s->m {(s/optional-key :x) s/Int (s/optional-key :y) s/Bool})
            [:map {:closed true} [:x {:optional true} [:int]] [:y {:optional true} [:boolean]]])))
-
   (testing "fallback literals"
     (is (= (s->m 42) [:= 42]))
     (is (= (s->m "hello") [:= "hello"]))

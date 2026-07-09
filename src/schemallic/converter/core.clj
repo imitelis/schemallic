@@ -1,63 +1,47 @@
 (ns schemallic.converter.core
   (:require
    [schema.core :as s]
-   [schemallic.checks.schema :refer [raw-function? single-element-set?
-                                     valid-schema-vector?]]
+   [schemallic.converter.dispatch :refer [resolve-type]]
    [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
                                           handle-constrained* handle-enum*
                                           handle-eq* handle-fn* handle-map*
                                           handle-map-of* handle-maybe*
                                           handle-pred* handle-re*
                                           handle-set* handle-vector*]]
-   [schemallic.converter.shapes :refer [malli-schema? map-of-schema?]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.protocol :as p]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
-   [schemallic.types.schema :refer [SObject]])
-  (:import
-   [java.util.regex Pattern]
-   [schema.core ConditionalSchema CondPre Constrained
-    EnumSchema EqSchema Maybe Predicate]))
+   [schemallic.types.schema :refer [SObject]]))
 
-(s/defn s->m :- MObject
-  "Converts Schema objects to their Malli equivalents using pattern matching
-   Handles primitive types, composite structures, and falls back to literal conversion
-   
+(defmulti s->m
+  "Converts Schema objects to their Malli equivalents using multimethod dispatch.
+   Dispatch is determined by resolve-type which returns a keyword tag.
+
    Ordering principle: most specific / schema-wrapper types first (Predicate, Constrained),
    then optional wrappers (Maybe, Conditional), then bare functions & regexes,
    followed by collections (Set, Vector, Map), and finally literal fallbacks.
    This ensures wrapped or nested schemas are converted correctly before generic checks."
-  [s :- SObject]
-  (cond
-    ;; Return malli schema as it is
-    (malli-schema? s)               s
+  resolve-type
+  :default :fallback)
 
-    ;; Schema primitives unto malli keywords
-    (primitive->type s)             (primitive->type s)
-
-    ;; Schema wrapper types
-    (instance? Predicate s)         (handle-pred* s)
-    (instance? CondPre s)           (handle-cond-pre* s s->m)
-    (instance? Constrained s)       (handle-constrained* s s->m)
-    (instance? EqSchema s)          (handle-eq* s)
-    (instance? EnumSchema s)        (handle-enum* s)
-    (instance? Maybe s)             (handle-maybe* s s->m)
-    (instance? ConditionalSchema s) (handle-conditional* s s->m)
-
-    ;; Bare types
-    (raw-function? s)               (handle-fn* s)
-    (instance? Pattern s)           (handle-re* s)
-
-    ;; Collections
-    (single-element-set? s)         (handle-set* s s->m)
-    (valid-schema-vector? s)        (handle-vector* s s->m)
-    (map-of-schema? s)              (handle-map-of* s s->m)
-    (map? s)                        (apply-meta (meta s) (handle-map* s s->m))
-
-    ;; Fallback
-    :else (literal->malli s)))
+(defmethod s->m :malli [s] s)
+(defmethod s->m :primitive [s] (primitive->type s))
+(defmethod s->m :predicate [s] (handle-pred* s))
+(defmethod s->m :cond-pre [s] (handle-cond-pre* s s->m))
+(defmethod s->m :constrained [s] (handle-constrained* s s->m))
+(defmethod s->m :eq [s] (handle-eq* s))
+(defmethod s->m :enum [s] (handle-enum* s))
+(defmethod s->m :maybe [s] (handle-maybe* s s->m))
+(defmethod s->m :conditional [s] (handle-conditional* s s->m))
+(defmethod s->m :fn [s] (handle-fn* s))
+(defmethod s->m :re [s] (handle-re* s))
+(defmethod s->m :set [s] (handle-set* s s->m))
+(defmethod s->m :vector [s] (handle-vector* s s->m))
+(defmethod s->m :map-of [s] (handle-map-of* s s->m))
+(defmethod s->m :map [s] (apply-meta (meta s) (handle-map* s s->m)))
+(defmethod s->m :fallback [s] (literal->malli s))
 
 (s/defn schema->malli :- MObject
   "Converts a Schema object to its equivalent Malli schema representation.

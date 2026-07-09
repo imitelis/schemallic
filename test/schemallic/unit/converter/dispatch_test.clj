@@ -1,8 +1,8 @@
-(ns schemallic.unit.converter.shapes-test
+(ns schemallic.unit.converter.dispatch-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.shapes :refer [malli-schema? map-of-schema?]]))
+   [schemallic.converter.dispatch :refer [malli-schema? map-of-schema? resolve-type]]))
 
 (deftest malli-schema?-test
   (testing "True for vectors starting with keywords"
@@ -63,4 +63,40 @@
   (testing "False for optional-key maps (regular Schema maps)"
     (is (not (map-of-schema? {(s/optional-key :actions) []})))
     (is (not (map-of-schema? {(s/optional-key :name) s/Str})))))
+
+(deftest resolve-type-test
+  (testing "Malli schemas"
+    (is (= :malli (resolve-type [:string])))
+    (is (= :malli (resolve-type [:map [:id :int]])))
+    (is (= :malli (resolve-type [:or :string :int]))))
+
+  (testing "Schema primitives"
+    (is (= :primitive (resolve-type s/Str)))
+    (is (= :primitive (resolve-type s/Int)))
+    (is (= :primitive (resolve-type s/Bool))))
+
+  (testing "Wrapper types"
+    (is (= :predicate (resolve-type (s/pred odd?))))
+    (is (= :eq (resolve-type (s/eq 42))))
+    (is (= :enum (resolve-type (s/enum :a :b))))
+    (is (= :maybe (resolve-type (s/maybe s/Int))))
+    (is (= :constrained (resolve-type (s/constrained s/Int pos?))))
+    (is (= :cond-pre (resolve-type (s/cond-pre s/Int s/Str))))
+    (is (= :conditional (resolve-type (s/conditional odd? s/Int even? s/Str)))))
+
+  (testing "Bare types"
+    (is (= :fn (resolve-type (fn [x] x))))
+    (is (= :re (resolve-type #"foo\d+"))))
+
+  (testing "Collections"
+    (is (= :set (resolve-type #{s/Int})))
+    (is (= :vector (resolve-type [s/Int s/Str])))
+    (is (= :map-of (resolve-type {s/Str s/Int})))
+    (is (= :map (resolve-type {:a s/Int}))))
+
+  (testing "Fallback for unrecognized values"
+    (is (= :fallback (resolve-type 42)))
+    (is (= :fallback (resolve-type "hello")))
+    (is (= :fallback (resolve-type :foo)))
+    (is (= :fallback (resolve-type true)))))
 

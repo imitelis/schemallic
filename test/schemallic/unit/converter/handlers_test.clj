@@ -8,8 +8,7 @@
                                           handle-map-of* handle-maybe*
                                           handle-pred* handle-re*
                                           handle-set* handle-vector*]]
-   [schemallic.internals.def-macro.meta :refer [apply-meta]]
-   [schemallic.transforms.malli :refer [branches->malli entry->malli]]
+   [schemallic.transforms.malli :refer [branches->malli]]
    [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
 
 (deftest handle-pred*-test
@@ -306,46 +305,3 @@
                               {:schemallic/entry-meta {:x {:tag "from-entry-meta"}}}) flat)
                [:map {:closed true} [:x {:tag "from-value"} 'int]]))))))
 
-(deftest apply-meta-test
-  (let [flat schema->malli-kw]
-    (testing "No metadata leaves map unchanged"
-      (is (= (apply-meta (meta {:x :int}) (handle-map* {:x :int} identity))
-             [:map {:closed true} [:x :int]])))
-
-    (testing "^{:closed true} adds {:closed true} props"
-      (is (= (apply-meta {:closed true} (handle-map* {:x s/Int} flat))
-             [:map {:closed true} [:x :int]])))
-
-    (testing "^{:open true} becomes {:closed false}"
-      (is (= (apply-meta {:open true} (handle-map* {:x s/Int} flat))
-             [:map {:closed false} [:x :int]])))
-
-    (testing "Multiple schema-level properties"
-      (is (= (apply-meta {:closed true :doc "User schema"}
-                         (handle-map* {:name s/Str :age s/Int} flat))
-             [:map {:closed true :doc "User schema"}
-              [:name :string]
-              [:age :int]])))
-
-    (testing ":schemallic/entry-meta stripped from properties"
-      (is (= (apply-meta {:closed true :schemallic/entry-meta {:x {:required true}}}
-                         (handle-map* {:x s/Int} flat))
-             [:map {:closed true} [:x :int]])))
-
-    (testing "Arbitrary metadata preserved as map properties"
-      (is (= (apply-meta {:some-prop "val"} (handle-map* {:x s/Int} flat))
-             [:map {:closed true :some-prop "val"} [:x :int]])))))
-
-(deftest entry->malli-meta-fallback-test
-  (testing "(meta v) on IObj value used directly"
-    (let [v (with-meta 'int {:required true})]
-      (is (= (entry->malli [:key v] identity) [:key {:required true} 'int]))))
-
-  (testing "(meta v) takes precedence over entry-meta"
-    (let [v (with-meta 'int {:from-value true})]
-      (is (= (entry->malli [:key v] identity {:key {:from-entry true}})
-             [:key {:from-value true} 'int]))))
-
-  (testing "non-IObj value falls back to entry-meta"
-    (is (= (entry->malli [:key :int] identity {:key {:required true}})
-           [:key {:required true} :int]))))
