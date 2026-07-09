@@ -13,8 +13,8 @@
     s
     (if (and (vector? s) (= :map (first s)))
       (let [props (cond-> (dissoc m :schemallic/entry-meta)
-                    ;; :open is syntactic sugar for :closed false
-                    (:open m) (-> (dissoc :open) (assoc :closed false)))
+                     ;; :open is syntactic sugar for :closed false
+                    (:open m) (#(assoc (dissoc % :open) :closed false)))
             has-opts? (map? (second s))
             sch-opts (if has-opts? (second s) {})
             flds (if has-opts? (drop 2 s) (drop 1 s))]
