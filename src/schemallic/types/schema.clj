@@ -1,13 +1,37 @@
 (ns schemallic.types.schema
   (:require
-   [schema.core :as s]
-   [schemallic.types.malli :refer [MObject]])
+   [schema.core :as s])
   (:import
-   [clojure.lang IAtom]))
+   [clojure.lang IAtom]
+   [java.util.regex Pattern]
+   [schema.core ConditionalSchema CondPre Constrained
+    EnumSchema EqSchema Maybe Predicate]))
 
-(def SObject
-  "Any valid Prismatic Schema object"
-  s/Schema)
+(s/def SObject
+  "A valid Prismatic Schema object — a type that can be used in schema.core's
+   validation, defn, and related APIs. Accepts primitive classes, schema
+   wrapper instances, predicates, patterns, collections of schemas, and
+   schema references (keywords & symbols).
+   Uses an explicit predicate for early detection of non-Schema values."
+  (s/pred
+   (fn [x]
+     (or (instance? Class x)
+         (instance? EqSchema x)
+         (instance? EnumSchema x)
+         (instance? Predicate x)
+         (instance? Maybe x)
+         (instance? Constrained x)
+         (instance? CondPre x)
+         (instance? ConditionalSchema x)
+         (instance? Pattern x)
+         (fn? x)
+         (nil? x)
+         (keyword? x)
+         (symbol? x)
+         (vector? x)
+         (set? x)
+         (map? x)))
+   'schema-object?))
 
 (def SPrimEnum
   "Enumeration of supported Prismatic Schema primitive types"
@@ -39,11 +63,6 @@
    keyword? s/Keyword
    fn?     s/Any
    nil?    s/Any))
-
-(def ClopenOpts
-  "Options for generating clopen schemas"
-  {(s/optional-key :closed?) s/Bool
-   (s/optional-key :open?) s/Bool})
 
 (def SInfoMap
   "Type definition for the comprehensive schema information map returned by schema-info."
@@ -93,17 +112,22 @@
           'registry-atom?))
 
 (def ConverterFn
-  "Function that converts Schema objects to Malli objects"
-  (s/=> MObject SObject))
+  "Function that converts Schema objects to Malli objects.
+   Used as a callback in schema conversion handlers.
+   Runtime check: confirms the value is a function."
+  (s/pred fn? 'converter-fn?))
 
 (def RandValGenFn
-  "Function that generates a random value conforming to a given Schema"
-  (s/=> s/Schema s/Int (s/=> s/Schema s/Int s/Int)))
+  "Function that generates a random value conforming to a given Schema.
+   Runtime check: confirms the value is a function."
+  (s/pred fn? 'rand-val-gen-fn?))
 
 (def RandSchGenFn
-  "Function that generates a random Schema object based on a given depth"
-  (s/=> s/Schema s/Int s/Int))
+  "Function that generates a random Schema object based on a given depth.
+   Runtime check: confirms the value is a function."
+  (s/pred fn? 'rand-sch-gen-fn?))
 
 (def RandGenFn
-  "Function that generates a random Schema object based on depth, random schema generator, and random value generator"
-  (s/=> s/Schema s/Int RandSchGenFn RandValGenFn s/Schema))
+  "Function that generates a random Schema object based on depth, random schema generator, and random value generator.
+   Runtime check: confirms the value is a function."
+  (s/pred fn? 'rand-gen-fn?))

@@ -2,10 +2,19 @@
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
-   [schemallic.types.base :refer [AlphaNumChars CommPreds]]
    [schemallic.types.schema :refer [SPrimPreds]])
   (:import
    [java.util Date]))
+
+(def AlphaNumChars
+  "Sequence of characters a-z, A-Z, and 0-9 for random string generation"
+  (concat (map char (range 97 123))
+          (map char (range 65 91))
+          (map char (range 48 58))))
+
+(def CommPreds
+  "Collection of common function predicates for testing"
+  [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
 
 (s/defn random-integer :- s/Int
   "Generates a random integer with 1..5 digits equally likely, 

@@ -19,6 +19,17 @@
           false
           (throw e))))))
 
+(defn mean-ms
+  "Return the mean wall-clock time of f in milliseconds over n iterations.
+   Runs 5 warm-up calls first to prime JIT, then times n calls."
+  [f n]
+  (dotimes [_ 5] (f))
+  (let [start (System/nanoTime)]
+    (dotimes [_ n] (f))
+    (/ (- (System/nanoTime) start) n 1e6)))
+
+(defn fmt [ms] (format "%.3f" ms))
+
 (defn seed-preserved?
   "Checks that all seed keys/values appear in generated, recursively for maps.
    For sequences, checks each seed item is recursively preserved in at least one generated item.
