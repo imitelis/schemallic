@@ -1,30 +1,16 @@
 (ns schemallic.converter.dispatch
   (:require
    [schema.core :as s]
-   [schemallic.checks.schema :refer [raw-function? single-element-set?
+   [schemallic.checks.malli :refer [malli-schema?]]
+   [schemallic.checks.schema :refer [map-of-schema? raw-function?
+                                     single-element-set?
                                      valid-schema-vector?]]
    [schemallic.transforms.schema :refer [primitive->type]]
-   [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core ConditionalSchema CondPre Constrained
-    EnumSchema EqSchema Maybe OptionalKey Predicate]))
-
-(s/defn malli-schema? :- s/Bool
-  "True if the value is already a Malli schema (vector starting with a keyword)."
-  [m :- MObject]
-  (and (vector? m)
-       (keyword? (first m))))
-
-(s/defn map-of-schema? :- s/Bool
-  "True if schema represents a map-of pattern: {KeySchema ValueSchema}
-   Returns false for maps with optional-key entries (regular Schema maps)."
-  [s :- SObject]
-  (and (map? s)
-       (= 1 (count s))
-       (not (keyword? (ffirst s)))
-       (not (instance? OptionalKey (ffirst s)))))
+    EnumSchema EqSchema Maybe Predicate]))
 
 (s/defn resolve-type :- s/Keyword
   "Determines the Schema type tag for the given value.

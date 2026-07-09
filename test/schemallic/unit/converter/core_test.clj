@@ -2,14 +2,14 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.core :refer [data->malli s->m schema->malli]]
+   [schemallic.converter.core :refer [s->m schema->malli]]
    [schemallic.converter.handlers :refer [handle-conditional*
                                           handle-constrained* handle-enum*
                                           handle-eq* handle-fn* handle-map*
                                           handle-map-of* handle-maybe*
                                           handle-pred* handle-re* handle-set*
                                           handle-vector*]]
-   [schemallic.transforms.malli :refer [literal->malli]])
+   [schemallic.transforms.malli :refer [data->malli literal->malli]])
   (:import
    [clojure.lang ExceptionInfo]
    [java.time Instant]

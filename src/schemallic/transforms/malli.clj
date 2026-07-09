@@ -4,7 +4,7 @@
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
    [schemallic.types.malli :refer [MCollSet MLiteralMap
                                    MObject MPrimSet]]
-   [schemallic.types.schema :refer [SLiteralMap]])
+   [schemallic.types.schema :refer [SLiteralMap SObject]])
   (:import
    [clojure.lang IObj]))
 
@@ -132,3 +132,31 @@
               (into [(first s)] (map #(walk % (inc depth)) (rest s)))))]
 
     (walk m 0)))
+
+(s/defn data->malli :- MObject
+  "Converts raw data to a Malli schema form with [:= val] constraints.
+
+   {:id 99, :name \"Alice\"} -> [:map [:id [:= 99]] [:name [:= \"Alice\"]]]
+   [1 2 3]                   -> [:tuple [:= 1] [:= 2] [:= 3]]
+   #{:a :b}                   -> [:set {:min 2 :max 2} [:enum :a :b]]
+
+   Useful for converting seed data into constraints for schema patching."
+  [data :- SObject]
+  (cond
+    (map? data)
+    (into [:map {:closed true}] (map (fn [[k v]] [k (data->malli v)]) data))
+
+    (sequential? data)
+    (into [:tuple] (map data->malli data))
+
+    (set? data)
+    (let [elems (seq data)
+          n (count elems)]
+      [:set {:min n :max n}
+       (if (= 1 n) [:= (first elems)] (into [:enum] elems))])
+
+    (nil? data)
+    [:nil]
+
+    :else
+    [:= data]))

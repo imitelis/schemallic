@@ -2,13 +2,13 @@
   (:require
    [malli.generator :refer [generator]]
    [schema.core :as s]
-   [schemallic.converter.core :refer [data->malli]]
    [schemallic.generator.depth :refer [random-depth-map]]
    [schemallic.generator.edn :refer [random-edn-map]]
    [schemallic.generator.error :refer [validate-keys-and-depth]]
    [schemallic.generator.retry :refer [retry-generate]]
    [schemallic.generator.schema :refer [random-schema-map]]
-   [schemallic.operator.core :refer [malli-patch]]))
+   [schemallic.operator.core :refer [malli-patch]]
+   [schemallic.transforms.malli :refer [data->malli]]))
 
 (s/defn random-schema :- s/Schema
   "Generates a random schema map with the given number of keys and depth.

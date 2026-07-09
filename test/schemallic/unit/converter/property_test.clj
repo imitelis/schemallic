@@ -6,8 +6,9 @@
    [clojure.test.check.properties :as prop]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.converter.core :refer [data->malli schema->malli]]
+   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.gen :as g]
+   [schemallic.transforms.malli :refer [data->malli]]
    [schemallic.unit.aux.property :refer [silent-fixture]]))
 
 (use-fixtures :once silent-fixture)

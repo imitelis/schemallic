@@ -4,6 +4,12 @@
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))
 
+(s/defn malli-schema? :- s/Bool
+  "True if the value is already a Malli schema (vector starting with a keyword)."
+  [m :- MObject]
+  (and (vector? m)
+       (keyword? (first m))))
+
 (s/defn malli-symbol? :- s/Bool
   "Returns true if the symbol is likely a Malli schema reference (prefixed with m/ or containing \"malli\")."
   [sym :- s/Symbol]

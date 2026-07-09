@@ -40,7 +40,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 | Suffix | Meaning | Usage in lib | Examples |
 |--------|---------|-------------|---------|
-| `?`   | Predicate — returns boolean | 35 — type checks, shape detection, equality predicates | `malli-schema?`, `map-of-schema?`, `literal-value?` |
+| `?`   | Predicate — returns boolean | type checks, shape detection, equality predicates | `malli-schema?`, `map-of-schema?`, `literal-value?` |
 | `*`   | Internal helper — not part of public API | 21 — handler dispatchers, tree collectors, depth counters | `handle-map*`, `collect-leaf-types*`, `count-max-depth*` |
 | `->`  | Conversion — transforms A to B | 10 — schema converters, key/depth resolvers, type mappers | `schema->malli`, `key->depth`, `literal->malli` |
 | `!`   | Mutation — side-effectful/destructive variant | 0 — no mutation needed (pure functions throughout) | (not used in this lib) |
@@ -56,14 +56,14 @@ Plural names signal *"a bag of related tools"*. Singular names signal *"one cohe
 
 ### Predicate Placement
 
-Not every `?` function belongs in `checks/`. Scope decides placement:
+Not every `?` function belongs in `checks/`. Domain decides placement:
 
 | Situation | Where it lives | Example |
 |-----------|---------------|---------|
-| Used by **2+ modules** | `checks/` | `malli-schema?`, `schema-primitive?` |
-| Used **only inside one module** | inside that module | `regex-schema?` in `comparator/`, `map-of-shape?` in `converter/` |
+| Type/system predicates (Schema types, Malli shapes, base values) | `checks/` | `malli-schema?`, `schema-primitive?`, `atomic-value?` |
+| Module-internal shape detection | inside that module | `regex-schema?` in `comparator/schema.clj`, `map-of-schema?` in `checks/schema.clj` |
 
-`checks/` grows only when a predicate gets required by a second module — that's the trigger to promote it, not just the `?` suffix. This keeps `checks/` honest and prevents composed modules from becoming thin wrappers around a bloated shared folder.
+`checks/` is organized by domain (`schema.clj`, `malli.clj`, `base.clj`) — predicates live there by what they check, not by how many consumers they have. Modules are free to define their own internal predicates for module-specific logic.
 
 ## Testing (/test)
 

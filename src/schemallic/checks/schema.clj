@@ -4,7 +4,16 @@
    [schemallic.types.schema :refer [SObject SPrimSet]])
   (:import
    [java.util.regex Pattern]
-   [schema.core Schema]))
+   [schema.core OptionalKey Schema]))
+
+(s/defn map-of-schema? :- s/Bool
+  "True if schema represents a map-of pattern: {KeySchema ValueSchema}
+   Returns false for maps with optional-key entries (regular Schema maps)."
+  [s :- SObject]
+  (and (map? s)
+       (= 1 (count s))
+       (not (keyword? (ffirst s)))
+       (not (instance? OptionalKey (ffirst s)))))
 
 (s/defn schema-primitive? :- s/Bool
   "Checks if a value is a schema.core primitive type.

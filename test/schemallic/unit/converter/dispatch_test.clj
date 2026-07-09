@@ -2,7 +2,9 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.dispatch :refer [malli-schema? map-of-schema? resolve-type]]))
+   [schemallic.checks.malli :refer [malli-schema?]]
+   [schemallic.checks.schema :refer [map-of-schema?]]
+   [schemallic.converter.dispatch :refer [resolve-type]]))
 
 (deftest malli-schema?-test
   (testing "True for vectors starting with keywords"
