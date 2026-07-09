@@ -20,6 +20,11 @@
     (= 1 (count m)) (first m)
     :else (into [:or] m)))
 
+(defn entries->map
+  "Convert a collection of [key value] pairs into a map."
+  [entries]
+  (into {} (map (fn [e] [(first e) (last e)]) entries)))
+
 (s/defn literal->malli :- MLiteralMap
   "Convert EDN scalar literals to Malli literal-equality schemas.
        

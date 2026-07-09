@@ -2,6 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [debug-mismatch]]
+   [schemallic.transforms.malli :refer [entries->map]]
    [schemallic.types.malli :refer [MDebugFn MEqualFn MObject]]))
 
 (s/defn regex-schema-equal? :- s/Bool
@@ -16,20 +17,7 @@
       true
       (debug-mismatch debug-fn "Regex schema mismatch:" m1 m2))))
 
-(s/defn vector-equal? :- s/Bool
-  "Compares two vectors element-wise with recursive equality checking"
-  [m1  :- MObject
-   m2  :- MObject
-   depth    :- s/Int
-   debug-fn :- MDebugFn
-   equal-fn :- MEqualFn]
-  (let [result (and (= (count m1) (count m2))
-                    (every? true? (map #(equal-fn %1 %2 (inc depth)) m1 m2)))]
-    (if result
-      true
-      (debug-mismatch debug-fn "Vector mismatch:" m1 m2))))
-
-(s/defn collection-equal? :- s/Bool
+(s/defn collection-values-equal? :- s/Bool
   "Compares two collections element-wise with recursive equality checking"
   [m1  :- MObject
    m2  :- MObject
@@ -42,6 +30,15 @@
       true
       (debug-mismatch debug-fn "Coll mismatch:" m1 m2))))
 
+(s/defn field-values-equal? :- s/Bool
+  "Check that for each key in keys-to-check, field values in map1 and map2 are equal."
+  [keys-to-check map1 map2 depth debug-fn equal-fn]
+  (every? (fn [k]
+            (if (equal-fn (get map1 k) (get map2 k) (inc depth))
+              true
+              (debug-mismatch debug-fn "Mismatch at key:" k)))
+          keys-to-check))
+
 (s/defn map-fields-equal? :- s/Bool
   "Compares map field collections: keys must match exactly; shared fields compared via equal-fn"
   [m1       :- MObject
@@ -49,20 +46,16 @@
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [keys1 (map first m1)
-        keys2 (map first m2)]
+  (let [map1 (entries->map m1)
+        map2 (entries->map m2)
+        keys1 (keys map1)
+        keys2 (keys map2)]
     (cond
       (not= (set keys1) (set keys2))
       (debug-mismatch debug-fn "Different map keys:" (set keys1) (set keys2))
 
       :else
-      (every? (fn [k]
-                (let [flds1 (last (first (filter #(= (first %) k) m1)))
-                      flds2 (last (first (filter #(= (first %) k) m2)))]
-                  (if (equal-fn flds1 flds2 (inc depth))
-                    true
-                    (debug-mismatch debug-fn "Mismatch at key:" k))))
-              keys1))))
+      (field-values-equal? keys1 map1 map2 depth debug-fn equal-fn))))
 
 (s/defn map-schema-equal? :- s/Bool
   "Compares two map schemas by extracting and comparing their field definitions.

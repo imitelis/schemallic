@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli entry->malli literal->malli primitives->malli]])
+   [schemallic.transforms.malli :refer [branches->malli entries->map entry->malli literal->malli primitives->malli]])
   (:import [java.io File]))
 
 (deftest branches->malli-test
@@ -12,6 +12,25 @@
     (is (= (branches->malli [:int]) :int))
     (is (= (branches->malli [:int :string :boolean])
            [:or :int :string :boolean]))))
+
+(deftest entries->map-test
+  (testing "converts [[k v] ...] pairs to a map"
+    (is (= {:a 1, :b 2} (entries->map [[:a 1] [:b 2]]))))
+
+  (testing "preserves all keys including falsy values"
+    (is (= {:x nil, :y false} (entries->map [[:x nil] [:y false]]))))
+
+  (testing "empty input returns empty map"
+    (is (= {} (entries->map []))))
+
+  (testing "last value wins for duplicate keys"
+    (is (= {:a 2} (entries->map [[:a 1] [:a 2]]))))
+
+  (testing "handles 3-element entries (optional-key style) — extracts first and last"
+    (is (= {:age :int} (entries->map [[:age {:optional true} :int]]))))
+
+  (testing "works with keyword? keys and any value type"
+    (is (= {:count 42, :name "hello"} (entries->map [[:count 42] [:name "hello"]])))))
 
 (deftest literal->malli-test
   (testing "scalar literals"

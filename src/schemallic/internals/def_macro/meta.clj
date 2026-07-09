@@ -14,8 +14,7 @@
     (if (and (vector? s) (= :map (first s)))
       (let [props (cond-> (dissoc m :schemallic/entry-meta)
                     ;; :open is syntactic sugar for :closed false
-                    (:open m) #_{:clj-kondo/ignore [:type-mismatch]}
-                    (assoc (dissoc :open) :closed false))
+                    (:open m) (-> (dissoc :open) (assoc :closed false)))
             has-opts? (map? (second s))
             sch-opts (if has-opts? (second s) {})
             flds (if has-opts? (drop 2 s) (drop 1 s))]

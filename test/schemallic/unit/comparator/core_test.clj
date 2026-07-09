@@ -4,8 +4,8 @@
    [schemallic.comparator.core :refer [malli-equal? malli-equiv?]]
    [schemallic.comparator.debug :refer [make-debug-printer]]
    [schemallic.comparator.loose :refer [enum-schema-equiv? map-schema-equiv?]]
-   [schemallic.comparator.recursive :refer [map-schema-equal? regex-schema-equal?
-                                            vector-equal?]]
+   [schemallic.comparator.recursive :refer [collection-values-equal? map-schema-equal?
+                                            regex-schema-equal?]]
    [schemallic.comparator.simple :refer [enum-schema-equal? value-equal?]]))
 
 (deftest malli-equal?-dispatch-test
@@ -22,8 +22,8 @@
            (with-redefs [map-schema-equal? (fn [& _args] :handled-map)]
              (malli-equal? [:map [:key :value]] [:map [:key :value]]))))
 
-    (is (= :handled-vector
-           (with-redefs [vector-equal? (fn [& _args] :handled-vector)]
+    (is (= :handled-coll
+           (with-redefs [collection-values-equal? (fn [& _args] :handled-coll)]
              (malli-equal? [1 2 3] [1 2 3]))))
 
     (is (= :handled-value

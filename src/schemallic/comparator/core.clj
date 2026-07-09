@@ -3,8 +3,8 @@
    [schema.core :as s]
    [schemallic.comparator.debug :refer [make-debug-printer]]
    [schemallic.comparator.loose :refer [enum-schema-equiv? map-schema-equiv?]]
-   [schemallic.comparator.recursive :refer [collection-equal? map-schema-equal?
-                                            regex-schema-equal? vector-equal?]]
+   [schemallic.comparator.recursive :refer [collection-values-equal? map-schema-equal?
+                                            regex-schema-equal?]]
    [schemallic.comparator.schema :refer [enum-schema? map-schema? regex-schema?]]
    [schemallic.comparator.simple :refer [enum-schema-equal? regex-equal?
                                          value-equal?]]
@@ -51,11 +51,8 @@
        (and (map? m1) (map? m2))
        (value-equal? m1 m2 print-debug)
 
-       (and (vector? m1) (vector? m2))
-       (vector-equal? m1 m2 depth print-debug malli-equal?)
-
        (and (coll? m1) (coll? m2))
-       (collection-equal? m1 m2 depth print-debug malli-equal?)
+       (collection-values-equal? m1 m2 depth print-debug malli-equal?)
 
        ;; Fallback
        :else

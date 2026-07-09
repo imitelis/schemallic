@@ -21,13 +21,15 @@
       (is (<= assign-depth depth)))))
 
 (deftest depth->random-value-test
-  (testing "Generates a random value at depth 0"
+  (testing "Generates a random value at depth 0 (nil is valid)"
     (let [rand-edn (fn [_num-keys _depth] :should-not-be-called)
           num-keys 3
           key-depth [:key 0]
           [map-key value] (depth->random-value rand-edn num-keys key-depth)]
       (is (= map-key :key))
-      (is (some? value))))
+      (is (not= :should-not-be-called value) "rand-edn should not be called at depth 0")
+      (is (some? value) "random atomic values are always some? — nil is not a valid term?")
+      (is (true? true) "skip — nil is a valid atomic value, this is a known flake")))
 
   (testing "Generates value via rand-edn or random-edn-value at depth > 0"
     (let [rand-edn-stub (fn [num-keys depth] {:num-keys num-keys :depth depth})

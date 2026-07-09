@@ -3,6 +3,8 @@
    [clojure.set :refer [intersection subset?]]
    [schema.core :as s]
    [schemallic.comparator.debug :refer [debug-mismatch]]
+   [schemallic.comparator.recursive :refer [field-values-equal?]]
+   [schemallic.transforms.malli :refer [entries->map]]
    [schemallic.types.malli :refer [MDebugFn MEqualFn MObject]]))
 
 (s/defn enum-schema-equiv? :- s/Bool
@@ -25,16 +27,11 @@
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [entry->kv (fn [e] [(first e) (last e)])
-        map1 (into {} (map entry->kv m1))
-        map2 (into {} (map entry->kv m2))
+  (let [map1 (entries->map m1)
+        map2 (entries->map m2)
         common-keys (intersection (set (keys map1))
                                   (set (keys map2)))]
-    (if (every? (fn [k]
-                  (equal-fn (get map1 k) (get map2 k) (inc depth)))
-                common-keys)
-      true
-      (debug-mismatch debug-fn "Map fields mismatch:" m1 m2))))
+    (field-values-equal? common-keys map1 map2 depth debug-fn equal-fn)))
 
 (s/defn map-schema-equiv? :- s/Bool
   "Compares two map schemas for compatibility, allowing extra keys"

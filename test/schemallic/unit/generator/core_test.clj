@@ -35,13 +35,9 @@
           schema (random-schema num-keys 3)]
       (is (= num-keys (count (keys schema))))))
 
-  (testing "random-schema handles invalid inputs gracefully"
-    (is (= {:error "Both num-keys and depth must be non-negative integers."
-            :context {:num-keys -1 :depth 2}}
-           (random-schema -1 2)))
-    (is (= {:error "Both num-keys and depth must be non-negative integers."
-            :context {:num-keys 3 :depth -2}}
-           (random-schema 3 -2))))
+  (testing "random-schema throws on invalid inputs"
+    (is (thrown? clojure.lang.ExceptionInfo (random-schema -1 2)))
+    (is (thrown? clojure.lang.ExceptionInfo (random-schema 3 -2))))
 
   (testing "Zero keys still returns a map"
     (is (map? (random-schema 0 2))))
@@ -73,13 +69,9 @@
           edn-map (random-edn num-keys 2)]
       (is (= num-keys (count (keys edn-map))))))
 
-  (testing "random-edn handles invalid inputs gracefully"
-    (is (= {:error "Both num-keys and depth must be non-negative integers."
-            :context {:num-keys -1 :depth 2}}
-           (random-edn -1 2)))
-    (is (= {:error "Both num-keys and depth must be non-negative integers."
-            :context {:num-keys 3 :depth -2}}
-           (random-edn 3 -2))))
+  (testing "random-edn throws on invalid inputs"
+    (is (thrown? clojure.lang.ExceptionInfo (random-edn -1 2)))
+    (is (thrown? clojure.lang.ExceptionInfo (random-edn 3 -2))))
 
   (testing "Repeated calls do not throw"
     (dotimes [_idx 10]

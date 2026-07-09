@@ -21,7 +21,7 @@
   ([num-keys :- s/Int
     depth    :- s/Int]
    (if-let [err (validate-keys-and-depth num-keys depth)]
-     err
+     (throw (ex-info (:error err) (:context err)))
      (random-schema-map num-keys depth random-schema))))
 
 (s/defn random-edn :- {s/Keyword s/Any}
@@ -35,7 +35,7 @@
   ([num-keys :- s/Int
     depth :- s/Int]
    (if-let [err (validate-keys-and-depth num-keys depth)]
-     err
+     (throw (ex-info (:error err) (:context err)))
      (cond
        (zero? num-keys)
        {}
