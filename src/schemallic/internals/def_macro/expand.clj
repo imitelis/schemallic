@@ -21,9 +21,9 @@
     schema :- SObject
     docstring :- s/Str
     value :- SObject]
-    `(let [schema# ~schema
-           value# ~value
-           malli-schema# (schemallic.protocol/convert schema#)]
+   `(let [schema# ~schema
+          value# ~value
+          malli-schema# (schemallic.protocol/convert schema#)]
 
       ;; Validate the value against the schema
       (when-not (m/validate malli-schema# value#)
