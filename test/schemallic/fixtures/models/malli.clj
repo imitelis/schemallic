@@ -158,9 +158,9 @@
 (def CondPreApiRoute
   [:or
    [:map {:closed true} [:endpoint
-          [:map {:closed true} [:url [:fn string?]]
-           [:method [:fn #{:get :post :put :delete}]]
-           [:handler [:fn fn?]]]]
+                         [:map {:closed true} [:url [:fn string?]]
+                          [:method [:fn #{:get :post :put :delete}]]
+                          [:handler [:fn fn?]]]]
     [:security
      [:map {:closed true}
       [:authenticated [:fn boolean?]]

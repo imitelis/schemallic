@@ -174,9 +174,9 @@
     (is (= (data->malli {:a 1 :b "two"})
            [:map {:closed true} [:a [:= 1]] [:b [:= "two"]]])))
 
-    (testing "nested map"
-      (is (= (data->malli {:user {:name "Alice" :age 30}})
-             [:map {:closed true} [:user [:map {:closed true} [:name [:= "Alice"]] [:age [:= 30]]]]])))
+  (testing "nested map"
+    (is (= (data->malli {:user {:name "Alice" :age 30}})
+           [:map {:closed true} [:user [:map {:closed true} [:name [:= "Alice"]] [:age [:= 30]]]]])))
 
   (testing "vector"
     (is (= (data->malli [1 2 3])

@@ -19,7 +19,7 @@
             "checks"      ["test" ":checks"]
             "internals"   ["test" ":internals"]
             "transforms"  ["test" ":transforms"]
-            "comparer"    ["test" ":comparer"]
+            "comparator"    ["test" ":comparator"]
             "converter"   ["test" ":converter"]
             "generator"   ["test" ":generator"]
             "operator"    ["test" ":operator"]
@@ -32,7 +32,7 @@
   :test-selectors {:checks      (fn [m] (.contains (str (:ns m)) "unit.checks"))
                    :internals   (fn [m] (.contains (str (:ns m)) "unit.internals"))
                    :transforms  (fn [m] (.contains (str (:ns m)) "unit.transforms"))
-                   :comparer    (fn [m] (.contains (str (:ns m)) "unit.comparer"))
+                   :comparator    (fn [m] (.contains (str (:ns m)) "unit.comparator"))
                    :converter   (fn [m] (.contains (str (:ns m)) "unit.converter"))
                    :generator   (fn [m] (.contains (str (:ns m)) "unit.generator"))
                    :operator    (fn [m] (.contains (str (:ns m)) "unit.operator"))

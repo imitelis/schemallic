@@ -1,7 +1,7 @@
-(ns schemallic.comparer.recursive
+(ns schemallic.comparator.recursive
   (:require
    [schema.core :as s]
-   [schemallic.comparer.debug :refer [debug-mismatch]]
+   [schemallic.comparator.debug :refer [debug-mismatch]]
    [schemallic.types.malli :refer [MDebugFn MEqualFn MObject]]))
 
 (s/defn regex-schema-equal? :- s/Bool
@@ -77,5 +77,5 @@
         flds1 (if opts1 (drop 2 m1) (rest m1))
         flds2 (if opts2 (drop 2 m2) (rest m2))]
     (and (if (and opts1 opts2) (equal-fn opts1 opts2 (inc depth))
-            (= opts1 opts2 nil))
+             (= opts1 opts2 nil))
          (map-fields-equal? flds1 flds2 depth debug-fn equal-fn))))

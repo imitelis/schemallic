@@ -1,7 +1,7 @@
-(ns schemallic.unit.comparer.aux.loose
+(ns schemallic.unit.comparator.aux.loose
   (:require
    [clojure.test :refer [is]]
-   [schemallic.unit.comparer.aux.core :refer [debug-fn]]))
+   [schemallic.unit.comparator.aux.core :refer [debug-fn]]))
 
 (defn make-debug-mock []
   (let [calls (atom [])

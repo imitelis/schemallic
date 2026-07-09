@@ -3,11 +3,11 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
    [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
-                                           handle-constrained* handle-enum*
-                                           handle-eq* handle-fn* handle-map*
-                                           handle-map-of* handle-maybe*
-                                           handle-pred* handle-re*
-                                           handle-set* handle-vector*]]
+                                          handle-constrained* handle-enum*
+                                          handle-eq* handle-fn* handle-map*
+                                          handle-map-of* handle-maybe*
+                                          handle-pred* handle-re*
+                                          handle-set* handle-vector*]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.transforms.malli :refer [branches->malli entry->malli]]
    [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
@@ -269,9 +269,9 @@
 
     (testing "Nested optional structures"
       (is (= (handle-map* {(s/optional-key :profile) {:name :string
-                                                       (s/optional-key :bio) :string}} func)
+                                                      (s/optional-key :bio) :string}} func)
              [:map {:closed true} [:profile {:optional true} {:name :string
-                                                                (s/optional-key :bio) :string}]])))
+                                                              (s/optional-key :bio) :string}]])))
 
     (testing "Optional key ordering preserved"
       (let [input {(s/optional-key :b) :string
@@ -322,14 +322,14 @@
 
     (testing "Multiple schema-level properties"
       (is (= (apply-meta {:closed true :doc "User schema"}
-              (handle-map* {:name s/Str :age s/Int} flat))
+                         (handle-map* {:name s/Str :age s/Int} flat))
              [:map {:closed true :doc "User schema"}
               [:name :string]
               [:age :int]])))
 
     (testing ":schemallic/entry-meta stripped from properties"
       (is (= (apply-meta {:closed true :schemallic/entry-meta {:x {:required true}}}
-              (handle-map* {:x s/Int} flat))
+                         (handle-map* {:x s/Int} flat))
              [:map {:closed true} [:x :int]])))
 
     (testing "Arbitrary metadata preserved as map properties"

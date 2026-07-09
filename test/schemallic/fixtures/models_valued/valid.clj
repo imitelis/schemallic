@@ -201,9 +201,9 @@
 (def open-order
   (mk-def 'open-order
           m/OpenOrder
-           {:order_id "ORD-12345"
-            :customer {:name "John Customer"}
-            :items [{:product "Widget" :price 19.99}
+          {:order_id "ORD-12345"
+           :customer {:name "John Customer"}
+           :items [{:product "Widget" :price 19.99}
                    {:product "Gadget" :price 29.99}]
            :shipping_address {:street "123 Main St" :city "Portland"}
            :payment_method :credit_card

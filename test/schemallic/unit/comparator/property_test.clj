@@ -1,10 +1,10 @@
-(ns schemallic.unit.comparer.property-test
+(ns schemallic.unit.comparator.property-test
   (:require
    [clojure.test :refer [use-fixtures]]
    [clojure.test.check.clojure-test :refer [defspec]]
    [clojure.test.check.generators :as gen]
    [clojure.test.check.properties :as prop]
-   [schemallic.comparer.core :refer [malli-equal? malli-equiv?]]
+   [schemallic.comparator.core :refer [malli-equal? malli-equiv?]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.gen :as g]
    [schemallic.unit.aux.property :refer [silent-out-fixture]]))

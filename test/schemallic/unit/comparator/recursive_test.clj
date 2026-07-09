@@ -1,12 +1,12 @@
-(ns schemallic.unit.comparer.recursive-test
+(ns schemallic.unit.comparator.recursive-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.comparer.recursive :refer [collection-equal? map-fields-equal?
-                                          map-schema-equal?
-                                          regex-schema-equal? vector-equal?]]
-   [schemallic.unit.comparer.aux.core :refer [debug-fn]]
-   [schemallic.unit.comparer.aux.recursive :refer [check-equal make-debug-mock
-                                                   with-mock-equal]]))
+   [schemallic.comparator.recursive :refer [collection-equal? map-fields-equal?
+                                            map-schema-equal?
+                                            regex-schema-equal? vector-equal?]]
+   [schemallic.unit.comparator.aux.core :refer [debug-fn]]
+   [schemallic.unit.comparator.aux.recursive :refer [check-equal make-debug-mock
+                                                     with-mock-equal]]))
 
 (deftest regex-schema-equal?-test
   (testing "Delegates to equality function and handles various regexes"

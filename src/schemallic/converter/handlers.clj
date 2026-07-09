@@ -107,7 +107,7 @@
     [:map-of (conv-fn k) (conv-fn v)]
     [:map-of]))
 
-(s/defn handle-map*
+(s/defn handle-map* :- MObject
   "Convert Schema map entries to a bare [:map entries...] form.
    Entry-level ^{} metadata is handled via entry->malli.
 

@@ -1,10 +1,10 @@
-(ns schemallic.unit.comparer.simple-test
+(ns schemallic.unit.comparator.simple-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.comparer.simple :refer
+   [schemallic.comparator.simple :refer
     [enum-schema-equal? regex-equal? value-equal?]]
-   [schemallic.unit.comparer.aux.core :refer [not-ok? ok?]]
-   [schemallic.unit.comparer.aux.simple :refer [noop]]))
+   [schemallic.unit.comparator.aux.core :refer [not-ok? ok?]]
+   [schemallic.unit.comparator.aux.simple :refer [noop]]))
 
 (deftest regex-equal?-test
   (testing "regex equality"

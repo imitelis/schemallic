@@ -1,12 +1,12 @@
-(ns schemallic.unit.comparer.core-test
+(ns schemallic.unit.comparator.core-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.comparer.core :refer [malli-equal? malli-equiv?]]
-   [schemallic.comparer.debug :refer [make-debug-printer]]
-   [schemallic.comparer.loose :refer [enum-schema-equiv? map-schema-equiv?]]
-   [schemallic.comparer.recursive :refer [map-schema-equal? regex-schema-equal?
-                                          vector-equal?]]
-   [schemallic.comparer.simple :refer [enum-schema-equal? value-equal?]]))
+   [schemallic.comparator.core :refer [malli-equal? malli-equiv?]]
+   [schemallic.comparator.debug :refer [make-debug-printer]]
+   [schemallic.comparator.loose :refer [enum-schema-equiv? map-schema-equiv?]]
+   [schemallic.comparator.recursive :refer [map-schema-equal? regex-schema-equal?
+                                            vector-equal?]]
+   [schemallic.comparator.simple :refer [enum-schema-equal? value-equal?]]))
 
 (deftest malli-equal?-dispatch-test
   (testing "Dispatches to correct handlers"
@@ -46,7 +46,7 @@
 
 (deftest malli-equal?-core-test
   (testing "Primitive, regex, collection, enum, map"
-    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _args] false)]
+    (with-redefs [schemallic.comparator.debug/debug-mismatch (fn [& _args] false)]
       (doseq [[a b result] [[42 42 true] [42 43 false]
                             [#"abc" #"abc" true] [#"abc" #"def" false]
                             [[1 2 3] [1 2 3] true] [[1 2] [1 2 3] false]
@@ -59,7 +59,7 @@
 
 (deftest malli-equal?-nested-test
   (testing "Nested and edge structures"
-    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _args] false)]
+    (with-redefs [schemallic.comparator.debug/debug-mismatch (fn [& _args] false)]
       (is (true? (malli-equal? [:map [:nested [:enum :a :b]]]
                                [:map [:nested [:enum :b :a]]])))
       (is (false? (malli-equal? [:map [:nested [:enum :a :b]]]
@@ -84,7 +84,7 @@
 
 (deftest malli-equiv?-core-test
   (testing "Loose equivalence and extra keys"
-    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _args] false)]
+    (with-redefs [schemallic.comparator.debug/debug-mismatch (fn [& _args] false)]
       (doseq [[a b result] [[[:map [:id :int]] [:map [:id :int] [:extra :str]] true]
                             [[:enum :a :b] [:enum :a :b :c] true]
                             [#"abc" #"abc" true] [#"abc" #"def" false]
@@ -108,7 +108,7 @@
 
 (deftest malli-equiv?-nested-test
   (testing "Nested and real-world schemas"
-    (with-redefs [schemallic.comparer.debug/debug-mismatch (fn [& _args] false)]
+    (with-redefs [schemallic.comparator.debug/debug-mismatch (fn [& _args] false)]
       (let [s1 [:map [:user [:map [:id :int] [:profile [:map [:name :str]]]]]
                 [:settings [:map [:theme :str]]]]
             s2 [:map [:user [:map [:id :int] [:email :str] [:profile [:map [:name :str] [:bio :str]]]]]

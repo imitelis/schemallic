@@ -1,4 +1,4 @@
-(ns schemallic.unit.comparer.aux.core
+(ns schemallic.unit.comparator.aux.core
   (:require
    [clojure.test :refer [is]]))
 

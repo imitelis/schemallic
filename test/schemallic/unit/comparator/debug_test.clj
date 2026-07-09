@@ -1,7 +1,7 @@
-(ns schemallic.unit.comparer.debug-test
+(ns schemallic.unit.comparator.debug-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.comparer.debug :refer [debug-mismatch make-debug-printer]]))
+   [schemallic.comparator.debug :refer [debug-mismatch make-debug-printer]]))
 
 (deftest make-debug-printr-test
   (testing "prints with correct indentation"

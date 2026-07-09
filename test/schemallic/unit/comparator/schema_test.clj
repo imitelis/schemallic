@@ -1,9 +1,9 @@
-(ns schemallic.unit.comparer.schema-test
+(ns schemallic.unit.comparator.schema-test
   (:require
    [clojure.test :refer [deftest testing]]
-   [schemallic.comparer.schema :refer
+   [schemallic.comparator.schema :refer
     [enum-schema? map-schema? regex-schema?]]
-   [schemallic.unit.comparer.aux.core :refer [not-ok? ok?]]))
+   [schemallic.unit.comparator.aux.core :refer [not-ok? ok?]]))
 
 (deftest regex-schema?-test
   (testing "valid regex schemas"

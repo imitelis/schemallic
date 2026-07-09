@@ -1,4 +1,4 @@
-(ns schemallic.comparer.debug
+(ns schemallic.comparator.debug
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]

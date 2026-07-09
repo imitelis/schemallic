@@ -1,7 +1,7 @@
-(ns schemallic.comparer.simple
+(ns schemallic.comparator.simple
   (:require
    [schema.core :as s]
-   [schemallic.comparer.debug :refer [debug-mismatch]]
+   [schemallic.comparator.debug :refer [debug-mismatch]]
    [schemallic.types.malli :refer [MDebugFn MObject]])
   (:import
    [java.util.regex Pattern]))

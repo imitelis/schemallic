@@ -42,7 +42,7 @@
    - Testing schema relationships"
   (:refer-clojure :exclude [extend merge])
   (:require
-   [schemallic.comparer.core :refer [malli-equal? malli-equiv?]]
+   [schemallic.comparator.core :refer [malli-equal? malli-equiv?]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.operator.core :refer [malli-extend malli-info malli-intersect
                                      malli-merge malli-patch]]

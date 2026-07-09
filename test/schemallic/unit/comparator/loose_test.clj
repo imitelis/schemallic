@@ -1,10 +1,10 @@
-(ns schemallic.unit.comparer.loose-test
+(ns schemallic.unit.comparator.loose-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.comparer.loose :refer [enum-schema-equiv? map-fields-equiv?
-                                      map-schema-equiv?]]
-   [schemallic.unit.comparer.aux.core :refer [debug-fn]]
-   [schemallic.unit.comparer.aux.loose :refer [check-equal make-debug-mock]]))
+   [schemallic.comparator.loose :refer [enum-schema-equiv? map-fields-equiv?
+                                        map-schema-equiv?]]
+   [schemallic.unit.comparator.aux.core :refer [debug-fn]]
+   [schemallic.unit.comparator.aux.loose :refer [check-equal make-debug-mock]]))
 
 (deftest enum-schema-equiv?-test
   (testing "Basic equivalence"

@@ -5,7 +5,7 @@
    [clojure.test.check.generators :as gen]
    [clojure.test.check.properties :as prop]
    [malli.core :as m]
-   [schemallic.comparer.core :refer [malli-equal?]]
+   [schemallic.comparator.core :refer [malli-equal?]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.gen :as g]
    [schemallic.operator.core :refer [malli-extend malli-info

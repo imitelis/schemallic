@@ -50,7 +50,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 | Style | Folders | Role |
 |-------|---------|------|
 | **Plural** | `checks/`, `internals/`, `transforms/`, `types/` | Foundational — collections of helpers, predicates and utilities consumed by the modules below |
-| **Singular** | `comparer/`, `converter/`, `generator/`, `operator/` | Composed modules — each represents a single named capability, built on top of the plural layers |
+| **Singular** | `comparator/`, `converter/`, `generator/`, `operator/` | Composed modules — each represents a single named capability, built on top of the plural layers |
 
 Plural names signal *"a bag of related tools"*. Singular names signal *"one cohesive thing you call by name"*.
 
@@ -61,7 +61,7 @@ Not every `?` function belongs in `checks/`. Scope decides placement:
 | Situation | Where it lives | Example |
 |-----------|---------------|---------|
 | Used by **2+ modules** | `checks/` | `malli-schema?`, `schema-primitive?` |
-| Used **only inside one module** | inside that module | `regex-schema?` in `comparer/`, `map-of-shape?` in `converter/` |
+| Used **only inside one module** | inside that module | `regex-schema?` in `comparator/`, `map-of-shape?` in `converter/` |
 
 `checks/` grows only when a predicate gets required by a second module — that's the trigger to promote it, not just the `?` suffix. This keeps `checks/` honest and prevents composed modules from becoming thin wrappers around a bloated shared folder.
 
@@ -71,7 +71,7 @@ Not every `?` function belongs in `checks/`. Scope decides placement:
 
 | Directory | Type | Contents | Assertions |
 |-----------|------|----------|-----------|
-| `unit/` | Module tests | 7 subdirs — checks, comparer, converter, generator, internals, operator, transforms | 1,310 |
+| `unit/` | Module tests | 7 subdirs — checks, comparator, converter, generator, internals, operator, transforms | 1,310 |
 | `integration/` | End-to-end | 4 subdirs — core, gen, malli, ops (mirrors src/) | 9,037 |
 | `fixtures/models_*` | Schema variants | 7 plural-named dirs — data, failed, operated, performed, valued | — |
 
@@ -86,7 +86,7 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | `checks` | `unit.checks` | `src/checks` | Predicate / shape detection | — |
 | `internals` | `unit.internals` | `src/internals` | Internal helpers | — |
 | `transforms` | `unit.transforms` | `src/transforms` | Data transformation | — |
-| `comparer` | `unit.comparer` | `src/comparer` | Comparison module | — |
+| `comparator` | `unit.comparator` | `src/comparator` | Comparison module | — |
 | `converter` | `unit.converter` | `src/converter` | Conversion module | — |
 | `generator` | `unit.generator` | `src/generator` | Generator module | — |
 | `operator` | `unit.operator` | `src/operator` | Operator module | — |

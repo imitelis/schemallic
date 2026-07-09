@@ -46,12 +46,12 @@
     (let [schema {:group 'group}]
       (is (= (resolve-schema schema)
              {:group [:map {:closed true}
-                       [:users [:vector [:map {:closed true}
-                                         [:id [:fn int?]]
-                                         [:name [:fn string?]]]]]
-                       [:admin [:map {:closed true}
-                                [:id [:fn int?]]
-                                [:name [:fn string?]]]]]})
+                      [:users [:vector [:map {:closed true}
+                                        [:id [:fn int?]]
+                                        [:name [:fn string?]]]]]
+                      [:admin [:map {:closed true}
+                               [:id [:fn int?]]
+                               [:name [:fn string?]]]]]})
           "Complex nested structures should be resolved correctly"))))
 
 (deftest store-schema-test

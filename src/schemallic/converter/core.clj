@@ -4,13 +4,13 @@
    [schemallic.checks.schema :refer [raw-function? single-element-set?
                                      valid-schema-vector?]]
    [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
-                                           handle-constrained* handle-enum*
-                                           handle-eq* handle-fn* handle-map*
-                                           handle-map-of* handle-maybe*
-                                           handle-pred* handle-re*
-                                           handle-set* handle-vector*]]
-   [schemallic.internals.def-macro.meta :refer [apply-meta]]
+                                          handle-constrained* handle-enum*
+                                          handle-eq* handle-fn* handle-map*
+                                          handle-map-of* handle-maybe*
+                                          handle-pred* handle-re*
+                                          handle-set* handle-vector*]]
    [schemallic.converter.shapes :refer [malli-schema? map-of-schema?]]
+   [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.transforms.malli :refer [literal->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
