@@ -3,13 +3,16 @@
    [clojure.string :refer [join]]
    [schema.core :as s]
    [schemallic.generator.key :refer [maybe-optional-key random-key]]
-   [schemallic.generator.primitive :refer [random-atomic-value random-bool
-                                           random-float random-fn random-inst
-                                           random-integer random-keyword
-                                           random-pred random-set
+   [schemallic.generator.primitive :refer [AlphaNumChars random-atomic-value
+                                           random-bool random-float random-fn
+                                           random-inst random-integer
+                                           random-keyword random-pred random-set
                                            random-string random-symbol]]
-   [schemallic.types.base :refer [AlphaNumChars RegexQuants]]
    [schemallic.types.schema :refer [RandGenFn RandSchGenFn RandValGenFn]]))
+
+(def RegexQuants
+  "Common regex quantifiers for random pattern generation"
+  ["*" "+" "?" ""])
 
 (s/defn random-eq :- s/Schema
   "Generates a random s/eq schema with a random atomic value"

@@ -4,8 +4,9 @@
    [schema.core :as s]))
 
 (def MObject
-  "Any valid Malli schema object"
-  m/Schema)
+  "A valid Malli schema — a type keyword, vector form, function, or regex pattern.
+   Uses malli.core/schema? for validation at runtime."
+  (s/pred m/schema? 'malli-schema?))
 
 (def MLiteralMap
   "Maps Clojure literal values to their corresponding Malli schema types"
@@ -47,9 +48,11 @@
   {:errors [MValError]})
 
 (def MDebugFn
-  "Function that handles debug output for Malli operations"
-  (s/pred fn?))
+  "Function that handles debug output for Malli operations.
+   Runtime check: confirms the value is a function."
+  (s/pred fn? 'debug-fn?))
 
 (def MEqualFn
-  "Function that compares two Malli objects for equality"
-  (s/=> s/Bool MObject MObject s/Int))
+  "Function that compares two Malli objects for equality.
+   Runtime check: confirms the value is a function."
+  (s/pred fn? 'malli-equal-fn?))
