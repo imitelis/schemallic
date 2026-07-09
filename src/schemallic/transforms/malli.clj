@@ -33,6 +33,9 @@
    Pure literal collections are converted to equality predicates."
   [v :- SLiteralMap]
   (cond
+    ;; nil → [:nil] (Malli rejects [:= nil])
+    (nil? v) [:nil]
+
     ;; Atomic literals
     (atomic-value? v) [:= v]
 

@@ -31,6 +31,7 @@
    structurally cannot produce data (as opposed to runtime generation
    failures like such-that limits)."
   #{:malli.generator/no-generator
+    :malli.core/sci-not-available
     :test-chuck-not-available})
 
 (def MPath

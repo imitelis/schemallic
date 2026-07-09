@@ -2,8 +2,7 @@
   (:require
    [clojure.walk :as walk]
    [schema.core :as s]
-   [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transforms.malli :refer [primitives->malli]]
+   [schemallic.protocol :as p]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 
@@ -25,8 +24,8 @@
   [sym :- s/Symbol
    s :- SObject]
   (let [procss (resolve-schema s)
-        m     (schema->malli procss)
-        final (primitives->malli m)]
+        m     (p/convert procss)
+        final (p/wrap m)]
     (swap! inner-registry assoc sym final)
     final))
 

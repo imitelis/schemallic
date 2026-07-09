@@ -3,8 +3,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.checks.malli :refer [malli-symbol?]]
-   [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.transforms.malli :refer [primitives->malli]]
+   [schemallic.protocol :as p]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
    [clojure.lang ISeq]))
@@ -56,9 +55,7 @@
     schema-type
     ;; This is syntax-quoted so the conversion happens in generated code,
     ;; not at macro expansion time.
-    `(-> ~schema-type
-         schema->malli
-         primitives->malli)))
+    `(schemallic.protocol/convert ~schema-type)))
 
 (s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument."

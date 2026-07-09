@@ -11,7 +11,8 @@
                                           handle-set* handle-vector*]]
    [schemallic.converter.shapes :refer [malli-schema? map-of-schema?]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
-   [schemallic.transforms.malli :refer [literal->malli]]
+   [schemallic.protocol :as p]
+   [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]])
@@ -102,3 +103,14 @@
     ;; scalar     -> [:= val]
     :else
     [:= data]))
+
+(def default-converter
+  "Default SchemaConverter implementation wrapping the core conversion pipeline."
+  (reify p/SchemaConverter
+    (convert-schema [_ s]
+      (schema->malli s))
+    (wrap-primitives [_ m]
+      (primitives->malli m))))
+
+;; Register the default converter for use by internals
+(reset! p/default-converter default-converter)
