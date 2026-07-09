@@ -89,6 +89,7 @@
   (:refer-clojure :exclude [defn Inst])
   (:require
    [schema.core :as s]
+   [schemallic.converter.core]
    [schemallic.internals.def-macro.detect :refer [regular-def-with-docstring?
                                                   schema-def-form?
                                                   schema-def-with-docstring?
