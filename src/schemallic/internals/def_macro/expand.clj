@@ -43,7 +43,7 @@
         ~@(when docstring [docstring])
         ~value))))
 
-(defn- extract-entry-metadata
+(s/defn extract-entry-metadata :- s/Any
   "Extract ^{} entry-level metadata from map entry values at MACRO TIME.
 
    Reader metadata on leaf symbols (like ^{:required true} s/Str) is lost once
@@ -59,18 +59,20 @@
    Container values (maps, sets) are left alone — their metadata survives eval
    since they implement IObj, and handle-map*/entry->malli reads (meta v)
    directly for those."
-  [form]
+  [form :- s/Any]
   (if (map? form)
     (let [form-meta (meta form)
           [clean-map entry-meta]
           (reduce-kv
            (fn [[acc-map acc-meta] k v]
              (if (or (map? v) (set? v))
+
                ;; containers keep their own metadata — survives eval as IObj
                [(assoc acc-map k v) acc-meta]
-               (if-let [m (seq (meta v))]
+               (if-let [m (not-empty (meta v))]
+
                  ;; non-IObj values: strip ^{} from the form and stash in entry-meta
-                 [(assoc acc-map k (vary-meta v dissoc (keys m)))
+                 [(assoc acc-map k (with-meta v nil))
                   (assoc acc-meta k m)]
                  [(assoc acc-map k v) acc-meta])))
            [{} {}]
@@ -107,21 +109,25 @@
     schema :- SObject]
    (let [;; step 1: save ^{} from leaf symbols before they resolve to Classes
          cleaned (extract-entry-metadata schema)
+
          ;; keep a quoted copy of the original form for var metadata
          lit `(quote ~(if docstring (vary-meta cleaned dissoc :doc) cleaned))]
      `(let [schema-val# ~(if docstring
                            `(vary-meta ~cleaned assoc :doc ~docstring)
                            cleaned)
-             ;; step 2: capture metadata BEFORE store-schema strips it
+
+            ;; step 2: capture metadata BEFORE store-schema strips it
             schema-meta# (meta schema-val#)
-             ;; store-schema → resolve-schema strips metadata → schema->malli → bare Malli
+
+            ;; store-schema → resolve-schema strips metadata → schema->malli → bare Malli
             raw-schema# (store-schema '~sym schema-val#)
-             ;; step 3: re-apply metadata as Malli map properties
+
+            ;; step 3: re-apply metadata as Malli map properties
             result# (apply-meta schema-meta# raw-schema#)]
 
         (def ~sym result#)
 
-         ;; reflect :doc from schema metadata onto the var for tooling
+        ;; reflect :doc from schema metadata onto the var for tooling
         (alter-meta! #'~sym merge
                      (cond-> {:schemallic/schema ~lit}
                        (some? (:doc schema-meta#)) (assoc :doc (:doc schema-meta#))))

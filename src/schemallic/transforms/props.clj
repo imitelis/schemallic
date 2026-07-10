@@ -1,0 +1,80 @@
+(ns schemallic.transforms.props
+  (:require
+   [clojure.string :as str]
+   [schemallic.types.props :refer [native-type-props type-level-props]])
+  (:import
+   [clojure.lang IObj]))
+
+(defn wrap-props
+  "Wrap a Malli schema with :fn constraints from non-native properties."
+  [base props]
+  (let [preds (cond-> []
+                (:gt props)          (conj (fn [x] (> x (:gt props))))
+                (:lt props)          (conj (fn [x] (< x (:lt props))))
+                (:multiple-of props) (conj (fn [x] (zero? (mod x (:multiple-of props)))))
+                (:positive props)    (conj pos?)
+                (:negative props)    (conj neg?)
+                (:even props)        (conj even?)
+                (:odd props)         (conj odd?)
+                (:min-length props)  (conj (fn [x] (>= (count x) (:min-length props))))
+                (:max-length props)  (conj (fn [x] (<= (count x) (:max-length props))))
+                (:re props)          (conj (fn [x] (when (string? x) (re-matches (:re props) x))))
+                (:lower-case props)  (conj (fn [x] (= x (str/lower-case x))))
+                (:upper-case props)  (conj (fn [x] (= x (str/upper-case x))))
+                (:non-blank props)   (conj (fn [x] (not (str/blank? x))))
+                (:min-count props)   (conj (fn [x] (>= (count x) (:min-count props))))
+                (:max-count props)   (conj (fn [x] (<= (count x) (:max-count props))))
+                (:distinct props)    (conj (fn [x] (= (count x) (count (set x)))))
+                (:sorted props)      (conj (fn [x] (apply <= x)))
+                (:pred props)        (conj (:pred props)))]
+    (if (seq preds)
+      (into [:and base] (mapv #(vector :fn %) preds))
+      base)))
+
+(defn split-props
+  "Separate a props map into [type-level-props entry-level-props].
+   Returns [nil nil] when props is nil."
+  [props]
+  (if props
+    [(select-keys props type-level-props)
+     (apply dissoc props type-level-props)]
+    [nil nil]))
+
+(defn merge-type-props
+  "Merge type-level properties into a converted Malli type node.
+   Native props (:min, :max) go directly on the type node.
+   Non-native props are converted to :fn constraints via wrap-props."
+  [converted type-props]
+  (let [native (select-keys type-props native-type-props)
+        extra (apply dissoc type-props native)
+        base (if (seq native)
+               (if (vector? converted)
+                 (let [tag (first converted)
+                       existing (when (map? (second converted)) (second converted))
+                       tail (if existing (drop 2 converted) (rest converted))]
+                   (into [tag (merge existing native)] tail))
+                 [converted native])
+               converted)]
+    (if (seq extra)
+      (wrap-props base extra)
+      base)))
+
+(defn extract-all-props
+  "Extract and split properties from a schema map entry's value and entry-meta.
+   Returns {:type-props <map> :entry-props <map> :v-to-convert <value> :is-nested <bool>}"
+  [k v entry-meta]
+  (let [v-meta (some-> (meta v) not-empty)
+        all-props (or v-meta
+                      (get entry-meta k)
+                      (when-let [k2 (:k k)] (get entry-meta k2)))
+        is-nested (and v-meta (or (map? v) (set? v)))
+        v-to-convert (if is-nested
+                       v
+                       (if (instance? IObj v)
+                         (with-meta v nil)
+                         v))
+        [type-props entry-props] (split-props all-props)]
+    {:type-props type-props
+     :entry-props entry-props
+     :v-to-convert v-to-convert
+     :is-nested is-nested}))

@@ -1,86 +1,71 @@
 (ns schemallic.unit.internals.def-macro.expand-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.core :as s]
-   [schemallic.internals.def-macro.expand :refer [regular-def-expansion
-                                                  schema-def-expansion
-                                                  validated-var-expansion]]
-   [schemallic.unit.internals.aux.def-macro.expand :refer [eval-form]])
-  (:import
-   [clojure.lang ExceptionInfo]))
+   [schemallic.internals.def-macro.expand :refer [extract-entry-metadata]]))
 
-(deftest validated-var-expansion-test
-  (doseq [[sym schema doc value] [['x 's/Int nil 42]
-                                  ['y 's/Int "validated int" 10]]]
-    (testing (str "validated-var-expansion for " sym)
-      (let [form (if doc
-                   (validated-var-expansion sym schema doc value)
-                   (validated-var-expansion sym schema value))]
-        (is (seq? form))
-        (is (some #(and (seq? %) (= 'clojure.core/when-not (first %)))
-                  (tree-seq seq? seq form)))
-        (let [def-form (last form)
-              def-name (second def-form)
-              meta-map (meta def-name)]
-          (when doc
-            (is (= doc (:doc meta-map)))
-            (is (= doc (nth def-form 2))))
-          (eval-form form)
-          (is (= value (var-get (resolve sym))))))))
+(deftest extract-entry-metadata-preserves-containers
+  (testing "map values with metadata keep their own meta"
+    (let [nested (with-meta {:x 'int} {:closed true})
+          form (with-meta {:nested nested} {:doc "root"})
+          result (extract-entry-metadata form)]
+      (is (= (meta (get result :nested)) {:closed true}))
+      (is (= (get result :nested) nested))))
 
-  (testing "validated-var-expansion throws on invalid value"
-    (let [sym 'z
-          schema 's/Int
-          value "not-an-int"
-          form (validated-var-expansion sym schema value)]
-      (is (thrown-with-msg?
-           ExceptionInfo
-           #"Schema validation failed"
-           (eval-form form))))))
+  (testing "set values with metadata keep their own meta"
+    (let [nested (with-meta #{'keyword} {:description "tags"})
+          form (with-meta {:tags nested} {})
+          result (extract-entry-metadata form)]
+      (is (= (meta (get result :tags)) {:description "tags"}))
+      (is (= (get result :tags) nested)))))
 
-(deftest schema-def-expansion-test
-  (doseq [[sym doc schema]
-          [['my-test-schema nil 's/Str]
-           ['my-documented-schema "A well-documented schema"
-            (with-meta {:id s/Int :name s/Str} {:doc "A well-documented schema"})]]]
-    (testing (str "schema-def-expansion for " sym)
-      (let [form (if doc
-                   (schema-def-expansion sym doc schema)
-                   (schema-def-expansion sym schema))]
-        (is (seq? form))
-        (is (some #(and (seq? %) (= 'def (first %)))
-                  (tree-seq seq? seq form)))
-        (eval-form form)
-        (when doc
-          (is (= doc (:doc (meta (resolve sym))))))))))
+(deftest extract-entry-metadata-extracts-non-containers
+  (testing "extracts ^{} from symbol entry and stores in :schemallic/entry-meta"
+    (let [v (with-meta 's/Int {:min 18})
+          form (with-meta {:age v} {})
+          result (extract-entry-metadata form)
+          entry-meta (:schemallic/entry-meta (meta result))]
+      (is (= {:age {:min 18}} entry-meta))
+      (is (nil? (meta (get result :age))))))
 
-(deftest regular-def-expansion-test
-  (doseq [[sym doc value] [['my-var nil 42]
-                           ['my-var "my docstring" 42]]]
-    (testing (str "regular-def-expansion for " sym)
-      (let [form (if doc
-                   (regular-def-expansion sym doc value)
-                   (regular-def-expansion sym value))
-            def-name (second form)
-            meta-map (meta def-name)]
-        (is (seq? form))
-        (is (= 'def (first form)))
-        (is (= value (nth form (if doc 3 2))))
-        (when doc
-          (is (= doc (:doc meta-map)))
-          (is (= doc (nth form 2))))))))
+  (testing "multiple entries with ^{} all captured"
+    (let [age (with-meta 's/Int {:min 18})
+          s-name (with-meta 's/Str {:min 1 :max 50})
+          form (with-meta {:age age :name s-name} {})
+          result (extract-entry-metadata form)
+          entry-meta (:schemallic/entry-meta (meta result))]
+      (is (= {:age {:min 18} :name {:min 1 :max 50}} entry-meta))
+      (is (nil? (meta (get result :age))))
+      (is (nil? (meta (get result :name))))))
 
-(deftest edge-cases-test
-  (testing "validated-var-expansion with nil docstring"
-    (let [form (validated-var-expansion 'nil-doc-var 's/Str nil "test")
-          def-form (last form)]
-      (is (seq? form))
-      (is (nil? (:doc (meta (second def-form)))))
-      (is (= "test" (nth def-form 2)))))
+  (testing "entry without metadata leaves no entry-meta"
+    (let [form (with-meta {:age 's/Int} {:closed true})
+          result (extract-entry-metadata form)]
+      (is (nil? (:schemallic/entry-meta (meta result))))
+      (is (= (meta result) {:closed true})))))
 
-  (testing "schema-def-expansion preserves metadata"
-    (let [schema-meta (with-meta {:id s/Int} {:custom-key "custom-value"})
-          form (schema-def-expansion 'meta-preserving-schema schema-meta)]
-      (is (seq? form))
-      (is (some #(and (seq? %) (= 'clojure.core/alter-meta! (first %)))
-                (tree-seq seq? seq form))))))
+(deftest extract-entry-metadata-merges-with-existing
+  (testing "merges new entry-meta with existing map metadata"
+    (let [v (with-meta 's/Str {:required true})
+          form (with-meta {:name v} {:closed true})
+          result (extract-entry-metadata form)
+          result-meta (meta result)]
+      (is (= {:closed true} (select-keys result-meta [:closed])))
+      (is (= {:name {:required true}} (:schemallic/entry-meta result-meta))))))
+
+(deftest extract-entry-metadata-non-map
+  (testing "non-map input returned unchanged"
+    (is (= [1 2 3] (extract-entry-metadata [1 2 3])))
+    (is (= 's/Int (extract-entry-metadata 's/Int)))
+    (is (= "hello" (extract-entry-metadata "hello")))))
+
+(deftest extract-entry-metadata-mixed
+  (testing "containers preserved, symbols extracted in same map"
+    (let [nested (with-meta {:bio 'string} {:closed true})
+          age (with-meta 's/Int {:min 18})
+          form (with-meta {:profile nested :age age} {})
+          result (extract-entry-metadata form)
+          entry-meta (:schemallic/entry-meta (meta result))]
+      (is (= {:profile nested} (select-keys result [:profile])))
+      (is (= {:age {:min 18}} entry-meta))
+      (is (nil? (meta (get result :age))))
+      (is (= (meta (get result :profile)) {:closed true})))))

@@ -2,11 +2,10 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
+   [schemallic.transforms.props :refer [extract-all-props merge-type-props]]
    [schemallic.types.malli :refer [MCollSet MLiteralMap
                                    MObject MPrimSet]]
-   [schemallic.types.schema :refer [SLiteralMap SObject]])
-  (:import
-   [clojure.lang IObj]))
+   [schemallic.types.schema :refer [SLiteralMap SObject]]))
 
 (s/defn branches->malli :- MObject
   "Combines a sequence of Malli schema branches into a single schema.
@@ -50,42 +49,33 @@
     (throw (ex-info "Not a pure literal value" {:value v :type (type v)}))))
 
 (defn entry->malli
-  "Convert a single Schema map entry [k v] to its Malli representation.
-
-   ^{} reader metadata on entry values becomes entry-level properties in Malli.
-   For IObj values (maps, sets, records), metadata is read via (meta v).
-   For non-IObj values (e.g. Class objects where ^{} was on a symbol),
-   metadata must be provided via the entry-meta map (extracted at macro time
-   by extract-entry-metadata and stored under :schemallic/entry-meta).
-
-   Container values (maps, sets) with ^{} keep their metadata as schema-level
-   properties for the inner schema — their metadata is NOT stripped before
-   conversion."
+  "Convert a single Schema map entry [k v] to its Malli representation."
   ([entry conv-fn]
    (entry->malli entry conv-fn {}))
   ([[k v] conv-fn entry-meta]
-   (let [v-meta (some-> (meta v) not-empty)
-         entry-props (or v-meta
-                         (get entry-meta k)
-                         (when-let [k2 (:k k)] (get entry-meta k2)))
-         is-nested (and v-meta (or (map? v) (set? v)))
-         v-to-convert (if is-nested
-                        v
-                        (if (instance? IObj v)
-                          (with-meta v nil)
-                          v))
-         converted (conv-fn v-to-convert)]
-     (if-let [optk (when (s/optional-key? k) (:k k))]
-       (if is-nested
-         [optk {:optional true} converted]
-         (if entry-props
-           [optk (merge {:optional true} entry-props) converted]
-           [optk {:optional true} converted]))
-       (if is-nested
-         [k converted]
-         (if entry-props
-           [k entry-props converted]
-           [k converted]))))))
+   (let [{:keys [type-props entry-props v-to-convert is-nested]}
+         (extract-all-props k v entry-meta)
+         converted (conv-fn v-to-convert)
+         type-node (if (seq type-props)
+                     (merge-type-props converted type-props)
+                     converted)
+         optk (when (s/optional-key? k) (:k k))
+         result-key (or optk k)]
+     (cond
+       is-nested
+       (if optk
+         [result-key {:optional true} type-node]
+         [result-key type-node])
+
+       optk
+       (let [props (merge {:optional true} entry-props)]
+         [result-key props type-node])
+
+       (seq entry-props)
+       [result-key entry-props type-node]
+
+       :else
+       [result-key type-node]))))
 
 (s/defn primitives->malli :- MObject
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.

@@ -20,6 +20,30 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
   *  Maps default to closed (`:closed true`) — extra keys are rejected unless explicitly opted out via `^{:closed false}` or `^{:open true}`. This matches Prismatic Schema's default strictness and avoids silent data corruption from unexpected keys. The `handle-map*` converter enforces this at the outermost map level; nested maps are individually closed as well.
 
+## Pydantic-like Validation
+
+Reader metadata on schema entry values becomes inline validation, similar to Python's Pydantic `Field(...)`:
+
+```clojure
+(s/def User
+  {:id   ^{:min 1 :positive true}           s/Int
+   :name ^{:min 1 :max 50 :re #"^[A-Z]"}   s/Str
+   :age  ^{:min 0 :max 150}                 s/Int})
+
+(m/validate User {:id 1 :name "Alice" :age 30})   ;; => true
+(m/validate User {:id -5 :name "Alice" :age 30})   ;; => false
+```
+
+**How it flows:**
+
+The conversion from Schema map to Malli:
+| Source | → | Malli |
+|--------|---|-------|
+| `^{:min 18} s/Int` | → | `[:int {:min 18}]` |
+| `^{:positive true :even true} s/Int` | → | `[:and :int [:fn pos?] [:fn even?]]` |
+| `^{:min 1 :max 50 :re #"^[A-Z]"} s/Str` | → | `[:and :string {:min 1 :max 50} [:fn #"^[A-Z]"]]` |
+| `^{:doc "A name"} s/Str` | → | `[:string {:doc "A name"}]` |
+
 ## What Works
 
 
@@ -36,7 +60,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Source (/src)
 
-## Function Conventions
+## Functions Convention
 
 | Suffix | Meaning | Usage in lib | Examples |
 |--------|---------|-------------|---------|
@@ -45,7 +69,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 | `->`  | Conversion — transforms A to B | 10 — schema converters, key/depth resolvers, type mappers | `schema->malli`, `key->depth`, `literal->malli` |
 | `!`   | Mutation — side-effectful/destructive variant | 0 — no mutation needed (pure functions throughout) | (not used in this lib) |
 
-### Folder Naming Convention
+### Folders Naming Convention
 
 | Style | Folders | Role |
 |-------|---------|------|
