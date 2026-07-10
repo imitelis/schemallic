@@ -28,6 +28,7 @@
     (vector? m)
     (apply union (map collect-required-keys* m))
 
+    ;; recurse into map values
     (map? m)
     (apply union (map collect-required-keys* (vals m)))
 
@@ -40,7 +41,7 @@
    marked with :optional true in their metadata."
   [m :- MObject]
   (cond
-    ;; vector schema
+    ;; vector schema -- recurse into children
     (vector? m)
     (let [[map-key metadata & _rest] m
           ;; if meta is a map and contains :optional true
@@ -50,11 +51,11 @@
              (cond-> node-keys
                optional? (conj #{map-key}))))
 
-    ;; map (unlikely here) -> recurse on values
+    ;; metadata maps -- recurse on values
     (map? m)
     (apply union (map collect-optional-keys* (vals m)))
 
-    ;; leaves -> nothing
+    ;; leaf nodes are never optional
     :else
     #{}))
 
@@ -64,11 +65,11 @@
    keywords that represent types."
   [m :- MObject]
   (cond
-    ;; vector schema (map, fields, etc.)
+    ;; vector schema (map, fields, etc.) -- recurse into children
     (vector? m)
     (apply union (map collect-all-types* m))
 
-    ;; map — only recurse if it’s not an option metadata map
+    ;; map -- only recurse if it's not an option metadata map
     (map? m)
     (if (every? keyword? (keys m))
       ;; likely a metadata/options map, ignore values
@@ -91,22 +92,22 @@
    (ignoring keys and structural elements)."
   [m :- MObject]
   (cond
-    ;; vector schema
+    ;; vector schema -- skip leading tag, recurse on children
     (vector? m)
     (let [[_map-tag & nodes] m]
       (apply union (map collect-leaf-types* nodes)))
 
-    ;; map metadata (like {:optional true}) -> ignore
+    ;; metadata maps (like {:optional true}) -- not types, skip
     (map? m)
     #{}
 
-    ;; leaf type -> include only type keywords (ignore keys like :name, structural :map)
+    ;; type keyword -- count it unless it's the structural :map tag
     (keyword? m)
     (if (#{:map} m)
       #{}
       #{m})
 
-    ;; anything else -> ignore
+    ;; everything else (nil, fn, etc.) -- skip
     :else
     #{}))
 
@@ -116,17 +117,16 @@
    map of types, while ignoring keys and structural elements."
   [m :- MObject]
   (cond
-    ;; vector schema: skip leading tag (key name or structural keyword),
-    ;; count type keywords among the remaining elements
+    ;; vector schema: skip leading tag, count type keywords in children
     (vector? m)
     (let [[_tag & nodes] m]
       (apply merge-with + (map collect-type-counts* nodes)))
 
-    ;; map metadata -> ignore
+    ;; metadata maps are not types, skip
     (map? m)
     {}
 
-    ;; leaf -> only count if it's a true type (ignore keys and :map)
+    ;; count this keyword only if it's a real type, not a structural tag like :map
     (keyword? m)
     (if (#{:map} m) {} {m 1})
 
@@ -155,7 +155,7 @@
         :else
         (apply union (map collect-custom-fns* nodes))))
 
-    ;; maps -> recurse values
+    ;; metadata maps -- recurse on values to find fns inside
     (map? m)
     (apply union (map collect-custom-fns* (vals m)))
 

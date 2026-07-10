@@ -32,7 +32,7 @@
    Pure literal collections are converted to equality predicates."
   [v :- SLiteralMap]
   (cond
-    ;; nil → [:nil] (Malli rejects [:= nil])
+    ;; nil -> [:nil] (Malli rejects [:= nil])
     (nil? v) [:nil]
 
     ;; Atomic literals
@@ -50,30 +50,34 @@
 
 (defn entry->malli
   "Convert a single Schema map entry [k v] to its Malli representation."
-  ([entry conv-fn]
-   (entry->malli entry conv-fn {}))
-  ([[k v] conv-fn entry-meta]
+  ([entry f]
+   (entry->malli entry f {}))
+  ([[k v] f entry-meta]
    (let [{:keys [type-props entry-props v-to-convert is-nested]}
          (extract-all-props k v entry-meta)
-         converted (conv-fn v-to-convert)
+         converted (f v-to-convert)
          type-node (if (seq type-props)
                      (merge-type-props converted type-props)
                      converted)
          optk (when (s/optional-key? k) (:k k))
          result-key (or optk k)]
      (cond
+       ;; nested map/set: preserve structure
        is-nested
        (if optk
          [result-key {:optional true} type-node]
          [result-key type-node])
 
+       ;; optional key with entry-level props
        optk
        (let [props (merge {:optional true} entry-props)]
          [result-key props type-node])
 
+       ;; required key with entry-level props
        (seq entry-props)
        [result-key entry-props type-node]
 
+       ;; plain required key
        :else
        [result-key type-node]))))
 
@@ -93,17 +97,17 @@
   [m :- MObject]
   (letfn [(walk [s depth]
             (cond
-              ;; Not a vector or empty - leave unchanged
+              ;; Not a vector or empty -- leave unchanged
               (or (not (vector? s)) (empty? s))
               s
 
-              ;; Single primitive at nested depth - unwrap
+              ;; Single primitive at nested depth -- unwrap [:string] to :string
               (and (= 1 (count s))
                    (MPrimSet (first s))
                    (pos? depth))
               (first s)
 
-              ;; Map schema - process entries
+              ;; Map schema -- process entries
               (= :map (first s))
               (into [:map]
                     (map (fn [entry]
@@ -113,11 +117,11 @@
                              entry))
                          (rest s)))
 
-              ;; Collection schemas - process children  
+              ;; Collection schemas (:vector, :set) -- process children
               (MCollSet (first s))
               (into [(first s)] (map #(walk % (inc depth)) (rest s)))
 
-              ;; Map-of or other schemas - process children
+              ;; Map-of or other schemas -- process children
               :else
               (into [(first s)] (map #(walk % (inc depth)) (rest s)))))]
 
@@ -133,20 +137,25 @@
    Useful for converting seed data into constraints for schema patching."
   [data :- SObject]
   (cond
+    ;; {:id 99} -> [:map [:id [:= 99]]]
     (map? data)
     (into [:map {:closed true}] (map (fn [[k v]] [k (data->malli v)]) data))
 
+    ;; [1 2] -> [:tuple [:= 1] [:= 2]]
     (sequential? data)
     (into [:tuple] (map data->malli data))
 
+    ;; #{:a :b} -> [:set {:min 2 :max 2} [:enum :a :b]]
     (set? data)
     (let [elems (seq data)
           n (count elems)]
       [:set {:min n :max n}
        (if (= 1 n) [:= (first elems)] (into [:enum] elems))])
 
+    ;; nil -> [:nil]
     (nil? data)
     [:nil]
 
+    ;; literal -> [:= val]
     :else
     [:= data]))

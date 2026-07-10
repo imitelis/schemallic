@@ -8,7 +8,7 @@
     EnumSchema EqSchema Maybe Predicate]))
 
 (s/def SObject
-  "A valid Prismatic Schema object — a type that can be used in schema.core's
+  "A valid Prismatic Schema object -- a type that can be used in schema.core's
    validation, defn, and related APIs. Accepts primitive classes, schema
    wrapper instances, predicates, patterns, collections of schemas, and
    schema references (keywords & symbols).
@@ -106,7 +106,7 @@
    (s/optional-key :parameter-type)   s/Any})
 
 (def CheckRegAtom
-  "Atom whose value is a map (symbol → Malli-like schema vector registry) for typed `defn` checks."
+  "Atom whose value is a map (symbol -> Malli-like schema vector registry) for typed `defn` checks."
   (s/pred #(and (instance? IAtom %)
                 (map? @%))
           'registry-atom?))

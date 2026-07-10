@@ -30,31 +30,35 @@
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond
-       ;; Simple/Atomic comparisons
+        ;; Simple/Atomic comparisons
        (and (fn? m1) (fn? m2))
        true
 
+        ;; regex Pattern objects
        (and (instance? Pattern m1) (instance? Pattern m2))
        (regex-equal? m1 m2 print-debug)
 
-       ;; Schema-specific comparisons
+        ;; Schema-specific comparisons
        (and (enum-schema? m1) (enum-schema? m2))
        (enum-schema-equal? m1 m2 print-debug)
 
+        ;; [:re ...] vector schemas
        (and (regex-schema? m1) (regex-schema? m2))
        (regex-schema-equal? m1 m2 depth print-debug malli-equal?)
 
-       ;; Complex/Recursive comparisons
+        ;; Complex/Recursive comparisons
        (and (map-schema? m1) (map-schema? m2))
        (map-schema-equal? m1 m2 depth print-debug malli-equal?)
 
+        ;; raw maps (non-schema)
        (and (map? m1) (map? m2))
        (value-equal? m1 m2 print-debug)
 
+        ;; raw collections (vectors, sets)
        (and (coll? m1) (coll? m2))
        (collection-values-equal? m1 m2 depth print-debug malli-equal?)
 
-       ;; Fallback
+        ;; Fallback
        :else
        (value-equal? m1 m2 print-debug)))))
 
@@ -73,16 +77,17 @@
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond
-       ;; Same logic as malli-equal?, but...
+        ;; Same logic as malli-equal?, but maps and enums use loose comparison
+        ;; (allows extra keys/values in either schema).
 
-       ;; Maps - loose comparison
+        ;; Maps -- loose comparison (allows extra keys in either)
        (and (map-schema? m1) (map-schema? m2))
        (map-schema-equiv? m1 m2 depth print-debug malli-equiv?)
 
-       ;; Enums - loose comparison  
+        ;; Enums -- loose comparison (allows extra values in either)
        (and (enum-schema? m1) (enum-schema? m2))
        (enum-schema-equiv? m1 m2 print-debug)
 
-       ;; Everything else - malli-equal?
+        ;; Everything else -- strict equality
        :else
        (malli-equal? m1 m2 depth)))))

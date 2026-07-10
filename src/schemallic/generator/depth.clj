@@ -6,7 +6,8 @@
 
 (s/defn key->depth :- s/Int
   "Determines the depth for a given key, ensuring one key
-    is forced to the max depth."
+    is forced to the max depth.
+   Returns [map-key depth] -- depth->random-value destructures this pair directly."
   [forced-key :- s/Keyword
    depth      :- s/Int
    map-key    :- s/Keyword]

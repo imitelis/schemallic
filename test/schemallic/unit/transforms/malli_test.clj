@@ -107,7 +107,7 @@
       (is (= (primitives->malli input) expected)))))
 
 (deftest entry->malli-test
-  (let [;; conv-fn that wraps maps in [:map ...] and sets in [:set ...], propagating metadata
+  (let [;; f that wraps maps in [:map ...] and sets in [:set ...], propagating metadata
         ->malliform (fn ->malliform [v]
                       (cond (map? v)
                             (let [m (meta v)

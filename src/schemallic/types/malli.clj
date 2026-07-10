@@ -4,7 +4,7 @@
    [schema.core :as s]))
 
 (def MObject
-  "A valid Malli schema — a type keyword, vector form, function, or regex pattern.
+  "A valid Malli schema -- a type keyword, vector form, function, or regex pattern.
    Uses malli.core/schema? for validation at runtime."
   (s/pred m/schema? 'malli-schema?))
 

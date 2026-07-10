@@ -6,8 +6,11 @@
    [clojure.lang IObj]))
 
 (defn wrap-props
-  "Wrap a Malli schema with :fn constraints from non-native properties."
+  "Wrap a Malli schema with :fn constraints from non-native properties.
+   Produces [:and base [:fn pred1] [:fn pred2] ...]."
   [base props]
+  ;; Build one predicate fn per non-native property key that's actually present.
+  ;; cond-> passes [] through each check and only conj's when the key exists.
   (let [preds (cond-> []
                 (:gt props)          (conj (fn [x] (> x (:gt props))))
                 (:lt props)          (conj (fn [x] (< x (:lt props))))
@@ -16,8 +19,11 @@
                 (:negative props)    (conj neg?)
                 (:even props)        (conj even?)
                 (:odd props)         (conj odd?)
+                ;; These use count() for strings/collections, unlike type-native
+                ;; :min/:max which get placed directly on the Malli type node.
                 (:min-length props)  (conj (fn [x] (>= (count x) (:min-length props))))
                 (:max-length props)  (conj (fn [x] (<= (count x) (:max-length props))))
+                ;; :re uses re-matches which requires a full string match, unlike re-find.
                 (:re props)          (conj (fn [x] (when (string? x) (re-matches (:re props) x))))
                 (:lower-case props)  (conj (fn [x] (= x (str/lower-case x))))
                 (:upper-case props)  (conj (fn [x] (= x (str/upper-case x))))
@@ -26,8 +32,11 @@
                 (:max-count props)   (conj (fn [x] (<= (count x) (:max-count props))))
                 (:distinct props)    (conj (fn [x] (= (count x) (count (set x)))))
                 (:sorted props)      (conj (fn [x] (apply <= x)))
+                ;; :pred is special -- it takes a user-supplied predicate fn directly.
                 (:pred props)        (conj (:pred props)))]
     (if (seq preds)
+      ;; Each predicate gets its own [:fn ...] wrapper so Malli reports
+      ;; which specific constraint failed, not a generic error.
       (into [:and base] (mapv #(vector :fn %) preds))
       base)))
 
@@ -49,10 +58,16 @@
         extra (apply dissoc type-props native)
         base (if (seq native)
                (if (vector? converted)
+                 ;; A Malli vector is either [:tag {:opts} children...] or
+                 ;; [:tag children...] if there's no opts map. We merge native
+                 ;; props into whatever opts map is already there, or create one.
                  (let [tag (first converted)
+                       ;; Is the second element an opts map? If so grab it.
                        existing (when (map? (second converted)) (second converted))
+                       ;; Everything after tag+opts (or after tag if no opts)
                        tail (if existing (drop 2 converted) (rest converted))]
                    (into [tag (merge existing native)] tail))
+                 ;; Bare keyword like :int needs wrapping into [:int {:min 18}].
                  [converted native])
                converted)]
     (if (seq extra)

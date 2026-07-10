@@ -21,7 +21,7 @@
       (is (= :handled-pred (with-redefs [handle-pred* (fn [_schema] :handled-pred)]
                              (s->m pred-schema)))))
     (let [constrained-schema (s/constrained s/Int pos?)]
-      (is (= :handled-constrained (with-redefs [handle-constrained* (fn [_schema _conv-fn] :handled-constrained)]
+      (is (= :handled-constrained (with-redefs [handle-constrained* (fn [_schema _f] :handled-constrained)]
                                     (s->m constrained-schema)))))
     (let [eq-schema (s/eq 42)]
       (is (= :handled-eq (with-redefs [handle-eq* (fn [_schema] :handled-eq)]
@@ -30,10 +30,10 @@
       (is (= :handled-enum (with-redefs [handle-enum* (fn [_schema] :handled-enum)]
                              (s->m enum-schema)))))
     (let [maybe-schema (s/maybe s/Int)]
-      (is (= :handled-maybe (with-redefs [handle-maybe* (fn [_schema _conv-fn] :handled-maybe)]
+      (is (= :handled-maybe (with-redefs [handle-maybe* (fn [_schema _f] :handled-maybe)]
                               (s->m maybe-schema)))))
     (let [conditional-schema (s/conditional odd? s/Int even? s/Str)]
-      (is (= :handled-cond (with-redefs [handle-conditional* (fn [_schema _conv-fn] :handled-cond)]
+      (is (= :handled-cond (with-redefs [handle-conditional* (fn [_schema _f] :handled-cond)]
                              (s->m conditional-schema)))))
     (let [dummy-fn (fn [x] x)]
       (is (= :handled-fn (with-redefs [handle-fn* (fn [_schema] :handled-fn)]
@@ -42,16 +42,16 @@
       (is (= :handled-re (with-redefs [handle-re* (fn [_schema] :handled-re)]
                            (s->m regex-pattern)))))
     (let [set-schema #{s/Int}]
-      (is (= :handled-set (with-redefs [handle-set* (fn [_schema _conv-fn] :handled-set)]
+      (is (= :handled-set (with-redefs [handle-set* (fn [_schema _f] :handled-set)]
                             (s->m set-schema)))))
     (let [vector-schema [s/Int s/Str]]
-      (is (= :handled-vector (with-redefs [handle-vector* (fn [_schema _conv-fn] :handled-vector)]
+      (is (= :handled-vector (with-redefs [handle-vector* (fn [_schema _f] :handled-vector)]
                                (s->m vector-schema)))))
     (let [map-of-schema {s/Int s/Str}]
-      (is (= :handled-map-of (with-redefs [handle-map-of* (fn [_schema _conv-fn] :handled-map-of)]
+      (is (= :handled-map-of (with-redefs [handle-map-of* (fn [_schema _f] :handled-map-of)]
                                (s->m map-of-schema)))))
     (let [map-schema {:a s/Int}]
-      (is (= :handled-map (with-redefs [handle-map* (fn [_schema _conv-fn] :handled-map)]
+      (is (= :handled-map (with-redefs [handle-map* (fn [_schema _f] :handled-map)]
                             (s->m map-schema))))))
   (testing "falls back to literal->malli for unhandled literals"
     (is (= :handled-literal (with-redefs [literal->malli (fn [_schema] :handled-literal)]

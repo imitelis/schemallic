@@ -155,11 +155,11 @@
     (let [choice (rand-nth [:eq :enum :pred :re :fn :maybe :conditional
                             :cond-pre :constrained :vector :map-of :map])]
       (case choice
-        :eq          (random-eq)
-        :enum        (random-enum)
-        :pred        (random-pred)
-        :re          (random-re)
-        :fn          (random-fn)
+        :eq          (random-eq)        ;; leaf: value equality
+        :enum        (random-enum)      ;; leaf: enumerated values
+        :pred        (random-pred)      ;; leaf: predicate function
+        :re          (random-re)        ;; leaf: regex pattern
+        :fn          (random-fn)        ;; leaf: raw function
         :maybe       (random-maybe depth rand-sch random-schema-value)
         :conditional (random-with-depth depth random-conditional rand-sch random-schema-value)
         :cond-pre    (random-with-depth depth random-cond-pre rand-sch random-schema-value)
@@ -196,6 +196,8 @@
    depth    :- s/Int
    rand-sch :- s/Schema]
   (let [schema-keys (repeatedly num-keys random-key)
+        ;; At least one key gets the full depth; the rest are weighted toward
+        ;; shallow (mostly 0-1, occasionally 2, rarely 3).
         depths (if (pos? depth)
                  (take num-keys
                        (cons depth

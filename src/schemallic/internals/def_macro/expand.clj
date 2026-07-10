@@ -56,7 +56,7 @@
    metadata and passes it to entry->malli, which uses it as a fallback when
    (meta v) returns nil for non-IObj values.
 
-   Container values (maps, sets) are left alone — their metadata survives eval
+   Container values (maps, sets) are left alone -- their metadata survives eval
    since they implement IObj, and handle-map*/entry->malli reads (meta v)
    directly for those."
   [form :- s/Any]
@@ -66,11 +66,9 @@
           (reduce-kv
            (fn [[acc-map acc-meta] k v]
              (if (or (map? v) (set? v))
-
-               ;; containers keep their own metadata — survives eval as IObj
+               ;; containers keep their own metadata -- survives eval as IObj
                [(assoc acc-map k v) acc-meta]
                (if-let [m (not-empty (meta v))]
-
                  ;; non-IObj values: strip ^{} from the form and stash in entry-meta
                  [(assoc acc-map k (with-meta v nil))
                   (assoc acc-meta k m)]
@@ -89,13 +87,13 @@
    (def name schema) or (def name \"docstring\" schema)
 
    Pipeline:
-   1. extract-entry-metadata — saves ^{} from leaf symbols into
+   1. extract-entry-metadata -- saves ^{} from leaf symbols into
       :schemallic/entry-meta (they'd vanish once resolved to Class objects)
-   2. store-schema — resolves symbol refs, converts Schema → Malli via
+   2. store-schema -- resolves symbol refs, converts Schema -> Malli via
       schema->malli/handle-map*, and registers the result in inner-registry.
       NOTE: resolve-schema uses postwalk which strips map metadata, so the
-      Malli form comes out bare — no ^{:closed true} etc.
-   3. apply-meta — re-applies whatever ^{} was on the original schema value
+      Malli form comes out bare -- no ^{:closed true} etc.
+   3. apply-meta -- re-applies whatever ^{} was on the original schema value
       back onto the Malli form as map properties.
 
    Schema-level ^{} is accessible via (meta s) at runtime since maps are IObj.
@@ -109,19 +107,16 @@
     schema :- SObject]
    (let [;; step 1: save ^{} from leaf symbols before they resolve to Classes
          cleaned (extract-entry-metadata schema)
-
          ;; keep a quoted copy of the original form for var metadata
          lit `(quote ~(if docstring (vary-meta cleaned dissoc :doc) cleaned))]
      `(let [schema-val# ~(if docstring
                            `(vary-meta ~cleaned assoc :doc ~docstring)
                            cleaned)
-
             ;; step 2: capture metadata BEFORE store-schema strips it
             schema-meta# (meta schema-val#)
-
-            ;; store-schema → resolve-schema strips metadata → schema->malli → bare Malli
+            ;; store-schema calls resolve-schema first (postwalk strips metadata),
+            ;; then schema->malli turns the Schema object into a bare Malli vector.
             raw-schema# (store-schema '~sym schema-val#)
-
             ;; step 3: re-apply metadata as Malli map properties
             result# (apply-meta schema-meta# raw-schema#)]
 
@@ -144,7 +139,6 @@
     docstring :- s/Str
     value :- SObject]
    `(def ~(cond-> sym
-
             ;; If a docstring is provided, attach it to the var metadata
             docstring (with-meta (assoc (meta sym) :doc docstring)))
 

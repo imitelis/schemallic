@@ -7,7 +7,7 @@
 
 (defn retry-generate
   "Calls `(generate gen)` repeatedly until it succeeds.
-   Only retries on `:malli.generator/such-that-failure` — any other
+   Only retries on `:malli.generator/such-that-failure` -- any other
    exception propagates immediately. Malli's such-that already retries
    internally (default 100 attempts), so each outer pass represents
    a fresh batch of such-that attempts. This guarantees eventual

@@ -21,6 +21,9 @@
        (string? (second args))
        (= ':- (nth args 2))))
 
+;; These two predicates are mutually exclusive and together cover every
+;; (def name "docstring" X) form. If the third argument is a map, vector,
+;; or set we treat it as a schema definition; anything else is a regular variable.
 (s/defn regular-def-with-docstring? :- s/Bool
   "Check if args represent a regular def with docstring: (def name \"docstring\" value)"
   [args :- [s/Any]]

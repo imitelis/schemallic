@@ -19,15 +19,16 @@
   "Converts Schema constrained to Malli :and schema.
    (s/constrained s/Int pos? even?) -> [:and :int pos? even?]"
   [s  :- Constrained
-   conv-fn :- ConverterFn]
+   f :- ConverterFn]
   (let [base-sch  (.-schema s)
         post-cond (.-postcondition s)
-        conv-sch  (conv-fn base-sch)]
+        conv-sch  (f base-sch)]
     [:and conv-sch [:fn post-cond]]))
 
 (s/defn handle-eq* :- MObject
-  "Converts Schema EqSchema to Malli equality or conv-fntion schema.
-   conv-fntions become [:fn conv-fntion], literals become [:= literal]."
+  "Converts Schema EqSchema to Malli equality or schema.
+   Functions become [:fn fn], literals become [:= literal].
+   Wrapping [:fn #(= % v)] in Malli gives us deep equality for maps/vectors/sets."
   [s :- EqSchema]
   (let [v (:v s)]
     (cond
@@ -46,30 +47,30 @@
   "Converts Schema Maybe to Malli maybe schema.
    Wraps the inner schema in [:maybe inner-schema]."
   [s  :- Maybe
-   conv-fn :- ConverterFn]
-  [:maybe (conv-fn (:schema s))])
+   f :- ConverterFn]
+  [:maybe (f (:schema s))])
 
 (s/defn handle-cond-pre* :- MObject
   "Converts a conditional Schema (predicate-schema pairs) to a Malli schema.
-   Maps each branch through `conv-fn` and combines them with `:or` correctly."
+    Maps each branch through `f` and combines them with `:or` correctly."
   [s  :- CondPre
-   conv-fn :- ConverterFn]
-  (let [branch (map conv-fn (:schemas s))]
+   f :- ConverterFn]
+  (let [branch (map f (:schemas s))]
     (into [:or] branch)))
 
 (s/defn handle-conditional* :- MObject
   "Converts Schema conditional to Malli or schema.
    Extracts schemas from predicate-schema pairs and combines them with [:or]."
   [s  :- ConditionalSchema
-   conv-fn :- ConverterFn]
+   f :- ConverterFn]
   (branches->malli
-   (map (comp conv-fn second) (:preds-and-schemas s))))
+   (map (comp f second) (:preds-and-schemas s))))
 
 (s/defn handle-fn* :- MObject
-  "Converts conv-fntion predicate to Malli conv-fntion schema.
-   Wraps the conv-fntion in [:fn conv-fntion]."
-  [conv-fn :- ConverterFn]
-  [:fn conv-fn])
+  "Converts a function predicate to Malli :fn schema.
+    Wraps the function in [:fn f]."
+  [f :- ConverterFn]
+  [:fn f])
 
 (s/defn handle-re* :- MObject
   "Converts regex pattern to Malli regex schema.
@@ -81,42 +82,42 @@
   "Converts Schema set to Malli set schema.
    Returns [:set element-types...] for one or more elements."
   [s  :- SObject
-   conv-fn :- ConverterFn]
+   f :- ConverterFn]
   (if (empty? s)
     [:set]
-    (into [:set] (map conv-fn s))))
+    (into [:set] (map f s))))
 
 (s/defn handle-vector* :- MObject
   "Converts Schema vector to Malli vector or tuple schema.
    Single element becomes [:vector element-type].
    Multiple elements become [:tuple type1 type2 ...]."
   [s  :- SObject
-   conv-fn :- ConverterFn]
+   f :- ConverterFn]
   (cond
     (empty? s)         [:vector]
-    (= 1 (count s))    [:vector (conv-fn (first s))]
-    :else (into [:tuple] (map conv-fn s))))
+    (= 1 (count s))    [:vector (f (first s))]
+    :else (into [:tuple] (map f s))))
 
 (s/defn handle-map-of* :- MObject
   "Converts Schema map-of to Malli map-of schema.
    Takes first key-value pair as types: [:map-of key-type value-type].
    Empty map returns [:map-of]."
   [s  :- SObject
-   conv-fn :- ConverterFn]
+   f :- ConverterFn]
   (if-let [[k v] (first s)]
-    [:map-of (conv-fn k) (conv-fn v)]
+    [:map-of (f k) (f v)]
     [:map-of]))
 
 (s/defn handle-map* :- MObject
   "Convert Schema map entries to a bare [:map entries...] form.
    Entry-level ^{} metadata is handled via entry->malli.
 
-   Does NOT apply schema-level ^{} metadata as :map properties —
+   Does NOT apply schema-level ^{} metadata as :map properties --
    call apply-meta as a post-processing step for that.
    Entry-level ^{} on non-IObj values (like s/Str resolving to a Java Class)
    must be extracted at macro time via :schemallic/entry-meta."
   [s  :- SObject
-   conv-fn :- ConverterFn]
+   f :- ConverterFn]
   (let [entry-meta (:schemallic/entry-meta (meta s))
-        entries (mapv #(entry->malli % conv-fn entry-meta) s)]
+        entries (mapv #(entry->malli % f entry-meta) s)]
     (into [:map {:closed true}] entries)))

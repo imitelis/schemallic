@@ -368,7 +368,6 @@
    (def ^{:doc {:any :map}} name \"docstring\" :- schema value)"
   [& args]
   (cond
-
     ;; Case: (def name "docstring" :- schema value)
     (validated-var-with-docstring? args)
     (let [[sym docstring _arrow schema value] args]
@@ -480,10 +479,8 @@
        ~@(for [[arg-vec & body] arities]
            (let [arg-specs (parse-args-type arg-vec)
                  arg-names (mapv :sym arg-specs)]
-
              ;; Compile-time validation
              (check-return-type fn-name body return-type arg-specs)
-
              ;; Build validated body
              (let [validated-body (concat
                                    (map arg-validation-form arg-specs)

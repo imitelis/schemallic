@@ -11,11 +11,11 @@
   "Convert Malli schema or raw schema vector to human-readable message"
   [s :- MObject]
   (cond
-    ;; Malli schema object -> get its form and recurse
+    ;; Malli Schema protocol object -- unwrap to its vector form and retry
     (satisfies? m/Schema s)
     (recur (m/form s))
 
-    ;; Vector schemas
+    ;; standard Malli vector schemas
     (vector? s)
     (let [[tag & args] s]
       (case tag

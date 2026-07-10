@@ -39,7 +39,7 @@
         (inc (apply max node-depths))
         1))
 
-    ;; map (like {:optional true}) — ignore for depth
+    ;; map (like {:optional true}) -- ignore for depth
     (map? m)
     (let [node-depths (map count-max-depth* (vals m))]
       (if (seq node-depths)
@@ -64,10 +64,10 @@
           nodes-count (apply + (map count-nested-maps* rest-elems))]
       (+ count-self nodes-count))
 
-    ;; map metadata -> ignore
+    ;; metadata maps contribute zero nests
     (map? m)
     0
 
-    ;; leaf -> no maps here
+    ;; leaf nodes are never map schemas
     :else
     0))
