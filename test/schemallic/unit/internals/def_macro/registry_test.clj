@@ -2,7 +2,10 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.internals.def-macro.registry :refer [get-schema resolve-schema store-schema]]
+   [schemallic.converter.core]
+   [schemallic.internals.def-macro.registry :refer [->AtomRegistry get-schema inner-registry
+                                                    lookup-schema resolve-schema
+                                                    resolve-symbols store store-schema]]
    [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry]]))
 
 (deftest resolve-schema-test
@@ -59,13 +62,13 @@
     (reset-registry)
     (let [s {:a int?}]
       (store-schema 'simple s)
-      (is (m/validate (get-schema 'simple) {:a 42}))))
+      (is (m/validate (lookup-schema 'simple) {:a 42}))))
 
   (testing "Schema referencing another schema"
     (reset-registry)
     (store-schema 'base {:x int?})
     (store-schema 'derived {:y 'base})
-    (is (m/validate (get-schema 'derived) {:y {:x 10}}))))
+    (is (m/validate (lookup-schema 'derived) {:y {:x 10}}))))
 
 (deftest store-schema-edge-cases-test
   (doseq [[desc f] [["Overwrite schema"
@@ -73,16 +76,16 @@
                        (reset-registry)
                        (store-schema 'test {:x int?})
                        (store-schema 'test {:y string?})
-                       (is (m/validate (get-schema 'test) {:y "ok"}))
-                       (is (not (m/validate (get-schema 'test) {:x 1}))))]
+                       (is (m/validate (lookup-schema 'test) {:y "ok"}))
+                       (is (not (m/validate (lookup-schema 'test) {:x 1}))))]
 
                     ["Circular references"
                      (fn []
                        (reset-registry)
                        (store-schema 's1 {:b 's2})
                        (store-schema 's2 {:a 's1})
-                       (is (some? (get-schema 's1)))
-                       (is (some? (get-schema 's2))))]
+                       (is (some? (lookup-schema 's1)))
+                       (is (some? (lookup-schema 's2))))]
 
                     ["Nested references"
                      (fn []
@@ -91,7 +94,7 @@
                        (store-schema 'lvl2 {:level1 'lvl1 :name string?})
                        (store-schema 'lvl3 {:level2 'lvl2 :active boolean?})
                        (store-schema 'root {:level3 'lvl3 :metadata map?})
-                       (is (m/validate (get-schema 'root)
+                       (is (m/validate (lookup-schema 'root)
                                        {:level3 {:level2 {:level1 {:id 1} :name "test"} :active true}
                                         :metadata {}})))]]]
     (testing desc (f)))
@@ -118,7 +121,7 @@
     (reset-registry)
     (let [s (store-schema 'with-missing {:ref 'non-existent :value int?})]
       (is (some? s))
-      (is (some? (get-schema 'with-missing)))))
+      (is (some? (lookup-schema 'with-missing)))))
 
   (testing "Complex nested structures"
     (reset-registry)
@@ -132,24 +135,89 @@
     (reset-registry)
     (let [result (store-schema 'empty {})]
       (is (some? result))
-      (is (= result (get-schema 'empty))))))
+      (is (= result (lookup-schema 'empty))))))
 
-(deftest get-schema-edge-cases-test
+(deftest lookup-schema-edge-cases-test
   (reset-registry)
   (testing "Non-existent schema returns nil"
-    (is (nil? (get-schema 'does-not-exist))))
+    (is (nil? (lookup-schema 'does-not-exist))))
 
   (testing "Multiple stores and retrieval"
     (doseq [[sym schema value] [['s1 {:x int?} {:x 1}]
                                 ['s2 {:y string?} {:y "test"}]
                                 ['s3 {:z boolean?} {:z true}]]]
       (store-schema sym schema)
-      (is (m/validate (get-schema sym) value))))
+      (is (m/validate (lookup-schema sym) value))))
 
   (testing "Schema retrieval returns same object"
     (reset-registry)
     (store-schema 'read-only {:immutable int?})
-    (let [s1 (get-schema 'read-only)
-          s2 (get-schema 'read-only)]
+    (let [s1 (lookup-schema 'read-only)
+          s2 (lookup-schema 'read-only)]
       (is (= s1 s2))
       (is (identical? s1 s2)))))
+
+(deftest protocol-methods-test
+  (testing "store returns the stored schema"
+    (let [reg (->AtomRegistry (atom {}))
+          result (store reg 'foo {:a int?})]
+      (is (= result {:a int?})
+          "store should return the value that was stored")))
+
+  (testing "get-schema returns nil for missing keys"
+    (let [reg (->AtomRegistry (atom {}))]
+      (is (nil? (get-schema reg 'missing))
+          "get-schema should return nil for non-existent symbol")))
+
+  (testing "get-schema returns stored value"
+    (let [reg (->AtomRegistry (atom {}))]
+      (store reg 'user {:id int?})
+      (is (= (get-schema reg 'user) {:id int?})
+          "get-schema should return the stored value")))
+
+  (testing "resolve-symbols replaces symbols with stored schemas"
+    (let [reg (->AtomRegistry (atom {}))]
+      (store reg 'base {:x int?})
+      (is (= (resolve-symbols reg {:ref 'base})
+             {:ref {:x int?}})
+          "resolve-symbols should replace known symbols")))
+
+  (testing "resolve-symbols leaves unknown symbols as-is"
+    (let [reg (->AtomRegistry (atom {}))]
+      (is (= (resolve-symbols reg {:ref 'unknown})
+             {:ref 'unknown})
+          "resolve-symbols should leave unknown symbols untouched")))
+
+  (testing "store overwrites previous value"
+    (let [reg (->AtomRegistry (atom {}))]
+      (store reg 'x {:a int?})
+      (store reg 'x {:b string?})
+      (is (= (get-schema reg 'x) {:b string?})
+          "store should overwrite existing entries")))
+
+  (testing "store returns same object each time"
+    (let [reg (->AtomRegistry (atom {}))
+          r1 (store reg 'y {:z int?})
+          r2 (get-schema reg 'y)]
+      (is (identical? r1 r2)
+          "Stored and retrieved should be identical"))))
+
+(deftest inner-registry-compat-test
+  (testing "inner-registry is the atom inside default-registry"
+    (is (instance? clojure.lang.Atom inner-registry)
+        "inner-registry should be an atom")
+    (is (map? @inner-registry)
+        "inner-registry atom should hold a map")))
+
+(deftest store-schema-edge-cases-nil-test
+  (testing "Storing nil schema converts to [:nil]"
+    (reset-registry)
+    (store-schema 'nil-val nil)
+    (is (= (lookup-schema 'nil-val) [:nil])
+        "nil schema should be stored as [:nil]"))
+
+  (testing "Storing with nil symbol"
+    (reset-registry)
+    (let [result (store-schema nil {:a int?})]
+      (is (some? result)
+          "store-schema should handle nil symbol without throwing"))))

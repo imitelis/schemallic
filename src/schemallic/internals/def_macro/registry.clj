@@ -6,30 +6,57 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 
-(def inner-registry (atom {}))
+(defprotocol SchemaRegistry
+  "Protocol for schema storage registries.
+   Implementations handle storing and resolving Malli schemas by symbol."
+  (store [this sym malli-schema]
+    "Store a Malli schema under a symbol key. Returns the stored schema.")
+  (get-schema [this sym]
+    "Retrieve a stored schema by symbol. Returns nil if not found.")
+  (resolve-symbols [this s]
+    "Recursively resolve symbol references in a schema using the registry."))
+
+(defrecord AtomRegistry [registry]
+  SchemaRegistry
+  (store [_this sym malli-schema]
+    (swap! registry assoc sym malli-schema)
+    malli-schema)
+
+  (get-schema [_this sym]
+    (get @registry sym))
+
+  (resolve-symbols [_this s]
+    (walk/postwalk
+     (fn [v]
+       (if (and (symbol? v)
+                (contains? @registry v))
+         (get @registry v)
+         v))
+     s)))
+
+(defonce default-registry (->AtomRegistry (atom {})))
+
+(def inner-registry
+  "Backward-compatible var pointing to the default registry's atom.
+   Prefer using the protocol methods on default-registry directly."
+  (:registry default-registry))
 
 (s/defn resolve-schema :- MObject
-  "Recursively resolves schema references in the provided schema using the in-memory registry."
+  "Recursively resolves schema references using the default registry."
   [s :- SObject]
-  (walk/postwalk
-   (fn [v]
-     (if (and (symbol? v)
-              (contains? @inner-registry v))
-       (get @inner-registry v)
-       v))
-   s))
+  (resolve-symbols default-registry s))
 
 (s/defn store-schema :- MObject
-  "Converts a schema to Malli and stores it in the in-memory registry for macro usage."
+  "Converts a schema to Malli and stores it in the default registry."
   [sym :- s/Symbol
    s :- SObject]
-  (let [procss (resolve-schema s)
-        m     (p/convert procss)
-        final (p/wrap m)]
-    (swap! inner-registry assoc sym final)
+  (let [resolved (resolve-schema s)
+        m        (p/convert resolved)
+        final    (p/wrap m)]
+    (store default-registry sym final)
     final))
 
-(s/defn get-schema :- (s/maybe MObject)
-  "Returns the stored schema by name (read-only access)."
+(s/defn lookup-schema :- (s/maybe MObject)
+  "Returns the stored schema by name from the default registry."
   [sym :- s/Symbol]
-  (get @inner-registry sym))
+  (get-schema default-registry sym))
