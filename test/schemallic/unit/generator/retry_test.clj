@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [clojure.test.check.generators :as gen]
-   [schemallic.generator.retry :refer [retry-generate]])
+   [schemallic.generator.retry :refer [retry-generate default-max-retries]])
   (:import
    [clojure.lang ExceptionInfo]))
 
@@ -25,4 +25,27 @@
                       gen/small-integer)]
       (is (thrown-with-msg? ExceptionInfo
                             #"some other error"
-                            (retry-generate g))))))
+                            (retry-generate g)))))
+
+  (testing "throws after max-retries exceeded"
+    (let [always-fail (gen/fmap (fn [_]
+                                  (throw (ex-info "fail"
+                                                  {:type :malli.generator/such-that-failure})))
+                                gen/small-integer)]
+      (is (thrown-with-msg? ExceptionInfo
+                            #"Failed to generate value after"
+                            (retry-generate always-fail 3)))))
+
+  (testing "error includes :generation-exhausted type"
+    (let [always-fail (gen/fmap (fn [_]
+                                  (throw (ex-info "fail"
+                                                  {:type :malli.generator/such-that-failure})))
+                                gen/small-integer)]
+      (try
+        (retry-generate always-fail 2)
+        (is false "should have thrown")
+        (catch ExceptionInfo e
+          (is (= :generation-exhausted (:error-type (ex-data e))))))))
+
+  (testing "default max-retries is 100"
+    (is (= 100 default-max-retries))))

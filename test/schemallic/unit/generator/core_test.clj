@@ -59,7 +59,7 @@
                   (vals edn-map)))))
 
   (testing "random-edn respects depth"
-    (let [depth 2
+    (let [depth 3
           tolerance 1
           edn-map (random-edn depth)]
       (is (every? #(<= (max-depth %) (+ depth tolerance)) (vals edn-map)))))
