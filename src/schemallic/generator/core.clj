@@ -31,7 +31,7 @@
   ([]
    (random-edn 5 3))
   ([num-keys :- s/Int]
-   (random-edn num-keys 2))
+   (random-edn num-keys 3))
   ([num-keys :- s/Int
     depth :- s/Int]
    (if-let [err (validate-keys-and-depth num-keys depth)]

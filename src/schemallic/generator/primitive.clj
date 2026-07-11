@@ -83,7 +83,7 @@
 
 (s/defn random-atomic-value :- (s/maybe s/Any)
   "Generates a random atomic value (string, integer, float, bool, 
-   keyword, symbol, uuid, inst, set, or nil)"
+   keyword, symbol, uuid, inst, or nil)"
   []
   (rand-nth
    [(random-string)

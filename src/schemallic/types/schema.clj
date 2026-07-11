@@ -71,9 +71,9 @@
     :closed? s/Bool}
 
    :structure
-   {:node-count s/Int
+   {:total-nodes s/Int
     :max-depth s/Int
-    :nested-maps-count s/Int}
+    :nested-maps s/Int}
 
    :keys
    {:required #{s/Symbol}
