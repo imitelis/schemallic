@@ -49,7 +49,11 @@
     (throw (ex-info "Not a pure literal value" {:value v :type (type v)}))))
 
 (defn entry->malli
-  "Convert a single Schema map entry [k v] to its Malli representation."
+  "Convert a single Schema map entry [k v] to its Malli representation.
+   Produces [:key type], [:key props type], or [:key {:optional true} ...] depending on:
+   - is-nested: map/set values preserve their own structure
+   - optional?: s/optional-key? keys get {:optional true}
+   - has-props?: entry-level metadata (from ^{} or entry-meta) placed between key and type"
   ([entry f]
    (entry->malli entry f {}))
   ([[k v] f entry-meta]
@@ -60,24 +64,29 @@
                      (merge-type-props converted type-props)
                      converted)
          optk (when (s/optional-key? k) (:k k))
-         result-key (or optk k)]
+         result-key (or optk k)
+         optional? (some? optk)
+         has-props? (seq entry-props)]
      (cond
-       ;; nested map/set: preserve structure
+        ;; nested map/set: preserve structure
        is-nested
-       (if optk
+       (if optional?
          [result-key {:optional true} type-node]
          [result-key type-node])
 
-       ;; optional key with entry-level props
-       optk
-       (let [props (merge {:optional true} entry-props)]
-         [result-key props type-node])
+        ;; optional key with entry-level props
+       (and optional? has-props?)
+       [result-key (merge {:optional true} entry-props) type-node]
 
-       ;; required key with entry-level props
-       (seq entry-props)
+        ;; optional key, no props
+       optional?
+       [result-key {:optional true} type-node]
+
+        ;; required key with entry-level props
+       has-props?
        [result-key entry-props type-node]
 
-       ;; plain required key
+        ;; plain required key
        :else
        [result-key type-node]))))
 
