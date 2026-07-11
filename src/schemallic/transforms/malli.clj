@@ -29,22 +29,22 @@
        
    Non-EDN values (files, collections, records, etc.) are rejected.
    Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil).
-   Pure literal collections are converted to equality predicates."
+   Pure literal collections are converted to equality predicates.
+
+   Notes:
+   - nil uses [:nil] instead of [:= nil] because Malli rejects the latter
+   - Maps use [:fn #(= % v)] instead of [:= v] to avoid property confusion
+     with Malli's map schema structure"
   [v :- SLiteralMap]
   (cond
-    ;; nil -> [:nil] (Malli rejects [:= nil])
     (nil? v) [:nil]
 
-    ;; Atomic literals
     (atomic-value? v) [:= v]
 
-    ;; Special handling for maps (wrap in vector to avoid property confusion)
     (and (map? v) (literal-collection? v)) [:fn #(= % v)]
 
-    ;; Pure literal collections (no Schema objects inside)
     (and (coll? v) (literal-collection? v)) [:= v]
 
-    ;; Fallback case for non-literal values
     :else
     (throw (ex-info "Not a pure literal value" {:value v :type (type v)}))))
 

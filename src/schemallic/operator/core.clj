@@ -62,15 +62,17 @@
   "Merges two Malli schemas, with m2 taking precedence on conflicts.
    Unlike extend, merge overwrites existing keys -- m2's values win
    when both schemas define the same field. For nested maps, merges
-   recursively with the same second-wins semantics."
+   recursively with the same second-wins semantics.
+
+   Notes: Delegates to malli.util/merge instead of a custom merge because
+   mu/merge also handles non-map schemas (returns m2) and nested
+   :and/:or/:maybe combinators."
   [m1 :- MObject
    m2 :- MObject]
   (when (nil? m1)
     (throw (ex-info "Schema must not be nil" {:arg :m1 :given nil})))
   (when (nil? m2)
     (throw (ex-info "Schema must not be nil" {:arg :m2 :given nil})))
-  ;; Unlike our custom extend, mu/merge also handles non-map schemas
-  ;; (returns m2) and nested :and/:or/:maybe combinators.
   (try
     (mu/merge m1 m2)
     (catch Exception e
@@ -121,8 +123,11 @@
    If a key exists in both schemas, the value from m2 replaces the value in m1.
    If a key exists only in m2, it is added to m1.
    Map properties (e.g. :closed) from m1 are preserved.
-        
-   Works recursively for nested schemas."
+         
+   Works recursively for nested schemas.
+
+   Notes: :optional is stripped during recursive patching -- it's structural
+   metadata, not a schema property to propagate."
   [m1 :- MObject
    m2 :- MObject]
   (letfn [(patch* [m1 m2]
@@ -140,8 +145,6 @@
                     patched   (merge-with
                                (fn [e1 e2]
                                  (let [k    (first e1)
-                                       ;; Dissoc :optional before patching -- it's structural metadata,
-                                       ;; not a schema property to propagate.
                                        opts (when (= 3 (count e1))
                                               (let [o (dissoc (second e1) :optional)]
                                                 (when (seq o) o)))

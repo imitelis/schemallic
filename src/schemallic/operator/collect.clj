@@ -62,7 +62,10 @@
 (s/defn collect-all-types* :- #{s/Symbol}
   "Recursively collects all unique type keywords from a Malli 
    schema by traversing the schema structure and identifying 
-   keywords that represent types."
+   keywords that represent types.
+
+   Notes: Maps with all-keyword keys (like {:optional true}) are treated as
+   metadata and ignored. Real map schemas have non-keyword values."
   [m :- MObject]
   (cond
     ;; vector schema (map, fields, etc.) -- recurse into children
@@ -72,9 +75,7 @@
     ;; map -- only recurse if it's not an option metadata map
     (map? m)
     (if (every? keyword? (keys m))
-      ;; likely a metadata/options map, ignore values
       #{}
-      ;; otherwise recurse normally
       (apply union (map collect-all-types* (vals m))))
 
     ;; ignore functions
