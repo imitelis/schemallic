@@ -178,7 +178,7 @@
   [key-name    :- s/Str
    depth       :- s/Int
    num-keys    :- s/Int
-   rand-sch-fn :- (s/=> s/Schema s/Int s/Int)]
+   rand-sch-fn :- (s/=> s/Schema s/Int RandSchGenFn)]
   [(maybe-optional-key key-name)
    (if (<= depth 0)
      (random-schema-value 0 rand-sch-fn)

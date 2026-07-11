@@ -31,8 +31,13 @@
       (debug-mismatch debug-fn "Coll mismatch:" m1 m2))))
 
 (s/defn field-values-equal? :- s/Bool
-  "Check that for each key in keys-to-check, field values in map1 and map2 are equal."
-  [keys-to-check map1 map2 depth debug-fn equal-fn]
+  "Checks that for each key in keys-to-check, field values in map1 and map2 are equal."
+  [keys-to-check :- [s/Keyword]
+   map1          :- MObject
+   map2          :- MObject
+   depth         :- s/Int
+   debug-fn      :- MDebugFn
+   equal-fn      :- MEqualFn]
   (every? (fn [k]
             (if (equal-fn (get map1 k) (get map2 k) (inc depth))
               true

@@ -4,7 +4,7 @@
    [schema.core :as s]))
 
 (s/defn random-key :- s/Keyword
-  "Generates a random keyword of length 1–7, chosen equally likely.
+  "Generates a random keyword of length 4-7, chosen equally likely.
    First character is always a letter; subsequent characters can be letters or digits"
   []
   (let [len (rand-nth (range 4 8))

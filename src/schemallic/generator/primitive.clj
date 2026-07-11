@@ -66,7 +66,8 @@
     (Date. (+ (System/currentTimeMillis) offset))))
 
 (s/defn random-set :- #{s/Any}
-  "Generates a random set containing one schema type or nil"
+  "Returns a single-element set wrapping a random Schema primitive type
+   (e.g. #{s/Int}, #{s/Str})."
   []
   (rand-nth
    [#{s/Str}
@@ -96,11 +97,12 @@
     nil]))
 
 (s/defn random-pred :- s/pred
-  "Returns a random primitive predicate from SPrimPreds"
+  "Returns a random Schema primitive type from SPrimPreds
+   (e.g. s/Int, s/Str, s/Bool -- not Clojure predicates)."
   []
   (rand-nth SPrimPreds))
 
 (s/defn random-fn :- s/pred
-  "Returns a random schema function predicate (s/pred)"
+  "Returns (s/pred f) where f is a randomly chosen function from CommPreds."
   []
   (s/pred (rand-nth CommPreds)))

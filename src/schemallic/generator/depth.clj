@@ -30,7 +30,9 @@
                (random-edn-value depth)))])
 
 (s/defn random-depth-map :- {s/Keyword s/Any}
-  "Generates a map with keys and values based on depth."
+  "Generates a map with num-keys entries. One key gets full depth,
+   others are weighted toward shallow (0-1, occasionally 2, rarely 3).
+   rand-edn is called as (rand-edn num-keys depth) to generate values."
   [num-keys :- s/Int
    depth    :- s/Int
    rand-edn :- {s/Keyword s/Any}]
