@@ -29,7 +29,7 @@
    - extend       ; Add new fields to a schema, ignoring conflicts
    - merge        ; Combine schemas, with precedence for the second
    - intersect    ; Find common fields between schemas
-   - patch        ; Recursively update a schema with another
+   - patch        ; Recursively update a schema with another (accepts raw data)
 
    Introspection:
    - info         ; Analyze and introspect schemas
@@ -145,12 +145,19 @@
   "Recursively patches schema1 with the structure and keys from schema2.
    
    Like merge, but works recursively into nested maps.
+   Also accepts raw Clojure data (maps, vectors, sets, scalars) as schema2.
 
    ## Examples:
 
    (s/def User {:id s/Int :name s/Str :email s/Str})
+
+   ;; Patch with another schema
    (o/patch User {:id s/Str :age s/Int})
    ;; => [:map [:id :string] [:name :string] [:email :string] [:age :int]]
+
+   ;; Patch with raw data
+   (o/patch User {:id 42 :role :admin})
+   ;; => [:map [:id [:= 42]] [:name :string] [:email :string] [:role [:= :admin]]]
 
    Args: schema1, schema2
    Returns: New schema with schema1 patched by schema2"
