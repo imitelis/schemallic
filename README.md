@@ -18,7 +18,29 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Features
 
-  *  Maps default to closed (`:closed true`) — extra keys are rejected unless explicitly opted out via `^{:closed false}` or `^{:open true}`. This matches Prismatic Schema's default strictness and avoids silent data corruption from unexpected keys. The `handle-map*` converter enforces this at the outermost map level; nested maps are individually closed as well.
+### Closed Maps by Default
+
+Maps default to closed (`:closed true`) — extra keys are rejected unless explicitly opted out:
+
+```clojure
+(s/def User {:id s/Int :name s/Str})
+
+(m/validate User {:id 1 :name "Alice"})              ;; => true
+(m/validate User {:id 1 :name "Alice" :role "admin"}) ;; => false (extra key)
+
+;; Opt out when needed
+(s/def FlexibleUser ^{:closed false} {:id s/Int :name s/Str})
+(m/validate FlexibleUser {:id 1 :name "Alice" :role "admin"}) ;; => true
+```
+
+**Why closed by default?**
+
+- **Silent bugs from typos** — `{id: 1, naem: "Alice"}` passes validation with open maps. Closed maps catch this immediately.
+- **API safety** — extra keys in requests/responses often indicate a mismatch between client and server. Rejecting them early prevents hard-to-debug integration issues.
+- **Matches Prismatic Schema's behavior** — if you're migrating from Schema, closed-by-default means your existing validation semantics stay the same.
+- **Explicit over implicit** — opting into openness (`^{:closed false}`) is a deliberate choice. Opting out of strictness should require intent, not be the default.
+
+Nested maps are individually closed as well — the `handle-map*` converter enforces this at every level.
 
 ## Pydantic-like Validation
 
@@ -57,6 +79,30 @@ The conversion from Schema map to Malli:
 
 
 ## Usage
+
+Schemallic re-exports everything you need from schema.core -- you can use it without requiring schema.core directly:
+
+```clojure
+(require '[schemallic.core :as s]
+         '[schemallic.malli :as m])
+
+;; Define schemas
+(s/def User {:id s/Int :name s/Str})
+(s/def CreateUserRequest {:name s/Str :email s/Str})
+
+;; Validate variables
+(s/def username :- s/Str "alice")
+
+;; Define validated functions
+(s/defn create-user :- User
+  [req :- CreateUserRequest]
+  {:id 1 :name (:name req)})
+
+;; Validate with Malli
+(m/validate User {:id 1 :name "Alice"})  ;; => true
+```
+
+All schema.core types (`Int`, `Str`, `Bool`, etc.) and macros (`def`, `defn`, `optional-key`, etc.) are available under the `s/` alias.
 
 ## Source (/src)
 
