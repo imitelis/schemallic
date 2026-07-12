@@ -4,7 +4,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.core :as s]
-   [schemallic.transforms.props :refer [extract-all-props merge-type-props
+   [schemallic.transforms.props :refer [extract-all-props merge-type-props resolve-props-source
                                         split-props wrap-props]]
    [schemallic.types.props :refer [native-type-props type-level-props]]))
 
@@ -95,6 +95,32 @@
   (testing "non-vector base becomes [base native]"
     (let [result (merge-type-props :int {:min 1})]
       (is (= [:int {:min 1}] result)))))
+
+(deftest resolve-props-source-test
+  (testing "returns (meta v) when non-nil"
+    (let [v (with-meta 'int {:min 1})]
+      (is (= {:min 1} (resolve-props-source v :x {})))))
+
+  (testing "returns nil when value has no metadata and entry-meta is empty"
+    (is (nil? (resolve-props-source 'int :x {}))))
+
+  (testing "falls back to entry-meta for plain keyword key"
+    (is (= {:min 1 :doc "age"} (resolve-props-source 'int :x {:x {:min 1 :doc "age"}}))))
+
+  (testing "metadata on value takes precedence over entry-meta"
+    (let [v (with-meta 'int {:from-value true})]
+      (is (= {:from-value true} (resolve-props-source v :x {:x {:from-entry true}})))))
+
+  (testing "falls back to entry-meta[k] when (meta v) returns empty map"
+    (let [v (with-meta 'int {})]
+      (is (= {:min 1} (resolve-props-source v :x {:x {:min 1}})))))
+
+  (testing "uses :k field for optional-key lookup"
+    (let [opt-k (s/optional-key :email)]
+      (is (= {:min 1} (resolve-props-source 'string opt-k {:email {:min 1}})))))
+
+  (testing "returns nil when key not found in entry-meta and no metadata"
+    (is (nil? (resolve-props-source 'string :missing {:other {:min 1}})))))
 
 (deftest extract-all-props-test
   (testing "returns empty props when no metadata"

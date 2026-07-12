@@ -72,22 +72,28 @@
       (wrap-props base extra)
       base)))
 
+(defn resolve-props-source
+  "Resolve where metadata lives for a schema entry.
+   Priority: (meta v) > entry-meta[key] > entry-meta[unwrapped-key].
+   The third case handles s/optional-key where the key is an OptionalKey record,
+   not a plain keyword — entry-meta stores plain keywords as keys."
+  [v k entry-meta]
+  (or (some-> (meta v) not-empty)
+      (get entry-meta k)
+      (when-let [k2 (:k k)]
+        (get entry-meta k2))))
+
 (defn extract-all-props
   "Extract and split properties from a schema map entry's value and entry-meta.
    Returns {:type-props <map> :entry-props <map> :v-to-convert <value> :is-nested <bool>}"
   [k v entry-meta]
-  (let [v-meta (some-> (meta v) not-empty)
-        all-props (or v-meta
-                      (get entry-meta k)
-                      (when-let [k2 (:k k)] (get entry-meta k2)))
-        is-nested (and v-meta (or (map? v) (set? v)))
-        v-to-convert (if is-nested
-                       v
-                       (if (instance? IObj v)
-                         (with-meta v nil)
-                         v))
-        [type-props entry-props] (split-props all-props)]
-    {:type-props type-props
+  (let [props   (resolve-props-source v k entry-meta)
+        nested? (and (some? (meta v)) (or (map? v) (set? v)))
+        clean-v (if nested?
+                  v
+                  (cond-> v (instance? IObj v) (with-meta nil)))
+        [type-props entry-props] (split-props props)]
+    {:type-props  type-props
      :entry-props entry-props
-     :v-to-convert v-to-convert
-     :is-nested is-nested}))
+     :v-to-convert clean-v
+     :is-nested   nested?}))
