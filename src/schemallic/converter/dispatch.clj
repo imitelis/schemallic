@@ -9,15 +9,15 @@
    [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
-   [schema.core ConditionalSchema CondPre Constrained
-    EnumSchema EqSchema Maybe Predicate]))
+   [schema.core Both ConditionalSchema CondPre Constrained
+    Either EnumSchema EqSchema Maybe Predicate]))
 
 (s/defn resolve-type :- s/Keyword
   "Determines the Schema type tag for the given value.
    This is the single source of truth for type dispatch in the converter.
    
-   Ordering principle: most specific / schema-wrapper types first (Predicate, Constrained),
-   then optional wrappers (Maybe, Conditional), then bare functions & regexes,
+   Ordering principle: most specific / schema-wrapper types first (Predicate, Constrained, Both),
+   then optional wrappers (Maybe, Either, Conditional), then bare functions & regexes,
    followed by collections (Set, Vector, Map), and finally literal fallbacks.
    This ensures wrapped or nested schemas are detected correctly before generic checks."
   [s :- SObject]
@@ -27,9 +27,11 @@
     (instance? Predicate s)         :predicate
     (instance? CondPre s)           :cond-pre
     (instance? Constrained s)       :constrained
+    (instance? Both s)              :both
     (instance? EqSchema s)          :eq
     (instance? EnumSchema s)        :enum
     (instance? Maybe s)             :maybe
+    (instance? Either s)            :either
     (instance? ConditionalSchema s) :conditional
     (raw-function? s)               :fn
     (instance? Pattern s)           :re

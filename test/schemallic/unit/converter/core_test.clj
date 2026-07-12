@@ -3,10 +3,10 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
    [schemallic.converter.core :refer [s->m schema->malli]]
-   [schemallic.converter.handlers :refer [handle-conditional*
-                                          handle-constrained* handle-enum*
-                                          handle-eq* handle-fn* handle-map*
-                                          handle-map-of* handle-maybe*
+   [schemallic.converter.handlers :refer [handle-both* handle-conditional*
+                                          handle-constrained* handle-either*
+                                          handle-enum* handle-eq* handle-fn*
+                                          handle-map* handle-map-of* handle-maybe*
                                           handle-pred* handle-re* handle-set*
                                           handle-vector*]]
    [schemallic.transforms.malli :refer [data->malli literal->malli]])
@@ -35,6 +35,12 @@
     (let [conditional-schema (s/conditional odd? s/Int even? s/Str)]
       (is (= :handled-cond (with-redefs [handle-conditional* (fn [_schema _f] :handled-cond)]
                              (s->m conditional-schema)))))
+    (let [either-schema (s/either s/Str s/Int)]
+      (is (= :handled-either (with-redefs [handle-either* (fn [_schema _f] :handled-either)]
+                               (s->m either-schema)))))
+    (let [both-schema (s/both s/Str (s/pred pos?))]
+      (is (= :handled-both (with-redefs [handle-both* (fn [_schema _f] :handled-both)]
+                             (s->m both-schema)))))
     (let [dummy-fn (fn [x] x)]
       (is (= :handled-fn (with-redefs [handle-fn* (fn [_schema] :handled-fn)]
                            (s->m dummy-fn)))))
@@ -95,7 +101,16 @@
     (is (= (s->m "hello") [:= "hello"]))
     (is (= (s->m true) [:= true]))
     (is (= (s->m :foo) [:= :foo]))
-    (is (= (s->m [1 2 3]) [:= [1 2 3]]))))
+    (is (= (s->m [1 2 3]) [:= [1 2 3]])))
+  (testing "deprecated either"
+    (is (= (s->m (s/either s/Str s/Int)) [:or [:string] [:int]]))
+    (is (= (s->m (s/either s/Bool s/Keyword)) [:or [:boolean] [:keyword]])))
+  (testing "deprecated both"
+    (let [result (s->m (s/both s/Str (s/pred #(> (count %) 0))))]
+      (is (= :and (first result)))
+      (is (= [:string] (second result)))
+      (is (= :fn (ffirst (nnext result))))
+      (is (fn? (second (first (nnext result))))))))
 
 (deftest schema->malli-test
   (testing "wraps primitive keywords in vector"

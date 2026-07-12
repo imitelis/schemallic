@@ -68,11 +68,48 @@ The conversion from Schema map to Malli:
 
 ## What Works
 
+| Schema.core | Malli | Example |
+|-------------|-------|---------|
+| Primitives (`s/Int`, `s/Str`, `s/Bool`, `s/Keyword`, `s/Num`) | `:int`, `:string`, `:boolean`, `:keyword`, `:number` | `(s/def x :- s/Int 42)` |
+| `s/maybe` | `[:maybe ...]` | `(s/maybe s/Str)` -> `[:maybe [:string]]` |
+| `s/eq` | `[:= val]` | `(s/eq 42)` -> `[:= 42]` |
+| `s/enum` | `[:enum ...]` | `(s/enum :a :b)` -> `[:enum :a :b]` |
+| `s/either` | `[:or ...]` | `(s/either s/Str s/Int)` -> `[:or [:string] [:int]]` |
+| `s/both` | `[:and ...]` | `(s/both s/Str (s/pred pos?))` -> `[:and [:string] [:fn pos?]]` |
+| `s/conditional` | `[:or ...]` | `(s/conditional odd? s/Int even? s/Str)` |
+| `s/cond-pre` | `[:or ...]` | `(s/cond-pre odd? s/Int even? s/Str)` |
+| `s/constrained` | `[:and ...]` | `(s/constrained s/Int pos? even?)` |
+| `s/pred` | `[:fn ...]` | `(s/pred pos?)` -> `[:fn pos?]` |
+| Maps | `[:map ...]` | `{:name s/Str}` -> `[:map [:name [:string]]]` |
+| Nested maps | `[:map ...]` (recursive) | `{:user {:id s/Int}}` |
+| Vectors | `[:vector ...]` or `[:tuple ...]` | `[s/Int]` -> `[:vector [:int]]` |
+| Sets | `[:set ...]` | `#{s/Int}` -> `[:set [:int]]` |
+| `s/map-of` | `[:map-of ...]` | `{s/Int s/Str}` -> `[:map-of [:int] [:string]]` |
+| `s/optional-key` | `{:optional true}` | `{(s/optional-key :age) s/Int}` |
+| Regex patterns | `[:re ...]` | `#"^[A-Z]"` -> `[:re #"^[A-Z]"]` |
+| `s/if` | `[:or ...]` | `(s/if string? s/Str s/Int)` |
+| `s/recursive` | Not implemented | Self-referential schemas (trees) |
+| `^{:min 1}` metadata | `[:int {:min 1}]` | Pydantic-style validation |
+
+**Note:** `s/either` and `s/both` are deprecated in Schema.core (replaced by `s/conditional` and `s/constrained`), but schemallic supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
 
 
 ### What We Ignore
 
+These Schema.core features are **not converted** and will throw:
 
+| Feature | Reason |
+|---------|--------|
+| `s/=>` (function schemas) | Data validation, not fn validation |
+| `s/defrecord` (record schemas) | Malli has its own record support |
+| `s/protocol` (protocol schemas) | Not a validation concern |
+| `s/recursive` (self-referential) | No practical use in data validation |
+| Java classes (`Color`, `File`, `Thread`) | Not a validation pattern |
+| Protocol interfaces (`IFn`, `ISeq`) | Not a validation pattern |
+| Mixed sets (`#{s/Bool s/Uuid s/Inst}`) | Use `:or` instead |
+| Mixed vectors with literals (`[s/Str "foo" 42]`) | Use `:tuple` or `:or` |
+| Custom `reify` schemas | No Malli equivalent |
+| `s/Coercion` | Schemallic doesn't do coercion |
 
 ## General map
 

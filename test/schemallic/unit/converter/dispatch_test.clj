@@ -83,8 +83,10 @@
     (is (= :enum (resolve-type (s/enum :a :b))))
     (is (= :maybe (resolve-type (s/maybe s/Int))))
     (is (= :constrained (resolve-type (s/constrained s/Int pos?))))
+    (is (= :both (resolve-type (s/both s/Str (s/pred pos?)))))
     (is (= :cond-pre (resolve-type (s/cond-pre s/Int s/Str))))
-    (is (= :conditional (resolve-type (s/conditional odd? s/Int even? s/Str)))))
+    (is (= :conditional (resolve-type (s/conditional odd? s/Int even? s/Str))))
+    (is (= :either (resolve-type (s/either s/Str s/Int)))))
 
   (testing "Bare types"
     (is (= :fn (resolve-type (fn [x] x))))

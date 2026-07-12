@@ -6,8 +6,8 @@
    [schemallic.types.schema :refer [ConverterFn SObject]])
   (:import
    [java.util.regex Pattern]
-   [schema.core ConditionalSchema CondPre Constrained
-    EnumSchema EqSchema Maybe Predicate]))
+   [schema.core Both ConditionalSchema CondPre Constrained
+    Either EnumSchema EqSchema Maybe Predicate]))
 
 (s/defn handle-pred* :- MObject
   "Converts Schema predicate to Malli :fn schema.
@@ -24,6 +24,20 @@
         post-cond (.-postcondition s)
         conv-sch  (f base-sch)]
     [:and conv-sch [:fn post-cond]]))
+
+(s/defn handle-either* :- MObject
+  "Converts deprecated Schema Either to Malli :or schema.
+   (s/either s/Str s/Int) -> [:or :string :int]"
+  [s  :- Either
+   f :- ConverterFn]
+  (into [:or] (map f (:schemas s))))
+
+(s/defn handle-both* :- MObject
+  "Converts deprecated Schema Both to Malli :and schema.
+   (s/both s/Str (s/pred pos?)) -> [:and :string [:fn pos?]]"
+  [s  :- Both
+   f :- ConverterFn]
+  (into [:and] (map f (:schemas s))))
 
 (s/defn handle-eq* :- MObject
   "Converts Schema EqSchema to Malli equality or schema.

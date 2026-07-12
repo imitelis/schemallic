@@ -2,10 +2,10 @@
   (:require
    [schema.core :as s]
    [schemallic.converter.dispatch :refer [resolve-type]]
-   [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
-                                          handle-constrained* handle-enum*
-                                          handle-eq* handle-fn* handle-map*
-                                          handle-map-of* handle-maybe*
+   [schemallic.converter.handlers :refer [handle-both* handle-cond-pre* handle-conditional*
+                                          handle-constrained* handle-either*
+                                          handle-enum* handle-eq* handle-fn*
+                                          handle-map* handle-map-of* handle-maybe*
                                           handle-pred* handle-re*
                                           handle-set* handle-vector*]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
@@ -19,8 +19,8 @@
   "Converts Schema objects to their Malli equivalents using multimethod dispatch.
    Dispatch is determined by resolve-type which returns a keyword tag.
 
-   Ordering principle: most specific / schema-wrapper types first (Predicate, Constrained),
-   then optional wrappers (Maybe, Conditional), then bare functions & regexes,
+   Ordering principle: most specific / schema-wrapper types first (Predicate, Constrained, Both),
+   then optional wrappers (Maybe, Either, Conditional), then bare functions & regexes,
    followed by collections (Set, Vector, Map), and finally literal fallbacks.
    This ensures wrapped or nested schemas are converted correctly before generic checks."
   resolve-type
@@ -31,9 +31,11 @@
 (defmethod s->m :predicate [s]   (handle-pred* s))
 (defmethod s->m :cond-pre [s]    (handle-cond-pre* s s->m))
 (defmethod s->m :constrained [s] (handle-constrained* s s->m))
+(defmethod s->m :both [s]        (handle-both* s s->m))
 (defmethod s->m :eq [s]          (handle-eq* s))
 (defmethod s->m :enum [s]        (handle-enum* s))
 (defmethod s->m :maybe [s]       (handle-maybe* s s->m))
+(defmethod s->m :either [s]      (handle-either* s s->m))
 (defmethod s->m :conditional [s] (handle-conditional* s s->m))
 (defmethod s->m :fn [s]          (handle-fn* s))
 (defmethod s->m :re [s]          (handle-re* s))

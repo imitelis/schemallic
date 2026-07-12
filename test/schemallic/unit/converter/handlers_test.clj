@@ -2,12 +2,12 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.converter.handlers :refer [handle-cond-pre* handle-conditional*
-                                          handle-constrained* handle-enum*
-                                          handle-eq* handle-fn* handle-map*
-                                          handle-map-of* handle-maybe*
-                                          handle-pred* handle-re*
-                                          handle-set* handle-vector*]]
+   [schemallic.converter.handlers :refer [handle-both* handle-cond-pre* handle-conditional*
+                                           handle-constrained* handle-enum*
+                                           handle-either* handle-eq* handle-fn*
+                                           handle-map* handle-map-of* handle-maybe*
+                                           handle-pred* handle-re*
+                                           handle-set* handle-vector*]]
    [schemallic.transforms.malli :refer [branches->malli]]
    [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
 
@@ -46,6 +46,43 @@
     (let [schemas {:schemas [s/Int s/Str]}
           input-fn #(if (= % s/Int) :int :other)]
       (is (= (handle-cond-pre* schemas input-fn) [:or :int :other])))))
+
+(deftest handle-either*-test
+  (testing "Converts Either schemas to [:or ...]"
+    (let [schema (s/either s/Str s/Int)]
+      (is (= (handle-either* schema identity) [:or s/Str s/Int]))))
+
+  (testing "Applies conversion function to sub-schemas"
+    (let [schema (s/either s/Int s/Str)
+          input-fn #(if (= % s/Int) :int :other)]
+      (is (= (handle-either* schema input-fn) [:or :int :other]))))
+
+  (testing "Works with more than two schemas"
+    (let [schema (s/either s/Int s/Str s/Bool)]
+      (is (= (handle-either* schema identity) [:or s/Int s/Str s/Bool]))))
+
+  (testing "Works with nested schemas"
+    (let [schema (s/either [s/Int] {:a s/Str})]
+      (is (= (handle-either* schema identity) [:or [s/Int] {:a s/Str}])))))
+
+(deftest handle-both*-test
+  (testing "Converts Both schemas to [:and ...]"
+    (let [schema (s/both s/Str (s/pred pos?))]
+      (is (= (handle-both* schema identity) [:and s/Str (s/pred pos?)]))))
+
+  (testing "Applies conversion function to sub-schemas"
+    (let [schema (s/both s/Int (s/pred even?))
+          input-fn #(if (= % s/Int) :int %)]
+      (is (= (handle-both* schema input-fn) [:and :int (s/pred even?)]))))
+
+  (testing "Works with more than two schemas"
+    (let [schema (s/both s/Str (s/pred pos?) (s/pred #(> (count %) 3)))]
+      (is (= (count (handle-both* schema identity)) 4)))
+    (is (= :and (first (handle-both* (s/both s/Str s/Int) identity)))))
+
+  (testing "Works with nested schemas"
+    (let [schema (s/both [s/Int] #{s/Int})]
+      (is (= (handle-both* schema identity) [:and [s/Int] #{s/Int}])))))
 
 (deftest handle-constrained*-test
   (testing "Converts constrained schema to [:and base [:fn predicate]]"

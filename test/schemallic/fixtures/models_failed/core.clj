@@ -17,5 +17,4 @@
      ["MixedVectorVal" f/MixedVectorVal]
      ["ComplexMixedVectorVal" f/ComplexMixedVectorVal]
      ["CustomSchemaVal" f/CustomSchemaVal]
-     ["UnsupportedComboVal" f/UnsupportedComboVal]
      ["ProtocolSchemaVal" f/ProtocolSchemaVal]]))

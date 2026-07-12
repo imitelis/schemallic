@@ -298,6 +298,34 @@
                                :else                  s/Any))"
   s/conditional)
 
+#_{:clj-kondo/ignore [:deprecated-var]}
+(def either
+  "A value that must satisfy at least one schema in schemas.
+
+   Deprecated in schema.core, but fully supported by schemallic.
+   Prefer `conditional` or `cond-pre` for new code.
+
+   ## Examples:
+
+   (s/def NumOrStr (s/either s/Int s/Str))
+   (m/validate NumOrStr 42)    ; => true
+   (m/validate NumOrStr \"hi\") ; => true"
+  s/either)
+
+#_{:clj-kondo/ignore [:deprecated-var]}
+(def both
+  "A value that must satisfy every schema in schemas.
+
+   Deprecated in schema.core, but fully supported by schemallic.
+   Prefer `constrained` for new code.
+
+   ## Examples:
+
+   (s/def PosInt (s/both s/Int (s/pred pos?)))
+   (m/validate PosInt 5)   ; => true
+   (m/validate PosInt -1)  ; => false"
+  s/both)
+
 (def optional-key
   "Marks a map key as optional. Absent keys are valid, present ones are validated.
 

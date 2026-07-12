@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [clojure.test.check.generators :as gen]
-   [schemallic.generator.retry :refer [retry-generate default-max-retries]])
+   [schemallic.generator.retry :refer [default-max-retries retry-generate]])
   (:import
    [clojure.lang ExceptionInfo]))
 
