@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.converter.core]
-   [schemallic.internals.def-macro.registry :refer [->SchemallicAtomRegistry get-schema inner-registry
+   [schemallic.internals.def-macro.registry :refer [->SchemallicAtomRegistry get-schema
                                                     lookup-schema resolve-schema
                                                     resolve-symbols store store-schema]]
    [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry]]))
@@ -201,13 +201,6 @@
           r2 (get-schema reg 'y)]
       (is (identical? r1 r2)
           "Stored and retrieved should be identical"))))
-
-(deftest inner-registry-compat-test
-  (testing "inner-registry is the atom inside default-registry"
-    (is (instance? clojure.lang.Atom inner-registry)
-        "inner-registry should be an atom")
-    (is (map? @inner-registry)
-        "inner-registry atom should hold a map")))
 
 (deftest store-schema-edge-cases-nil-test
   (testing "Storing nil schema converts to [:nil]"

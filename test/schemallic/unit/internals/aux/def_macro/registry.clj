@@ -1,6 +1,5 @@
-(ns schemallic.unit.internals.aux.def-macro.registry)
+(ns schemallic.unit.internals.aux.def-macro.registry
+  (:require [schemallic.internals.def-macro.registry :as registry]))
 
 (defn reset-registry []
-  (let [reg-var (ns-resolve 'schemallic.internals.def-macro.registry 'inner-registry)]
-    (when reg-var
-      (reset! @reg-var {}))))
+  (registry/reset-default-registry))

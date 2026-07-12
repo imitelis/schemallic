@@ -36,11 +36,6 @@
 
 (defonce default-registry (->SchemallicAtomRegistry (atom {})))
 
-(def inner-registry
-  "Backward-compatible var pointing to the default registry's atom.
-   Prefer using the protocol methods on default-registry directly."
-  (:registry default-registry))
-
 (s/defn resolve-schema :- MObject
   "Recursively resolves schema references using the default registry."
   [s :- SObject]
@@ -60,3 +55,8 @@
   "Returns the stored schema by name from the default registry."
   [sym :- s/Symbol]
   (get-schema default-registry sym))
+
+(defn reset-default-registry
+  "Clears all entries from the default registry. Useful for testing."
+  []
+  (reset! (:registry default-registry) {}))

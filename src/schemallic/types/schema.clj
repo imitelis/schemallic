@@ -2,7 +2,6 @@
   (:require
    [schema.core :as s])
   (:import
-   [clojure.lang IAtom]
    [java.util.regex Pattern]
    [schema.core ConditionalSchema CondPre Constrained
     EnumSchema EqSchema Maybe Predicate]))
@@ -104,12 +103,6 @@
   {(s/optional-key :structure)        s/Any
    (s/optional-key :allowed-values)   s/Any
    (s/optional-key :parameter-type)   s/Any})
-
-(def CheckRegAtom
-  "Atom whose value is a map (symbol -> Malli-like schema vector registry) for typed `defn` checks."
-  (s/pred #(and (instance? IAtom %)
-                (map? @%))
-          'registry-atom?))
 
 (def ConverterFn
   "Function that converts Schema objects to Malli objects.

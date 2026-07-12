@@ -3,7 +3,7 @@
    [schema.core :as s]
    [schemallic.internals.def-macro.registry :as registry]
    [schemallic.internals.defn-macro.error :refer [compile-validation-error]]
-   [schemallic.types.schema :refer [CheckRegAtom SArgMeta SLiteralMap SObject]]))
+   [schemallic.types.schema :refer [SArgMeta SLiteralMap SObject]]))
 
 (s/defn check-primitive-type :- (s/eq nil)
   "Validate primitive types at compile time. Returns nil or throws."
@@ -35,9 +35,9 @@
   [fn-name     :- s/Symbol
    last-expr   :- SLiteralMap
    return-type :- (s/cond-pre s/Symbol SObject)
-   registry    :- CheckRegAtom]
-  (when (and (symbol? return-type) (contains? @registry return-type))
-    (let [schema-val (get @registry return-type)]
+   reg         :- registry/SchemallicRegistry]
+  (when (and (symbol? return-type) (some? (registry/get-schema reg return-type)))
+    (let [schema-val (registry/get-schema reg return-type)]
       (cond
         ;; Map schema
         (and (vector? schema-val) (= (first schema-val) :map))
@@ -91,7 +91,7 @@
         (and (not (list? last-expr)) (not (symbol? last-expr)))
         (do
           (check-primitive-type fn-name last-expr return-type)
-          (check-collection-type fn-name last-expr return-type registry/inner-registry))
+          (check-collection-type fn-name last-expr return-type registry/default-registry))
 
         ;; Parameter mismatches
         (symbol? last-expr)

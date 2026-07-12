@@ -1,16 +1,18 @@
 (ns schemallic.unit.internals.aux.defn-macro.check
   (:require
-   [clojure.test :refer [is]])
+   [clojure.test :refer [is]]
+   [schemallic.internals.def-macro.registry :refer [->SchemallicAtomRegistry]])
   (:import
    [clojure.lang ExceptionInfo]))
 
 (def registry
-  (atom
-   {'CustomMap [:map {:id 's/Int}]
-    'CustomVector [:vector 's/Str]
-    'CustomSet [:set 's/Keyword]
-    'CustomEnum [:enum :red :green :blue]
-    'CustomType [:custom "some-schema"]}))
+  (->SchemallicAtomRegistry
+   (atom
+    {'CustomMap [:map {:id 's/Int}]
+     'CustomVector [:vector 's/Str]
+     'CustomSet [:set 's/Keyword]
+     'CustomEnum [:enum :red :green :blue]
+     'CustomType [:custom "some-schema"]})))
 
 (def arg-specs
   [{:name 'x :type 's/Int}

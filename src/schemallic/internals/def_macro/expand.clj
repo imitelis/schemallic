@@ -89,8 +89,8 @@
    Pipeline:
    1. extract-entry-metadata -- saves ^{} from leaf symbols into
       :schemallic/entry-meta (they'd vanish once resolved to Class objects)
-   2. store-schema -- resolves symbol refs, converts Schema -> Malli via
-      schema->malli/handle-map*, and registers the result in inner-registry.
+    2. store-schema -- resolves symbol refs, converts Schema -> Malli via
+       schema->malli/handle-map*, and registers the result in default-registry.
       Note: resolve-schema uses postwalk which strips map metadata, so the
       Malli form comes out bare -- no ^{:closed true} etc.
    3. apply-meta -- re-applies whatever ^{} was on the original schema value
