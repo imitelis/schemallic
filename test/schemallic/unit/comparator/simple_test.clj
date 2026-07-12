@@ -101,17 +101,17 @@
     (not-ok? (enum-schema-equal? [:enum :x] [:enum :y] noop))
 
     (is (value-equal? 123 123 noop))
-    (not-ok? (value-equal? 123 456 noop))))
+    (not-ok? (value-equal? 123 456 noop)))
 
-(testing "debug consistency"
-  (let [calls (atom [])
-        debug (fn [& args] (swap! calls conj args))]
-    (regex-equal? #"a" #"b" debug)
-    (enum-schema-equal? [:enum :x] [:enum :y] debug)
-    (value-equal? 1 2 debug)
+  (testing "debug consistency"
+    (let [calls (atom [])
+          debug (fn [& args] (swap! calls conj args))]
+      (regex-equal? #"a" #"b" debug)
+      (enum-schema-equal? [:enum :x] [:enum :y] debug)
+      (value-equal? 1 2 debug)
 
-    (is (= 3 (count @calls)))
-    (is (every? #(string? (first %)) @calls))))
+      (is (= 3 (count @calls)))
+      (is (every? #(string? (first %)) @calls)))))
 
 (deftest edge-cases-test
   (testing "value-equal? handles edge cases"

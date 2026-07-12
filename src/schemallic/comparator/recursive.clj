@@ -75,5 +75,5 @@
         flds1 (if opts1 (drop 2 m1) (rest m1))
         flds2 (if opts2 (drop 2 m2) (rest m2))]
     (and (if (and opts1 opts2) (equal-fn opts1 opts2 (inc depth))
-             (= opts1 opts2 nil))
+             (and (nil? opts1) (nil? opts2)))
          (map-fields-equal? flds1 flds2 depth debug-fn equal-fn))))

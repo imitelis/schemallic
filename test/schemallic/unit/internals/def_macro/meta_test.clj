@@ -25,7 +25,7 @@
     (is (= [:map {:examples [{:id 1}] :version "2"} [:x :int]]
            (apply-meta {:examples [{:id 1}] :version "2"} [:map [:x :int]]))))
 
-  (testing "schemadic/entry-meta stripped from properties"
+  (testing "schemallic/entry-meta stripped from properties"
     (is (= [:map {:doc "User"} [:x :int]]
            (apply-meta {:doc "User" :schemallic/entry-meta {:x {:required true}}} [:map [:x :int]])))))
 

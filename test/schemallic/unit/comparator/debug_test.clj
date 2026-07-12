@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.comparator.debug :refer [debug-mismatch make-debug-printer]]))
 
-(deftest make-debug-printr-test
+(deftest make-debug-printer-test
   (testing "prints with correct indentation"
     (let [printr (make-debug-printer 2)
           output  (with-out-str

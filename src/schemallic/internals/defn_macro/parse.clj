@@ -27,7 +27,7 @@
    ;; => [s/Int '(\"Adds one\" [x] (+ x 1))]
 
    (parse-return-type '(\"Just a docstring\" [x] (+ x 1)))
-   ;; => [nil '(\"Adds one\" [x] (+ x 1))]"
+   ;; => [nil '(\"Just a docstring\" [x] (+ x 1))]"
   [forms :- [SLiteralMap]]
   (cond
     ;; Case: (:- ReturnType "docstring" [args] body...)

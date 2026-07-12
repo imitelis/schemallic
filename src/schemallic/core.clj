@@ -428,7 +428,7 @@
                    "  (def name schema)                    ; Schema definition\n"
                    "  (def name \"docstring\" value)         ; Regular variable with docstring\n"
                    "  (def name :- schema value)           ; Validated variable\n"
-                   "  (def name :- schema \"docstring\" value) ; Validated variable with docstring\n"
+                   "  (def name \"docstring\" :- schema value)  ; Validated variable with docstring\n"
                    "Schema definitions with docstrings should use with-meta:\n"
                    "  (def UserSchema (with-meta {:id s/Int} {:doc \"A user schema\"}))\n"
                    "Provided: " (pr-str args))]
