@@ -1,10 +1,10 @@
 (ns schemallic.unit.checks.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schema.core :as s]
    [schemallic.checks.schema :refer [raw-function? schema-element?
                                      schema-primitive? single-element-set?
-                                     valid-schema-vector?]]))
+                                     valid-schema-vector?]]
+   [schemallic.core :as s]))
 
 (deftest schema-primitive?-test
   (testing "True for schema.core primitive types"

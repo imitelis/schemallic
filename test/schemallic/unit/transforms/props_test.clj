@@ -3,7 +3,7 @@
    [clojure.set :as set]
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schema.core :as s]
+   [schemallic.core :as s]
    [schemallic.transforms.props :refer [extract-all-props merge-type-props
                                         split-props wrap-props]]
    [schemallic.types.props :refer [native-type-props type-level-props]]))

@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schema.core :as s]
+   [schemallic.core :as s]
    [schemallic.transforms.malli :refer [branches->malli entries->map entry->malli literal->malli primitives->malli]])
   (:import [java.io File]))
 

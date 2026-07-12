@@ -1,7 +1,6 @@
 (ns schemallic.unit.converter.core-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schema.core :as s]
    [schemallic.converter.core :refer [s->m schema->malli]]
    [schemallic.converter.handlers :refer [handle-both* handle-conditional*
                                           handle-constrained* handle-either*
@@ -9,6 +8,7 @@
                                           handle-map* handle-map-of* handle-maybe*
                                           handle-pred* handle-re* handle-set*
                                           handle-vector*]]
+   [schemallic.core :as s]
    [schemallic.transforms.malli :refer [data->malli literal->malli]])
   (:import
    [clojure.lang ExceptionInfo]

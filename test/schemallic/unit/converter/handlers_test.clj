@@ -1,13 +1,13 @@
 (ns schemallic.unit.converter.handlers-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schema.core :as s]
    [schemallic.converter.handlers :refer [handle-both* handle-cond-pre* handle-conditional*
-                                           handle-constrained* handle-enum*
-                                           handle-either* handle-eq* handle-fn*
-                                           handle-map* handle-map-of* handle-maybe*
-                                           handle-pred* handle-re*
-                                           handle-set* handle-vector*]]
+                                          handle-constrained* handle-either*
+                                          handle-enum* handle-eq* handle-fn*
+                                          handle-map* handle-map-of* handle-maybe*
+                                          handle-pred* handle-re*
+                                          handle-set* handle-vector*]]
+   [schemallic.core :as s]
    [schemallic.transforms.malli :refer [branches->malli]]
    [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
 

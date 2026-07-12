@@ -1,9 +1,8 @@
 (ns schemallic.unit.internals.defn-macro.check-test
   (:require
    [clojure.test :refer [deftest testing]]
-   [schemallic.internals.defn-macro.check :refer
-    [check-collection-type check-mismatch-type check-primitive-type
-     check-return-type]]
+   [schemallic.internals.defn-macro.check :refer [check-collection-type check-mismatch-type
+                                                  check-primitive-type check-return-type]]
    [schemallic.unit.internals.aux.defn-macro.check :refer [arg-specs fail?
                                                            ok? registry return-specs]])
   (:import

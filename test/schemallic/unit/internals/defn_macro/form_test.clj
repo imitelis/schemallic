@@ -2,9 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.internals.defn-macro.form :refer
-    [arg-validation-form normalize-arities-form return-validation-form
-     schema->malli-form]]
+   [schemallic.internals.defn-macro.form :refer [arg-validation-form normalize-arities-form
+                                                 return-validation-form schema->malli-form]]
    [schemallic.unit.internals.aux.defn-macro.form :refer [assert-keys-in-form
                                                           contains-node?]]))
 

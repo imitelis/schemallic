@@ -2,9 +2,9 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?
-                                   literal-value?]])
+                                   literal-value?]]
+   [schemallic.core :as s])
   (:import
    [java.util Date UUID]))
 

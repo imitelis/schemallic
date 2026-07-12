@@ -1,6 +1,7 @@
 (ns schemallic.integration.schemallic.aux.gen
   (:require
    [malli.generator :refer [generator]]
+   [schemallic.core :as s]
    [schemallic.types.malli :refer [MNonGeneratable]])
   (:import
    [clojure.lang ExceptionInfo]))
@@ -53,3 +54,18 @@
                 seed))
     :else
     (= seed generated)))
+
+(def schema-configs
+  [["5x3"    5   3  50   5   50]
+   ["20x3"  20   3   5   3  500]
+   ["5x5"    5   5  20   5   50]
+   ["3x10"   3  10  20   5   30]])
+
+(def edn-configs
+  [["3x2"    3   2  20   5   50]
+   ["5x2"    5   2  20   5   50]
+   ["5x3"    5   3  10   5  200]
+   ["3x3"    3   3  10   5  200]])
+
+(def data-fixed-schema
+  {:id s/Int :name s/Str :email (s/maybe s/Str)})

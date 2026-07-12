@@ -1,6 +1,7 @@
 (ns schemallic.unit.generator.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   ;; FIX use schemallic.core after optional-key support is added
    [schema.core :as s]
    [schemallic.generator.schema :refer [random-cond-pre random-conditional
                                         random-constrained random-enum

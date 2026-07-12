@@ -1,7 +1,7 @@
 (ns schemallic.unit.generator.key-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schema.core :as s]
+   [schemallic.core :as s]
    [schemallic.generator.key :refer [maybe-optional-key
                                      random-key]]))
 

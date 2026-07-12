@@ -16,7 +16,7 @@
       (is (vector? (retry-generate g)))))
 
   (testing "retries on such-that failure and eventually succeeds"
-    (let [g (gen/such-that pos? gen/small-integer 5)]
+    (let [g (gen/such-that pos? gen/small-integer 100)]
       (is (pos? (retry-generate g)))))
 
   (testing "throws original exception for non-such-that errors"

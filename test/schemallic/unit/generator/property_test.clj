@@ -5,8 +5,8 @@
    [clojure.test.check.generators :as gen]
    [clojure.test.check.properties :as prop]
    [malli.core :as m]
-   [schema.core :as s]
    [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.core :as s]
    [schemallic.gen :as g]
    [schemallic.integration.schemallic.aux.gen :refer [generatable?]]
    [schemallic.unit.aux.property :refer [silent-fixture]]))

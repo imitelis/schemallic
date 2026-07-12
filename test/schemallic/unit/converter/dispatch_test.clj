@@ -1,10 +1,10 @@
 (ns schemallic.unit.converter.dispatch-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schema.core :as s]
    [schemallic.checks.malli :refer [malli-schema?]]
    [schemallic.checks.schema :refer [map-of-schema?]]
-   [schemallic.converter.dispatch :refer [resolve-type]]))
+   [schemallic.converter.dispatch :refer [resolve-type]]
+   [schemallic.core :as s]))
 
 (deftest malli-schema?-test
   (testing "True for vectors starting with keywords"

@@ -1,8 +1,8 @@
 (ns schemallic.unit.comparator.simple-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.comparator.simple :refer
-    [enum-schema-equal? regex-equal? value-equal?]]
+   [schemallic.comparator.simple :refer [enum-schema-equal? regex-equal?
+                                         value-equal?]]
    [schemallic.unit.comparator.aux.core :refer [not-ok? ok?]]
    [schemallic.unit.comparator.aux.simple :refer [noop]]))
 
