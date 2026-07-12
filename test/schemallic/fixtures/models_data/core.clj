@@ -53,23 +53,23 @@
      ["CondPreGameStats" s/CondPreGameStats v/cond-pre-game-stats i/cond-pre-game-stats]
      ["CondPreApiRoute" s/CondPreApiRoute v/cond-pre-api-route i/cond-pre-api-route]
      ["CondPreOrderEntry" s/CondPreOrderEntry v/cond-pre-order-entry i/cond-pre-order-entry]
-      ["CondPreTransactionRecord" s/CondPreTransactionRecord v/cond-pre-transaction-record i/cond-pre-transaction-record]
+     ["CondPreTransactionRecord" s/CondPreTransactionRecord v/cond-pre-transaction-record i/cond-pre-transaction-record]
 
       ;; Basic optional-key
-      ["OptUser" s/OptUser v/opt-user i/opt-user]
-      ["OptProduct" s/OptProduct v/opt-product i/opt-product]
+     ["OptUser" s/OptUser v/opt-user i/opt-user]
+     ["OptProduct" s/OptProduct v/opt-product i/opt-product]
 
       ;; Nested optional-key
-      ["OptUserProfile" s/OptUserProfile v/opt-user-profile i/opt-user-profile]
-      ["OptApiEndpoint" s/OptApiEndpoint v/opt-api-endpoint i/opt-api-endpoint]
-      ["OptGameCharacter" s/OptGameCharacter v/opt-game-character i/opt-game-character]
-      ["OptOrderItem" s/OptOrderItem v/opt-order-item i/opt-order-item]
+     ["OptUserProfile" s/OptUserProfile v/opt-user-profile i/opt-user-profile]
+     ["OptApiEndpoint" s/OptApiEndpoint v/opt-api-endpoint i/opt-api-endpoint]
+     ["OptGameCharacter" s/OptGameCharacter v/opt-game-character i/opt-game-character]
+     ["OptOrderItem" s/OptOrderItem v/opt-order-item i/opt-order-item]
 
       ;; Complex optional-key
-      ["OptUserSettings" s/OptUserSettings v/opt-user-settings i/opt-user-settings]
-      ["OptApiRoute" s/OptApiRoute v/opt-api-route i/opt-api-route]
-      ["OptGameCharacterSettings" s/OptGameCharacterSettings v/opt-game-character-settings i/opt-game-character-settings]
-      ["OptOrderEntry" s/OptOrderEntry v/opt-order-entry i/opt-order-entry]
+     ["OptUserSettings" s/OptUserSettings v/opt-user-settings i/opt-user-settings]
+     ["OptApiRoute" s/OptApiRoute v/opt-api-route i/opt-api-route]
+     ["OptGameCharacterSettings" s/OptGameCharacterSettings v/opt-game-character-settings i/opt-game-character-settings]
+     ["OptOrderEntry" s/OptOrderEntry v/opt-order-entry i/opt-order-entry]
 
       ;; Literal schemas
      ["LitString" s/LitString v/lit-string i/lit-string]

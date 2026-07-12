@@ -91,7 +91,7 @@
       :schemallic/entry-meta (they'd vanish once resolved to Class objects)
    2. store-schema -- resolves symbol refs, converts Schema -> Malli via
       schema->malli/handle-map*, and registers the result in inner-registry.
-      NOTE: resolve-schema uses postwalk which strips map metadata, so the
+      Note: resolve-schema uses postwalk which strips map metadata, so the
       Malli form comes out bare -- no ^{:closed true} etc.
    3. apply-meta -- re-applies whatever ^{} was on the original schema value
       back onto the Malli form as map properties.

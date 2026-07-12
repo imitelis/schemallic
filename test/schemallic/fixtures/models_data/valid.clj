@@ -544,13 +544,13 @@
                                                       :humidity "60%"
                                                       :readings [1.0 2.0 3.0]}}]}]
                  :controls {"Control Group A" {:variables #{:temperature :pressure}}}}
-    :results {"Dataset1" {:datasets [{:format :csv
-                                      :size 1000000
-                                      :analysis {:method "Statistical Analysis"
-                                                 :confidence 0.95
-                                                 :p_value 0.03}}]
-                          :visualizations {:chart1 {:type :graph
-                                                    :data_points 1000}}}}})
+   :results {"Dataset1" {:datasets [{:format :csv
+                                     :size 1000000
+                                     :analysis {:method "Statistical Analysis"
+                                                :confidence 0.95
+                                                :p_value 0.03}}]
+                         :visualizations {:chart1 {:type :graph
+                                                   :data_points 1000}}}}})
 
 ;; Basic optional-key
 (def opt-user {:name "Alice"})
@@ -669,7 +669,7 @@
                                        :inventory {:weapon {:type :sword}
                                                    :armor {:type :plate}}
                                        :skills {:fireball {:level 5
-                                                          :cooldown 3.0}
+                                                           :cooldown 3.0}
                                                 :heal {:level 3
                                                        :cooldown 5.0}}
                                        :status-effects [:poisoned :haste]
@@ -677,7 +677,7 @@
                                        :alignment :good
                                        :achievements [{:title "First Blood"
                                                        :date (h/instant)
-                                                        :rewards ["gold" "xp"]}]})
+                                                       :rewards ["gold" "xp"]}]})
 
 (def opt-order-entry {:product {:id "P1"
                                 :price 9.99

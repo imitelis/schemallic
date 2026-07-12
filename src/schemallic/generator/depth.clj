@@ -20,7 +20,7 @@
    At depth 0, produces an atomic value.
    At depth > 0, randomly mixes between sub-maps via recursive rand-edn
    and collection/atomic values via random-edn-value."
-  [rand-edn :- {s/Keyword s/Any}
+  [rand-edn :- (s/=> s/Any s/Int s/Int)
    num-keys   :- s/Int
    [map-key depth]      :- [s/Keyword s/Int]]
   [map-key (if (zero? depth)
@@ -35,7 +35,7 @@
    rand-edn is called as (rand-edn num-keys depth) to generate values."
   [num-keys :- s/Int
    depth    :- s/Int
-   rand-edn :- {s/Keyword s/Any}]
+   rand-edn :- (s/=> s/Any s/Int s/Int)]
   (let [map-keys (repeatedly num-keys random-key)
         forced-key (rand-nth (vec map-keys))
         depth-map (map (partial key->depth forced-key depth) map-keys)]

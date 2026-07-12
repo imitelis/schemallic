@@ -495,11 +495,11 @@
                            :procedures [123 {:steps "step1" :parameters {:param1 "wrong"}}]}]
                  :controls {"baseline" {:variables [:unknown]
                                         :baseline "high"}}}
-    :results {"dataset1" {:datasets [{:format :txt
-                                      :size "big"
-                                      :analysis {:method 42 :confidence "low" :p_value "none"}}]
-                          :visualizations {:chart1 {:type :map
-                                                    :data-points "many"}}}}})
+   :results {"dataset1" {:datasets [{:format :txt
+                                     :size "big"
+                                     :analysis {:method 42 :confidence "low" :p_value "none"}}]
+                         :visualizations {:chart1 {:type :map
+                                                   :data-points "many"}}}}})
 
 ;; Basic optional-key
 (def opt-user {:name 123})

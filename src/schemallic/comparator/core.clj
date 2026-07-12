@@ -20,7 +20,12 @@
     - Malli schemas: Type-specific equality ([:re ...], [:enum ...], [:map ...])
     - Collections: Recursive element-wise comparison with depth tracking
     - Primitive values: Simple equality check
-     
+    
+   Note: When both values are functions (fn?), returns true unconditionally.
+   Functions cannot be structurally compared in Clojure — two different predicates
+   (e.g., pos? vs neg?) are treated as equal. This is intentional: the comparator
+   focuses on schema structure, not runtime behavior.
+    
    Uses depth parameter for debugging indentation and infinite recursion prevention."
   ([m1 :- MObject
     m2 :- MObject]
