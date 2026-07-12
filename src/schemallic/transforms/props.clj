@@ -33,7 +33,7 @@
                 (:min-count props)   (conj (fn [x] (>= (count x) (:min-count props))))
                 (:max-count props)   (conj (fn [x] (<= (count x) (:max-count props))))
                 (:distinct props)    (conj (fn [x] (= (count x) (count (set x)))))
-                (:sorted props)      (conj (fn [x] (apply <= x)))
+                (:sorted props)      (conj (fn [x] (or (empty? x) (apply <= x))))
                 (:pred props)        (conj (:pred props)))]
     (if (seq preds)
       (into [:and base] (mapv #(vector :fn %) preds))

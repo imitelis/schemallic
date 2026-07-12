@@ -1,5 +1,6 @@
 (ns schemallic.checks.malli
   (:require
+   [clojure.string :as str]
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))
@@ -14,8 +15,9 @@
   "Returns true if the symbol is likely a Malli schema reference (prefixed with m/ or containing \"malli\")."
   [sym :- s/Symbol]
   (and (symbol? sym)
-       (or (.startsWith (str sym) "m/")
-           (.contains (str sym) "malli"))))
+       (let [s-name (str sym)]
+         (or (str/starts-with? s-name "m/")
+             (str/includes? s-name "malli")))))
 
 (s/defn malli-valid? :- s/Bool
   "Checks if the given schema is a valid Malli schema by attempting 

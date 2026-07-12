@@ -13,7 +13,10 @@
       (let [[sym arrow schema & tail] remain]
         (if (= arrow :-)
           (recur tail (conj specs {:sym sym :schema schema}))
-          (recur (drop 1 remain) specs))))))
+          (do (when (symbol? sym)
+                (binding [*out* *err*]
+                  (println "Warning: arg" sym "missing :- type annotation, skipping")))
+              (recur (drop 1 remain) specs)))))))
 
 (s/defn parse-return-type :- [(s/maybe SLiteralMap) [SLiteralMap]]
   "Parse return type annotation and separate it from function forms.

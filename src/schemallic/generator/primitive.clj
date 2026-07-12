@@ -63,7 +63,7 @@
         ms-per-year (* 365 24 60 60 1000)
         range-ms (* years ms-per-year)
         offset (long (- (* (rand 2) range-ms) range-ms))]
-    (Date. (+ (System/currentTimeMillis) offset))))
+    (Date/from (java.time.Instant/ofEpochMilli (+ (System/currentTimeMillis) offset)))))
 
 (s/defn random-set :- #{s/Any}
   "Returns a single-element set wrapping a random Schema primitive type

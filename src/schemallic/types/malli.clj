@@ -41,7 +41,7 @@
 (def MValError
   "Represents a single validation error from Malli"
   {:path [MPath]
-   :value MPrimSet
+   :value s/Any
    :schema MObject})
 
 (def MValErrors
