@@ -1,7 +1,11 @@
 (ns schemallic.unit.internals.defn-macro.parse-test
   (:require
-   [clojure.test :refer [deftest is testing]]
+   [clojure.test :refer [deftest is testing use-fixtures]]
    [schemallic.internals.defn-macro.parse :refer [parse-args-type parse-return-type]]))
+
+(use-fixtures :once (fn [f]
+                      (binding [*err* (java.io.StringWriter.)]
+                        (f))))
 
 (deftest parse-args-type-test
   (doseq [[desc input expected]

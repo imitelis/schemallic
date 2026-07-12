@@ -88,3 +88,43 @@
   (prop/for-all [m map-schema-gen]
                 (let [info (malli-info m)]
                   (map? (:schema info)))))
+
+;; Pipeline tests: extend → merge → patch
+
+(defspec t-pipeline-extend-then-merge 50
+  (prop/for-all [m1 map-schema-gen
+                 m2 map-schema-gen]
+                (let [extended (malli-extend m1 m2)
+                      merged   (malli-merge extended m2)
+                      m-form   (m/form merged)
+                      r-keys   (set (map first (filter vector? (rest m-form))))
+                      m1-keys  (set (map first (filter vector? (rest m1))))]
+                  (every? #(contains? r-keys %) m1-keys))))
+
+(defspec t-pipeline-extend-then-patch 50
+  (prop/for-all [base map-schema-gen
+                 ext  map-schema-gen]
+                (let [extended (malli-extend base ext)
+                      patched  (malli-patch extended ext)
+                      e-keys   (set (map first (filter vector? (rest (m/form extended)))))]
+                  (every? #(contains? (set (map first (filter vector? (rest (m/form patched))))) %) e-keys))))
+
+(defspec t-pipeline-merge-then-patch 50
+  (prop/for-all [m1 map-schema-gen
+                 m2 map-schema-gen]
+                (let [merged  (malli-merge m1 m2)
+                      patched (malli-patch merged m2)
+                      p-form  (m/form patched)]
+                  (and (vector? p-form)
+                       (= :map (first p-form))))))
+
+(defspec t-pipeline-full 50
+  (prop/for-all [m1 map-schema-gen
+                 m2 map-schema-gen
+                 m3 map-schema-gen]
+                (let [result (-> m1
+                                 (malli-extend m2)
+                                 (malli-merge m3)
+                                 (malli-patch m2))]
+                  (and (vector? (m/form result))
+                       (= :map (first (m/form result)))))))
