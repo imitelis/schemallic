@@ -1,6 +1,6 @@
 (ns schemallic.protocol)
 
-(defprotocol SchemaConverter
+(defprotocol SchemallicConverter
   "Protocol for converting Prismatic Schema objects to Malli schemas.
    Inverts the dependency: internals depend on this protocol, not on
    the concrete converter implementation."
@@ -10,7 +10,7 @@
     "Post-process a Malli form by wrapping bare primitives in vectors."))
 
 (def default-converter
-  "Atom holding the current SchemaConverter implementation.
+  "Atom holding the current SchemallicConverter implementation.
    Set once during startup by schemallic.converter.core."
   (atom nil))
 

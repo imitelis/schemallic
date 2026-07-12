@@ -6,7 +6,7 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 
-(defprotocol SchemaRegistry
+(defprotocol SchemallicRegistry
   "Protocol for schema storage registries.
    Implementations handle storing and resolving Malli schemas by symbol."
   (store [this sym malli-schema]
@@ -16,8 +16,8 @@
   (resolve-symbols [this s]
     "Recursively resolve symbol references in a schema using the registry."))
 
-(defrecord AtomRegistry [registry]
-  SchemaRegistry
+(defrecord SchemallicAtomRegistry [registry]
+  SchemallicRegistry
   (store [_this sym malli-schema]
     (swap! registry assoc sym malli-schema)
     malli-schema)
@@ -34,7 +34,7 @@
          v))
      s)))
 
-(defonce default-registry (->AtomRegistry (atom {})))
+(defonce default-registry (->SchemallicAtomRegistry (atom {})))
 
 (def inner-registry
   "Backward-compatible var pointing to the default registry's atom.

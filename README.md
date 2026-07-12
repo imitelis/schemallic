@@ -149,15 +149,15 @@ Schemallic uses two protocols to decouple interface from implementation:
 
 | Protocol | Namespace | Purpose |
 |----------|-----------|---------|
-| `SchemaConverter` | `schemallic.protocol` | Schema.core → Malli conversion |
-| `SchemaRegistry` | `internals.def-macro.registry` | Macro-time schema storage |
+| `SchemallicConverter` | `schemallic.protocol` | Schema.core → Malli conversion |
+| `SchemallicRegistry` | `internals.def-macro.registry` | Macro-time schema storage |
 
 **Why protocols?**
 
-Both protocols solve the same problem: internals depend on the interface, not on the concrete implementation. This prevents circular dependencies (`converter.core` implements `SchemaConverter`, `internals` consumes it - neither depends on the other) and enables custom backends without modifying the library.
+Both protocols solve the same problem: internals depend on the interface, not on the concrete implementation. This prevents circular dependencies (`converter.core` implements `SchemallicConverter`, `internals` consumes it - neither depends on the other) and enables custom backends without modifying the library.
 
-- `SchemaConverter` - swap conversion strategies (e.g., stricter validation, logging)
-- `SchemaRegistry` - swap storage backends (file-backed for AOT, in-memory for dev, distributed for multi-node)
+- `SchemallicConverter` - swap conversion strategies (e.g., stricter validation, logging)
+- `SchemallicRegistry` - swap storage backends (file-backed for AOT, in-memory for dev, distributed for multi-node)
 
 Each protocol ships with a default implementation (`default-converter`, `default-registry`) and thin wrapper functions (`schema->malli`, `store-schema`, `lookup-schema`) that operate on the default instance. Users interact through the wrappers; the protocol is there for extensibility.
 

@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.converter.core]
-   [schemallic.internals.def-macro.registry :refer [->AtomRegistry get-schema inner-registry
+   [schemallic.internals.def-macro.registry :refer [->SchemallicAtomRegistry get-schema inner-registry
                                                     lookup-schema resolve-schema
                                                     resolve-symbols store store-schema]]
    [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry]]))
@@ -159,44 +159,44 @@
 
 (deftest protocol-methods-test
   (testing "store returns the stored schema"
-    (let [reg (->AtomRegistry (atom {}))
+    (let [reg (->SchemallicAtomRegistry (atom {}))
           result (store reg 'foo {:a int?})]
       (is (= result {:a int?})
           "store should return the value that was stored")))
 
   (testing "get-schema returns nil for missing keys"
-    (let [reg (->AtomRegistry (atom {}))]
+    (let [reg (->SchemallicAtomRegistry (atom {}))]
       (is (nil? (get-schema reg 'missing))
           "get-schema should return nil for non-existent symbol")))
 
   (testing "get-schema returns stored value"
-    (let [reg (->AtomRegistry (atom {}))]
+    (let [reg (->SchemallicAtomRegistry (atom {}))]
       (store reg 'user {:id int?})
       (is (= (get-schema reg 'user) {:id int?})
           "get-schema should return the stored value")))
 
   (testing "resolve-symbols replaces symbols with stored schemas"
-    (let [reg (->AtomRegistry (atom {}))]
+    (let [reg (->SchemallicAtomRegistry (atom {}))]
       (store reg 'base {:x int?})
       (is (= (resolve-symbols reg {:ref 'base})
              {:ref {:x int?}})
           "resolve-symbols should replace known symbols")))
 
   (testing "resolve-symbols leaves unknown symbols as-is"
-    (let [reg (->AtomRegistry (atom {}))]
+    (let [reg (->SchemallicAtomRegistry (atom {}))]
       (is (= (resolve-symbols reg {:ref 'unknown})
              {:ref 'unknown})
           "resolve-symbols should leave unknown symbols untouched")))
 
   (testing "store overwrites previous value"
-    (let [reg (->AtomRegistry (atom {}))]
+    (let [reg (->SchemallicAtomRegistry (atom {}))]
       (store reg 'x {:a int?})
       (store reg 'x {:b string?})
       (is (= (get-schema reg 'x) {:b string?})
           "store should overwrite existing entries")))
 
   (testing "store returns same object each time"
-    (let [reg (->AtomRegistry (atom {}))
+    (let [reg (->SchemallicAtomRegistry (atom {}))
           r1 (store reg 'y {:z int?})
           r2 (get-schema reg 'y)]
       (is (identical? r1 r2)

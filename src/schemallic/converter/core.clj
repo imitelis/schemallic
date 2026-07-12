@@ -57,8 +57,8 @@
                       e)))))
 
 (def default-converter
-  "Default SchemaConverter implementation wrapping the core conversion pipeline."
-  (reify p/SchemaConverter
+  "Default SchemallicConverter implementation wrapping the core conversion pipeline."
+  (reify p/SchemallicConverter
     (convert-schema [_ s]
       (schema->malli s))
     (wrap-primitives [_ m]
