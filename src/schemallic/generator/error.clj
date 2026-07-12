@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]))
 
-(s/defn validate-keys-and-depth :- {s/Keyword s/Any}
+(s/defn validate-keys-and-depth :- (s/maybe {s/Keyword s/Any})
   "Validates that num-keys and depth are non-negative integers.
    Returns an error map if invalid, otherwise nil."
   [num-keys :- s/Int

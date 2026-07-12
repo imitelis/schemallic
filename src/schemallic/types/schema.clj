@@ -76,17 +76,17 @@
     :nested-maps s/Int}
 
    :keys
-   {:required #{s/Symbol}
-    :optional #{s/Symbol}}
+   {:required #{s/Keyword}
+    :optional #{s/Keyword}}
 
    :types
-   {:all #{s/Symbol}
-    :leaf #{s/Symbol}
-    :counts {s/Symbol s/Int}}
+   {:all #{s/Keyword}
+    :leaf #{s/Keyword}
+    :counts {s/Keyword s/Int}}
 
    :behavior
    {:has-fn? s/Bool
-    :custom-fns #{s/Symbol}}})
+    :custom-fns #{(s/pred fn?)}}})
 
 (def STypedArg
   "One typed binding from a `defn` arg vector (`sym :- schema`) or input to `arg-validation-form`."
