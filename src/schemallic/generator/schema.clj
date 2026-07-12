@@ -70,11 +70,9 @@
                  [random-pred
                   (rand-val (dec depth) rand-sch)])
                (range len))
-        include-else? (< (rand) 0.5)
-        else-symbol   (when include-else?
-                        (symbol (random-string)))]
+        include-else? (< (rand) 0.5)]
     (if include-else?
-      (apply s/conditional (concat pairs [else-symbol]))
+      (apply s/conditional (concat pairs [:else s/Any]))
       (apply s/conditional pairs))))
 
 (s/defn random-cond-pre :- s/Schema

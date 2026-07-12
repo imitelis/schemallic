@@ -76,6 +76,19 @@
   (testing "unknown symbols"
     (ok? #(check-mismatch-type 'test-fn 'unknown 's/Int arg-specs))))
 
+(deftest check-mismatch-type-sym-format-test
+  (testing "matches using :sym/:schema format (production)"
+    (let [specs [{:sym 'a :schema 's/Int}
+                 {:sym 'b :schema 's/Str}]]
+      (ok? #(check-mismatch-type 'test-fn 'a 's/Int specs))
+      (ok? #(check-mismatch-type 'test-fn 'b 's/Str specs))
+      (fail? #(check-mismatch-type 'test-fn 'a 's/Str specs))
+      (fail? #(check-mismatch-type 'test-fn 'b 's/Int specs))))
+
+  (testing "unknown symbols still pass"
+    (let [specs [{:sym 'a :schema 's/Int}]]
+      (ok? #(check-mismatch-type 'test-fn 'z 's/Int specs)))))
+
 (deftest check-return-type-test
   (testing "valid literals"
     (doseq [[body t]

@@ -72,12 +72,10 @@
    return-type :- (s/cond-pre s/Symbol SObject)
    arg-specs   :- [SArgMeta]]
   (when (symbol? last-expr)
-    (when-let [param-type (->> arg-specs
-                               (filter #(= (:name %) last-expr))
-                               first
-                               :type)]
-      (when-not (= param-type return-type)
-        (compile-validation-error fn-name last-expr return-type {:parameter-type param-type})))))
+    (when-let [match (first (filter #(= (or (:sym %) (:name %)) last-expr) arg-specs))]
+      (let [param-type (or (:type match) (:schema match))]
+        (when-not (= param-type return-type)
+          (compile-validation-error fn-name last-expr return-type {:parameter-type param-type}))))))
 
 (s/defn check-return-type :- (s/eq nil)
   "Perform compile-time validation of return type using a plain map registry.

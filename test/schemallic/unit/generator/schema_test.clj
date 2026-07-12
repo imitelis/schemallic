@@ -40,7 +40,18 @@
 (deftest random-conditional-test
   (testing "Generates s/conditional schema with predicates"
     (let [schema (random-conditional 3 stub-gen stub-gen)]
-      (is (instance? ConditionalSchema schema)))))
+      (is (instance? ConditionalSchema schema))))
+
+  (testing "else branch uses s/Any when present"
+    (let [schemas (repeatedly 50 #(random-conditional 3 stub-gen stub-gen))
+          pairs (map #(.preds-and-schemas ^ConditionalSchema %) schemas)
+          with-else (filter #(try (true? ((first (last %)) nil))
+                                  (catch Exception _ false))
+                            pairs)]
+      (is (seq with-else)
+          "Some generated conditionals should have an else branch")
+      (is (every? #(= s/Any (second (last %))) with-else)
+          "All else branches should use s/Any"))))
 
 (deftest random-cond-pre-test
   (testing "Generates s/cond-pre with multiple schemas"
