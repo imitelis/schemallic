@@ -105,9 +105,12 @@
                        :let [e2 (get flds2 k)]
                        :when e2]
                    (let [s1 (last e1)
-                         s2 (last e2)]
-                     ;; Keep the entry-level metadata when it's there (like {:optional true}).
-                     (if (= 3 (count e1))
+                         s2 (last e2)
+                         ;; Required wins: only optional if BOTH entries are optional.
+                         opt1 (= 3 (count e1))
+                         opt2 (= 3 (count e2))
+                         both-optional (and opt1 opt2)]
+                     (if both-optional
                        [(first e1) (second e1) (intersect* s1 s2)]
                        [(first e1) (intersect* s1 s2)])))))
               m1))]

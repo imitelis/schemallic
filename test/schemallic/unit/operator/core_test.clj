@@ -30,7 +30,27 @@
     (is (= [:= 1] (malli-extend [:= 1] [:map [:a :string]]))))
 
   (testing "non-map m2 is ignored (m1 returned)"
-    (is (= [:map [:a :int]] (m/form (malli-extend [:map [:a :int]] :string))))))
+    (is (= [:map [:a :int]] (m/form (malli-extend [:map [:a :int]] :string)))))
+
+  (testing "preserves optional flag on existing keys"
+    (let [m1   [:map {:closed true} [:a :int] [:b {:optional true} :string]]
+          m2   [:map {:closed true} [:c :boolean]]
+          result (m/form (malli-extend m1 m2))]
+      (is (some #(= % [:b {:optional true} :string]) (rest result)))))
+
+  (testing "new optional key from m2 is preserved"
+    (let [m1   [:map {:closed true} [:a :int]]
+          m2   [:map {:closed true} [:b {:optional true} :string]]
+          result (m/form (malli-extend m1 m2))]
+      (is (some #(= % [:b {:optional true} :string]) (rest result)))))
+
+  (testing "nested optional keys preserved through recursive extend"
+    (let [m1   [:map [:user [:map [:id :int]]]]
+          m2   [:map [:user [:map [:email {:optional true} :string]]]]
+          result (m/form (malli-extend m1 m2))
+          user-entry (first (filter #(= (first %) :user) (rest result)))
+          user-map (second user-entry)]
+      (is (some #(= % [:email {:optional true} :string]) (rest user-map))))))
 
 (deftest malli-merge-test
   (testing "merges two flat maps"
@@ -45,7 +65,26 @@
     (let [m1 [:map [:a :int] [:b :boolean]]
           m2 [:map [:c :string] [:a :keyword]]]
       (is (not= (m/form (malli-merge m1 m2))
-                (m/form (malli-extend m1 m2)))))))
+                (m/form (malli-extend m1 m2))))))
+
+  (testing "m2 optional overrides m1 required"
+    (let [m1   [:map {:closed true} [:a :int]]
+          m2   [:map {:closed true} [:a {:optional true} :string]]
+          result (m/form (malli-merge m1 m2))]
+      (is (some #(= % [:a {:optional true} :string]) (rest result)))))
+
+  (testing "m2 required overrides m1 optional"
+    (let [m1   [:map {:closed true} [:a {:optional true} :int]]
+          m2   [:map {:closed true} [:a :string]]
+          result (m/form (malli-merge m1 m2))]
+      (is (some #(= % [:a :string]) (rest result)))))
+
+  (testing "m2 optional key added alongside m1 optional key"
+    (let [m1   [:map {:closed true} [:a {:optional true} :int]]
+          m2   [:map {:closed true} [:b {:optional true} :string]]
+          result (m/form (malli-merge m1 m2))]
+      (is (some #(= % [:a {:optional true} :int]) (rest result)))
+      (is (some #(= % [:b {:optional true} :string]) (rest result))))))
 
 (deftest malli-intersect-test
   (testing "returns only shared keys"
@@ -73,7 +112,36 @@
     (is (= [:= 1] (malli-intersect [:= 1] [:map [:a :string]]))))
 
   (testing "non-map m2 is ignored (m1 returned)"
-    (is (= [:map [:a :int]] (m/form (malli-intersect [:map [:a :int]] :string))))))
+    (is (= [:map [:a :int]] (m/form (malli-intersect [:map [:a :int]] :string)))))
+
+  (testing "both optional — result is optional"
+    (let [m1   [:map {:closed true} [:a :int] [:b {:optional true} :int]]
+          m2   [:map {:closed true} [:a :int] [:b {:optional true} :int]]
+          result (m/form (malli-intersect m1 m2))]
+      (is (some #(= % [:b {:optional true} :int]) (rest result)))))
+
+  (testing "m1 optional, m2 required — required wins"
+    (let [m1   [:map {:closed true} [:a :int] [:b {:optional true} :int]]
+          m2   [:map {:closed true} [:a :int] [:b :int]]
+          result (m/form (malli-intersect m1 m2))]
+      (is (some #(= % [:b :int]) (rest result)))
+      (is (not (some #(= % [:b {:optional true} :int]) (rest result))))))
+
+  (testing "m1 required, m2 optional — required wins"
+    (let [m1   [:map {:closed true} [:a :int] [:b :int]]
+          m2   [:map {:closed true} [:a :int] [:b {:optional true} :int]]
+          result (m/form (malli-intersect m1 m2))]
+      (is (some #(= % [:b :int]) (rest result)))
+      (is (not (some #(= % [:b {:optional true} :int]) (rest result))))))
+
+  (testing "nested optional — required wins at nested level"
+    (let [m1   [:map [:user [:map [:id :int] [:email {:optional true} :int]]]]
+          m2   [:map [:user [:map [:id :int] [:email :int]]]]
+          result (m/form (malli-intersect m1 m2))
+          user-entry (first (filter #(= (first %) :user) (rest result)))
+          user-map (second user-entry)]
+      (is (some #(= % [:email :int]) (rest user-map)))
+      (is (not (some #(= % [:email {:optional true} :int]) (rest user-map)))))))
 
 (deftest malli-patch-test
   (testing "adds new keys from m2 into m1"
@@ -101,7 +169,32 @@
   (testing "patches :map-of value schema, adopts key schema from m2"
     (let [result (m/form (malli-patch [:map-of :int :string]
                                       [:map-of :keyword :boolean]))]
-      (is (= [:map-of :keyword :boolean] result)))))
+      (is (= [:map-of :keyword :boolean] result))))
+
+  (testing "m2 optional overrides m1 required — optional stripped by patch"
+    (let [m1   [:map {:closed true} [:a :int]]
+          m2   [:map {:closed true} [:a {:optional true} :string]]
+          result (m/form (malli-patch m1 m2))]
+      (is (some #(= % [:a :string]) (rest result)))))
+
+  (testing "m2 required overrides m1 optional — optional stripped by patch"
+    (let [m1   [:map {:closed true} [:a {:optional true} :int]]
+          m2   [:map {:closed true} [:a :string]]
+          result (m/form (malli-patch m1 m2))]
+      (is (some #(= % [:a :string]) (rest result)))))
+
+  (testing "m2 unique optional key is added"
+    (let [m1   [:map {:closed true} [:a :int]]
+          m2   [:map {:closed true} [:b {:optional true} :string]]
+          result (m/form (malli-patch m1 m2))]
+      (is (some #(= % [:b {:optional true} :string]) (rest result)))))
+
+  (testing "m1 optional key preserved when m2 doesn't touch it"
+    (let [m1   [:map {:closed true} [:a {:optional true} :int] [:b :string]]
+          m2   [:map {:closed true} [:b :boolean]]
+          result (m/form (malli-patch m1 m2))]
+      (is (some #(= % [:a {:optional true} :int]) (rest result)))
+      (is (some #(= % [:b :boolean]) (rest result))))))
 
 (deftest malli-info-test
   (let [schema [:map [:name :string] [:age :int]]
