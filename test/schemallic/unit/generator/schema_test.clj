@@ -1,8 +1,8 @@
 (ns schemallic.unit.generator.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   ;; FIX use schemallic.core after optional-key support is added
-   [schema.core :as s]
+   [schema.core :refer [optional-key?]]
+   [schemallic.core :as s]
    [schemallic.generator.schema :refer [random-cond-pre random-conditional
                                         random-constrained random-enum
                                         random-eq random-map random-map-of
@@ -128,7 +128,7 @@
           rand-sch-fn (fn [num-keys depth] {:num-keys num-keys :depth depth})
           schema-map (random-schema-map num-keys depth rand-sch-fn)]
       (is (= num-keys (count schema-map)))
-      (is (every? #(or (keyword? %) (s/optional-key? %)) (keys schema-map)))))
+      (is (every? #(or (keyword? %) (optional-key? %)) (keys schema-map)))))
 
   (testing "random-schema-map handles depth <= 0"
     (let [num-keys 3
@@ -136,4 +136,4 @@
           rand-sch-fn (fn [_num-keys _depth] nil)
           schema-map (random-schema-map num-keys depth rand-sch-fn)]
       (is (= num-keys (count schema-map)))
-      (is (every? #(or (keyword? %) (s/optional-key? %)) (keys schema-map))))))
+      (is (every? #(or (keyword? %) (optional-key? %)) (keys schema-map))))))
