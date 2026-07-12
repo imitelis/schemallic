@@ -134,7 +134,7 @@
     :else
     {}))
 
-(s/defn collect-custom-fns* :- #{s/Symbol}
+(s/defn collect-custom-fns* :- #{(s/pred fn?)}
   "Recursively collects all custom function nodes from a Malli schema 
    by traversing the schema structure and identifying any elements that 
    are functions, while ignoring built-in predicates and structural elements."

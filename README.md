@@ -10,7 +10,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
-  *  check src/ args for `internals` and `operator`
   *  Library versioning, `CD` releasing, maven checkout
   *  Check nested funcs and singular funcs need
 
