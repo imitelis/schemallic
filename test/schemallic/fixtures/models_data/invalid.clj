@@ -495,8 +495,138 @@
                            :procedures [123 {:steps "step1" :parameters {:param1 "wrong"}}]}]
                  :controls {"baseline" {:variables [:unknown]
                                         :baseline "high"}}}
-   :results {"dataset1" {:datasets [{:format :txt
-                                     :size "big"
-                                     :analysis {:method 42 :confidence "low" :p_value "none"}}]
-                         :visualizations {:chart1 {:type :map
-                                                   :data-points "many"}}}}})
+    :results {"dataset1" {:datasets [{:format :txt
+                                      :size "big"
+                                      :analysis {:method 42 :confidence "low" :p_value "none"}}]
+                          :visualizations {:chart1 {:type :map
+                                                    :data-points "many"}}}}})
+
+;; Basic optional-key
+(def opt-user {:name 123})
+
+(def opt-user-full {:name "Alice"
+                    :age "not-an-int"
+                    :email 42})
+
+(def opt-product {:id "not-int" :name 123})
+
+(def opt-product-full {:id 1
+                       :name "Widget"
+                       :description 42
+                       :price "not-num"
+                       :tags "not-set"})
+
+;; Nested optional-key
+(def opt-user-profile {:username 123})
+
+(def opt-user-profile-full {:username "alice"
+                            :age "not-int"
+                            :email 42
+                            :address {:street 123
+                                      :city 456
+                                      :zip "not-int"}})
+
+(def opt-api-endpoint {:path 123
+                       :method "not-keyword"
+                       :handler "not-fn"})
+
+(def opt-api-endpoint-full {:path "/api/users"
+                            :method :get
+                            :handler identity
+                            :middleware "not-vector"
+                            :auth "not-bool"})
+
+(def opt-game-character {:id "not-uuid"
+                         :stats {:level "not-int"
+                                 :experience "not-int"
+                                 :health "not-int"}})
+
+(def opt-game-character-full {:id (random-uuid)
+                              :stats {:level 1
+                                      :experience 0
+                                      :health 100}
+                              :inventory "not-map"})
+
+(def opt-order-item {:product 123
+                     :quantity "not-int"
+                     :price "not-num"})
+
+(def opt-order-item-full {:product "Widget"
+                          :quantity 3
+                          :price 29.99
+                          :discount "not-num"
+                          :tags "not-vector"
+                          :metadata {:created_at "not-inst"
+                                     :updated_at "not-inst"
+                                     :notes 42}})
+
+;; Complex optional-key
+(def opt-user-settings {:username 123})
+
+(def opt-user-settings-full {:username "alice"
+                             :age "not-int"
+                             :email 42
+                             :phone 999
+                             :roles "not-vector"
+                             :preferences {:theme :invalid
+                                           :notifications "not-bool"
+                                           :languages 42
+                                           :privacy {:share-email "not-bool"
+                                                     :share-phone 42}}
+                             :friends "not-vector"
+                             :history "not-vector"
+                             :metadata {:created-at "not-inst"
+                                        :updated-at "not-inst"}})
+
+(def opt-api-route {:endpoint "not-map"})
+
+(def opt-api-route-full {:endpoint {:url 123
+                                    :method :invalid
+                                    :handler "not-fn"}
+                         :security {:authenticated "not-bool"
+                                    :roles "not-vector"
+                                    :oauth {:provider 123
+                                            :token 42}}
+                         :rate-limit {:requests "not-int"
+                                      :per-seconds "not-int"
+                                      :burst "not-int"
+                                      :whitelist "not-vector"}
+                         :tags "not-vector"})
+
+(def opt-game-character-settings {:id "not-fn"
+                                  :stats {:level "not-int"
+                                          :experience "not-int"
+                                          :health "not-int"}})
+
+(def opt-game-character-settings-full {:id (random-uuid)
+                                       :stats {:level "not-int"
+                                               :experience "not-int"
+                                               :health "not-int"
+                                               :mana "not-int"
+                                               :stamina "not-int"
+                                               :buffs 42}
+                                       :inventory "not-map"
+                                       :skills "not-map"
+                                       :status-effects "not-vector"
+                                       :party "not-vector"
+                                       :alignment :invalid
+                                       :achievements "not-vector"})
+
+(def opt-order-entry {:product "not-map"})
+
+(def opt-order-entry-full {:product {:id 123
+                                     :price "not-num"
+                                     :quantity "not-int"
+                                     :variant 42
+                                     :total-units "not-int"}
+                           :discount "not-num"
+                           :tags "not-vector"
+                           :promotion {:code 42
+                                       :expires "not-inst"
+                                       :type :invalid}
+                           :metadata {:created_at "not-inst"
+                                      :updated_at "not-inst"
+                                      :notes 42
+                                      :extra {:gift-wrapped "not-bool"
+                                              :coupon 42
+                                              :promos "not-vector"}}})

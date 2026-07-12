@@ -544,10 +544,158 @@
                                                       :humidity "60%"
                                                       :readings [1.0 2.0 3.0]}}]}]
                  :controls {"Control Group A" {:variables #{:temperature :pressure}}}}
-   :results {"Dataset1" {:datasets [{:format :csv
-                                     :size 1000000
-                                     :analysis {:method "Statistical Analysis"
-                                                :confidence 0.95
-                                                :p_value 0.03}}]
-                         :visualizations {:chart1 {:type :graph
-                                                   :data_points 1000}}}}})
+    :results {"Dataset1" {:datasets [{:format :csv
+                                      :size 1000000
+                                      :analysis {:method "Statistical Analysis"
+                                                 :confidence 0.95
+                                                 :p_value 0.03}}]
+                          :visualizations {:chart1 {:type :graph
+                                                    :data_points 1000}}}}})
+
+;; Basic optional-key
+(def opt-user {:name "Alice"})
+
+(def opt-user-full {:name "Alice"
+                    :age 30
+                    :email "alice@example.com"})
+
+(def opt-product {:id 1 :name "Widget"})
+
+(def opt-product-full {:id 1
+                       :name "Widget"
+                       :description "A fine widget"
+                       :price 29.99
+                       :tags #{:new :featured}})
+
+;; Nested optional-key
+(def opt-user-profile {:username "alice"})
+
+(def opt-user-profile-full {:username "alice"
+                            :age 25
+                            :email "alice@example.com"
+                            :address {:street "123 Main St"
+                                      :city "Springfield"
+                                      :zip 12345}})
+
+(def opt-api-endpoint {:path "/api/users"
+                       :method :get
+                       :handler identity})
+
+(def opt-api-endpoint-full {:path "/api/users"
+                            :method :get
+                            :handler identity
+                            :middleware [identity]
+                            :auth true})
+
+(def opt-game-character {:id (random-uuid)
+                         :stats {:level 1
+                                 :experience 0
+                                 :health 100}})
+
+(def opt-game-character-full {:id (random-uuid)
+                              :stats {:level 45
+                                      :experience 125000
+                                      :health 85}
+                              :inventory {:weapon {:damage 10}
+                                          :potion {:effect "healing"}}})
+
+(def opt-order-item {:product "Widget A"
+                     :quantity 3
+                     :price 29.99})
+
+(def opt-order-item-full {:product "Widget A"
+                          :quantity 3
+                          :price 29.99
+                          :discount 0.15
+                          :tags ["electronics" "sale"]
+                          :metadata {:created_at (h/instant)
+                                     :updated_at (h/instant)
+                                     :notes ["First order" "Priority"]}})
+
+;; Complex optional-key
+(def opt-user-settings {:username "alice"})
+
+(def opt-user-settings-full {:username "alice"
+                             :age 25
+                             :email "alice@example.com"
+                             :phone "555-1234"
+                             :roles [:admin :user]
+                             :preferences {:theme :dark
+                                           :notifications true
+                                           :languages ["en" "es"]
+                                           :privacy {:share-email true
+                                                     :share-phone false}}
+                             :friends [{:username "bob"
+                                        :age 30
+                                        :email "bob@example.com"
+                                        :address {:street "456 Oak Ave"
+                                                  :city "Portland"
+                                                  :zip 97201}}]
+                             :history [{:login-at (h/instant)
+                                        :ip "192.168.1.1"
+                                        :actions ["login" "view-profile"]}]
+                             :metadata {:created-at (h/instant)
+                                        :updated-at (h/instant)}})
+
+(def opt-api-route {:endpoint {:url "/api/users"
+                               :method :get
+                               :handler identity}})
+
+(def opt-api-route-full {:endpoint {:url "/api/users"
+                                    :method :get
+                                    :handler identity}
+                         :security {:authenticated true
+                                    :roles [:admin :user]
+                                    :oauth {:provider "google"
+                                            :token "abc123"}}
+                         :rate-limit {:requests 100
+                                      :per-seconds 60
+                                      :burst 20
+                                      :whitelist [:admin :service]}
+                         :tags ["v1" "public"]})
+
+(def opt-game-character-settings {:id (random-uuid)
+                                  :stats {:level 10
+                                          :experience 5000
+                                          :health 100}})
+
+(def opt-game-character-settings-full {:id (random-uuid)
+                                       :stats {:level 45
+                                               :experience 125000
+                                               :health 85
+                                               :mana 200
+                                               :stamina 150
+                                               :buffs ['strength 'speed]}
+                                       :inventory {:weapon {:type :sword}
+                                                   :armor {:type :plate}}
+                                       :skills {:fireball {:level 5
+                                                          :cooldown 3.0}
+                                                :heal {:level 3
+                                                       :cooldown 5.0}}
+                                       :status-effects [:poisoned :haste]
+                                       :party [:ally :neutral]
+                                       :alignment :good
+                                       :achievements [{:title "First Blood"
+                                                       :date (h/instant)
+                                                        :rewards ["gold" "xp"]}]})
+
+(def opt-order-entry {:product {:id "P1"
+                                :price 9.99
+                                :quantity 1}})
+
+(def opt-order-entry-full {:product {:id "P1"
+                                     :price 9.99
+                                     :quantity 1
+                                     :variant "Deluxe"
+                                     :total-units 5}
+                           :discount 0.2
+                           :tags ["electronics" "sale"]
+                           :promotion {:code "SUMMER2024"
+                                       :expires (h/instant)
+                                       :type :seasonal}
+                           :metadata {:created_at (h/instant)
+                                      :updated_at (h/instant)
+                                      :notes ["Promo applied" "Bulk discount"]
+                                      :extra {:gift-wrapped true
+                                              :coupon "SAVE10"
+                                              :promos [:summer :clearance]}}})
