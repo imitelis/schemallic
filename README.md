@@ -7,6 +7,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 ### Hard:
   *  Tests for docstring and mixed for models
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
+  *  fn-schema integration tests
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
@@ -62,6 +63,55 @@ The conversion from Schema map to Malli:
 | `^{:min 1 :max 50 :re #"^[A-Z]"} s/Str` | → | `[:and :string {:min 1 :max 50} [:fn #"^[A-Z]"]]` |
 | `^{:doc "A name"} s/Str` | → | `[:string {:doc "A name"}]` |
 
+## Function Schema (`=>`)
+
+`s/=>` produces Malli `[:-> ...]` schemas directly — no Prismatic `FnSchema` pass-through. Two ways to use it:
+
+### Standalone function schemas
+
+Define a function contract without defining a function:
+
+```clojure
+;; Single arity: last arg is return type, rest are arg types
+(s/=> s/Int s/Int s/Int)
+;; => [:-> :int :int :int]
+
+;; Multi-arity: each inner form is (=> Ret Arg...)
+(s/=> (=> s/Str s/Str)
+      (=> s/Str s/Str s/Int))
+;; => [:function [:-> :string :string] [:-> :string :int :string]]
+
+;; Name a function schema for reuse
+(s/def AddFn (s/=> s/Int s/Int s/Int))
+(s/def TransformFn (s/=> (=> s/Str s/Str)
+                         (=> s/Str s/Str s/Int)))
+```
+
+### In `s/defn` definitions
+
+`s/defn` attaches `:malli/schema` var metadata using `=>` under the hood:
+
+```clojure
+(s/defn add :- s/Int
+  [a :- s/Int b :- s/Int]
+  (+ a b))
+
+(:malli/schema (meta #'add))
+;; => [:-> :int :int :int]
+
+(s/defn greet
+  ([name :- s/Str] (str "Hello, " name))
+  ([name :- s/Str greeting :- s/Str] (str greeting ", " name)))
+
+(:malli/schema (meta #'greet))
+;; => [:function
+;;     [:-> :string :string]
+;;     [:-> :string :string :string]]
+```
+
+Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types emit runtime `(schemallic.protocol/convert ...)` forms.
+
+
 ## What Works
 
 | Schema.core | Malli | Example |
@@ -76,6 +126,7 @@ The conversion from Schema map to Malli:
 | `s/cond-pre` | `[:or ...]` | `(s/cond-pre odd? s/Int even? s/Str)` |
 | `s/constrained` | `[:and ...]` | `(s/constrained s/Int pos? even?)` |
 | `s/pred` | `[:fn ...]` | `(s/pred pos?)` -> `[:fn pos?]` |
+| `s/=>` / `s/defn` return types | `[:-> ...]` or `[:function ...]` | `(s/defn f [x :- s/Int] :- s/Str ...)` |
 | Maps | `[:map ...]` | `{:name s/Str}` -> `[:map [:name [:string]]]` |
 | Nested maps | `[:map ...]` (recursive) | `{:user {:id s/Int}}` |
 | Vectors | `[:vector ...]` or `[:tuple ...]` | `[s/Int]` -> `[:vector [:int]]` |
@@ -96,7 +147,6 @@ These Schema.core features are **not converted** and will throw:
 
 | Feature | Reason |
 |---------|--------|
-| `s/=>` (function schemas) | Data validation, not fn validation |
 | `s/defrecord` (record schemas) | Malli has its own record support |
 | `s/protocol` (protocol schemas) | Not a validation concern |
 | `s/recursive` (self-referential) | No practical use in data validation |

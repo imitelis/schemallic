@@ -103,7 +103,9 @@
                                                  normalize-arities-form
                                                  return-validation-form]]
    [schemallic.internals.defn-macro.parse :refer [parse-args-type
-                                                  parse-return-type]]))
+                                                  parse-return-type]]
+   [schemallic.internals.fn-schema.build :refer [build-fn-schema
+                                                 build-multi-arity-schema]]))
 
 ;; Schema.core wrappers
 (def Int
@@ -337,16 +339,36 @@
   s/optional-key)
 
 (defmacro =>
-  "Defines a function schema for a single arity.
+  "Defines a function schema. Produces a Malli [:-> ...] schema directly.
 
-   ## Examples:
+   ## Single arity:
 
-   (s/def add-fn (s/=> s/Int s/Int s/Int))  ; (Int, Int) -> Int
-   (s/def greet  (s/=> s/Str s/Str))        ; Str -> Str
+   (s/=> s/Int s/Int s/Int)       ; => [:-> :int :int :int]
+   (s/=> s/Str s/Str)              ; => [:-> :string :string]
 
-   Args: return-schema, arg-schemas..."
+   ## Multi-arity:
+
+   (s/=> (=> s/Str s/Str)
+         (=> s/Str s/Str s/Int))
+   ; => [:function [:-> :string :string] [:-> :string :int :string]]
+
+   ## Used with s/def:
+
+   (s/def AddFn (s/=> s/Int s/Int s/Int))
+   (s/def ParseFn (s/=> (=> s/Str s/Str)
+                        (=> s/Str s/Str s/Int)))
+
+   Args: In single-arity mode, first arg is return type, rest are arg types.
+         In multi-arity mode, each arg is an (=> ReturnType ArgType ...) form."
   [& args]
-  `(s/=> ~@args))
+  (if (and (list? (first args))
+           (= '=> (ffirst args)))
+    ;; Multi-arity: (=> ...) (=> ...) ...
+    (build-multi-arity-schema args)
+    ;; Single arity: Ret Arg1 Arg2 ...
+    (let [ret (first args)
+          fargs (rest args)]
+      (build-fn-schema ret fargs))))
 
 ;; Schemallic macros
 (defmacro def
@@ -470,7 +492,14 @@
      - 'Argument validation failed: <details>'
      - 'Return value validation failed: <details>'
 
-   ## Limitations
+    ## Malli Metadata
+
+    Attaches :malli/schema to the var (same as malli.dev/start! expects):
+
+    (:malli/schema (meta #'add-numbers))
+    ; => [:-> :num :num :num]
+
+    ## Limitations
 
    - Return schema must be on function name (not the arg vector)
    - Schema metadata only processed on top-level arguments
@@ -499,20 +528,40 @@
                                              (string? (first forms)))
                                       [(first forms) (rest forms)]
                                       [nil forms])
-        arities (normalize-arities-form remaining-forms)]
-
-    ;; Build the function with optional docstring
-    `(clojure.core/defn ~fn-name
-       ~@(when docstring [docstring])
-       ~@(for [[arg-vec & body] arities]
-           (let [arg-specs (parse-args-type arg-vec)
-                 arg-names (mapv :sym arg-specs)]
-             ;; Compile-time validation
-             (check-return-type fn-name body return-type arg-specs)
-             ;; Build validated body
-             (let [validated-body (concat
-                                   (map arg-validation-form arg-specs)
-                                   (if return-type
-                                     [(return-validation-form fn-name return-type body)]
-                                     body))]
-               `(~arg-names ~@validated-body)))))))
+        arities (normalize-arities-form remaining-forms)
+        ;; Build arg-specs for each arity (for schema generation)
+        arity-specs (for [[arg-vec & _body] arities]
+                      (parse-args-type arg-vec))
+        ;; Generate Malli schema form for var metadata
+        malli-schema-form (when return-type
+                            (if (= 1 (count arity-specs))
+                              ;; Single arity: [:-> arg1 arg2 ... ret]
+                              (build-fn-schema return-type
+                                               (map :schema (first arity-specs)))
+                              ;; Multi-arity: [:function [:-> ...] ...]
+                              (build-multi-arity-schema
+                               (map (fn [specs] (list '=> return-type (list* 'quote (map :schema specs))))
+                                    arity-specs))))
+        
+        ;; Build the function with optional docstring and schema metadata
+        fn-form
+        `(clojure.core/defn ~fn-name
+           ~@(when docstring [docstring])
+           ~@(for [[arg-vec & body] arities]
+               (let [arg-specs (parse-args-type arg-vec)
+                     arg-names (mapv :sym arg-specs)
+                     _ (check-return-type fn-name body return-type arg-specs)
+                     validated-body (concat
+                                     (map arg-validation-form arg-specs)
+                                     (if return-type
+                                       [(return-validation-form fn-name return-type body)]
+                                       body))]
+                 `(~arg-names ~@validated-body))))]
+    
+    (if malli-schema-form
+      ;; With schema: emit defn + alter-meta! to attach :malli/schema
+      `(do ~fn-form
+           (alter-meta! #'~fn-name assoc :malli/schema ~malli-schema-form)
+           #'~fn-name)
+      ;; Without schema: emit plain defn
+      fn-form)))
