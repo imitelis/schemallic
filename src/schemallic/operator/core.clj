@@ -10,6 +10,8 @@
                                         collect-type-counts*]]
    [schemallic.operator.count :refer [count-max-depth* count-nested-maps*
                                       count-total-nodes*]]
+    [schemallic.operator.guard :refer [check-not-nil]]
+    [schemallic.operator.parsers :refer [parse-map-entries]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SInfoMap]]))
 
@@ -20,42 +22,37 @@
    returns m1 unchanged (extension is additive by nature)."
   [m1 :- MObject
    m2 :- MObject]
-  (letfn [(extend* [m1 m2]
-            (if (and (sequential? m1) (sequential? m2)
-                     (= :map (first m1)) (= :map (first m2)))
-              (let [m1-fields (filter vector? (rest m1))
-                    m2-fields (filter vector? (rest m2))
-                    flds1     (into {} (map (fn [e] [(first e) e]) m1-fields))
-                    flds2     (into {} (map (fn [e] [(first e) e]) m2-fields))
-                    ;; The second element is either an opts map
-                    ;; (like {:closed true}) or the first field entry.
-                    ;; Checking if it's a map tells us which.
-                    opts      (when (map? (second m1)) (second m1))
-                    base      (if opts [:map opts] [:map])]
+  (letfn [(both-maps? [a b]
+            (and (sequential? a) (sequential? b)
+                 (= :map (first a)) (= :map (first b))))
+          (entry-by-key [entries]
+            (into {} (map (fn [e] [(first e) e]) entries)))
+          (extend* [m1 m2]
+            (if (both-maps? m1 m2)
+              (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
+                    {m2-entries :entries}                 (parse-map-entries m2)
+                    flds1 (entry-by-key m1-entries)
+                    flds2 (entry-by-key m2-entries)
+                    base  (if m1-props [:map m1-props] [:map])]
                 (into base
                       (concat
                        (for [[k e1] flds1]
                          (if-let [e2 (get flds2 k)]
-                           (let [s1 (last e1)
-                                 s2 (last e2)]
+                           (let [s1 (last e1) s2 (last e2)]
                              (if (and (sequential? s1) (sequential? s2)
                                       (= :map (first s1)) (= :map (first s2)))
                                (let [extended (extend* s1 s2)]
-                                 ;; An entry is either [k schema] or [k {:opts} schema].
-                                 ;; Three elements means the opts map is present -- keep it.
                                  (if (= 3 (count e1))
                                    [(first e1) (second e1) extended]
                                    [(first e1) extended]))
                                e1))
                            e1))
-                       (for [e2 m2-fields
+                       (for [e2 m2-entries
                              :when (not (contains? flds1 (first e2)))]
                          e2))))
               m1))]
-    (when (nil? m1)
-      (throw (ex-info "Schema must not be nil" {:arg :m1 :given nil})))
-    (when (nil? m2)
-      (throw (ex-info "Schema must not be nil" {:arg :m2 :given nil})))
+    (check-not-nil m1 :m1)
+    (check-not-nil m2 :m2)
     (extend* m1 m2)))
 
 (s/defn malli-merge :- MObject
@@ -69,10 +66,8 @@
    :and/:or/:maybe combinators."
   [m1 :- MObject
    m2 :- MObject]
-  (when (nil? m1)
-    (throw (ex-info "Schema must not be nil" {:arg :m1 :given nil})))
-  (when (nil? m2)
-    (throw (ex-info "Schema must not be nil" {:arg :m2 :given nil})))
+  (check-not-nil m1 :m1)
+  (check-not-nil m2 :m2)
   (try
     (mu/merge m1 m2)
     (catch Exception e
@@ -83,41 +78,35 @@
 (s/defn malli-intersect :- MObject
   "Intersects two Malli schemas by creating a new schema that represents 
    the common properties and constraints shared between them. 
-    
+   
    Takes two Malli schemas and returns a new schema that captures the 
    intersection of their definitions."
   [m1 :- MObject
    m2 :- MObject]
-  (letfn [(intersect* [m1 m2]
-            (if (and (sequential? m1) (sequential? m2)
-                     (= :map (first m1)) (= :map (first m2)))
-              ;; The second element is either an opts map or the first field entry -- same ambiguity as extend.
-              (let [props     (when (and (>= (count m1) 2) (map? (second m1)))
-                                (second m1))
-                    entries   (filter vector? (rest m1))
-                    flds1     (into {} (map (fn [e] [(first e) e]) entries))
-                    entries   (filter vector? (rest m2))
-                    flds2     (into {} (map (fn [e] [(first e) e]) entries))]
-                (into
-                 (if props [:map props] [:map])
-                 ;; Only keep keys that exist in both schemas (that's the intersection).
-                 (for [[k e1] flds1
-                       :let [e2 (get flds2 k)]
-                       :when e2]
-                   (let [s1 (last e1)
-                         s2 (last e2)
-                         ;; Required wins: only optional if BOTH entries are optional.
-                         opt1 (= 3 (count e1))
-                         opt2 (= 3 (count e2))
-                         both-optional (and opt1 opt2)]
-                     (if both-optional
-                       [(first e1) (second e1) (intersect* s1 s2)]
-                       [(first e1) (intersect* s1 s2)])))))
+  (letfn [(both-maps? [a b]
+            (and (sequential? a) (sequential? b)
+                 (= :map (first a)) (= :map (first b))))
+          (entry-by-key [entries]
+            (into {} (map (fn [e] [(first e) e]) entries)))
+          (intersect* [m1 m2]
+            (if (both-maps? m1 m2)
+              (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
+                    {m2-entries :entries}                 (parse-map-entries m2)
+                    flds1 (entry-by-key m1-entries)
+                    flds2 (entry-by-key m2-entries)]
+                (into (if m1-props [:map m1-props] [:map])
+                      (for [[k e1] flds1
+                            :let [e2 (get flds2 k)]
+                            :when e2]
+                        (let [s1             (last e1)
+                              s2             (last e2)
+                              both-optional  (and (= 3 (count e1)) (= 3 (count e2)))]
+                          (if both-optional
+                            [(first e1) (second e1) (intersect* s1 s2)]
+                            [(first e1) (intersect* s1 s2)])))))
               m1))]
-    (when (nil? m1)
-      (throw (ex-info "Schema must not be nil" {:arg :m1 :given nil})))
-    (when (nil? m2)
-      (throw (ex-info "Schema must not be nil" {:arg :m2 :given nil})))
+    (check-not-nil m1 :m1)
+    (check-not-nil m2 :m2)
     (intersect* m1 m2)))
 
 (s/defn malli-patch :- MObject
@@ -133,57 +122,48 @@
    metadata, not a schema property to propagate."
   [m1 :- MObject
    m2 :- MObject]
-  (letfn [(patch* [m1 m2]
+  (letfn [(map-of-indices [s]
+            (let [props? (and (>= (count s) 4) (map? (nth s 1)))]
+              (if props? {:key-idx 2 :val-idx 3} {:key-idx 1 :val-idx 2})))
+          (entry-by-key [entries]
+            (into {} (map (fn [e] [(first e) e]) entries)))
+          (patch-entry [e1 e2]
+            (let [k    (first e1)
+                  opts (when (= 3 (count e1))
+                         (let [o (dissoc (second e1) :optional)]
+                           (when (seq o) o)))
+                  ps   (patch* (last e1) (last e2))]
+              (if opts [k opts ps] [k ps])))
+          (patch* [m1 m2]
             (cond
               ;; :map -- per-key merge: m2 keys overwrite m1 keys.
               (and (sequential? m1) (sequential? m2)
                    (= :map (first m1)) (= :map (first m2)))
-              (let [props   (when (and (>= (count m1) 2) (map? (second m1)))
-                              (second m1))
-                    m1-fields (filter vector? (rest m1))
-                    m2-fields (filter vector? (rest m2))
-                    entry->kv (fn [entry] [(first entry) entry])
-                    flds1     (into {} (map entry->kv m1-fields))
-                    flds2     (into {} (map entry->kv m2-fields))
-                    patched   (merge-with
-                               (fn [e1 e2]
-                                 (let [k    (first e1)
-                                       opts (when (= 3 (count e1))
-                                              (let [o (dissoc (second e1) :optional)]
-                                                (when (seq o) o)))
-                                       s1   (last e1)
-                                       s2   (last e2)
-                                       ps   (patch* s1 s2)]
-                                   (if opts [k opts ps] [k ps])))
-                               flds1 flds2)]
-                (if props
-                  (into [:map props] (vals patched))
+              (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
+                    {m2-entries :entries}                 (parse-map-entries m2)
+                    flds1    (entry-by-key m1-entries)
+                    flds2    (entry-by-key m2-entries)
+                    patched  (merge-with patch-entry flds1 flds2)]
+                (if m1-props
+                  (into [:map m1-props] (vals patched))
                   (into [:map] (vals patched))))
 
-              ;; :map-of comes in two shapes: [:map-of k v] and [:map-of {:props} k v].
-              ;; We need the right index for key and value in both cases.
+              ;; :map-of -- adopt m2's key schema, recurse patch into the value schema.
               (and (sequential? m1) (sequential? m2)
                    (= :map-of (first m1)) (= :map-of (first m2)))
-              (let [props?  (fn [s] (and (>= (count s) 4) (map? (nth s 1))))
-                    ;; Without props: [:map-of k v]       -- key at index 1, val at index 2
-                    ;; With props:    [:map-of {:x} k v]  -- key at index 2, val at index 3
-                    key-idx (fn [s] (if (props? s) 2 1))
-                    val-idx (fn [s] (if (props? s) 3 2))
-                    m1-val  (nth m1 (val-idx m1) nil)
-                    m2-key  (nth m2 (key-idx m2) nil)
-                    m2-val  (nth m2 (val-idx m2) nil)]
-                ;; Use m2's key schema (adopt the stricter one),
-                ;; recurse patch into just the value schema.
+              (let [m1-idx (map-of-indices m1)
+                    m2-idx (map-of-indices m2)
+                    m1-val (nth m1 (:val-idx m1-idx) nil)
+                    m2-key (nth m2 (:key-idx m2-idx) nil)
+                    m2-val (nth m2 (:val-idx m2-idx) nil)]
                 (if (and m1-val m2-key m2-val)
                   [:map-of m2-key (patch* m1-val m2-val)]
                   m1))
 
               ;; m2 wins the fallback -- handles [:= val] literals and :or branches.
               :else m2))]
-    (when (nil? m1)
-      (throw (ex-info "Schema must not be nil" {:arg :m1 :given nil})))
-    (when (nil? m2)
-      (throw (ex-info "Schema must not be nil" {:arg :m2 :given nil})))
+    (check-not-nil m1 :m1)
+    (check-not-nil m2 :m2)
     (patch* m1 m2)))
 
 (s/defn malli-info :- SInfoMap

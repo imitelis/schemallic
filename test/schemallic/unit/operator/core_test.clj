@@ -97,7 +97,7 @@
   (testing "returns empty map when no shared keys"
     (let [result (m/form (malli-intersect [:map [:a :int]]
                                           [:map [:b :string]]))]
-      (is (or (= [:map] result) (= :map result)))))
+      (is (= :map result))))
 
   (testing "recurses into nested maps"
     (let [result (m/form (malli-intersect [:map [:nested [:map [:x :int] [:y :string]]]]
@@ -283,4 +283,136 @@
     (let [info (malli-info nil)]
       (is (false? (get-in info [:schema :valid?]))))))
 
+(deftest malli-extend-edge-cases
+  (testing "both empty maps — result is empty"
+    (is (= :map (m/form (malli-extend [:map] [:map])))))
 
+  (testing "m1 has props, m2 empty — props preserved"
+    (is (= [:map {:closed true}] (m/form (malli-extend [:map {:closed true}] [:map])))))
+
+  (testing "m2 has more keys than m1 — all preserved"
+    (let [m1 [:map [:a :int]]
+          m2 [:map [:b :string] [:c :boolean] [:d :keyword]]
+          result (m/form (malli-extend m1 m2))]
+      (is (= 4 (count (rest result))))
+      (is (some #(= (first %) :a) (rest result)))
+      (is (some #(= (first %) :b) (rest result)))
+      (is (some #(= (first %) :c) (rest result)))
+      (is (some #(= (first %) :d) (rest result)))))
+
+  (testing "deeply nested optional keys preserved"
+    (let [m1 [:map [:a [:map [:b [:map [:c :int]]]]]]
+          m2 [:map [:a [:map [:b [:map [:d {:optional true} :string]]]]]]
+          result (m/form (malli-extend m1 m2))
+          a-entry (first (filter #(= (first %) :a) (rest result)))
+          b-entry (first (filter #(= (first %) :b) (rest (second a-entry))))
+          b-map (second b-entry)]
+      (is (some #(= % [:c :int]) (rest b-map)))
+      (is (some #(= % [:d {:optional true} :string]) (rest b-map)))))
+
+  (testing "m1 optional keys survive alongside m2 new keys"
+    (let [m1 [:map [:a {:optional true} :int] [:b :string]]
+          m2 [:map [:c :boolean]]
+          result (m/form (malli-extend m1 m2))]
+      (is (some #(= % [:a {:optional true} :int]) (rest result)))
+      (is (some #(= % [:b :string]) (rest result)))
+      (is (some #(= % [:c :boolean]) (rest result))))))
+
+(deftest malli-intersect-edge-cases
+  (testing "identical maps — full intersection"
+    (let [m [:map {:closed true} [:a :int] [:b :string]]
+          result (m/form (malli-intersect m m))]
+      (is (some #(= % [:a :int]) (rest result)))
+      (is (some #(= % [:b :string]) (rest result)))))
+
+  (testing "all keys shared — full intersection"
+    (let [m1 [:map [:a :int] [:b :string] [:c :boolean]]
+          m2 [:map [:a :int] [:b :string] [:c :boolean]]
+          result (m/form (malli-intersect m1 m2))]
+      (is (= 3 (count (rest result))))))
+
+  (testing "props from m1 preserved in result"
+    (let [m1 [:map {:closed true} [:a :int] [:b :string]]
+          m2 [:map {:open true} [:a :int]]
+          result (m/form (malli-intersect m1 m2))]
+      (is (= {:closed true} (second result)))
+      (is (some #(= % [:a :int]) (rest result)))
+      (is (not (some #(= (first %) :b) (rest result))))))
+
+  (testing "empty intersection — no shared keys"
+    (let [result (m/form (malli-intersect [:map [:a :int]]
+                                          [:map [:b :string]]))]
+      (is (= :map result))))
+
+  (testing "all optional in both — all optional in result"
+    (let [m1 [:map [:a {:optional true} :int] [:b {:optional true} :string]]
+          m2 [:map [:a {:optional true} :int] [:b {:optional true} :string]]
+          result (m/form (malli-intersect m1 m2))]
+      (is (some #(= % [:a {:optional true} :int]) (rest result)))
+      (is (some #(= % [:b {:optional true} :string]) (rest result)))))
+
+  (testing "deeply nested — intersection recurses correctly"
+    (let [m1 [:map [:x [:map [:a :int] [:b :string] [:c :boolean]]]]
+          m2 [:map [:x [:map [:a :int] [:b :int] [:d :keyword]]]]
+          result (m/form (malli-intersect m1 m2))
+          x-entry (first (filter #(= (first %) :x) (rest result)))
+          x-map (second x-entry)]
+      (is (= 2 (count (rest x-map))))
+      (is (some #(= % [:a :int]) (rest x-map)))
+      (is (some #(= % [:b :string]) (rest x-map)))
+      (is (not (some #(= (first %) :c) (rest x-map))))
+      (is (not (some #(= (first %) :d) (rest x-map)))))))
+
+(deftest malli-patch-edge-cases
+  (testing "both empty maps — result is empty"
+    (is (= :map (m/form (malli-patch [:map] [:map])))))
+
+  (testing "m1 props preserved, m2 adds new keys"
+    (let [m1 [:map {:closed true} [:a :int]]
+          m2 [:map [:b :string]]
+          result (m/form (malli-patch m1 m2))]
+      (is (= {:closed true} (second result)))
+      (is (some #(= % [:a :int]) (rest result)))
+      (is (some #(= % [:b :string]) (rest result)))))
+
+  (testing "m2 overrides all m1 keys"
+    (let [m1 [:map [:a :int] [:b :string]]
+          m2 [:map [:a :keyword] [:b :boolean]]
+          result (m/form (malli-patch m1 m2))]
+      (is (some #(= % [:a :keyword]) (rest result)))
+      (is (some #(= % [:b :boolean]) (rest result)))
+      (is (not (some #(= % [:a :int]) (rest result))))
+      (is (not (some #(= % [:b :string]) (rest result))))))
+
+  (testing "m1 optional key preserved when m2 doesn't touch it"
+    (let [m1 [:map [:a {:optional true} :int] [:b :string]]
+          m2 [:map [:c :boolean]]
+          result (m/form (malli-patch m1 m2))]
+      (is (some #(= % [:a {:optional true} :int]) (rest result)))
+      (is (some #(= % [:b :string]) (rest result)))
+      (is (some #(= % [:c :boolean]) (rest result)))))
+
+  (testing "deeply nested patch preserves structure"
+    (let [m1 [:map [:a [:map [:b [:map [:c :int] [:d :string]]]]]]
+          m2 [:map [:a [:map [:b [:map [:c :keyword] [:e :boolean]]]]]]
+          result (m/form (malli-patch m1 m2))
+          a-entry (first (filter #(= (first %) :a) (rest result)))
+          b-map (second (first (filter #(= (first %) :b) (rest (second a-entry)))))]
+      (is (some #(= % [:c :keyword]) (rest b-map)))
+      (is (some #(= % [:d :string]) (rest b-map)))
+      (is (some #(= % [:e :boolean]) (rest b-map)))))
+
+  (testing "m1 required, m2 optional — optional stripped, value used"
+    (let [m1 [:map [:a :int]]
+          m2 [:map [:a {:optional true} :string]]
+          result (m/form (malli-patch m1 m2))]
+      (is (some #(= % [:a :string]) (rest result)))
+      (is (not (some #(= % [:a {:optional true} :string]) (rest result))))))
+
+  (testing "m1 and m2 have same keys — m2 values win"
+    (let [m1 [:map {:closed true} [:x :int] [:y :string]]
+          m2 [:map {:closed true} [:x :keyword] [:y :boolean]]
+          result (m/form (malli-patch m1 m2))]
+      (is (= {:closed true} (second result)))
+      (is (some #(= % [:x :keyword]) (rest result)))
+      (is (some #(= % [:y :boolean]) (rest result))))))
