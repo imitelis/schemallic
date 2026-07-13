@@ -4,7 +4,7 @@
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))
 
-(s/defn collect-required-keys* :- #{s/Symbol}
+(s/defn collect-required-keys* :- #{s/Keyword}
   "Recursively collects all required keys from a Malli schema 
    by traversing the schema structure and identifying keys that 
    are not marked as optional."
@@ -35,7 +35,7 @@
     :else
     #{}))
 
-(s/defn collect-optional-keys* :- #{s/Symbol}
+(s/defn collect-optional-keys* :- #{s/Keyword}
   "Recursively collects all optional keys from a Malli schema by 
    traversing the schema structure and identifying keys that are 
    marked with :optional true in their metadata."
@@ -59,7 +59,7 @@
     :else
     #{}))
 
-(s/defn collect-all-types* :- #{s/Symbol}
+(s/defn collect-all-types* :- #{s/Keyword}
   "Recursively collects all unique type keywords from a Malli 
    schema by traversing the schema structure and identifying 
    keywords that represent types.
@@ -86,7 +86,7 @@
     :else
     (if (nil? m) #{} #{m})))
 
-(s/defn collect-leaf-types* :- #{s/Symbol}
+(s/defn collect-leaf-types* :- #{s/Keyword}
   "Recursively collects only the leaf type keywords from a Malli 
    schema by traversing the schema structure and including only 
    keywords that represent types at the leaf level 
@@ -112,7 +112,7 @@
     :else
     #{}))
 
-(s/defn collect-type-counts* :- {s/Symbol s/Int}
+(s/defn collect-type-counts* :- {s/Keyword s/Int}
   "Recursively counts the occurrences of each type keyword in a Malli 
    schema by traversing the schema structure and maintaining a frequency 
    map of types, while ignoring keys and structural elements."
