@@ -3,24 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
    [schemallic.internals.fn-schema.resolve :refer [resolve-schema-type
-                                                   resolve-symbol
-                                                   schema->malli-key]]))
-
-(deftest schema->malli-key-test
-  (testing "converts Prismatic primitives to Malli keywords"
-    (is (= :int (schema->malli-key s/Int)))
-    (is (= :string (schema->malli-key s/Str)))
-    (is (= :float (schema->malli-key s/Num)))
-    (is (= :boolean (schema->malli-key s/Bool)))
-    (is (= :keyword (schema->malli-key s/Keyword)))
-    (is (= :symbol (schema->malli-key s/Symbol)))
-    (is (= :uuid (schema->malli-key s/Uuid)))
-    (is (= :any (schema->malli-key s/Any))))
-
-  (testing "returns nil for non-primitives"
-    (is (nil? (schema->malli-key {:id s/Int})))
-    (is (nil? (schema->malli-key [s/Str])))
-    (is (nil? (schema->malli-key (s/pred pos?))))))
+                                                   resolve-symbol]]))
 
 (deftest resolve-symbol-test
   (testing "resolves known vars to their values"

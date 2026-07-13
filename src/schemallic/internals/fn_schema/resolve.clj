@@ -3,15 +3,7 @@
    at macro time, or emit runtime conversion forms for complex types."
   (:require
    [schemallic.checks.schema :refer [schema-primitive?]]
-   [schemallic.transforms.schema :refer [primitive->type]]))
-
-(defn schema->malli-key
-  "Convert a resolved Prismatic Schema type to a Malli keyword at macro time.
-   Returns a keyword like :int, :string, :boolean, etc.
-   Returns nil for non-primitive types."
-  [schema-type]
-  (when (schema-primitive? schema-type)
-    (first (primitive->type schema-type))))
+   [schemallic.transforms.schema :refer [schema->malli-key]]))
 
 (defn resolve-symbol
   "Resolve a symbol in the current namespace at macro time.
@@ -39,6 +31,5 @@
         resolved (if (symbol? form) (resolve-symbol form) form)
         malli-key (when (schema-primitive? resolved)
                     (schema->malli-key resolved))]
-    (if malli-key
-      malli-key
-      `(schemallic.protocol/convert ~form))))
+    (or malli-key
+        `(schemallic.protocol/convert ~form))))

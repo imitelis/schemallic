@@ -10,8 +10,8 @@
                                         collect-type-counts*]]
    [schemallic.operator.count :refer [count-max-depth* count-nested-maps*
                                       count-total-nodes*]]
-    [schemallic.operator.guard :refer [check-not-nil]]
-    [schemallic.operator.parsers :refer [parse-map-entries]]
+   [schemallic.operator.guard :refer [check-not-nil]]
+   [schemallic.operator.parsers :refer [parse-map-entries]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SInfoMap]]))
 

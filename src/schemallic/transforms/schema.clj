@@ -1,6 +1,7 @@
 (ns schemallic.transforms.schema
   (:require
    [schema.core :as s]
+   [schemallic.checks.schema :refer [schema-primitive?]]
    [schemallic.types.schema :refer [SPrimEnum ValidRes]]))
 
 (s/defn primitive->type :- ValidRes
@@ -25,3 +26,11 @@
     (= s s/eq)      :eq
     (= s s/Any)     [:any]
     :else           nil))
+
+(defn schema->malli-key
+  "Convert a resolved Prismatic Schema type to a Malli keyword at macro time.
+   Returns a keyword like :int, :string, :boolean, etc.
+   Returns nil for non-primitive types."
+  [schema-type]
+  (when (schema-primitive? schema-type)
+    (first (primitive->type schema-type))))

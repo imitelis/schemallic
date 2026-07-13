@@ -542,7 +542,7 @@
                               (build-multi-arity-schema
                                (map (fn [specs] (list '=> return-type (list* 'quote (map :schema specs))))
                                     arity-specs))))
-        
+
         ;; Build the function with optional docstring and schema metadata
         fn-form
         `(clojure.core/defn ~fn-name
@@ -557,7 +557,7 @@
                                        [(return-validation-form fn-name return-type body)]
                                        body))]
                  `(~arg-names ~@validated-body))))]
-    
+
     (if malli-schema-form
       ;; With schema: emit defn + alter-meta! to attach :malli/schema
       `(do ~fn-form
