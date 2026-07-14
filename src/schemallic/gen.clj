@@ -57,8 +57,8 @@
    - Maximum nesting depth
    - Custom generators for specific schema types"
   (:require
-   [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.generator.core :refer [random-data random-edn random-schema]]))
+   [schemallic.generator.core :refer [random-data random-edn random-schema]]
+   [schemallic.protocol :as p]))
 
 (defn gen-schema
   "Generates a random schema map with a specified number of keys and depth.
@@ -149,6 +149,6 @@
   ([]
    (gen-data any?))
   ([schema]
-   (random-data (schema->malli schema)))
+   (random-data (p/convert schema)))
   ([schema seed]
-   (random-data (schema->malli schema) seed)))
+   (random-data (p/convert schema) seed)))

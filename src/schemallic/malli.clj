@@ -57,7 +57,7 @@
   (:refer-clojure :exclude [type])
   (:require
    [malli.core :as m]
-   [schemallic.converter.core :refer [schema->malli]]))
+   [schemallic.protocol :as p]))
 
 (defn form
   "Returns the Malli form representation of a schema.
@@ -71,7 +71,7 @@
    Args: schema
    Returns: Malli form vector"
   [schema]
-  (m/form (schema->malli schema)))
+  (m/form (p/convert schema)))
 
 (defn type
   "Returns the Malli type of a schema.
@@ -85,7 +85,7 @@
    Args: schema
    Returns: Malli type keyword"
   [schema]
-  (m/type (schema->malli schema)))
+  (m/type (p/convert schema)))
 
 (defn validate
   "Validates a value against a schema. Returns true if valid, false otherwise.
@@ -99,7 +99,7 @@
    Args: schema, value
    Returns: Boolean"
   [schema value]
-  (m/validate (schema->malli schema) value))
+  (m/validate (p/convert schema) value))
 
 (defn explain
   "Returns nil if value is valid, or a detailed error map if not.
@@ -116,4 +116,4 @@
    Args: schema, value
    Returns: nil if valid, error map if invalid"
   [schema value]
-  (m/explain (schema->malli schema) value))
+  (m/explain (p/convert schema) value))
