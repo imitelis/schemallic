@@ -2,7 +2,7 @@
   (:require
    [malli.util :as mu]
    [schema.core :as s]
-   [schemallic.checks.malli :refer [malli-closed? malli-has-fn? malli-valid?]]
+   [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn? malli-valid?]]
    [schemallic.operator.collect :refer [collect-all-types* collect-custom-fns*
                                         collect-leaf-types*
                                         collect-optional-keys*
@@ -11,7 +11,7 @@
    [schemallic.operator.count :refer [count-max-depth* count-nested-maps*
                                       count-total-nodes*]]
    [schemallic.operator.guard :refer [check-not-nil]]
-   [schemallic.operator.parsers :refer [parse-map-entries]]
+   [schemallic.operator.parsers :refer [entry-by-key parse-map-entries]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SInfoMap]]))
 
@@ -22,22 +22,19 @@
    returns m1 unchanged (extension is additive by nature)."
   [m1 :- MObject
    m2 :- MObject]
-  (letfn [(both-maps? [a b]
-            (and (sequential? a) (sequential? b)
-                 (= :map (first a)) (= :map (first b))))
-          (entry-by-key [entries]
-            (into {} (map (fn [e] [(first e) e]) entries)))
-          (extend* [m1 m2]
+  (check-not-nil m1 :m1)
+  (check-not-nil m2 :m2)
+  (letfn [(extend* [m1 m2]
             (if (both-maps? m1 m2)
               (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
                     {m2-entries :entries}                 (parse-map-entries m2)
-                    flds1 (entry-by-key m1-entries)
-                    flds2 (entry-by-key m2-entries)
+                    fields1 (entry-by-key m1-entries)
+                    fields2 (entry-by-key m2-entries)
                     base  (if m1-props [:map m1-props] [:map])]
                 (into base
                       (concat
-                       (for [[k e1] flds1]
-                         (if-let [e2 (get flds2 k)]
+                       (for [[k e1] fields1]
+                         (if-let [e2 (get fields2 k)]
                            (let [s1 (last e1) s2 (last e2)]
                              (if (and (sequential? s1) (sequential? s2)
                                       (= :map (first s1)) (= :map (first s2)))
@@ -48,11 +45,9 @@
                                e1))
                            e1))
                        (for [e2 m2-entries
-                             :when (not (contains? flds1 (first e2)))]
+                             :when (not (contains? fields1 (first e2)))]
                          e2))))
               m1))]
-    (check-not-nil m1 :m1)
-    (check-not-nil m2 :m2)
     (extend* m1 m2)))
 
 (s/defn malli-merge :- MObject
@@ -83,12 +78,9 @@
    intersection of their definitions."
   [m1 :- MObject
    m2 :- MObject]
-  (letfn [(both-maps? [a b]
-            (and (sequential? a) (sequential? b)
-                 (= :map (first a)) (= :map (first b))))
-          (entry-by-key [entries]
-            (into {} (map (fn [e] [(first e) e]) entries)))
-          (intersect* [m1 m2]
+  (check-not-nil m1 :m1)
+  (check-not-nil m2 :m2)
+  (letfn [(intersect* [m1 m2]
             (if (both-maps? m1 m2)
               (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
                     {m2-entries :entries}                 (parse-map-entries m2)
@@ -105,8 +97,6 @@
                             [(first e1) (second e1) (intersect* s1 s2)]
                             [(first e1) (intersect* s1 s2)])))))
               m1))]
-    (check-not-nil m1 :m1)
-    (check-not-nil m2 :m2)
     (intersect* m1 m2)))
 
 (s/defn malli-patch :- MObject
@@ -122,11 +112,11 @@
    metadata, not a schema property to propagate."
   [m1 :- MObject
    m2 :- MObject]
+  (check-not-nil m1 :m1)
+  (check-not-nil m2 :m2)
   (letfn [(map-of-indices [s]
             (let [props? (and (>= (count s) 4) (map? (nth s 1)))]
               (if props? {:key-idx 2 :val-idx 3} {:key-idx 1 :val-idx 2})))
-          (entry-by-key [entries]
-            (into {} (map (fn [e] [(first e) e]) entries)))
           (patch-entry [e1 e2]
             (let [k    (first e1)
                   opts (when (= 3 (count e1))
@@ -162,8 +152,6 @@
 
               ;; m2 wins the fallback -- handles [:= val] literals and :or branches.
               :else m2))]
-    (check-not-nil m1 :m1)
-    (check-not-nil m2 :m2)
     (patch* m1 m2)))
 
 (s/defn malli-info :- SInfoMap

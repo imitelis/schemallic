@@ -1,8 +1,8 @@
 (ns schemallic.unit.checks.malli-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.checks.malli :refer [malli-closed? malli-has-fn? malli-symbol?
-                                    malli-valid?]]))
+   [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn?
+                                    malli-symbol? malli-valid?]]))
 
 (deftest malli-symbol?-test
   (testing "Detects symbols starting with 'm/' as Malli schemas"
@@ -63,3 +63,27 @@
 
   (testing "functions in maps"
     (is (malli-has-fn? {:validator string?}))))
+
+(deftest both-maps?-test
+  (testing "returns true for two [:map ...] schemas"
+    (is (true? (both-maps? [:map [:a :int]] [:map [:b :string]])))
+    (is (true? (both-maps? [:map] [:map])))
+    (is (true? (both-maps? [:map {:closed true} [:a :int]]
+                           [:map {:open true} [:b :string]]))))
+
+  (testing "returns false when either is not a map schema"
+    (is (false? (both-maps? :int [:map [:a :int]])))
+    (is (false? (both-maps? [:map [:a :int]] :string)))
+    (is (false? (both-maps? :int :string)))
+    (is (false? (both-maps? [:= 1] [:map [:a :int]])))
+    (is (false? (both-maps? [:map [:a :int]] [:= 1]))))
+
+  (testing "returns false for non-sequential values"
+    (is (false? (both-maps? nil nil)))
+    (is (false? (both-maps? {} {})))
+    (is (false? (both-maps? 42 42))))
+
+  (testing "returns false for other sequential types"
+    (is (false? (both-maps? [:vector :int] [:map [:a :int]])))
+    (is (false? (both-maps? [:map-of :int :string] [:map [:a :int]])))
+    (is (false? (both-maps? [:or :int :string] [:and :int :string])))))

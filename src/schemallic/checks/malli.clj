@@ -55,3 +55,10 @@
 
      :else
      false)))
+
+(s/defn both-maps? :- s/Bool
+  "Returns true if both a and b are Malli [:map ...] schemas."
+  [a :- s/Any
+   b :- s/Any]
+  (and (sequential? a) (sequential? b)
+       (= :map (first a)) (= :map (first b))))

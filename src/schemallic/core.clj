@@ -542,7 +542,6 @@
                               (build-multi-arity-schema
                                (map (fn [specs] (list '=> return-type (list* 'quote (map :schema specs))))
                                     arity-specs))))
-
         ;; Build the function with optional docstring and schema metadata
         fn-form
         `(clojure.core/defn ~fn-name

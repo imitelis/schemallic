@@ -25,3 +25,9 @@
      :entries (vec entries)
      :required req
      :optional opt}))
+
+(s/defn entry-by-key :- {s/Keyword s/Any}
+  "Index map entries by their key for fast lookup.
+   Returns a map of {key -> entry-vector}."
+  [entries :- [s/Any]]
+  (into {} (map (fn [entry] [(first entry) entry]) entries)))

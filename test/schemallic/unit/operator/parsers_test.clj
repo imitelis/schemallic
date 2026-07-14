@@ -1,7 +1,7 @@
 (ns schemallic.unit.operator.parsers-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.operator.parsers :refer [parse-map-entries]]))
+   [schemallic.operator.parsers :refer [entry-by-key parse-map-entries]]))
 
 (deftest parse-map-entries-test
   (testing "simple map with only required keys"
@@ -68,3 +68,31 @@
     (let [{:keys [entries]}
           (parse-map-entries [:map [:a :int] [:b {:optional true} :string]])]
       (is (= [:b {:optional true} :string] (second entries))))))
+
+(deftest entry-by-key-test
+  (testing "indexes entries by their key"
+    (let [entries [[:a :int] [:b :string] [:c :boolean]]
+          result  (entry-by-key entries)]
+      (is (= #{:a :b :c} (set (keys result))))
+      (is (= [:a :int] (:a result)))
+      (is (= [:b :string] (:b result)))
+      (is (= [:c :boolean] (:c result)))))
+
+  (testing "preserves optional metadata in entries"
+    (let [entries [[:a :int] [:b {:optional true} :string]]
+          result  (entry-by-key entries)]
+      (is (= [:b {:optional true} :string] (:b result)))))
+
+  (testing "handles nested map entries"
+    (let [entries [[:user [:map [:id :int]]] [:name :string]]
+          result  (entry-by-key entries)]
+      (is (= [:user [:map [:id :int]]] (:user result)))
+      (is (= [:name :string] (:name result)))))
+
+  (testing "returns empty map for empty input"
+    (is (= {} (entry-by-key []))))
+
+  (testing "last entry wins on duplicate keys"
+    (let [entries [[:a :int] [:a :string]]
+          result  (entry-by-key entries)]
+      (is (= [:a :string] (:a result))))))
