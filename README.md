@@ -140,6 +140,38 @@ Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types em
 
 **Note:** `s/either` and `s/both` are deprecated in Schema.core (replaced by `s/conditional` and `s/constrained`), but schemallic supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
 
+### Conditional Schemas (`cond-pre`, `conditional`)
+
+`s/cond-pre` and `s/conditional` both convert to `[:or ...]` with each branch wrapped in `[:and [:fn pred] schema]`:
+
+```clojure
+;; Prismatic
+(s/cond-pre integer? s/Int #(contains? % :a) {:a s/Str})
+
+;; Malli
+[:or [:and [:fn integer?] [:int]]
+     [:and [:fn #(contains? % :a)] [:map {:closed true} [:a [:string]]]]]
+```
+
+The `[:and [:fn pred] schema]` representation preserves the original predicate for inspection and error reporting. Each branch requires **both** the predicate and schema to pass — the predicate acts as a type discriminator, and the schema validates the structure.
+
+**Important:** Predicates must be **type discriminators**, not value comparators. The `[:fn pred]` is applied to the raw value, so the predicate must handle the actual value type:
+
+| Predicates that work | Predicates that break |
+|---------------------|----------------------|
+| `integer?`, `string?`, `map?` | `#(>= % 2000)` on a map value |
+| `#(contains? % :key)` | `#(= % :specific-value)` on a non-matching type |
+| `pos?`, `even?` on numbers | — |
+
+If you need value-based branching inside a schema field, use `s/constrained` instead:
+
+```clojure
+;; Instead of this (breaks):
+(s/conditional #(>= % 2000) {:value s/Int} #(< % 2000) s/Int)
+
+;; Do this (works):
+(s/constrained s/Int #(>= % 2000))
+```
 
 ### What We Ignore
 

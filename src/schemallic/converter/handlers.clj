@@ -66,19 +66,27 @@
 
 (s/defn handle-cond-pre* :- MObject
   "Converts a conditional Schema (predicate-schema pairs) to a Malli schema.
-    Maps each branch through `f` and combines them with `:or` correctly."
+    Wraps each branch in [:and [:fn pred] schema] — the pred is a type
+    discriminator and the schema validates structure. Both must pass.
+    :schemas is [pred1 schema1 pred2 schema2 ...]."
   [s  :- CondPre
    f :- ConverterFn]
-  (let [branch (map f (:schemas s))]
-    (into [:or] branch)))
+  (let [pairs (partition 2 (:schemas s))
+        branches (mapv (fn [[pred schema]]
+                         [:and [:fn pred] (f schema)])
+                       pairs)]
+    (into [:or] branches)))
 
 (s/defn handle-conditional* :- MObject
   "Converts Schema conditional to Malli or schema.
-   Extracts schemas from predicate-schema pairs and combines them with [:or]."
+   Wraps each branch in [:and [:fn pred] schema] — the pred is a type
+   discriminator and the schema validates structure. Both must pass."
   [s  :- ConditionalSchema
    f :- ConverterFn]
   (branches->malli
-   (map (comp f second) (:preds-and-schemas s))))
+   (mapv (fn [[pred schema]]
+           [:and [:fn pred] (f schema)])
+         (:preds-and-schemas s))))
 
 (s/defn handle-fn* :- MObject
   "Converts a function predicate to Malli :fn schema.

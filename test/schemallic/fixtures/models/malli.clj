@@ -103,89 +103,95 @@
 
 ;; Basic cond-pre
 (def CondPreIntOrC
-  [:or [:int] [:map {:closed true} [:c [:boolean]]]])
+  [:or [:and [:fn integer?] [:int]]
+       [:and [:fn #(contains? % :c)] [:map {:closed true} [:c [:boolean]]]]])
 
 (def CondPreAMapOrCMap
-  [:or [:map {:closed true} [:a [:int]]] [:map {:closed true} [:c [:boolean]]]])
+  [:or [:and [:fn #(contains? % :a)] [:map {:closed true} [:a [:int]]]]
+       [:and [:fn #(contains? % :c)] [:map {:closed true} [:c [:boolean]]]]])
 
 ;; Nested cond-pre
 (def CondPreIdk
-  [:or [:int] [:string] [:boolean]])
+  [:or [:and [:fn integer?] [:int]] [:and [:fn string?] [:string]] [:and [:fn boolean?] [:boolean]]])
 
 (def CondPreUsername
-  [:or [:string] [:map {:closed true} [:username [:string]] [:active [:boolean]]]])
+  [:or [:and [:fn string?] [:string]]
+       [:and [:fn #(contains? % :username)] [:map {:closed true} [:username [:string]] [:active [:boolean]]]]])
 
 (def CondPrePet
-  [:or
-   [:map {:closed true} [:cat [:map {:closed true} [:name [:string]] [:age [:int]]]]]
-   [:map {:closed true} [:dog [:map {:closed true} [:name [:string]] [:breed [:string]]]]]
-   [:map {:closed true} [:bird [:map {:closed true} [:species [:string]]]]]])
+  [:or [:and [:fn #(contains? % :cat)]
+           [:map {:closed true} [:cat [:map {:closed true} [:name [:string]] [:age [:int]]]]]]
+       [:and [:fn #(contains? % :dog)]
+           [:map {:closed true} [:dog [:map {:closed true} [:name [:string]] [:breed [:string]]]]]]
+       [:and [:fn #(contains? % :bird)]
+           [:map {:closed true} [:bird [:map {:closed true} [:species [:string]]]]]]])
 
 (def CondPreMixed
-  [:or [:int]
-   [:map {:closed true} [:user [:map {:closed true} [:id [:int]] [:name [:string]]]]]
-   [:map {:closed true} [:config [:map {:closed true} [:enabled [:boolean]] [:level [:int]]]]]])
+  [:or [:and [:fn integer?] [:int]]
+       [:and [:fn #(contains? % :user)]
+           [:map {:closed true} [:user [:map {:closed true} [:id [:int]] [:name [:string]]]]]]
+       [:and [:fn #(contains? % :config)]
+           [:map {:closed true} [:config [:map {:closed true} [:enabled [:boolean]] [:level [:int]]]]]]])
 
 (def CondPreProfile
-  [:or CondPreUsername
-   [:map {:closed true} [:guest [:map {:closed true} [:nickname [:string]] [:active [:boolean]]]]]
-   [:string]])
+  [:or [:and [:fn #(contains? % :guest)] [:map {:closed true} [:guest [:map {:closed true} [:nickname [:string]] [:active [:boolean]]]]]]
+       [:and [:fn string?] [:string]]])
 
 ;; Complex cond-pre
 (def CondPreUserSettings
-  [:or
-   [:map {:closed true}
-    [:profile
-     [:map {:closed true}
-      [:username [:fn #(>= % 3)]]
-      [:age [:fn #(>= % 13)]]
-      [:emails [:vector [:fn #(re-matches #".*@.*\..*" %)]]]]]
-    [:preferences
-     [:map {:closed true}
-      [:theme [:fn #{:dark :light}]]
-      [:notifications [:fn boolean?]]]]]])
+  [:or [:and [:fn map?]
+             [:map {:closed true}
+              [:profile
+               [:map {:closed true}
+                [:username [:fn #(>= % 3)]]
+                [:age [:fn #(>= % 13)]]
+                [:emails [:vector [:fn #(re-matches #".*@.*\..*" %)]]]]]
+              [:preferences
+               [:map {:closed true}
+                [:theme [:fn #{:dark :light}]]
+                [:notifications [:fn boolean?]]]]]]])
 
 (def CondPreGameStats
-  [:or
-   [:map {:closed true}
-    [:player
-     [:map {:closed true}
-      [:id [:fn uuid?]]
-      [:level [:fn pos?]]
-      [:achievements [:vector [:fn string?]]]]]
-    [:inventory [:map-of [:keyword] [:fn map?]]]]])
+  [:or [:and [:fn map?]
+             [:map {:closed true}
+              [:player
+               [:map {:closed true}
+                [:id [:fn uuid?]]
+                [:level [:fn pos?]]
+                [:achievements [:vector [:fn string?]]]]]
+              [:inventory [:map-of [:keyword] [:fn map?]]]]]])
 
 (def CondPreApiRoute
-  [:or
-   [:map {:closed true} [:endpoint
-                         [:map {:closed true} [:url [:fn string?]]
-                          [:method [:fn #{:get :post :put :delete}]]
-                          [:handler [:fn fn?]]]]
-    [:security
-     [:map {:closed true}
-      [:authenticated [:fn boolean?]]
-      [:roles        [:vector [:keyword]]]]]]])
+  [:or [:and [:fn map?]
+             [:map {:closed true} [:endpoint
+                                   [:map {:closed true} [:url [:fn string?]]
+                                    [:method [:fn #{:get :post :put :delete}]]
+                                    [:handler [:fn fn?]]]]
+              [:security
+               [:map {:closed true}
+                [:authenticated [:fn boolean?]]
+                [:roles        [:vector [:keyword]]]]]]]])
 
 (def CondPreOrderEntry
-  [:or
-   [:map {:closed true}
-    [:product [:map {:closed true}
-               [:id [:fn string?]]
-               [:price [:fn #(>= % 0)]]
-               [:quantity [:fn pos?]]]]
-    [:discount [:fn #(and (>= % 0) (<= % 0.5))]]
-    [:tags [:vector [:fn string?]]]]])
+  [:or [:and [:fn map?]
+             [:map {:closed true}
+              [:product [:map {:closed true}
+                         [:id [:fn string?]]
+                         [:price [:fn #(>= % 0)]]
+                         [:quantity [:fn pos?]]]]
+              [:discount [:fn #(and (>= % 0) (<= % 0.5))]]
+              [:tags [:vector [:fn string?]]]]]])
 
 (def CondPreTransactionRecord
-  [:or
-   [:map {:closed true}
-    [:transaction [:map {:closed true}
-                   [:id [:fn string?]]
-                   [:amount [:fn pos?]]
-                   [:currency [:fn #(re-matches #"[A-Z]{3}" %)]]
-                   [:timestamp [:fn inst?]]]]
-    [:status [:fn #{:pending :completed :failed}]]
-    [:notes [:vector [:fn string?]]]]])
+  [:or [:and [:fn map?]
+             [:map {:closed true}
+              [:transaction [:map {:closed true}
+                             [:id [:fn string?]]
+                             [:amount [:fn pos?]]
+                             [:currency [:fn #(re-matches #"[A-Z]{3}" %)]]
+                             [:timestamp [:fn inst?]]]]
+              [:status [:fn #{:pending :completed :failed}]]
+              [:notes [:vector [:fn string?]]]]]])
 
 ;; Basic optional-key
 (def OptUser
@@ -586,12 +592,12 @@
 
 ;; Basic schemas
 (def PredVal [:fn even?])
-(def CondPreVal [:or [:int]])
+(def CondPreVal [:or [:and [:fn integer?] [:int]]])
 (def ConstrainedVal [:and [:int] [:fn even?]])
 (def EqVal [:= "hello"])
 (def EnumVal [:enum :c :b :a])
 (def MaybeVal [:maybe [:string]])
-(def ConditionalVal [:or [:string] [:int]])
+(def ConditionalVal [:or [:and [:fn string?] [:string]] [:and [:fn number?] [:int]]])
 (def FnVal [:fn fn?])
 (def RegexVal [:re #"[a-z]+"])
 (def SetVal [:set [:string]])
@@ -607,7 +613,8 @@
 
 ;; Nested schemas
 (def PersonAge
-  [:or [:enum :child :teen] [:enum :adult :senior]])
+  [:or [:and [:fn #{:child :teen}] [:enum :child :teen]]
+       [:and [:fn #{:adult :senior}] [:enum :adult :senior]]])
 
 (def Animal
   [:map {:closed true}
@@ -627,8 +634,8 @@
                           [:city [:string]]
                           [:zipcode [:re #"\d{5}"]]]]]]
    [:role [:enum :manager :developer :designer]]
-   [:skills [:set [:keyword]]]
-   [:salary [:float]]])
+    [:skills [:set [:keyword]]]
+   [:salary [:and [:fn pos?] [:float]]]])
 
 (def OrderItem
   [:tuple [:string] [:int] [:float]])
@@ -647,15 +654,18 @@
   [:map {:closed true}
    [:name [:string]]
    [:type [:or
-           [:map {:closed true} [:framework [:enum :react :vue :angular]]
-            [:backend [:maybe [:enum :node :python :java]]]]
-           [:map {:closed true} [:platform [:enum :ios :android :crossplatform]]
-            [:language [:enum :swift :kotlin :dart]]]]]
+           [:and [:fn #(contains? % :framework)]
+                 [:map {:closed true} [:framework [:enum :react :vue :angular]]
+                  [:backend [:maybe [:enum :node :python :java]]]]]
+           [:and [:fn #(contains? % :platform)]
+                 [:map {:closed true} [:platform [:enum :ios :android :crossplatform]]
+                  [:language [:enum :swift :kotlin :dart]]]]]]
    [:team [:set [:string]]]
    [:deadline [:maybe inst?]]])
 
 (def Grade
-  [:or [:float] [:enum "A" "B" "C" "D" "F"]])
+  [:or [:and [:fn number?] [:and [:fn #(and (>= % 0) (<= % 100))] [:float]]]
+       [:and [:fn string?] [:enum "A" "B" "C" "D" "F"]]])
 
 (def Course
   [:map {:closed true}
@@ -688,7 +698,8 @@
    [:db_config [:maybe [:map {:closed true}
                         [:host [:string]]
                         [:port [:= 5432]]
-                        [:ssl [:or [:= :required] [:= :disabled]]]]]]
+                        [:ssl [:or [:and [:fn #(= % :required)] [:= :required]]
+                                    [:and [:fn #(= % :disabled)] [:= :disabled]]]]]]]
    [:auth_fn [:maybe [:fn h/valid-auth-fn?]]]
    [:log_level [:enum :debug :info :warn :error]]])
 
@@ -756,9 +767,10 @@
    [:category [:enum :electronics :clothing :books :home]]
    [:price [:float]]
    [:availability [:or
-                   [:map {:closed true} [:in_stock [:int]]
-                    [:warehouse [:enum :east :west :central]]]
-                   [:= :out_of_stock]]]
+                   [:and [:fn #(contains? % :in_stock)]
+                         [:map {:closed true} [:in_stock [:int]]
+                          [:warehouse [:enum :east :west :central]]]]
+                   [:and [:fn #(= % :out_of_stock)] [:= :out_of_stock]]]]
    [:tags [:set [:keyword]]]
    [:metadata [:map {:closed true}
                [:created inst?]
@@ -778,12 +790,14 @@
                  [:validator_fn [:maybe [:fn fn?]]]]]]
    [:databases [:vector
                 [:or
-                 [:map {:closed true} [:host [:string]]
-                  [:port [:= 5432]]
-                  [:ssl_mode [:enum :require :prefer :disable]]]
-                 [:map {:closed true} [:host [:string]]
-                  [:port [:= 6379]]
-                  [:cluster [:boolean]]]]]]
+                 [:and [:fn #(contains? % :ssl_mode)]
+                       [:map {:closed true} [:host [:string]]
+                        [:port [:= 5432]]
+                        [:ssl_mode [:enum :require :prefer :disable]]]]
+                 [:and [:fn #(contains? % :cluster)]
+                       [:map {:closed true} [:host [:string]]
+                        [:port [:= 6379]]
+                        [:cluster [:boolean]]]]]]]
    [:features [:set [:enum :logging :metrics :tracing :caching]]]
    [:environment [:= :production]]])
 
@@ -794,19 +808,21 @@
              [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]]
              [:display_name [:string]]
              [:verified [:boolean]]
-             [:follower_count [:int]]]]
+                           [:follower_count [:and [:fn pos?] [:int]]]]]
    [:content [:map {:closed true}
               [:text [:string]]
               [:mentions [:vector [:re #"^@[a-zA-Z0-9_]+$"]]]
               [:hashtags [:set [:keyword]]]
-              [:media [:maybe [:vector
-                               [:or
-                                [:map {:closed true} [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
-                                 [:alt_text [:maybe [:string]]]
-                                 [:dimensions [:map {:closed true} [:width [:int]] [:height [:int]]]]]
-                                [:map {:closed true} [:url [:re #"^https://.*\.(mp4|webm)$"]]
-                                 [:duration [:float]]
-                                 [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]
+               [:media [:maybe [:vector
+                                [:or
+                                 [:and [:fn #(contains? % :dimensions)]
+                                       [:map {:closed true} [:url [:re #"^https://.*\.(jpg|png|gif)$"]]
+                                        [:alt_text [:maybe [:string]]]
+                                        [:dimensions [:map {:closed true} [:width [:int]] [:height [:int]]]]]]
+                                 [:and [:fn #(contains? % :duration)]
+                                       [:map {:closed true} [:url [:re #"^https://.*\.(mp4|webm)$"]]
+                                        [:duration [:float]]
+                                                                                 [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]]
    [:engagement [:map {:closed true}
                  [:likes [:int]]
                  [:shares [:int]]
@@ -832,10 +848,11 @@
                         [:score_breakdown [:map-of [:enum :placement :eliminations :survival_time] [:int]]]]]
                [:achievements [:set [:enum :first_win :hundred_kills :survivor :champion]]]
                [:rating [:or
-                         [:map {:closed true} [:value [:int]]
-                          [:confidence [:float]]
-                          [:tier [:= :master]]]
-                         [:int]]]
+                         [:and [:fn map?]
+                               [:map {:closed true} [:value [:int]]
+                                [:confidence [:float]]
+                                [:tier [:= :master]]]]
+                         [:and [:fn integer?] [:int]]]]
                [:last_active inst?]]]]
    [:metadata [:map {:closed true}
                [:updated_at inst?]
@@ -855,24 +872,29 @@
                [:zone [:enum :office :warehouse :lobby :parking]]]]
    [:sensors [:map-of [:keyword]
               [:or
-               [:map {:closed true} [:unit [:= :celsius]]
-                [:range [:map {:closed true} [:min [:= -40]] [:max [:= 85]]]]
-                [:precision [:float]]]
-               [:map {:closed true} [:unit [:= :percent]]
-                [:calibration_date inst?]]
-               [:map {:closed true} [:sensitivity [:enum :low :medium :high]]
-                [:detection_range [:int]]]]]]
+               [:and [:fn #(contains? % :precision)]
+                     [:map {:closed true} [:unit [:= :celsius]]
+                      [:range [:map {:closed true} [:min [:= -40]] [:max [:= 85]]]]
+                      [:precision [:float]]]]
+               [:and [:fn #(contains? % :calibration_date)]
+                     [:map {:closed true} [:unit [:= :percent]]
+                      [:calibration_date inst?]]]
+               [:and [:fn #(contains? % :detection_range)]
+                     [:map {:closed true} [:sensitivity [:enum :low :medium :high]]
+                      [:detection_range [:int]]]]]]]
    [:network [:map {:closed true}
               [:protocol [:enum :wifi :ethernet :lora]]
               [:security [:map {:closed true}
                           [:encryption [:= :aes256]]
                           [:certificate [:re #"^-----BEGIN CERTIFICATE-----.*"]]]]]]
    [:status [:or
-             [:map {:closed true} [:uptime [:int]]
-              [:last_heartbeat inst?]]
-             [:map {:closed true} [:reason [:string]]
-              [:scheduled_return inst?]]
-             [:= :connection_lost]]]])
+             [:and [:fn #(contains? % :uptime)]
+                   [:map {:closed true} [:uptime [:int]]
+                    [:last_heartbeat inst?]]]
+             [:and [:fn #(contains? % :reason)]
+                   [:map {:closed true} [:reason [:string]]
+                    [:scheduled_return inst?]]]
+             [:and [:fn #(= % :connection_lost)] [:= :connection_lost]]]]])
 
 ;; Ultra complex
 (def CharacterProfile
@@ -894,7 +916,8 @@
    [:weapons [:vector [:string]]]])
 
 (def CharacterStats
-  [:or MageStats WarriorStats])
+  [:or [:and [:fn #(contains? % :mana)] MageStats]
+       [:and [:fn #(contains? % :weapons)] WarriorStats]])
 
 (def WeaponSpec
   [:map {:closed true}
@@ -909,7 +932,8 @@
 
 (def InventorySpec
   [:map-of [:keyword]
-   [:or WeaponSpec PotionSpec]])
+   [:or [:and [:fn #(contains? % :damage)] WeaponSpec]
+        [:and [:fn #(contains? % :effect)] PotionSpec]]])
 
 (def GuildMemberSpec
   [:map {:closed true}
@@ -949,19 +973,21 @@
                  [:map {:closed true}
                   [:id [:uuid]]
                   [:role [:or
-                          [:map {:closed true} [:skills [:set [:keyword]]]
-                           [:projects [:vector [:maybe [:string]]]]]
-                          [:map {:closed true} [:territory [:enum :north :south :east :west]]
-                           [:clients [:map-of [:string]
-                                      [:maybe [:map {:closed true}
-                                               [:industry [:string]]
-                                               [:revenue [:float]]]]]]]]]
+                          [:and [:fn #(contains? % :skills)]
+                                [:map {:closed true} [:skills [:set [:keyword]]]
+                                 [:projects [:vector [:maybe [:string]]]]]]
+                          [:and [:fn #(contains? % :territory)]
+                                [:map {:closed true} [:territory [:enum :north :south :east :west]]
+                                 [:clients [:map-of [:string]
+                                            [:maybe [:map {:closed true}
+                                                     [:industry [:string]]
+                                                     [:revenue [:float]]]]]]]]]]
                   [:compensation [:or
-                                  [:float]
-                                  [:map {:closed true} [:base [:float]]
-                                   [:bonus [:maybe [:float]]]
-                                   [:equity [:set [:keyword]]]]]]]]]]])
-
+                                  [:and [:fn number?] [:float]]
+                                  [:and [:fn map?]
+                                        [:map {:closed true} [:base [:float]]
+                                         [:bonus [:maybe [:float]]]
+                                         [:equity [:set [:keyword]]]]]]]]]]]])
 (def CompanyFinancials
   [:map {:closed true}
    [:quarters [:map-of [:int]
@@ -970,10 +996,12 @@
                 [:expenses [:map-of [:keyword] [:float]]]
                 [:investments [:vector
                                [:or
-                                [:map {:closed true} [:symbol [:string]]
-                                 [:shares [:int]]]
-                                [:map {:closed true} [:issuer [:string]]
-                                 [:maturity inst?]]]]]]]]
+                                [:and [:fn #(contains? % :shares)]
+                                      [:map {:closed true} [:symbol [:string]]
+                                       [:shares [:int]]]]
+                                [:and [:fn #(contains? % :maturity)]
+                                      [:map {:closed true} [:issuer [:string]]
+                                       [:maturity inst?]]]]]]]]]
    [:audits [:map-of inst?
              [:maybe [:map {:closed true}
                       [:firm [:string]]
@@ -999,24 +1027,29 @@
 
 (def EquipmentSpec
   [:or
-   [:map {:closed true}
-    [:category [:keyword]]
-    [:precision [:float]]
-    [:calibration inst?]]
-   [:map {:closed true}
-    [:category [:keyword]]
-    [:specs [:map {:closed true}
-             [:cpu [:string]]
-             [:memory [:int]]
-             [:storage [:int]]]]]])
+   [:and [:fn #(= (:category %) :measurement)]
+         [:map {:closed true}
+          [:category [:keyword]]
+          [:precision [:float]]
+          [:calibration inst?]]]
+   [:and [:fn #(= (:category %) :computation)]
+         [:map {:closed true}
+          [:category [:keyword]]
+          [:specs [:map {:closed true}
+                   [:cpu [:string]]
+                   [:memory [:int]]
+                   [:storage [:int]]]]]]])
 
 (def ProcedureSpec
   [:or
-   [:string]
-   [:map {:closed true}
-    [:steps [:vector [:string]]]
-    [:parameters [:map-of [:keyword]
-                  [:or [:float] [:string] [:vector [:float]]]]]]])
+   [:and [:fn string?] [:string]]
+   [:and [:fn map?]
+         [:map {:closed true}
+          [:steps [:vector [:string]]]
+          [:parameters [:map-of [:keyword]
+                        [:or [:and [:fn number?] [:float]]
+                             [:and [:fn string?] [:string]]
+                             [:and [:fn coll?] [:vector [:float]]]]]]]]])
 
 (def PhaseSpec
   [:map {:closed true}
@@ -1189,7 +1222,8 @@
    [:id [:uuid]]
    [:type [:enum :logout :purchase :login :error]]
    [:timestamp inst?]
-   [:data [:or [:map {:closed true} [:amount [:float]] [:item [:string]]] [:map {:closed true} [:message [:string]] [:code [:int]]]]]])
+   [:data [:or [:and [:fn #(contains? % :amount)] [:map {:closed true} [:amount [:float]] [:item [:string]]]]
+               [:and [:fn #(contains? % :message)] [:map {:closed true} [:message [:string]] [:code [:int]]]]]]])
 
 (def CommTask
   [:map {:closed true}

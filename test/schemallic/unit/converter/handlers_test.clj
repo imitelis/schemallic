@@ -28,24 +28,31 @@
       (is (= (handle-pred* {:p? positive?}) [:fn positive?])))))
 
 (deftest handle-cond-pre*-test
-  (testing "Converts primitive cond-pre schemas to [:or ...]"
-    (let [schemas {:schemas [s/Int s/Str s/Bool]}]
-      (is (= (handle-cond-pre* schemas identity) [:or s/Int s/Str s/Bool]))))
+  (testing "Wraps each branch in [:and [:fn pred] schema]"
+    (let [schemas {:schemas [odd? s/Int even? s/Str]}]
+      (is (= (handle-cond-pre* schemas identity)
+             [:or [:and [:fn odd?] s/Int] [:and [:fn even?] s/Str]]))))
 
-  (testing "Converts map cond-pre schemas to [:or ...]"
-    (let [schemas {:schemas [{:a s/Int} {:b s/Str}]}]
-      (is (= (handle-cond-pre* schemas identity) [:or {:a s/Int} {:b s/Str}]))))
+  (testing "Works with map schemas"
+    (let [schemas {:schemas [map? {:a s/Int} string? {:b s/Str}]}]
+      (is (= (handle-cond-pre* schemas identity)
+             [:or [:and [:fn map?] {:a s/Int}] [:and [:fn string?] {:b s/Str}]]))))
 
   (testing "Works with nested schemas"
-    (let [inner {:schemas [s/Int s/Str]}
-          schemas {:schemas [inner {:c s/Bool}]}]
+    (let [schemas {:schemas [odd? [s/Int] even? {:c s/Bool}]}]
       (is (= (handle-cond-pre* schemas identity)
-             [:or {:schemas [s/Int s/Str]} {:c s/Bool}]))))
+             [:or [:and [:fn odd?] [s/Int]] [:and [:fn even?] {:c s/Bool}]]))))
 
   (testing "Applies custom mapping function to sub-schemas"
-    (let [schemas {:schemas [s/Int s/Str]}
+    (let [schemas {:schemas [odd? s/Int even? s/Str]}
           input-fn #(if (= % s/Int) :int :other)]
-      (is (= (handle-cond-pre* schemas input-fn) [:or :int :other])))))
+      (is (= (handle-cond-pre* schemas input-fn)
+             [:or [:and [:fn odd?] :int] [:and [:fn even?] :other]]))))
+
+  (testing "Drops unpaired trailing predicate"
+    (let [schemas {:schemas [odd? s/Int even?]}]
+      (is (= (handle-cond-pre* schemas identity)
+             [:or [:and [:fn odd?] s/Int]])))))
 
 (deftest handle-either*-test
   (testing "Converts Either schemas to [:or ...]"
@@ -161,15 +168,15 @@
     (is (= (handle-maybe* {:schema [:set :int]} identity) [:maybe [:set :int]]))))
 
 (deftest handle-conditional*-test
-  (testing "Extracts schemas and combines with [:or ...]"
+  (testing "Wraps each branch in [:and [:fn pred] schema]"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional* {:preds-and-schemas [[:p1 :s1] [:p2 :s2]]} identity)
-             [:or :s1 :s2]))))
+             [:or [:and [:fn :p1] :s1] [:and [:fn :p2] :s2]]))))
 
   (testing "Single branch"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional* {:preds-and-schemas [[:p :s]]} identity)
-             [:or :s]))))
+             [:or [:and [:fn :p] :s]]))))
 
   (testing "Empty branches"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
@@ -179,7 +186,7 @@
   (testing "Multiple branches"
     (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
       (is (= (handle-conditional* {:preds-and-schemas [[:p1 :s1] [:p2 :s2] [:p3 :s3]]} identity)
-             [:or :s1 :s2 :s3])))))
+             [:or [:and [:fn :p1] :s1] [:and [:fn :p2] :s2] [:and [:fn :p3] :s3]])))))
 
 (deftest handle-fn*-test
   (testing "Wraps a named function"

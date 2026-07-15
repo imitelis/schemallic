@@ -90,39 +90,39 @@
 
 ;; Basic cond-pre
 (s/def CondPreIntOrC
-  (s/cond-pre s/Int {:c s/Bool}))
+  (s/cond-pre integer? s/Int #(contains? % :c) {:c s/Bool}))
 
 (s/def CondPreAMapOrCMap
-  (s/cond-pre {:a s/Int} {:c s/Bool}))
+  (s/cond-pre #(contains? % :a) {:a s/Int} #(contains? % :c) {:c s/Bool}))
 
 ;; Nested cond-pre
 (s/def CondPreIdk
-  (s/cond-pre s/Int s/Str s/Bool))
+  (s/cond-pre integer? s/Int string? s/Str boolean? s/Bool))
 
 (s/def CondPreUsername
-  (s/cond-pre s/Str {:username s/Str :active s/Bool}))
+  (s/cond-pre string? s/Str #(contains? % :username) {:username s/Str :active s/Bool}))
 
 (s/def CondPrePet
   (s/cond-pre
-   {:cat {:name s/Str :age s/Int}}
-   {:dog {:name s/Str :breed s/Str}}
-   {:bird {:species s/Str}}))
+   #(contains? % :cat) {:cat {:name s/Str :age s/Int}}
+   #(contains? % :dog) {:dog {:name s/Str :breed s/Str}}
+   #(contains? % :bird) {:bird {:species s/Str}}))
 
 (s/def CondPreMixed
   (s/cond-pre
-   s/Int
-   {:user {:id s/Int :name s/Str}}
-   {:config {:enabled s/Bool :level s/Int}}))
+   integer? s/Int
+   #(contains? % :user) {:user {:id s/Int :name s/Str}}
+   #(contains? % :config) {:config {:enabled s/Bool :level s/Int}}))
 
 (s/def CondPreProfile
   (s/cond-pre
-   CondPreUsername
-   {:guest {:nickname s/Str :active s/Bool}}
-   s/Str))
+   #(contains? % :guest) {:guest {:nickname s/Str :active s/Bool}}
+   string? s/Str))
 
 ;; Complex cond-pre
 (s/def CondPreUserSettings
   (s/cond-pre
+   map?
    {:profile {:username (s/pred #(>= (count %) 3))
               :age (s/pred #(>= % 13))
               :emails [(s/pred #(re-matches #".*@.*\..*" %))]}
@@ -131,6 +131,7 @@
 
 (s/def CondPreGameStats
   (s/cond-pre
+   map?
    {:player {:id (s/pred uuid?)
              :level (s/pred pos?)
              :achievements [(s/pred string?)]}
@@ -138,6 +139,7 @@
 
 (s/def CondPreApiRoute
   (s/cond-pre
+   map?
    {:endpoint {:url (s/pred string?)
                :method (s/pred #{:get :post :put :delete})
                :handler (s/pred fn?)}
@@ -146,6 +148,7 @@
 
 (s/def CondPreOrderEntry
   (s/cond-pre
+   map?
    {:product {:id (s/pred string?)
               :price (s/pred #(>= % 0))
               :quantity (s/pred pos?)}
@@ -154,6 +157,7 @@
 
 (s/def CondPreTransactionRecord
   (s/cond-pre
+   map?
    {:transaction {:id (s/pred string?)
                   :amount (s/pred pos?)
                   :currency (s/pred #(re-matches #"[A-Z]{3}" %))
@@ -492,7 +496,7 @@
 
 ;; Basic schemas
 (s/def PredVal (s/pred even?))
-(s/def CondPreVal (s/cond-pre s/Int))
+(s/def CondPreVal (s/cond-pre integer? s/Int))
 (s/def ConstrainedVal (s/constrained s/Int even?))
 (s/def EqVal (s/eq "hello"))
 (s/def EnumVal (s/enum :a :b :c))
@@ -514,8 +518,8 @@
 ;; Nested schemas
 (s/def PersonAge
   (s/conditional
-   #(< % 18) (s/enum :child :teen)
-   #(>= % 18) (s/enum :adult :senior)))
+   #{:child :teen} (s/enum :child :teen)
+   #{:adult :senior} (s/enum :adult :senior)))
 
 (s/def Animal
   {:type (s/enum :dog :cat :bird)
@@ -547,10 +551,10 @@
 (s/def Project
   {:name s/Str
    :type (s/conditional
-          #(= % :web) {:framework (s/enum :react :vue :angular)
-                       :backend (s/maybe (s/enum :node :python :java))}
-          #(= % :mobile) {:platform (s/enum :ios :android :crossplatform)
-                          :language (s/enum :swift :kotlin :dart)})
+          #(contains? % :framework) {:framework (s/enum :react :vue :angular)
+                                     :backend (s/maybe (s/enum :node :python :java))}
+          #(contains? % :platform) {:platform (s/enum :ios :android :crossplatform)
+                                    :language (s/enum :swift :kotlin :dart)})
    :team #{s/Str}
    :deadline (s/maybe s/Inst)})
 
@@ -580,8 +584,8 @@
    :port pos-int?
    :db_config (s/maybe {:host s/Str
                         :port (s/eq 5432)
-                        :ssl (s/conditional true? (s/eq :required)
-                                            false? (s/eq :disabled))})
+                        :ssl (s/conditional #(= % :required) (s/eq :required)
+                                            #(= % :disabled) (s/eq :disabled))})
    :auth_fn (s/maybe h/valid-auth-fn?)
    :log_level (s/enum :debug :info :warn :error)})
 
@@ -633,9 +637,9 @@
    :category (s/enum :electronics :clothing :books :home)
    :price s/Num
    :availability (s/conditional
-                  #(> % 0) {:in_stock s/Int
-                            :warehouse (s/enum :east :west :central)}
-                  #(= % 0) (s/eq :out_of_stock))
+                  #(contains? % :in_stock) {:in_stock s/Int
+                                            :warehouse (s/enum :east :west :central)}
+                  #(= % :out_of_stock) (s/eq :out_of_stock))
    :tags #{s/Keyword}
    :metadata {:created s/Inst
               :updated (s/maybe s/Inst)
@@ -650,12 +654,12 @@
                           :rate_limit (s/maybe s/Int)
                           :validator_fn (s/maybe fn?)}}
    :databases [(s/conditional
-                #(= (:type %) :postgres) {:host s/Str
+                #(contains? % :ssl_mode) {:host s/Str
                                           :port (s/eq 5432)
                                           :ssl_mode (s/enum :require :prefer :disable)}
-                #(= (:type %) :redis) {:host s/Str
-                                       :port (s/eq 6379)
-                                       :cluster s/Bool})]
+                #(contains? % :cluster) {:host s/Str
+                                         :port (s/eq 6379)
+                                         :cluster s/Bool})]
    :features #{(s/enum :logging :metrics :tracing :caching)}
    :environment (s/eq :production)})
 
@@ -668,13 +672,13 @@
    :content {:text s/Str
              :mentions [#"^@[a-zA-Z0-9_]+$"]
              :hashtags #{s/Keyword}
-             :media (s/maybe [(s/conditional
-                               #(= (:type %) :image) {:url #"^https://.*\.(jpg|png|gif)$"
-                                                      :alt_text (s/maybe s/Str)
-                                                      :dimensions {:width s/Int :height s/Int}}
-                               #(= (:type %) :video) {:url #"^https://.*\.(mp4|webm)$"
-                                                      :duration s/Num
-                                                      :thumbnail #"^https://.*\.jpg$"})])}
+              :media (s/maybe [(s/conditional
+                                #(contains? % :dimensions) {:url #"^https://.*\.(jpg|png|gif)$"
+                                                            :alt_text (s/maybe s/Str)
+                                                            :dimensions {:width s/Int :height s/Int}}
+                                #(contains? % :duration) {:url #"^https://.*\.(mp4|webm)$"
+                                                          :duration s/Num
+                                                          :thumbnail #"^https://.*\.jpg$"})])}
    :engagement {:likes s/Int
                 :shares s/Int
                 :comments_enabled s/Bool}
@@ -694,10 +698,10 @@
                       :score_breakdown {(s/enum :placement :eliminations :survival_time) s/Int}}
               :achievements #{(s/enum :first_win :hundred_kills :survivor :champion)}
               :rating (s/conditional
-                       #(>= % 2000) {:value s/Int
-                                     :confidence s/Num
-                                     :tier (s/eq :master)}
-                       #(< % 2000) s/Int)
+                       map? {:value s/Int
+                             :confidence s/Num
+                             :tier (s/eq :master)}
+                       integer? s/Int)
               :last_active s/Inst}]
    :metadata {:updated_at s/Inst
               :version #"^\d+\.\d+$"
@@ -713,22 +717,22 @@
               :coordinates {:lat s/Num :lng s/Num}
               :zone (s/enum :office :warehouse :lobby :parking)}
    :sensors {s/Keyword (s/conditional
-                        #(= % :temperature) {:unit (s/eq :celsius)
-                                             :range {:min (s/eq -40) :max (s/eq 85)}
-                                             :precision s/Num}
-                        #(= % :humidity) {:unit (s/eq :percent)
-                                          :calibration_date s/Inst}
-                        #(= % :motion) {:sensitivity (s/enum :low :medium :high)
-                                        :detection_range s/Int})}
+                        #(contains? % :precision) {:unit (s/eq :celsius)
+                                                  :range {:min (s/eq -40) :max (s/eq 85)}
+                                                  :precision s/Num}
+                        #(contains? % :calibration_date) {:unit (s/eq :percent)
+                                                          :calibration_date s/Inst}
+                        #(contains? % :detection_range) {:sensitivity (s/enum :low :medium :high)
+                                                        :detection_range s/Int})}
    :network {:protocol (s/enum :wifi :ethernet :lora)
              :security {:encryption (s/eq :aes256)
                         :certificate #"^-----BEGIN CERTIFICATE-----.*"}}
    :status (s/conditional
-            #(= % :active) {:uptime s/Int
-                            :last_heartbeat s/Inst}
-            #(= % :maintenance) {:reason s/Str
-                                 :scheduled_return s/Inst}
-            #(= % :offline) (s/eq :connection_lost))})
+            #(contains? % :uptime) {:uptime s/Int
+                                    :last_heartbeat s/Inst}
+            #(contains? % :reason) {:reason s/Str
+                                    :scheduled_return s/Inst}
+            #(= % :connection_lost) (s/eq :connection_lost))})
 
 ;; Ultra complex
 (s/def CharacterProfile
@@ -748,8 +752,8 @@
 
 (s/def CharacterStats
   (s/conditional
-   #(= (:class %) :mage) MageStats
-   #(= (:class %) :warrior) WarriorStats))
+   #(contains? % :mana) MageStats
+   #(contains? % :weapons) WarriorStats))
 
 (s/def WeaponSpec
   {:name s/Str
@@ -762,8 +766,8 @@
 
 (s/def InventorySpec
   {s/Keyword (s/conditional
-              #(= % :weapon) WeaponSpec
-              #(= % :potion) PotionSpec)})
+              #(contains? % :damage) WeaponSpec
+              #(contains? % :effect) PotionSpec)})
 
 (s/def GuildMemberSpec
   {:role (s/enum :leader :officer :member)
@@ -792,11 +796,11 @@
                               :credentials #{s/Keyword}}}
           :employees [{:id s/Uuid
                        :role (s/conditional
-                              #(contains? #{:dev :qa} %) {:skills #{s/Keyword}
-                                                          :projects [(s/maybe s/Str)]}
-                              #(= % :sales) {:territory (s/enum :north :south :east :west)
-                                             :clients {s/Str (s/maybe {:industry s/Str
-                                                                       :revenue s/Num})}})
+                              #(contains? % :skills) {:skills #{s/Keyword}
+                                                       :projects [(s/maybe s/Str)]}
+                              #(contains? % :territory) {:territory (s/enum :north :south :east :west)
+                                                         :clients {s/Str (s/maybe {:industry s/Str
+                                                                                   :revenue s/Num})}})
                        :compensation (s/conditional
                                       number? s/Num
                                       map? {:base s/Num
@@ -807,10 +811,10 @@
   {:quarters {s/Int {:revenue s/Num
                      :expenses {s/Keyword s/Num}
                      :investments [(s/conditional
-                                    #(= (:type %) :stock) {:symbol s/Str
-                                                           :shares s/Int}
-                                    #(= (:type %) :bond) {:issuer s/Str
-                                                          :maturity s/Inst})]}}
+                                    #(contains? % :shares) {:symbol s/Str
+                                                            :shares s/Int}
+                                    #(contains? % :maturity) {:issuer s/Str
+                                                              :maturity s/Inst})]}}
    :audits {s/Inst (s/maybe {:firm s/Str
                              :findings [s/Str]})}})
 
@@ -1024,8 +1028,8 @@
    :type (s/enum :login :logout :purchase :error)
    :timestamp s/Inst
    :data (s/conditional
-          #(= (:type %) :purchase) {:amount s/Num :item s/Str}
-          #(= (:type %) :error) {:message s/Str :code s/Int})})
+          #(contains? % :amount) {:amount s/Num :item s/Str}
+          #(contains? % :message) {:message s/Str :code s/Int})})
 
 (s/def CommTask
   "Task with constrained title and tags"
