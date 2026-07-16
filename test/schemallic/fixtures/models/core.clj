@@ -211,9 +211,18 @@
      ["MetaMixedOrder" s/MetaMixedOrder m/MetaMixedOrder :map]
      ["MetaMixedNotification" s/MetaMixedNotification m/MetaMixedNotification :map]
 
-     ;; Comm schemas
-     ["CommProfile" s/CommProfile m/CommProfile :map]
-     ["CommProduct" s/CommProduct m/CommProduct :map]
-     ["CommEvent" s/CommEvent m/CommEvent :map]
-     ["CommTask" s/CommTask m/CommTask :map]
-     ["CommApiResponse" s/CommApiResponse m/CommApiResponse :map]]))
+      ;; Comm schemas
+      ["CommProfile" s/CommProfile m/CommProfile :map]
+      ["CommProduct" s/CommProduct m/CommProduct :map]
+      ["CommEvent" s/CommEvent m/CommEvent :map]
+      ["CommTask" s/CommTask m/CommTask :map]
+      ["CommApiResponse" s/CommApiResponse m/CommApiResponse :map]
+
+      ;; Def syntax (schemallic.core/def) - Schema definitions
+      ["DefSyntaxBasic" s/DefSyntaxBasic m/DefSyntaxBasic :map]
+      ["DefSyntaxDoc" s/DefSyntaxDoc m/DefSyntaxDoc :map]
+      ["DefSyntaxMeta" s/DefSyntaxMeta m/DefSyntaxMeta :map]
+      ["DefSyntaxDocMeta" s/DefSyntaxDocMeta m/DefSyntaxDocMeta :map]
+
+      ;; Def syntax - Medium complex schema
+      ["DefSyntaxNestedDoc" s/DefSyntaxNestedDoc m/DefSyntaxNestedDoc :map]]))

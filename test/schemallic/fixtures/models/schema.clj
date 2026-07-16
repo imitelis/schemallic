@@ -1,6 +1,7 @@
 (ns schemallic.fixtures.models.schema
   (:require
    [schema.core :as s]
+   [schemallic.core :as sc]
    [schemallic.fixtures.helpers.models :as h]))
 
 ;; Primitive types
@@ -1046,3 +1047,65 @@
    :errors (s/maybe [s/Str])
    :meta {:request_id s/Str
           :duration s/Num}})
+
+;; ---------------------------------------------------------------------------
+;; Def syntax (schemallic.core/def) - Schema definitions (cases 1-4)
+;; ---------------------------------------------------------------------------
+
+;; Case 1: (def name schema)
+(sc/def DefSyntaxBasic {:name s/Str :age s/Int})
+
+;; Case 2: (def name "doc" schema)
+(sc/def DefSyntaxDoc "A documented schema" {:name s/Str :age s/Int})
+
+;; Case 3: (def ^{...} name schema)
+(sc/def ^{:author "team-a" :version "2.0"} DefSyntaxMeta
+  {:name s/Str :age s/Int})
+
+;; Case 4: (def ^{...} name "doc" schema)
+(sc/def ^{:author "team-b"} DefSyntaxDocMeta
+  "Schema with both docstring and metadata"
+  {:name s/Str :age s/Int})
+
+;; ---------------------------------------------------------------------------
+;; Def syntax (schemallic.core/def) - Validated variables (cases 5-8)
+;; ---------------------------------------------------------------------------
+
+;; Case 5: (def name :- schema value)
+(sc/def DefSyntaxBasicVar :- s/Str "hello")
+
+;; Case 6: (def name "doc" :- schema value)
+(sc/def DefSyntaxDocVar "A documented var" :- s/Int 42)
+
+;; Case 7: (def ^{...} name :- schema value)
+(sc/def ^{:author "team-c"} DefSyntaxMetaVar :- s/Str "world")
+
+;; Case 8: (def ^{...} name "doc" :- schema value)
+(sc/def ^{:author "team-d"} DefSyntaxDocMetaVar
+  "Both docstring and metadata"
+  :- s/Num 3.14)
+
+;; ---------------------------------------------------------------------------
+;; Def syntax (schemallic.core/def) - Medium complex
+;; ---------------------------------------------------------------------------
+
+;; Nested map with docstring
+(sc/def DefSyntaxNestedDoc
+  "A user profile with nested address and contact information"
+  {:name s/Str
+   :address {:street s/Str
+             :city s/Str}
+   :contacts [{:type s/Keyword
+               :value s/Str}]})
+
+;; Validated var with complex map, docstring + reader metadata
+(sc/def ^{:author "platform-team" :since "2024"} DefSyntaxComplexDocMetaVar
+  "Application configuration with nested settings"
+  :- {:host s/Str
+      :port s/Int
+      :database {:name s/Str
+                 :pool-size s/Int}}
+  {:host "localhost"
+   :port 3000
+   :database {:name "mydb"
+              :pool-size 10}})

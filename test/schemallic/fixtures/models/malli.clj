@@ -1235,3 +1235,50 @@
    [:data [:any]]
    [:errors [:maybe [:vector [:string]]]]
    [:meta [:map {:closed true} [:request_id [:string]] [:duration [:float]]]]])
+
+;; ---------------------------------------------------------------------------
+;; Def syntax (schemallic.core/def) - Schema definitions (cases 1-4)
+;; ---------------------------------------------------------------------------
+
+(def DefSyntaxBasic
+  [:map {:closed true} [:name :string] [:age :int]])
+
+(def DefSyntaxDoc
+  [:map {:closed true} [:name :string] [:age :int]])
+
+(def DefSyntaxMeta
+  [:map {:closed true} [:name :string] [:age :int]])
+
+(def DefSyntaxDocMeta
+  [:map {:closed true} [:name :string] [:age :int]])
+
+;; ---------------------------------------------------------------------------
+;; Def syntax (schemallic.core/def) - Validated variables (cases 5-8)
+;; ---------------------------------------------------------------------------
+
+(def DefSyntaxBasicVar [:string])
+(def DefSyntaxDocVar [:int])
+(def DefSyntaxMetaVar [:string])
+(def DefSyntaxDocMetaVar [:float])
+
+;; ---------------------------------------------------------------------------
+;; Def syntax (schemallic.core/def) - Medium complex
+;; ---------------------------------------------------------------------------
+
+(def DefSyntaxNestedDoc
+  [:map {:closed true}
+   [:name :string]
+   [:address [:map {:closed true}
+              [:street :string]
+              [:city :string]]]
+   [:contacts [:vector [:map {:closed true}
+                        [:type :keyword]
+                        [:value :string]]]]])
+
+(def DefSyntaxComplexDocMetaVar
+  [:map {:closed true}
+   [:host :string]
+   [:port :int]
+   [:database [:map {:closed true}
+               [:name :string]
+               [:pool-size :int]]]])
