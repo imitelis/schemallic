@@ -1253,15 +1253,6 @@
   [:map {:closed true} [:name :string] [:age :int]])
 
 ;; ---------------------------------------------------------------------------
-;; Def syntax (schemallic.core/def) - Validated variables (cases 5-8)
-;; ---------------------------------------------------------------------------
-
-(def DefSyntaxBasicVar [:string])
-(def DefSyntaxDocVar [:int])
-(def DefSyntaxMetaVar [:string])
-(def DefSyntaxDocMetaVar [:float])
-
-;; ---------------------------------------------------------------------------
 ;; Def syntax (schemallic.core/def) - Medium complex
 ;; ---------------------------------------------------------------------------
 
@@ -1275,10 +1266,9 @@
                         [:type :keyword]
                         [:value :string]]]]])
 
-(def DefSyntaxComplexDocMetaVar
+(def DefSyntaxOptDoc
   [:map {:closed true}
-   [:host :string]
-   [:port :int]
-   [:database [:map {:closed true}
-               [:name :string]
-               [:pool-size :int]]]])
+   [:name :string]
+   [:age :int]
+   [:email {:optional true} :string]
+   [:phone {:optional true} :string]])

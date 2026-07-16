@@ -224,5 +224,6 @@
       ["DefSyntaxMeta" s/DefSyntaxMeta m/DefSyntaxMeta :map]
       ["DefSyntaxDocMeta" s/DefSyntaxDocMeta m/DefSyntaxDocMeta :map]
 
-      ;; Def syntax - Medium complex schema
-      ["DefSyntaxNestedDoc" s/DefSyntaxNestedDoc m/DefSyntaxNestedDoc :map]]))
+      ;; Def syntax - Medium complex schemas
+      ["DefSyntaxNestedDoc" s/DefSyntaxNestedDoc m/DefSyntaxNestedDoc :map]
+      ["DefSyntaxOptDoc" s/DefSyntaxOptDoc m/DefSyntaxOptDoc :map]]))

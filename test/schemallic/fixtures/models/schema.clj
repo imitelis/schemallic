@@ -1098,14 +1098,32 @@
    :contacts [{:type s/Keyword
                :value s/Str}]})
 
-;; Validated var with complex map, docstring + reader metadata
-(sc/def ^{:author "platform-team" :since "2024"} DefSyntaxComplexDocMetaVar
-  "Application configuration with nested settings"
-  :- {:host s/Str
-      :port s/Int
-      :database {:name s/Str
-                 :pool-size s/Int}}
-  {:host "localhost"
-   :port 3000
-   :database {:name "mydb"
-              :pool-size 10}})
+;; Schema with optional keys + docstring
+(sc/def DefSyntaxOptDoc
+  "User profile with optional contact fields"
+  {:name s/Str
+   :age s/Int
+   (s/optional-key :email) s/Str
+   (s/optional-key :phone) s/Str})
+
+;; Validated var with conditional schema + metadata
+(sc/def ^{:author "data-team" :version "1.0"} DefSyntaxConditionalMetaVar
+  "API response with conditional data shape"
+  :- {:status s/Int
+      :data (s/conditional
+             #(contains? % :users) {:users [{:name s/Str :age s/Int}]}
+             #(contains? % :error) {:message s/Str :code s/Int})}
+  {:status 200
+   :data {:users [{:name "Alice" :age 30}]}})
+
+;; Validated var with nested vector + docstring
+(sc/def DefSyntaxNestedVectorDocVar
+  "Order containing line items"
+  :- {:order-id s/Str
+      :items [{:product s/Str
+               :quantity s/Int
+               :price s/Num}]
+      :total s/Num}
+  {:order-id "ORD-001"
+   :items [{:product "Widget" :quantity 2 :price 9.99}]
+   :total 19.98})

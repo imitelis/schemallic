@@ -88,7 +88,7 @@
       (is (= "team-d" (:author (meta #'s/DefSyntaxDocMetaVar)))))))
 
 ;; ---------------------------------------------------------------------------
-;; Tests: Medium complex
+;; Tests: Medium complex - Schema definitions
 ;; ---------------------------------------------------------------------------
 
 (deftest schema-def-nested-doc-test
@@ -100,20 +100,47 @@
     (testing "Malli form is correct nested map"
       (is (= (m/form @#'s/DefSyntaxNestedDoc) malli/DefSyntaxNestedDoc)))))
 
-(deftest validated-var-complex-doc-meta-test
-  (testing "Validated var with complex map, docstring + reader metadata"
-    (is (= {:host "localhost" :port 3000 :database {:name "mydb" :pool-size 10}}
-           @#'s/DefSyntaxComplexDocMetaVar))
-    (testing "docstring on var"
-      (is (= "Application configuration with nested settings"
-             (:doc (meta #'s/DefSyntaxComplexDocMetaVar)))))
+(deftest schema-def-opt-doc-test
+  (testing "Schema with optional keys and docstring"
+    (is (some? #'s/DefSyntaxOptDoc))
+    (testing "docstring on var metadata"
+      (is (= "User profile with optional contact fields"
+             (:doc (meta #'s/DefSyntaxOptDoc)))))
+    (testing "Malli form has optional keys"
+      (is (= (m/form @#'s/DefSyntaxOptDoc) malli/DefSyntaxOptDoc)))))
+
+;; ---------------------------------------------------------------------------
+;; Tests: Medium complex - Validated variables
+;; ---------------------------------------------------------------------------
+
+(deftest validated-var-conditional-meta-test
+  (testing "Validated var with conditional schema and reader metadata"
+    (is (= {:status 200 :data {:users [{:name "Alice" :age 30}]}}
+           @#'s/DefSyntaxConditionalMetaVar))
     (testing "reader metadata on var"
-      (is (= "platform-team" (:author (meta #'s/DefSyntaxComplexDocMetaVar))))
-      (is (= "2024" (:since (meta #'s/DefSyntaxComplexDocMetaVar)))))
+      (is (= "data-team" (:author (meta #'s/DefSyntaxConditionalMetaVar))))
+      (is (= "1.0" (:version (meta #'s/DefSyntaxConditionalMetaVar)))))
     (testing "validated-var flag"
-      (is (true? (:schemallic/validated-var (meta #'s/DefSyntaxComplexDocMetaVar)))))
+      (is (true? (:schemallic/validated-var (meta #'s/DefSyntaxConditionalMetaVar)))))
     (testing "schema in metadata"
-      (let [schema-form (:schemallic/schema (meta #'s/DefSyntaxComplexDocMetaVar))]
+      (let [schema-form (:schemallic/schema (meta #'s/DefSyntaxConditionalMetaVar))]
         (is (some? schema-form))
         (is (map? schema-form))
-        (is (= #{:host :port :database} (set (keys schema-form))))))))
+        (is (= #{:status :data} (set (keys schema-form))))))))
+
+(deftest validated-var-nested-vector-doc-test
+  (testing "Validated var with nested vector schema and docstring"
+    (is (= {:order-id "ORD-001"
+            :items [{:product "Widget" :quantity 2 :price 9.99}]
+            :total 19.98}
+           @#'s/DefSyntaxNestedVectorDocVar))
+    (testing "docstring on var"
+      (is (= "Order containing line items"
+             (:doc (meta #'s/DefSyntaxNestedVectorDocVar)))))
+    (testing "validated-var flag"
+      (is (true? (:schemallic/validated-var (meta #'s/DefSyntaxNestedVectorDocVar)))))
+    (testing "schema in metadata"
+      (let [schema-form (:schemallic/schema (meta #'s/DefSyntaxNestedVectorDocVar))]
+        (is (some? schema-form))
+        (is (map? schema-form))
+        (is (= #{:order-id :items :total} (set (keys schema-form))))))))
