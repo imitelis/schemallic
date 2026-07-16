@@ -1128,14 +1128,13 @@
 
 ;; Meta schema schemas
 (def MetaSchemaProfile
-  [:map {:doc "User profile without a docstring in def" :closed true}
+  [:map {:closed true}
    [:username [:string]]
    [:age [:int]]
    [:active [:boolean]]])
 
 (def MetaSchemaProduct
-  [:map {:doc "Product schema with category validation"
-         :version "1.0"
+  [:map {:version "1.0"
          :author "product-team" :closed true}
    [:name [:string]]
    [:category [:enum :books :clothing :electronics]]
@@ -1143,8 +1142,7 @@
    [:discount [:maybe [:float]]]])
 
 (def MetaSchemaApiResponse
-  [:map {:doc "Standard API response format"
-         :examples [{:status 200 :success true :data {:users []}}]
+  [:map {:examples [{:status 200 :success true :data {:users []}}]
          :version "2.1" :closed true}
    [:status [:int]]
    [:success [:boolean]]
@@ -1176,14 +1174,13 @@
 
 ;; Meta mixed schemas
 (def MetaMixedProfile
-  [:map {:doc "User profile without a docstring in def" :closed true}
+  [:map {:closed true}
    [:username [:string]]
    [:age [:int]]
    [:active [:boolean]]])
 
 (def MetaMixedOrder
-  [:map {:doc "Complete order schema with customer and items"
-         :examples [{:order_id "ORD-001" :total 99.99}]
+  [:map {:examples [{:order_id "ORD-001" :total 99.99}]
          :validation-notes "Ensure total matches sum of item prices" :closed true}
    [:order_id [:string]]
    [:customer [:map {:closed true} [:name [:string]] [:email [:string]]]]
@@ -1192,8 +1189,7 @@
    [:total [:float]]])
 
 (def MetaMixedNotification
-  [:map {:doc "Notification system message schema"
-         :schema-version "3.2"
+  [:map {:schema-version "3.2"
          :backwards-compatible ["3.0" "3.1"]
          :migration-notes "Added delivery_status field in v3.2" :closed true}
    [:id [:uuid]]

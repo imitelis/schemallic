@@ -36,10 +36,13 @@
                            :validation-explanation explanation#
                            :error-type :schema-validation-failed}))))
 
-      ;; Create the validated def with optional docstring
-      (def ~(with-meta sym {:schemallic/validated-var true
-                            :schemallic/schema `(quote ~schema)
-                            :doc docstring})
+      ;; Create the validated def with optional docstring.
+      ;; vary-meta preserves reader metadata (e.g. ^{:author "team"})
+      ;; already on the symbol while adding schemallic-specific entries.
+      (def ~(-> sym
+                (vary-meta merge {:schemallic/validated-var true
+                                 :schemallic/schema `(quote ~schema)})
+                (cond-> docstring (vary-meta assoc :doc docstring)))
         ~@(when docstring [docstring])
         ~value))))
 

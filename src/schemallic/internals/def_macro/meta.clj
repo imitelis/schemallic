@@ -10,10 +10,13 @@
 
   ;; resolve-schema uses postwalk which strips map metadata, so after
   ;; store-schema the Malli form has no ^{} properties. We re-apply them here.
-  (if-not (and (map? m) (seq (dissoc m :schemallic/entry-meta)))
+  ;; :doc belongs on var metadata, not in Malli form properties.
+  ;; :schemallic/entry-meta is internal plumbing for leaf symbol metadata.
+  ;; Both are stripped before re-applying as Malli :map properties.
+  (if-not (and (map? m) (seq (dissoc m :schemallic/entry-meta :doc)))
     s
     (if (and (vector? s) (= :map (first s)))
-      (let [props (cond-> (dissoc m :schemallic/entry-meta)
+      (let [props (cond-> (dissoc m :schemallic/entry-meta :doc)
                     ;; :open is syntactic sugar for :closed false
                     (:open m) (#(assoc (dissoc % :open) :closed false)))
             has-opts? (map? (second s))

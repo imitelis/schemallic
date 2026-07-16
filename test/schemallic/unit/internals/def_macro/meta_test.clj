@@ -18,7 +18,7 @@
 
 (deftest apply-meta-arbitrary-test
   (testing "arbitrary metadata flows through as map properties"
-    (is (= [:map {:doc "A user" :author "me"} [:x :int]]
+    (is (= [:map {:author "me"} [:x :int]]
            (apply-meta {:doc "A user" :author "me"} [:map [:x :int]]))))
 
   (testing "nested values in metadata preserved"
@@ -26,8 +26,21 @@
            (apply-meta {:examples [{:id 1}] :version "2"} [:map [:x :int]]))))
 
   (testing "schemallic/entry-meta stripped from properties"
-    (is (= [:map {:doc "User"} [:x :int]]
+    (is (= [:map [:x :int]]
            (apply-meta {:doc "User" :schemallic/entry-meta {:x {:required true}}} [:map [:x :int]])))))
+
+(deftest apply-meta-doc-stripping-test
+  (testing ":doc stripped from Malli form — belongs on var metadata only"
+    (is (= [:map {:closed true} [:x :int]]
+           (apply-meta {:doc "User schema" :closed true} [:map [:x :int]]))))
+
+  (testing ":doc stripped, other props preserved"
+    (is (= [:map {:version "1.0" :author "team"} [:x :int]]
+           (apply-meta {:doc "desc" :version "1.0" :author "team"} [:map [:x :int]]))))
+
+  (testing "only :doc — metadata becomes empty, schema unchanged"
+    (is (= [:map [:x :int]]
+           (apply-meta {:doc "only doc"} [:map [:x :int]])))))
 
 (deftest apply-meta-existing-options-test
   (testing "metadata merged with existing :map options (metadata wins)"
