@@ -1,14 +1,17 @@
 (ns schemallic.transforms.props
   (:require
    [clojure.string :as str]
-   [schemallic.types.props :refer [native-type-props type-level-props]])
+   [schemallic.types.props :refer [native-type-props prop-messages type-level-props]])
   (:import
    [clojure.lang IObj]))
 
 (defn wrap-props
   "Wrap a Malli schema with :fn constraints from non-native properties.
-   Produces [:and base [:fn pred1] [:fn pred2] ...] -- one wrapper per
+   Produces [:and base [:fn {:schemallic/prop :gt} pred] ...] -- one wrapper per
    constraint so Malli reports which specific one failed.
+
+   Each [:fn] carries :schemallic/prop in its opts map for error message generation.
+   The pred value is also stored as :schemallic/pred for predicate introspection.
 
    Notes:
    - :min-length/:max-length use count(), not type-native :min/:max
@@ -16,27 +19,39 @@
    - :pred passes through a raw predicate fn (not wrapped)
    - Returns base unchanged when no matching props are present"
   [base props]
-  (let [preds (cond-> []
-                (:gt props)          (conj (fn [x] (> x (:gt props))))
-                (:lt props)          (conj (fn [x] (< x (:lt props))))
-                (:multiple-of props) (conj (fn [x] (zero? (mod x (:multiple-of props)))))
-                (:positive props)    (conj pos?)
-                (:negative props)    (conj neg?)
-                (:even props)        (conj even?)
-                (:odd props)         (conj odd?)
-                (:min-length props)  (conj (fn [x] (>= (count x) (:min-length props))))
-                (:max-length props)  (conj (fn [x] (<= (count x) (:max-length props))))
-                (:re props)          (conj (fn [x] (when (string? x) (re-matches (:re props) x))))
-                (:lower-case props)  (conj (fn [x] (= x (str/lower-case x))))
-                (:upper-case props)  (conj (fn [x] (= x (str/upper-case x))))
-                (:non-blank props)   (conj (fn [x] (not (str/blank? x))))
-                (:min-count props)   (conj (fn [x] (>= (count x) (:min-count props))))
-                (:max-count props)   (conj (fn [x] (<= (count x) (:max-count props))))
-                (:distinct props)    (conj (fn [x] (= (count x) (count (set x)))))
-                (:sorted props)      (conj (fn [x] (or (empty? x) (apply <= x))))
-                (:pred props)        (conj (:pred props)))]
-    (if (seq preds)
-      (into [:and base] (mapv #(vector :fn %) preds))
+  (let [prop-entries
+        (cond-> []
+          (:gt props)          (conj [:gt          (fn [x] (> x (:gt props)))])
+          (:lt props)          (conj [:lt          (fn [x] (< x (:lt props)))])
+          (:multiple-of props) (conj [:multiple-of (fn [x] (zero? (mod x (:multiple-of props))))])
+          (:positive props)    (conj [:positive    pos?])
+          (:negative props)    (conj [:negative    neg?])
+          (:even props)        (conj [:even        even?])
+          (:odd props)         (conj [:odd         odd?])
+          (:min-length props)  (conj [:min-length  (fn [x] (>= (count x) (:min-length props)))])
+          (:max-length props)  (conj [:max-length  (fn [x] (<= (count x) (:max-length props)))])
+          (:re props)          (conj [:re          (fn [x] (when (string? x) (re-matches (:re props) x)))])
+          (:lower-case props)  (conj [:lower-case  (fn [x] (= x (str/lower-case x)))])
+          (:upper-case props)  (conj [:upper-case  (fn [x] (= x (str/upper-case x)))])
+          (:non-blank props)   (conj [:non-blank   (fn [x] (not (str/blank? x)))])
+          (:min-count props)   (conj [:min-count   (fn [x] (>= (count x) (:min-count props)))])
+          (:max-count props)   (conj [:max-count   (fn [x] (<= (count x) (:max-count props)))])
+          (:distinct props)    (conj [:distinct    (fn [x] (= (count x) (count (set x))))])
+          (:sorted props)      (conj [:sorted      (fn [x] (or (empty? x) (apply <= x)))])
+          (:pred props)        (conj [:pred        (:pred props)]))]
+    (if (seq prop-entries)
+      (into [:and base]
+            (mapv (fn [[prop-key pred]]
+                    (let [msg-fn (get prop-messages prop-key)
+                          prop-val (get props prop-key)
+                          msg     (when msg-fn (msg-fn prop-val))]
+                      [:fn {:schemallic/prop  prop-key
+                            :schemallic/value prop-val
+                            :schemallic/message msg
+                            :error/fn (fn [{:keys [_value]} _options]
+                                        (or msg (str "must satisfy " (pr-str pred))))}
+                       pred]))
+                  prop-entries))
       base)))
 
 (defn split-props

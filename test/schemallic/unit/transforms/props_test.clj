@@ -35,18 +35,33 @@
       (is (= :and (first result)))
       (is (= :int (second result)))
       (is (= 3 (count result)))
-      (is (fn? (second (nth result 2))))))
+      (let [fn-vec (nth result 2)]
+        (is (= :fn (first fn-vec)))
+        (is (map? (second fn-vec)))
+        (is (= :positive (:schemallic/prop (second fn-vec))))
+        (is (fn? (nth fn-vec 2))))))
 
   (testing "multiple props produce multiple :fn constraints"
     (let [result (wrap-props :int {:positive true :even true})]
       (is (= 4 (count result)))
       (is (= :and (first result)))
       (is (= :int (second result)))
-      (is (every? fn? (map second (drop 2 result))))))
+      (is (every? #(and (= :fn (first %)) (map? (second %)) (fn? (nth % 2)))
+                  (drop 2 result)))))
 
   (testing "produces valid malli schema"
     (is (m/validate (wrap-props :int {:min 1}) 5))
-    (is (not (m/validate (wrap-props :int {:positive true}) -1)))))
+    (is (not (m/validate (wrap-props :int {:positive true}) -1))))
+
+  (testing "includes :schemallic/message in :fn opts"
+    (let [result (wrap-props :int {:positive true})
+          fn-opts (second (nth result 2))]
+      (is (= "must be positive" (:schemallic/message fn-opts)))))
+
+  (testing "includes :schemallic/value in :fn opts"
+    (let [result (wrap-props :int {:gt 100})
+          fn-opts (second (nth result 2))]
+      (is (= 100 (:schemallic/value fn-opts))))))
 
 (deftest split-props-test
   (testing "returns [nil nil] for nil input"
@@ -84,7 +99,11 @@
     (let [result (merge-type-props :int {:positive true})]
       (is (= :and (first result)))
       (is (= :int (second result)))
-      (is (fn? (second (nth result 2))))))
+      (let [fn-vec (nth result 2)]
+        (is (= :fn (first fn-vec)))
+        (is (map? (second fn-vec)))
+        (is (= :positive (:schemallic/prop (second fn-vec))))
+        (is (fn? (nth fn-vec 2))))))
 
   (testing "combines native merge with non-native wrap"
     (let [result (merge-type-props [:int] {:min 1 :positive true})]

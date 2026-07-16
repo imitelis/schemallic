@@ -34,6 +34,7 @@
    Validation:
    - validate       ; Boolean validation (true/false)
    - explain        ; Detailed error explanations (nil if valid)
+   - humanize       ; Human-readable error messages
 
    Introspection:
    - form           ; Convert to Malli form representation
@@ -52,11 +53,13 @@
 
    - Use m/validate for quick true/false checks
    - Use m/explain for detailed error analysis in development
+   - Use m/humanize for user-facing error messages
    - Leverage m/form for runtime schema introspection
    - Use with Reitit coercion for automatic request/response validation"
   (:refer-clojure :exclude [type])
   (:require
    [malli.core :as m]
+   [malli.error :as me]
    [schemallic.protocol :as p]))
 
 (defn form
@@ -95,7 +98,7 @@
    (s/def User {:id s/Int :name s/Str})
    (m/validate User {:id 1 :name \"John\"})   ; => true
    (m/validate User {:id \"x\" :name \"John\"}) ; => false
-  
+   
    Args: schema, value
    Returns: Boolean"
   [schema value]
@@ -109,11 +112,29 @@
    (s/def User {:id s/Int :name s/Str})
    (m/explain User {:id 1 :name \"John\"})    ; => nil
    (m/explain User {:id \"x\" :name \"John\"})
-   ;; => {:schema [:map [:id :int] [:name :string]]
-   ;;     :value  {:id \"x\" :name \"John\"}
-   ;;     :errors [{:path [:id] :message \"should be an integer\"}]}
-  
+   ;; => {:schema [...], :value {...}, :errors [...]}
+   
    Args: schema, value
    Returns: nil if valid, error map if invalid"
   [schema value]
   (m/explain (p/convert schema) value))
+
+(defn humanize
+  "Returns human-readable error messages grouped by path.
+   Uses the same message generator as valued schemas (s/def :-).
+  
+   ## Examples:
+  
+   (s/def User {:id s/Int :name s/Str})
+   (m/humanize User {:id 1 :name \"John\"})    ; => nil
+   (m/humanize User {:id \"x\" :name \"John\"})
+   ;; => {:id [\"should be an integer\"]}
+   
+   (s/def PositiveInt ^{:positive true} s/Int)
+   (m/humanize PositiveInt -5)
+   ;; => [\"must be positive\"]
+   
+   Args: schema, value
+   Returns: nil if valid, map of path -> [message] if invalid"
+  [schema value]
+  (me/humanize (m/explain (p/convert schema) value)))

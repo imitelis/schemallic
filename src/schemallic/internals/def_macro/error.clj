@@ -5,10 +5,12 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject MValErrors]]
+   [schemallic.types.props :refer [prop-messages]]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn malli-schema-message :- s/Str
-  "Convert Malli schema or raw schema vector to human-readable message"
+  "Convert Malli schema or raw schema vector to human-readable message.
+   Handles [:fn] schemas with :schemallic/prop metadata from wrap-props."
   [s :- MObject]
   (cond
     ;; Malli Schema protocol object -- unwrap to its vector form and retry
@@ -19,6 +21,22 @@
     (vector? s)
     (let [[tag & args] s]
       (case tag
+        :fn (let [opts (when (map? (first args)) (first args))
+                  pred (if opts (second args) (first args))
+                  msg  (or (:schemallic/message opts)
+                           (when-let [prop-key (:schemallic/prop opts)]
+                             (when-let [msg-fn (get prop-messages prop-key)]
+                               (msg-fn (:schemallic/value opts))))
+                           (cond
+                             (= pred pos?)   "a positive number"
+                             (= pred neg?)   "a negative number"
+                             (= pred even?)  "an even number"
+                             (= pred odd?)   "an odd number"
+                             (= pred integer?) "an integer"
+                             (= pred string?)  "a string"
+                             (= pred map?)     "a map"
+                             :else (str "satisfies " (pr-str pred))))]
+              msg)
         :vector (str "a vector of " (malli-schema-message (first args)))
         :set    (str "a set of " (malli-schema-message (first args)))
         :map-of (let [[k v] args]
@@ -26,6 +44,8 @@
                        " to " (malli-schema-message v)))
         :map    "a map with the required structure"
         :enum   (str "one of " (pr-str args))
+        :and    (str "must satisfy all of: "
+                     (join ", " (map malli-schema-message args)))
 
         ;; fallback for unknown vectors
         (str s)))
@@ -45,7 +65,8 @@
     :else (str s)))
 
 (s/defn format-validation-error :- s/Str
-  "Format error message showing original Schema.core schema, not Malli"
+  "Format error message showing original Schema.core schema, not Malli.
+   Uses malli-schema-message which handles [:fn] with prop metadata."
   [var-name :- s/Str
    ori-sch  :- SObject
    key-val  :- s/Any
@@ -66,3 +87,21 @@
          "Actual value: " (pr-str key-val) "\n"
          (when err-details
            (str "Validation errors:\n" err-details)))))
+
+(defn format-conditional-error
+  "Format error for cond-pre/conditional with branch info.
+   Shows which branch was attempted and whether it failed on predicate or schema."
+  [errors]
+  (let [branch-errors (group-by :branch-index errors)]
+    (str "conditional branches tried:\n"
+         (join "\n"
+               (map (fn [[idx errs]]
+                      (let [err (first errs)
+                            pred-desc (:predicate-desc err)
+                            schema-desc (:schema-desc err)
+                            failed-on (:failed-on err)]
+                        (str "  " (inc idx) ". " pred-desc
+                             (if (= failed-on :predicate)
+                               " — predicate failed"
+                               (str " — " schema-desc " failed")))))
+                    (sort-by key branch-errors))))))

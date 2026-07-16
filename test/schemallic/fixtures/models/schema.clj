@@ -672,13 +672,13 @@
    :content {:text s/Str
              :mentions [#"^@[a-zA-Z0-9_]+$"]
              :hashtags #{s/Keyword}
-              :media (s/maybe [(s/conditional
-                                #(contains? % :dimensions) {:url #"^https://.*\.(jpg|png|gif)$"
-                                                            :alt_text (s/maybe s/Str)
-                                                            :dimensions {:width s/Int :height s/Int}}
-                                #(contains? % :duration) {:url #"^https://.*\.(mp4|webm)$"
-                                                          :duration s/Num
-                                                          :thumbnail #"^https://.*\.jpg$"})])}
+             :media (s/maybe [(s/conditional
+                               #(contains? % :dimensions) {:url #"^https://.*\.(jpg|png|gif)$"
+                                                           :alt_text (s/maybe s/Str)
+                                                           :dimensions {:width s/Int :height s/Int}}
+                               #(contains? % :duration) {:url #"^https://.*\.(mp4|webm)$"
+                                                         :duration s/Num
+                                                         :thumbnail #"^https://.*\.jpg$"})])}
    :engagement {:likes s/Int
                 :shares s/Int
                 :comments_enabled s/Bool}
@@ -718,12 +718,12 @@
               :zone (s/enum :office :warehouse :lobby :parking)}
    :sensors {s/Keyword (s/conditional
                         #(contains? % :precision) {:unit (s/eq :celsius)
-                                                  :range {:min (s/eq -40) :max (s/eq 85)}
-                                                  :precision s/Num}
+                                                   :range {:min (s/eq -40) :max (s/eq 85)}
+                                                   :precision s/Num}
                         #(contains? % :calibration_date) {:unit (s/eq :percent)
                                                           :calibration_date s/Inst}
                         #(contains? % :detection_range) {:sensitivity (s/enum :low :medium :high)
-                                                        :detection_range s/Int})}
+                                                         :detection_range s/Int})}
    :network {:protocol (s/enum :wifi :ethernet :lora)
              :security {:encryption (s/eq :aes256)
                         :certificate #"^-----BEGIN CERTIFICATE-----.*"}}
@@ -797,7 +797,7 @@
           :employees [{:id s/Uuid
                        :role (s/conditional
                               #(contains? % :skills) {:skills #{s/Keyword}
-                                                       :projects [(s/maybe s/Str)]}
+                                                      :projects [(s/maybe s/Str)]}
                               #(contains? % :territory) {:territory (s/enum :north :south :east :west)
                                                          :clients {s/Str (s/maybe {:industry s/Str
                                                                                    :revenue s/Num})}})
