@@ -196,34 +196,34 @@
      ["OpenProject" s/OpenProject m/OpenProject :map]
      ["OpenOrder" s/OpenOrder m/OpenOrder :map]
 
-     ;; Meta schema schemas
+     ;; Metadata schema schemas
      ["MetaSchemaProfile" s/MetaSchemaProfile m/MetaSchemaProfile :map]
      ["MetaSchemaProduct" s/MetaSchemaProduct m/MetaSchemaProduct :map]
      ["MetaSchemaApiResponse" s/MetaSchemaApiResponse m/MetaSchemaApiResponse :map]
 
-     ;; Meta var schemas
+     ;; Metadata var schemas
      ["MetaVarProfile" s/MetaVarProfile m/MetaVarProfile :map]
      ["MetaVarUser" s/MetaVarUser m/MetaVarUser :map]
      ["MetaVarTransaction" s/MetaVarTransaction m/MetaVarTransaction :map]
 
-     ;; Meta mixed schemas
+     ;; Metadata mixed schemas
      ["MetaMixedProfile" s/MetaMixedProfile m/MetaMixedProfile :map]
      ["MetaMixedOrder" s/MetaMixedOrder m/MetaMixedOrder :map]
      ["MetaMixedNotification" s/MetaMixedNotification m/MetaMixedNotification :map]
 
-      ;; Comm schemas
-      ["CommProfile" s/CommProfile m/CommProfile :map]
-      ["CommProduct" s/CommProduct m/CommProduct :map]
-      ["CommEvent" s/CommEvent m/CommEvent :map]
-      ["CommTask" s/CommTask m/CommTask :map]
-      ["CommApiResponse" s/CommApiResponse m/CommApiResponse :map]
+      ;; Docstring schemas
+     ["DocProfile" s/DocProfile m/DocProfile :map]
+     ["DocProduct" s/DocProduct m/DocProduct :map]
+     ["DocEvent" s/DocEvent m/DocEvent :map]
+     ["DocTask" s/DocTask m/DocTask :map]
+     ["DocApiResponse" s/DocApiResponse m/DocApiResponse :map]
 
       ;; Def syntax (schemallic.core/def) - Schema definitions
-      ["DefSyntaxBasic" s/DefSyntaxBasic m/DefSyntaxBasic :map]
-      ["DefSyntaxDoc" s/DefSyntaxDoc m/DefSyntaxDoc :map]
-      ["DefSyntaxMeta" s/DefSyntaxMeta m/DefSyntaxMeta :map]
-      ["DefSyntaxDocMeta" s/DefSyntaxDocMeta m/DefSyntaxDocMeta :map]
+     ["DefSyntaxBasic" s/DefSyntaxBasic m/DefSyntaxBasic :map]
+     ["DefSyntaxDoc" s/DefSyntaxDoc m/DefSyntaxDoc :map]
+     ["DefSyntaxMeta" s/DefSyntaxMeta m/DefSyntaxMeta :map]
+     ["DefSyntaxDocMeta" s/DefSyntaxDocMeta m/DefSyntaxDocMeta :map]
 
       ;; Def syntax - Medium complex schemas
-      ["DefSyntaxNestedDoc" s/DefSyntaxNestedDoc m/DefSyntaxNestedDoc :map]
-      ["DefSyntaxOptDoc" s/DefSyntaxOptDoc m/DefSyntaxOptDoc :map]]))
+     ["DefSyntaxNestedDoc" s/DefSyntaxNestedDoc m/DefSyntaxNestedDoc :map]
+     ["DefSyntaxOptDoc" s/DefSyntaxOptDoc m/DefSyntaxOptDoc :map]]))

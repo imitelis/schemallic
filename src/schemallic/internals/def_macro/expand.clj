@@ -41,7 +41,7 @@
       ;; already on the symbol while adding schemallic-specific entries.
       (def ~(-> sym
                 (vary-meta merge {:schemallic/validated-var true
-                                 :schemallic/schema `(quote ~schema)})
+                                  :schemallic/schema `(quote ~schema)})
                 (cond-> docstring (vary-meta assoc :doc docstring)))
         ~@(when docstring [docstring])
         ~value))))

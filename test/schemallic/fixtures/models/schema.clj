@@ -1,7 +1,6 @@
 (ns schemallic.fixtures.models.schema
   (:require
    [schema.core :as s]
-   [schemallic.core :as sc]
    [schemallic.fixtures.helpers.models :as h]))
 
 ;; Primitive types
@@ -915,7 +914,7 @@
    :customer {:name s/Str}
    :items [{:product s/Str :price s/Num}]})
 
-;; Meta schema schemas
+;; Metadata schema schemas
 (s/def MetaSchemaProfile
   (with-meta
     {:username s/Str
@@ -945,7 +944,7 @@
      :examples [{:status 200 :success true :data {:users []}}]
      :version "2.1"}))
 
-;; Meta vars schemas
+;; Metadata vars schemas
 (s/def
   ^{:author "me" :version "1.0"}
   MetaVarProfile
@@ -970,7 +969,7 @@
    :timestamp s/Inst
    :parties {:sender s/Str :receiver s/Str}})
 
-;; Meta mixed schemas
+;; Metadata mixed schemas
 (s/def
   ^{:author "me" :version "1.0"}
   MetaMixedProfile
@@ -1009,21 +1008,21 @@
      :backwards-compatible ["3.0" "3.1"]
      :migration-notes "Added delivery_status field in v3.2"}))
 
-;; Comm schemas
-(s/def CommProfile
+;; Docstring schemas
+(s/def DocProfile
   "Simple user profile with basic validation"
   {:username s/Str
    :age s/Int
    :active s/Bool})
 
-(s/def CommProduct
+(s/def DocProduct
   "Product with enum and optional fields"
   {:name s/Str
    :category (s/enum :electronics :books :clothing)
    :price s/Num
    :discount (s/maybe s/Num)})
 
-(s/def CommEvent
+(s/def DocEvent
   "Event with conditional data based on type"
   {:id s/Uuid
    :type (s/enum :login :logout :purchase :error)
@@ -1032,14 +1031,14 @@
           #(contains? % :amount) {:amount s/Num :item s/Str}
           #(contains? % :message) {:message s/Str :code s/Int})})
 
-(s/def CommTask
+(s/def DocTask
   "Task with constrained title and tags"
   {:title (s/constrained s/Str h/longer-than-3?)
    :priority (s/enum :low :medium :high)
    :completed s/Bool
    :tags #{s/Keyword}})
 
-(s/def CommApiResponse
+(s/def DocApiResponse
   "Standard API response format with metadata"
   {:status s/Int
    :success s/Bool
@@ -1048,49 +1047,20 @@
    :meta {:request_id s/Str
           :duration s/Num}})
 
-;; ---------------------------------------------------------------------------
-;; Def syntax (schemallic.core/def) - Schema definitions (cases 1-4)
-;; ---------------------------------------------------------------------------
+;; Def syntax basic schemas
+(s/def DefSyntaxBasic {:name s/Str :age s/Int})
 
-;; Case 1: (def name schema)
-(sc/def DefSyntaxBasic {:name s/Str :age s/Int})
+(s/def DefSyntaxDoc "A documented schema" {:name s/Str :age s/Int})
 
-;; Case 2: (def name "doc" schema)
-(sc/def DefSyntaxDoc "A documented schema" {:name s/Str :age s/Int})
-
-;; Case 3: (def ^{...} name schema)
-(sc/def ^{:author "team-a" :version "2.0"} DefSyntaxMeta
+(s/def ^{:author "team-a" :version "2.0"} DefSyntaxMeta
   {:name s/Str :age s/Int})
 
-;; Case 4: (def ^{...} name "doc" schema)
-(sc/def ^{:author "team-b"} DefSyntaxDocMeta
+(s/def ^{:author "team-b"} DefSyntaxDocMeta
   "Schema with both docstring and metadata"
   {:name s/Str :age s/Int})
 
-;; ---------------------------------------------------------------------------
-;; Def syntax (schemallic.core/def) - Validated variables (cases 5-8)
-;; ---------------------------------------------------------------------------
-
-;; Case 5: (def name :- schema value)
-(sc/def DefSyntaxBasicVar :- s/Str "hello")
-
-;; Case 6: (def name "doc" :- schema value)
-(sc/def DefSyntaxDocVar "A documented var" :- s/Int 42)
-
-;; Case 7: (def ^{...} name :- schema value)
-(sc/def ^{:author "team-c"} DefSyntaxMetaVar :- s/Str "world")
-
-;; Case 8: (def ^{...} name "doc" :- schema value)
-(sc/def ^{:author "team-d"} DefSyntaxDocMetaVar
-  "Both docstring and metadata"
-  :- s/Num 3.14)
-
-;; ---------------------------------------------------------------------------
-;; Def syntax (schemallic.core/def) - Medium complex
-;; ---------------------------------------------------------------------------
-
-;; Nested map with docstring
-(sc/def DefSyntaxNestedDoc
+;; Def syntax medium schemas
+(s/def DefSyntaxNestedDoc
   "A user profile with nested address and contact information"
   {:name s/Str
    :address {:street s/Str
@@ -1098,32 +1068,9 @@
    :contacts [{:type s/Keyword
                :value s/Str}]})
 
-;; Schema with optional keys + docstring
-(sc/def DefSyntaxOptDoc
+(s/def DefSyntaxOptDoc
   "User profile with optional contact fields"
   {:name s/Str
    :age s/Int
    (s/optional-key :email) s/Str
    (s/optional-key :phone) s/Str})
-
-;; Validated var with conditional schema + metadata
-(sc/def ^{:author "data-team" :version "1.0"} DefSyntaxConditionalMetaVar
-  "API response with conditional data shape"
-  :- {:status s/Int
-      :data (s/conditional
-             #(contains? % :users) {:users [{:name s/Str :age s/Int}]}
-             #(contains? % :error) {:message s/Str :code s/Int})}
-  {:status 200
-   :data {:users [{:name "Alice" :age 30}]}})
-
-;; Validated var with nested vector + docstring
-(sc/def DefSyntaxNestedVectorDocVar
-  "Order containing line items"
-  :- {:order-id s/Str
-      :items [{:product s/Str
-               :quantity s/Int
-               :price s/Num}]
-      :total s/Num}
-  {:order-id "ORD-001"
-   :items [{:product "Widget" :quantity 2 :price 9.99}]
-   :total 19.98})

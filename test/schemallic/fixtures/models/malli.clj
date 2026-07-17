@@ -1126,7 +1126,7 @@
    [:customer [:map {:closed true} [:name [:string]]]]
    [:items [:vector [:map {:closed true} [:product [:string]] [:price [:float]]]]]])
 
-;; Meta schema schemas
+;; Metadata schema schemas
 (def MetaSchemaProfile
   [:map {:closed true}
    [:username [:string]]
@@ -1150,7 +1150,7 @@
    [:errors [:maybe [:vector [:string]]]]
    [:meta [:map {:closed true} [:request_id [:string]] [:duration [:float]]]]])
 
-;; Meta vars schemas
+;; Metadata vars schemas
 (def MetaVarProfile
   [:map {:closed true}
    [:username [:string]]
@@ -1172,7 +1172,7 @@
    [:timestamp inst?]
    [:parties [:map {:closed true} [:sender [:string]] [:receiver [:string]]]]])
 
-;; Meta mixed schemas
+;; Metadata mixed schemas
 (def MetaMixedProfile
   [:map {:closed true}
    [:username [:string]]
@@ -1200,20 +1200,20 @@
    [:scheduled_at [:maybe inst?]]
    [:delivery_status [:enum :delivered :sent :queued :failed]]])
 
-;; Comm schemas
-(def CommProfile
+;; Docstring schemas
+(def DocProfile
   [:map {:closed true}
    [:username [:string]]
    [:age [:int]]
    [:active [:boolean]]])
 
-(def CommProduct
+(def DocProduct
   [:map {:closed true}
    [:name [:string]]
    [:category [:enum :books :clothing :electronics]]
    [:price [:float]] [:discount [:maybe [:float]]]])
 
-(def CommEvent
+(def DocEvent
   [:map {:closed true}
    [:id [:uuid]]
    [:type [:enum :logout :purchase :login :error]]
@@ -1221,14 +1221,14 @@
    [:data [:or [:and [:fn #(contains? % :amount)] [:map {:closed true} [:amount [:float]] [:item [:string]]]]
            [:and [:fn #(contains? % :message)] [:map {:closed true} [:message [:string]] [:code [:int]]]]]]])
 
-(def CommTask
+(def DocTask
   [:map {:closed true}
    [:title [:and [:string] [:fn h/longer-than-3?]]]
    [:priority [:enum :medium :high :low]]
    [:completed [:boolean]]
    [:tags [:set [:keyword]]]])
 
-(def CommApiResponse
+(def DocApiResponse
   [:map {:closed true}
    [:status [:int]]
    [:success [:boolean]]
@@ -1236,10 +1236,7 @@
    [:errors [:maybe [:vector [:string]]]]
    [:meta [:map {:closed true} [:request_id [:string]] [:duration [:float]]]]])
 
-;; ---------------------------------------------------------------------------
-;; Def syntax (schemallic.core/def) - Schema definitions (cases 1-4)
-;; ---------------------------------------------------------------------------
-
+;; Defsyntax basic schemas
 (def DefSyntaxBasic
   [:map {:closed true} [:name :string] [:age :int]])
 
@@ -1252,10 +1249,7 @@
 (def DefSyntaxDocMeta
   [:map {:closed true} [:name :string] [:age :int]])
 
-;; ---------------------------------------------------------------------------
-;; Def syntax (schemallic.core/def) - Medium complex
-;; ---------------------------------------------------------------------------
-
+;; Def syntax medium schemas
 (def DefSyntaxNestedDoc
   [:map {:closed true}
    [:name :string]
