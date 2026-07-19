@@ -10,6 +10,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  fn-schema integration tests
   *  humanize int tests
   *  schemallic.core schemas in fixtures
+  *  tests for metadata valued and generated
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
@@ -53,6 +54,55 @@ Reader metadata on schema entry values becomes inline validation, similar to Pyt
 
 (m/validate User {:id 1 :name "Alice" :age 30})   ;; => true
 (m/validate User {:id -5 :name "Alice" :age 30})   ;; => false
+```
+
+### Supported Metadata Props
+
+| Prop | Types | Description | Example |
+|------|-------|-------------|---------|
+| `:min` | Numeric | Minimum value (Malli native) | `^{:min 0} s/Int` |
+| `:max` | Numeric | Maximum value (Malli native) | `^{:max 100} s/Int` |
+| `:gt` | Numeric | Greater than | `^{:gt 0} s/Int` |
+| `:lt` | Numeric | Less than | `^{:lt 100} s/Int` |
+| `:multiple-of` | Numeric | Must be a multiple of | `^{:multiple-of 5} s/Int` |
+| `:positive` | Numeric | Must be positive | `^{:positive true} s/Int` |
+| `:negative` | Numeric | Must be negative | `^{:negative true} s/Int` |
+| `:even` | Numeric | Must be even | `^{:even true} s/Int` |
+| `:odd` | Numeric | Must be odd | `^{:odd true} s/Int` |
+| `:min-length` | String | Minimum character count | `^{:min-length 3} s/Str` |
+| `:max-length` | String | Maximum character count | `^{:max-length 50} s/Str` |
+| `:re` | String | Regex pattern match | `^{:re #"^[A-Z]"} s/Str` |
+| `:starts-with` | String | Prefix match | `^{:starts-with "AB-"} s/Str` |
+| `:ends-with` | String | Suffix match | `^{:ends-with ".clj"} s/Str` |
+| `:lower-case` | String | Must be lowercase | `^{:lower-case true} s/Str` |
+| `:upper-case` | String | Must be uppercase | `^{:upper-case true} s/Str` |
+| `:non-blank` | String | Must not be blank | `^{:non-blank true} s/Str` |
+| `:min-count` | Collection | Minimum element count | `^{:min-count 1} [s/Int]` |
+| `:max-count` | Collection | Maximum element count | `^{:max-count 5} [s/Keyword]` |
+| `:non-empty` | String, Collection | Must have elements | `^{:non-empty true} [s/Int]` |
+| `:empty` | String, Collection | Must be empty | `^{:empty true} s/Str` |
+| `:distinct` | Collection | Must have distinct elements | `^{:distinct true} [s/Int]` |
+| `:sorted` | Collection | Must be sorted ascending | `^{:sorted true} [s/Int]` |
+| `:sorted-desc` | Collection | Must be sorted descending | `^{:sorted-desc true} [s/Int]` |
+| `:contains` | String, Collection | Substring (string) or element (collection) | `^{:contains "admin"} s/Str` |
+| `:pred` | Any | Custom predicate | `^{:pred odd?} s/Int` |
+
+**Note:** `:min`/`:max` are Malli native props applied directly to the type node. All other props become `[:fn]` constraints with custom error messages.
+
+### Data Generation
+
+All metadata props work with `gen-data` — constraints are enforced during generation. Use the `^{:prop value}` reader macro to attach metadata to schema entries:
+
+```clojure
+(s/def User {:id   ^{:gt 0 :max 999999} s/Int
+             :name ^{:min-length 3 :max-length 20} s/Str
+             :email ^{:re #"^[a-z]+@[a-z]+\.[a-z]+$"} s/Str})
+
+(g/gen-data User)
+;; => {:id 42, :name "abc", :email "user@example.com"}
+
+(g/gen-data User {:id 99})  ;; with seed
+;; => {:id 99, :name "xyz", :email "test@domain.com"}
 ```
 
 **How it flows:**

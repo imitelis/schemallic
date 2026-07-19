@@ -1,6 +1,7 @@
 (ns schemallic.transforms.props
   (:require
    [clojure.string :as str]
+   [schemallic.transforms.re :refer [string-constraint->re]]
    [schemallic.types.props :refer [native-type-props prop-messages type-level-props]])
   (:import
    [clojure.lang IObj]))
@@ -15,11 +16,12 @@
 
    Notes:
    - :min-length/:max-length use count(), not type-native :min/:max
-   - :re uses re-matches (full string match), not re-find
+   - :re uses Malli's native [:re] schema for validation and generation
    - :pred passes through a raw predicate fn (not wrapped)
    - Returns base unchanged when no matching props are present"
   [base props]
-  (let [prop-entries
+  (let [base (string-constraint->re base props)
+        prop-entries
         (cond-> []
           (:gt props)          (conj [:gt          (fn [x] (> x (:gt props)))])
           (:lt props)          (conj [:lt          (fn [x] (< x (:lt props)))])
@@ -30,14 +32,21 @@
           (:odd props)         (conj [:odd         odd?])
           (:min-length props)  (conj [:min-length  (fn [x] (>= (count x) (:min-length props)))])
           (:max-length props)  (conj [:max-length  (fn [x] (<= (count x) (:max-length props)))])
-          (:re props)          (conj [:re          (fn [x] (when (string? x) (re-matches (:re props) x)))])
+          (:starts-with props) (conj [:starts-with (fn [x] (str/starts-with? x (:starts-with props)))])
+          (:ends-with props)   (conj [:ends-with   (fn [x] (str/ends-with? x (:ends-with props)))])
+          (:contains props)    (conj [:contains    (fn [x] (if (string? x)
+                                                             (str/includes? x (:contains props))
+                                                             (some #(= % (:contains props)) x)))])
           (:lower-case props)  (conj [:lower-case  (fn [x] (= x (str/lower-case x)))])
           (:upper-case props)  (conj [:upper-case  (fn [x] (= x (str/upper-case x)))])
           (:non-blank props)   (conj [:non-blank   (fn [x] (not (str/blank? x)))])
           (:min-count props)   (conj [:min-count   (fn [x] (>= (count x) (:min-count props)))])
           (:max-count props)   (conj [:max-count   (fn [x] (<= (count x) (:max-count props)))])
+          (:non-empty props)   (conj [:non-empty   (fn [x] (pos? (count x)))])
+          (:empty props)       (conj [:empty       empty?])
           (:distinct props)    (conj [:distinct    (fn [x] (= (count x) (count (set x))))])
           (:sorted props)      (conj [:sorted      (fn [x] (or (empty? x) (apply <= x)))])
+          (:sorted-desc props) (conj [:sorted-desc (fn [x] (or (empty? x) (apply >= x)))])
           (:pred props)        (conj [:pred        (:pred props)]))]
     (if (seq prop-entries)
       (into [:and base]

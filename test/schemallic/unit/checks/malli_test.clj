@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn?
-                                    malli-symbol? malli-valid?]]))
+                                    malli-symbol? malli-valid? string-base?]]))
 
 (deftest malli-symbol?-test
   (testing "Detects symbols starting with 'm/' as Malli schemas"
@@ -87,3 +87,29 @@
     (is (false? (both-maps? [:vector :int] [:map [:a :int]])))
     (is (false? (both-maps? [:map-of :int :string] [:map [:a :int]])))
     (is (false? (both-maps? [:or :int :string] [:and :int :string])))))
+
+(deftest string-base?-test
+  (testing "bare :string keyword"
+    (is (true? (string-base? :string))))
+
+  (testing "vector form [:string ...]"
+    (is (true? (string-base? [:string])))
+    (is (true? (string-base? [:string {:min 1}])))
+    (is (true? (string-base? [:string {:max 50}]))))
+
+  (testing "non-string keywords"
+    (is (false? (string-base? :int)))
+    (is (false? (string-base? :boolean)))
+    (is (false? (string-base? :keyword)))
+    (is (false? (string-base? :number))))
+
+  (testing "vectors with non-string first element"
+    (is (false? (string-base? [:int])))
+    (is (false? (string-base? [:vector :string])))
+    (is (false? (string-base? [:map [:name :string]]))))
+
+  (testing "non-vector non-keyword values"
+    (is (false? (string-base? "string")))
+    (is (false? (string-base? 42)))
+    (is (false? (string-base? nil)))
+    (is (false? (string-base? #"[a-z]+")))))

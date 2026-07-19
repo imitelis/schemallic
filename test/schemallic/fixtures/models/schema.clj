@@ -58,7 +58,7 @@
           :email (s/pred #(re-matches #".*@.*\..*" %))
           :scores [(s/pred #(and (>= % 0) (<= % 100)))]}
    :meta {:active (s/pred boolean?)
-           :created s/Inst}})
+          :created s/Inst}})
 
 (s/def PredGameCharacter
   {:id (s/pred uuid?)
@@ -161,7 +161,7 @@
    {:transaction {:id (s/pred string?)
                   :amount (s/pred pos?)
                   :currency (s/pred #(re-matches #"[A-Z]{3}" %))
-                   :timestamp s/Inst}
+                  :timestamp s/Inst}
     :status (s/pred #{:pending :completed :failed})
     :notes [(s/pred string?)]}))
 

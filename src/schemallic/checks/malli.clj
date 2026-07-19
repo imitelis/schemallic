@@ -56,6 +56,13 @@
      :else
      false)))
 
+(s/defn string-base? :- s/Bool
+  "Returns true if the Malli base schema represents a string type.
+   Checks for bare :string keyword or [:string ...] vector form."
+  [base :- s/Any]
+  (or (= base :string)
+      (and (vector? base) (= (first base) :string))))
+
 (s/defn both-maps? :- s/Bool
   "Returns true if both a and b are Malli [:map ...] schemas."
   [a :- s/Any

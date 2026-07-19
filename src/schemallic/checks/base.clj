@@ -41,3 +41,4 @@
    be converted to equality predicates."
   [coll :- s/Any]
   (every? literal-value? (if (map? coll) (vals coll) coll)))
+

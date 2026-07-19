@@ -5,7 +5,8 @@
             :url "https://opensource.org/license/epl-1-0/"}
   :dependencies [[org.clojure/clojure "1.12.4"]
                  [prismatic/schema    "1.4.1"]
-                 [metosin/malli       "0.20.0"]]
+                 [metosin/malli       "0.20.0"]
+                 [com.gfredericks/test.chuck "0.2.15"]]
   ;; :main schemallic.core
   ;; :aot :all
   :target-path "target/%s"
