@@ -13,7 +13,7 @@
                                [s/Keyword [:keyword]]
                                [s/Symbol [:symbol]]
                                [s/Uuid [:uuid]]
-                               [s/Inst inst?]]]
+                               [s/Inst [:inst]]]]
       (is (= (primitive->type schema) expected))))
 
   (testing "literal and any schemas"

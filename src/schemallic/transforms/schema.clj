@@ -11,7 +11,7 @@
    Returns nil for unrecognized schema types.
    
    Notes: 
-    - s/Inst does not have a direct Malli equivalent, so we return the raw predicate inst? for it.
+    - s/Inst maps to [:inst], a custom Malli type registered in the mutable registry.
     - s/eq is a marker keyword in schema.core, so we return :eq to indicate equality checks."
   [s :- SPrimEnum]
   (cond
@@ -22,7 +22,7 @@
     (= s s/Keyword) [:keyword]
     (= s s/Symbol)  [:symbol]
     (= s s/Uuid)    [:uuid]
-    (= s s/Inst)    inst?
+    (= s s/Inst)    [:inst]
     (= s s/eq)      :eq
     (= s s/Any)     [:any]
     :else           nil))

@@ -65,7 +65,7 @@
            [:scores [:vector [:fn #(and (>= % 0) (<= % 100))]]]]]
    [:meta [:map {:closed true}
            [:active [:fn boolean?]]
-           [:created [:fn inst?]]]]])
+           [:created [:inst]]]]])
 
 (def PredGameCharacter
   [:map {:closed true}
@@ -189,7 +189,7 @@
                         [:id [:fn string?]]
                         [:amount [:fn pos?]]
                         [:currency [:fn #(re-matches #"[A-Z]{3}" %)]]
-                        [:timestamp [:fn inst?]]]]
+                        [:timestamp [:inst]]]]
          [:status [:fn #{:pending :completed :failed}]]
          [:notes [:vector [:fn string?]]]]]])
 
@@ -240,8 +240,8 @@
    [:metadata
     {:optional true}
     [:map {:closed true}
-     [:created_at inst?]
-     [:updated_at inst?]
+     [:created_at [:inst]]
+     [:updated_at [:inst]]
      [:notes {:optional true} [:vector [:string]]]]]])
 
 ;; Complex optional-key
@@ -257,12 +257,12 @@
    [:email {:optional true} [:string]]
    [:metadata
     {:optional true}
-    [:map {:closed true} [:created-at inst?] [:updated-at inst?]]]
+    [:map {:closed true} [:created-at [:inst]] [:updated-at [:inst]]]]
    [:history
     {:optional true}
     [:vector
      [:map {:closed true}
-      [:login-at inst?]
+      [:login-at [:inst]]
       [:ip {:optional true} [:string]]
       [:actions {:optional true} [:vector [:string]]]]]]
    [:age {:optional true} [:int]]
@@ -316,7 +316,7 @@
    [:achievements
     {:optional true}
     [:vector
-     [:map {:closed true} [:title [:string]] [:date inst?] [:rewards {:optional true} [:vector [:string]]]]]]])
+     [:map {:closed true} [:title [:string]] [:date [:inst]] [:rewards {:optional true} [:vector [:string]]]]]]])
 
 (def OptOrderEntry
   [:map {:closed true}
@@ -333,13 +333,13 @@
     {:optional true}
     [:map {:closed true}
      [:code [:string]]
-     [:expires inst?]
+     [:expires [:inst]]
      [:type {:optional true} [:enum :flash :seasonal :loyalty]]]]
    [:metadata
     {:optional true}
     [:map {:closed true}
-     [:created_at inst?]
-     [:updated_at inst?]
+     [:created_at [:inst]]
+     [:updated_at [:inst]]
      [:notes {:optional true} [:vector [:string]]]
      [:extra
       {:optional true}
@@ -661,7 +661,7 @@
             [:map {:closed true} [:platform [:enum :ios :android :crossplatform]]
              [:language [:enum :swift :kotlin :dart]]]]]]
    [:team [:set [:string]]]
-   [:deadline [:maybe inst?]]])
+   [:deadline [:maybe [:inst]]]])
 
 (def Grade
   [:or [:and [:fn number?] [:and [:fn #(and (>= % 0) (<= % 100))] [:float]]]
@@ -712,7 +712,7 @@
    [:metadata
     [:maybe [:map-of [:keyword]
              [:fn h/metadata-value-valid?]]]]
-   [:created_at inst?]
+   [:created_at [:inst]]
    [:validator_fn [:maybe [:fn fn?]]]])
 
 (def APIEndpoint
@@ -773,8 +773,8 @@
                    [:and [:fn #(= % :out_of_stock)] [:= :out_of_stock]]]]
    [:tags [:set [:keyword]]]
    [:metadata [:map {:closed true}
-               [:created inst?]
-               [:updated [:maybe inst?]]
+               [:created [:inst]]
+               [:updated [:maybe [:inst]]]
                [:image_pattern [:re #"^https://.*\.(jpg|png)$"]]]]])
 
 (def APIConfig
@@ -828,8 +828,8 @@
                  [:shares [:int]]
                  [:comments_enabled [:boolean]]]]
    [:visibility [:enum :public :followers :private]]
-   [:created_at inst?]
-   [:expires_at [:maybe inst?]]])
+   [:created_at [:inst]]
+   [:expires_at [:maybe [:inst]]]])
 
 (def Leaderboard
   [:map {:closed true}
@@ -853,9 +853,9 @@
                            [:confidence [:float]]
                            [:tier [:= :master]]]]
                          [:and [:fn integer?] [:int]]]]
-               [:last_active inst?]]]]
+               [:last_active [:inst]]]]]
    [:metadata [:map {:closed true}
-               [:updated_at inst?]
+               [:updated_at [:inst]]
                [:version [:re #"^\d+\.\d+$"]]
                [:region [:enum :na :eu :asia :oce]]
                [:mode [:enum :solo :duo :squad]]]]])
@@ -878,7 +878,7 @@
                  [:precision [:float]]]]
                [:and [:fn #(contains? % :calibration_date)]
                 [:map {:closed true} [:unit [:= :percent]]
-                 [:calibration_date inst?]]]
+                 [:calibration_date [:inst]]]]
                [:and [:fn #(contains? % :detection_range)]
                 [:map {:closed true} [:sensitivity [:enum :low :medium :high]]
                  [:detection_range [:int]]]]]]]
@@ -890,10 +890,10 @@
    [:status [:or
              [:and [:fn #(contains? % :uptime)]
               [:map {:closed true} [:uptime [:int]]
-               [:last_heartbeat inst?]]]
+               [:last_heartbeat [:inst]]]]
              [:and [:fn #(contains? % :reason)]
               [:map {:closed true} [:reason [:string]]
-               [:scheduled_return inst?]]]
+               [:scheduled_return [:inst]]]]
              [:and [:fn #(= % :connection_lost)] [:= :connection_lost]]]]])
 
 ;; Ultra complex
@@ -938,7 +938,7 @@
 (def GuildMemberSpec
   [:map {:closed true}
    [:role [:enum :leader :officer :member]]
-   [:joined inst?]])
+   [:joined [:inst]]])
 
 (def GuildSpec
   [:map {:closed true}
@@ -1001,8 +1001,8 @@
                                   [:shares [:int]]]]
                                 [:and [:fn #(contains? % :maturity)]
                                  [:map {:closed true} [:issuer [:string]]
-                                  [:maturity inst?]]]]]]]]]
-   [:audits [:map-of inst?
+                                  [:maturity [:inst]]]]]]]]]]
+   [:audits [:map-of [:inst]
              [:maybe [:map {:closed true}
                       [:firm [:string]]
                       [:findings [:vector [:string]]]]]]]])
@@ -1031,7 +1031,7 @@
     [:map {:closed true}
      [:category [:keyword]]
      [:precision [:float]]
-     [:calibration inst?]]]
+     [:calibration [:inst]]]]
    [:and [:fn #(= (:category %) :computation)]
     [:map {:closed true}
      [:category [:keyword]]
@@ -1169,7 +1169,7 @@
    [:id [:string]]
    [:amount [:float]]
    [:currency [:enum "EUR" "GBP" "USD"]]
-   [:timestamp inst?]
+   [:timestamp [:inst]]
    [:parties [:map {:closed true} [:sender [:string]] [:receiver [:string]]]]])
 
 ;; Metadata mixed schemas
@@ -1197,7 +1197,7 @@
    [:recipient [:string]]
    [:content [:map {:closed true} [:subject [:string]] [:body [:string]]]]
    [:priority [:enum :urgent :normal :high :low]]
-   [:scheduled_at [:maybe inst?]]
+   [:scheduled_at [:maybe [:inst]]]
    [:delivery_status [:enum :delivered :sent :queued :failed]]])
 
 ;; Docstring schemas
@@ -1217,7 +1217,7 @@
   [:map {:closed true}
    [:id [:uuid]]
    [:type [:enum :logout :purchase :login :error]]
-   [:timestamp inst?]
+   [:timestamp [:inst]]
    [:data [:or [:and [:fn #(contains? % :amount)] [:map {:closed true} [:amount [:float]] [:item [:string]]]]
            [:and [:fn #(contains? % :message)] [:map {:closed true} [:message [:string]] [:code [:int]]]]]]])
 

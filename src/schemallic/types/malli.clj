@@ -20,7 +20,7 @@
 
 (def MPrimSet
   "Set of primitive type keywords supported by Malli schemas"
-  #{:string :int :boolean :number :double :keyword :symbol :uuid :nil})
+  #{:string :int :boolean :number :double :keyword :symbol :uuid :inst :nil})
 
 (def MCollSet
   "Set of collection and combinator schema types supported by Malli schemas"

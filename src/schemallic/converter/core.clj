@@ -2,17 +2,20 @@
   (:require
    [schema.core :as s]
    [schemallic.converter.dispatch :refer [resolve-type]]
-   [schemallic.converter.handlers :refer [handle-both* handle-cond-pre* handle-conditional*
-                                          handle-constrained* handle-either*
-                                          handle-enum* handle-eq* handle-fn*
-                                          handle-map* handle-map-of* handle-maybe*
-                                          handle-pred* handle-re*
-                                          handle-set* handle-vector*]]
+   [schemallic.converter.handlers :refer [handle-both* handle-cond-pre*
+                                           handle-conditional*
+                                           handle-constrained* handle-either*
+                                           handle-enum* handle-eq* handle-fn*
+                                           handle-map* handle-map-of*
+                                           handle-maybe* handle-pred*
+                                           handle-re* handle-set*
+                                           handle-vector*]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.protocol :as p]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
+   [schemallic.types.registry]
    [schemallic.types.schema :refer [SObject]]))
 
 (defmulti s->m
