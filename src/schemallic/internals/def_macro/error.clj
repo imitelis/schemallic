@@ -4,8 +4,8 @@
    [clojure.string :refer [join]]
    [malli.core :as m]
    [schema.core :as s]
+   [schemallic.props.error :refer [error-message]]
    [schemallic.types.malli :refer [MObject MValErrors]]
-   [schemallic.types.props :refer [prop-messages]]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn malli-schema-message :- s/Str
@@ -25,7 +25,7 @@
                   pred (if opts (second args) (first args))
                   msg  (or (:schemallic/message opts)
                            (when-let [prop-key (:schemallic/prop opts)]
-                             (when-let [msg-fn (get prop-messages prop-key)]
+                             (when-let [msg-fn (get error-message prop-key)]
                                (msg-fn (:schemallic/value opts))))
                            (cond
                              (= pred pos?)   "a positive number"

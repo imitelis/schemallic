@@ -4,27 +4,117 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.core :as s]
-   [schemallic.transforms.props :refer [base-type-kind extract-all-props merge-type-props
-                                        resolve-props-source split-props validate-props
-                                        wrap-props]]
-   [schemallic.types.props :refer [native-type-props type-level-props]]))
+   [schemallic.transforms.props :refer [base-type-kind extract-all-props
+                                        merge-type-props resolve-props-source
+                                        split-props validate-props wrap-props]])
+  (:import
+   [clojure.lang ExceptionInfo]))
 
-(deftest type-level-props-test
-  (testing "contains expected keys"
-    (is (contains? type-level-props :min))
-    (is (contains? type-level-props :max))
-    (is (contains? type-level-props :gt))
-    (is (contains? type-level-props :re))
-    (is (contains? type-level-props :pred))
-    (is (not (contains? type-level-props :doc)))
-    (is (not (contains? type-level-props :description)))))
+(deftest base-type-kind-test
+  (testing "bare numeric keywords"
+    (is (= :numeric (base-type-kind :int)))
+    (is (= :numeric (base-type-kind :double)))
+    (is (= :numeric (base-type-kind :long))))
 
-(deftest native-type-props-test
-  (testing "is a subset of type-level-props"
-    (is (every? type-level-props native-type-props))
-    (is (contains? native-type-props :min))
-    (is (contains? native-type-props :max))
-    (is (= 2 (count native-type-props)))))
+  (testing "vector numeric forms"
+    (is (= :numeric (base-type-kind [:int])))
+    (is (= :numeric (base-type-kind [:int {:min 1}]))))
+
+  (testing "string"
+    (is (= :string (base-type-kind :string)))
+    (is (= :string (base-type-kind [:string])))
+    (is (= :string (base-type-kind [:string {:min 1}]))))
+
+  (testing "bare collection keywords"
+    (is (= :collection (base-type-kind :vector)))
+    (is (= :collection (base-type-kind :set)))
+    (is (= :collection (base-type-kind :list))))
+
+  (testing "vector collection forms"
+    (is (= :collection (base-type-kind [:vector :int])))
+    (is (= :collection (base-type-kind [:set :string]))))
+
+  (testing "other types"
+    (is (= :other (base-type-kind :boolean)))
+    (is (= :other (base-type-kind :keyword)))
+    (is (= :other (base-type-kind :map)))
+    (is (= :other (base-type-kind nil)))
+    (is (= :other (base-type-kind 42)))))
+
+(deftest validate-props-test
+  (testing "valid combos pass"
+    (is (nil? (validate-props :int {:positive true})))
+    (is (nil? (validate-props :string {:min-length 3})))
+    (is (nil? (validate-props :vector {:sorted true})))
+    (is (nil? (validate-props :string {:non-empty true})))
+    (is (nil? (validate-props :vector {:non-empty true})))
+    (is (nil? (validate-props :int {:pred odd?}))))
+
+  (testing "throws on string-only props on numeric"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for numeric"
+         (validate-props :int {:min-length 3})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for numeric"
+         (validate-props :double {:starts-with "AB"}))))
+
+  (testing "throws on numeric props on string"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for string"
+         (validate-props :string {:positive true})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for string"
+         (validate-props :string {:gt 0}))))
+
+  (testing "throws on collection-only props on numeric"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for numeric"
+         (validate-props :int {:sorted true})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for numeric"
+         (validate-props :double {:min-count 2}))))
+
+  (testing "throws on numeric props on collection"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for collection"
+         (validate-props :vector {:positive true})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for collection"
+         (validate-props :set {:gt 0}))))
+
+  (testing "throws on string-only props on collection"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for collection"
+         (validate-props :vector {:min-length 3})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for collection"
+         (validate-props :set {:upper-case true}))))
+
+  (testing "throws on collection-only props on string"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for string"
+         (validate-props :string {:sorted true})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for string"
+         (validate-props :string {:distinct true}))))
+
+  (testing "throws on restricted props on other type"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for other"
+         (validate-props :boolean {:positive true})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for other"
+         (validate-props :map {:sorted true}))))
+
+  (testing "exception ex-data includes :props, :base, :kind"
+    (try
+      (validate-props :int {:min-length 3})
+      (is false "should have thrown")
+      (catch ExceptionInfo e
+        (let [data (ex-data e)]
+          (is (= #{:min-length} (:props data)))
+          (is (= :int (:base data)))
+          (is (= :numeric (:kind data))))))))
 
 (deftest wrap-props-test
   (testing "returns base unchanged when props is empty"
@@ -90,63 +180,63 @@
 
   (testing "throws on string-only props on numeric type"
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
+         ExceptionInfo #"Invalid props for numeric"
          (wrap-props :int {:min-length 3})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
+         ExceptionInfo #"Invalid props for numeric"
          (wrap-props :int {:starts-with "AB"})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
+         ExceptionInfo #"Invalid props for numeric"
          (wrap-props :double {:re #"^[a-z]"}))))
 
   (testing "throws on numeric props on string type"
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
+         ExceptionInfo #"Invalid props for string"
          (wrap-props :string {:positive true})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
+         ExceptionInfo #"Invalid props for string"
          (wrap-props :string {:gt 0})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
+         ExceptionInfo #"Invalid props for string"
          (wrap-props :string {:even true}))))
 
   (testing "throws on collection-only props on numeric type"
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
+         ExceptionInfo #"Invalid props for numeric"
          (wrap-props :int {:sorted true})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
+         ExceptionInfo #"Invalid props for numeric"
          (wrap-props :int {:min-count 2}))))
 
   (testing "throws on numeric props on collection type"
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
+         ExceptionInfo #"Invalid props for collection"
          (wrap-props :vector {:positive true})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
+         ExceptionInfo #"Invalid props for collection"
          (wrap-props :set {:gt 0}))))
 
   (testing "throws on string-only props on collection type"
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
+         ExceptionInfo #"Invalid props for collection"
          (wrap-props :vector {:min-length 3})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
+         ExceptionInfo #"Invalid props for collection"
          (wrap-props :set {:upper-case true}))))
 
   (testing "throws on collection-only props on string type"
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
+         ExceptionInfo #"Invalid props for string"
          (wrap-props :string {:sorted true})))
     (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
+         ExceptionInfo #"Invalid props for string"
          (wrap-props :string {:distinct true}))))
 
   (testing "exception includes :props, :base, :kind in ex-data"
     (try
       (wrap-props :int {:min-length 3})
       (is false "should have thrown")
-      (catch clojure.lang.ExceptionInfo e
+      (catch ExceptionInfo e
         (let [data (ex-data e)]
           (is (= #{:min-length} (:props data)))
           (is (= :int (:base data)))
@@ -291,110 +381,3 @@
           (extract-all-props :x v {})]
       (is (nil? (meta v-to-convert)))
       (is (not is-nested)))))
-
-(deftest base-type-kind-test
-  (testing "bare numeric keywords"
-    (is (= :numeric (base-type-kind :int)))
-    (is (= :numeric (base-type-kind :double)))
-    (is (= :numeric (base-type-kind :long))))
-
-  (testing "vector numeric forms"
-    (is (= :numeric (base-type-kind [:int])))
-    (is (= :numeric (base-type-kind [:int {:min 1}]))))
-
-  (testing "string"
-    (is (= :string (base-type-kind :string)))
-    (is (= :string (base-type-kind [:string])))
-    (is (= :string (base-type-kind [:string {:min 1}]))))
-
-  (testing "bare collection keywords"
-    (is (= :collection (base-type-kind :vector)))
-    (is (= :collection (base-type-kind :set)))
-    (is (= :collection (base-type-kind :list))))
-
-  (testing "vector collection forms"
-    (is (= :collection (base-type-kind [:vector :int])))
-    (is (= :collection (base-type-kind [:set :string]))))
-
-  (testing "other types"
-    (is (= :other (base-type-kind :boolean)))
-    (is (= :other (base-type-kind :keyword)))
-    (is (= :other (base-type-kind :map)))
-    (is (= :other (base-type-kind nil)))
-    (is (= :other (base-type-kind 42)))))
-
-(deftest validate-props-test
-  (testing "valid combos pass"
-    (is (nil? (validate-props :int {:positive true})))
-    (is (nil? (validate-props :string {:min-length 3})))
-    (is (nil? (validate-props :vector {:sorted true})))
-    (is (nil? (validate-props :string {:non-empty true})))
-    (is (nil? (validate-props :vector {:non-empty true})))
-    (is (nil? (validate-props :int {:pred odd?}))))
-
-  (testing "throws on string-only props on numeric"
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
-         (validate-props :int {:min-length 3})))
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
-         (validate-props :double {:starts-with "AB"}))))
-
-  (testing "throws on numeric props on string"
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
-         (validate-props :string {:positive true})))
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
-         (validate-props :string {:gt 0}))))
-
-  (testing "throws on collection-only props on numeric"
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
-         (validate-props :int {:sorted true})))
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for numeric"
-         (validate-props :double {:min-count 2}))))
-
-  (testing "throws on numeric props on collection"
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
-         (validate-props :vector {:positive true})))
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
-         (validate-props :set {:gt 0}))))
-
-  (testing "throws on string-only props on collection"
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
-         (validate-props :vector {:min-length 3})))
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for collection"
-         (validate-props :set {:upper-case true}))))
-
-  (testing "throws on collection-only props on string"
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
-         (validate-props :string {:sorted true})))
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for string"
-         (validate-props :string {:distinct true}))))
-
-  (testing "throws on restricted props on other type"
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for other"
-         (validate-props :boolean {:positive true})))
-    (is (thrown-with-msg?
-         clojure.lang.ExceptionInfo #"Invalid props for other"
-         (validate-props :map {:sorted true}))))
-
-  (testing "exception ex-data includes :props, :base, :kind"
-    (try
-      (validate-props :int {:min-length 3})
-      (is false "should have thrown")
-      (catch clojure.lang.ExceptionInfo e
-        (let [data (ex-data e)]
-          (is (= #{:min-length} (:props data)))
-          (is (= :int (:base data)))
-          (is (= :numeric (:kind data))))))))
-

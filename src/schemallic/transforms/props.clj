@@ -2,10 +2,13 @@
   (:require
    [clojure.string :as str]
    [schemallic.checks.malli :refer [string-base?]]
-   [schemallic.transforms.re :refer [string-constraint->re]]
-   [schemallic.types.props :refer [collection-props collection-types native-type-props
-                                   numeric-props numeric-types prop-messages
-                                   string-only-props type-level-props]])
+   [schemallic.props.core :refer [collection-props native-type-props
+                                  numeric-props string-only-props
+                                  type-level-props]]
+   [schemallic.props.error :refer [error-message]]
+   [schemallic.props.malli :refer [collection-types numeric-types]]
+   [schemallic.props.meta :refer [source-location-keys]]
+   [schemallic.transforms.re :refer [string-constraint->re]])
   (:import
    [clojure.lang IObj]))
 
@@ -89,7 +92,7 @@
     (if (seq prop-entries)
       (into [:and base]
             (mapv (fn [[prop-key pred]]
-                    (let [msg-fn (get prop-messages prop-key)
+                    (let [msg-fn (get error-message prop-key)
                           prop-val (get props prop-key)
                           msg     (when msg-fn (msg-fn prop-val))]
                       [:fn {:schemallic/prop  prop-key
@@ -133,10 +136,6 @@
     (if (seq extra)
       (wrap-props base extra)
       base)))
-
-(def source-location-keys
-  "Metadata keys added by the Clojure reader that are NOT schemallic props."
-  #{:line :column :end-line :end-column :file :source})
 
 (defn resolve-props-source
   "Resolve where metadata lives for a schema entry.
