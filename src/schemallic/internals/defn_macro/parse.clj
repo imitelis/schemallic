@@ -11,8 +11,14 @@
     (if (< (count remain) 3)
       specs
       (let [[sym arrow schema & tail] remain]
-        (if (= arrow :-)
+        (cond
+          (= arrow :-)
           (recur tail (conj specs {:sym sym :schema schema}))
+
+          (= sym '&)
+          (recur (drop 1 remain) specs)
+
+          :else
           (do (when (symbol? sym)
                 (binding [*out* *err*]
                   (println "Warning: arg" sym "missing :- type annotation, skipping")))

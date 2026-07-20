@@ -1,18 +1,21 @@
 (ns schemallic.generator.primitive
   (:require
    [clojure.string :refer [join]]
-   [schema.core :as s]
-   [schemallic.types.schema :refer [SPrimPreds]])
+   [schema.core :as s])
   (:import
    [java.util Date]))
 
-(def AlphaNumChars
+(def alpha-num-chars
   "Sequence of characters a-z, A-Z, and 0-9 for random string generation"
   (concat (map char (range 97 123))
           (map char (range 65 91))
           (map char (range 48 58))))
 
-(def CommPreds
+(def prim-preds
+  "List of primitive Schema predicates used for generating random schemas"
+  [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any])
+
+(def comm-preds
   "Collection of common function predicates for testing"
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
 
@@ -39,7 +42,7 @@
   "Generates a random string of length 1..7 equally likely."
   []
   (let [len (rand-nth (range 1 8))]
-    (join (repeatedly len #(rand-nth AlphaNumChars)))))
+    (join (repeatedly len #(rand-nth alpha-num-chars)))))
 
 (s/defn random-keyword :- s/Keyword
   "Generates a random keyword of length 1..7 equally likely."
@@ -97,12 +100,12 @@
     nil]))
 
 (s/defn random-pred :- s/pred
-  "Returns a random Schema primitive type from SPrimPreds
+  "Returns a random Schema primitive type from prim-preds
    (e.g. s/Int, s/Str, s/Bool -- not Clojure predicates)."
   []
-  (rand-nth SPrimPreds))
+  (rand-nth prim-preds))
 
 (s/defn random-fn :- s/pred
-  "Returns (s/pred f) where f is a randomly chosen function from CommPreds."
+  "Returns (s/pred f) where f is a randomly chosen function from comm-preds."
   []
-  (s/pred (rand-nth CommPreds)))
+  (s/pred (rand-nth comm-preds)))

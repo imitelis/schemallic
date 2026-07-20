@@ -3,14 +3,14 @@
    [clojure.string :refer [join]]
    [schema.core :as s]
    [schemallic.generator.key :refer [maybe-optional-key random-key]]
-   [schemallic.generator.primitive :refer [AlphaNumChars random-atomic-value
+   [schemallic.generator.primitive :refer [alpha-num-chars random-atomic-value
                                            random-bool random-float random-fn
                                            random-inst random-integer
                                            random-keyword random-pred random-set
                                            random-string random-symbol]]
    [schemallic.types.schema :refer [RandGenFn RandSchGenFn RandValGenFn]]))
 
-(def RegexQuants
+(def regex-quants
   "Common regex quantifiers for random pattern generation"
   ["*" "+" "?" ""])
 
@@ -43,8 +43,8 @@
 (s/defn random-re :- s/Schema
   "Generates a random regular expression pattern"
   []
-  (let [charset AlphaNumChars
-        re-quants RegexQuants
+  (let [charset alpha-num-chars
+        re-quants regex-quants
         len (+ 2 (rand-int 5))
         piece #(str (rand-nth charset) (rand-nth re-quants))
         group #(if (< (rand) 0.3)

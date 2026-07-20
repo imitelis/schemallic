@@ -1,10 +1,14 @@
 (ns schemallic.checks.schema
   (:require
    [schema.core :as s]
-   [schemallic.types.schema :refer [SObject SPrimSet]])
+   [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core OptionalKey Schema]))
+
+(def prim-set
+  "Set of Schema primitive types that can be directly mapped to Malli primitives"
+  #{s/Str s/Int s/Num s/Bool s/Uuid s/Keyword s/Symbol s/Inst s/Any})
 
 (s/defn map-of-schema? :- s/Bool
   "True if schema represents a map-of pattern: {KeySchema ValueSchema}
@@ -21,7 +25,7 @@
    Recognizes types like s/Str, s/Int, s/Num, s/Bool, s/Keyword, s/Symbol, s/Uuid, and s/Inst.
    Used to identify elements that can be directly mapped to Malli primitives."
   [s :- SObject]
-  (contains? SPrimSet s))
+  (contains? prim-set s))
 
 (s/defn schema-element? :- s/Bool
   "Checks if an element is valid for Schema vector conversion.

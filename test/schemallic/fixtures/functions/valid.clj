@@ -651,9 +651,9 @@
 (s/defn create-config-validator :- m/ConfigValidator
   [port :- pos-int?
    db-config :- (s/maybe {:host s/Str
-                           :port (s/eq 5432)
-                           :ssl (s/conditional #(= % :required) (s/eq :required)
-                                               #(= % :disabled) (s/eq :disabled))})
+                          :port (s/eq 5432)
+                          :ssl (s/conditional #(= % :required) (s/eq :required)
+                                              #(= % :disabled) (s/eq :disabled))})
    auth-fn :- (s/maybe h/valid-auth-fn?)
    log-level :- (s/enum :debug :info :warn :error)]
   {:service_name 'user-service
@@ -973,8 +973,8 @@
   ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any}]
    (str "[" level "] " msg " | context: " context))
 
-   ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any} & tags :- [s/Keyword]]
-    (str "[" level "] " msg " | context: " context " | tags: " (vec tags))))
+  ([level :- s/Str msg :- s/Str context :- {s/Keyword s/Any} & tags :- [s/Keyword]]
+   (str "[" level "] " msg " | context: " context " | tags: " (vec tags))))
 
 (s/defn multi-duration-in-seconds :- s/Int
   ([seconds :- s/Int]

@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [clojure.test.check.generators :as gen]
-   [schemallic.generator.retry :refer [default-max-retries retry-generate]])
+   [schemallic.generator.retry :refer [retry-generate]])
   (:import
    [clojure.lang ExceptionInfo]))
 
@@ -45,7 +45,4 @@
         (retry-generate always-fail 2)
         (is false "should have thrown")
         (catch ExceptionInfo e
-          (is (= :generation-exhausted (:error-type (ex-data e))))))))
-
-  (testing "default max-retries is 100"
-    (is (= 100 default-max-retries))))
+          (is (= :generation-exhausted (:error-type (ex-data e)))))))))

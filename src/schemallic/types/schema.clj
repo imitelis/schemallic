@@ -36,14 +36,6 @@
   "Enumeration of supported Prismatic Schema primitive types"
   (s/enum s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Inst s/eq s/Any))
 
-(def SPrimSet
-  "Set of Schema primitive types that can be directly mapped to Malli primitives"
-  #{s/Str s/Int s/Num s/Bool s/Uuid s/Keyword s/Symbol s/Inst s/Any})
-
-(def SPrimPreds
-  "List of primitive Schema predicates used for generating random schemas"
-  [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any])
-
 (def SLiteralMap
   "Maps Clojure literal values to their corresponding Schema types"
   (s/conditional

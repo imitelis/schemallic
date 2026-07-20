@@ -502,7 +502,7 @@
                                                     :credentials #{:architect :senior}}}
                                 :employees [{:id (random-uuid)
                                              :role {:type :engineer
-                                                     :skills #{:clojure :python}
+                                                    :skills #{:clojure :python}
                                                     :projects ["Project A" nil]}
                                              :compensation {:base 120000.0
                                                             :bonus 15000.0

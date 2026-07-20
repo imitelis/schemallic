@@ -800,9 +800,9 @@
                               :credentials #{s/Keyword}}}
           :employees [{:id s/Uuid
                        :role (s/conditional
-                               #(contains? % :skills) {:type s/Keyword
-                                                       :skills #{s/Keyword}
-                                                       :projects [(s/maybe s/Str)]}
+                              #(contains? % :skills) {:type s/Keyword
+                                                      :skills #{s/Keyword}
+                                                      :projects [(s/maybe s/Str)]}
                               #(contains? % :territory) {:territory (s/enum :north :south :east :west)
                                                          :clients {s/Str (s/maybe {:industry s/Str
                                                                                    :revenue s/Num})}})
@@ -816,9 +816,9 @@
   {:quarters {s/Int {:revenue s/Num
                      :expenses {s/Keyword s/Num}
                      :investments [(s/conditional
-                                     #(contains? % :shares) {:type s/Keyword
-                                                             :symbol s/Str
-                                                             :shares s/Int}
+                                    #(contains? % :shares) {:type s/Keyword
+                                                            :symbol s/Str
+                                                            :shares s/Int}
                                     #(contains? % :maturity) {:issuer s/Str
                                                               :maturity s/Inst})]}}
    :audits {s/Inst (s/maybe {:firm s/Str

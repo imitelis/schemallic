@@ -811,7 +811,7 @@
              [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]]
              [:display_name [:string]]
              [:verified [:boolean]]
-              [:follower_count [:and [:fn #(>= % 0)] [:int]]]]]
+             [:follower_count [:and [:fn #(>= % 0)] [:int]]]]]
    [:content [:map {:closed true}
               [:text [:string]]
               [:mentions [:vector [:re #"^@[a-zA-Z0-9_]+$"]]]
@@ -975,11 +975,11 @@
     [:employees [:vector
                  [:map {:closed true}
                   [:id [:uuid]]
-                   [:role [:or
-                           [:and [:fn #(contains? % :skills)]
-                            [:map {:closed true} [:type [:keyword]]
-                             [:skills [:set [:keyword]]]
-                             [:projects [:vector [:maybe [:string]]]]]]
+                  [:role [:or
+                          [:and [:fn #(contains? % :skills)]
+                           [:map {:closed true} [:type [:keyword]]
+                            [:skills [:set [:keyword]]]
+                            [:projects [:vector [:maybe [:string]]]]]]
                           [:and [:fn #(contains? % :territory)]
                            [:map {:closed true} [:territory [:enum :north :south :east :west]]
                             [:clients [:map-of [:string]
@@ -1000,10 +1000,10 @@
                 [:expenses [:map-of [:keyword] [:float]]]
                 [:investments [:vector
                                [:or
-                                 [:and [:fn #(contains? % :shares)]
-                                  [:map {:closed true} [:type [:keyword]]
-                                   [:symbol [:string]]
-                                   [:shares [:int]]]]
+                                [:and [:fn #(contains? % :shares)]
+                                 [:map {:closed true} [:type [:keyword]]
+                                  [:symbol [:string]]
+                                  [:shares [:int]]]]
                                 [:and [:fn #(contains? % :maturity)]
                                  [:map {:closed true} [:issuer [:string]]
                                   [:maturity [:inst]]]]]]]]]]

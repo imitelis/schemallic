@@ -2,8 +2,13 @@
   (:require
    [clojure.string :as str]
    [schema.core :as s]
-   [schemallic.checks.malli :refer [string-base?]]
-   [schemallic.types.re :refer [re-escape-map]]))
+   [schemallic.checks.malli :refer [string-base?]]))
+
+(def re-escape-map
+  "Map of regex metacharacters to their escaped forms.
+   Dots are handled separately via [.] since test.chuck doesn't support \\."
+  {\+ "[+]" \* "[*]" \? "[?]" \( "[(]" \) "[)]"
+   \[ "[[]" \] "[]]" \{ "[{]" \} "[}]" \\ "[\\]" \| "[|]" \^ "[^]" \$ "[$]"})
 
 (s/defn escape-re :- s/Str
   "Escape a string for use in a regex pattern.

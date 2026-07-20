@@ -9,12 +9,6 @@
   (:require
    [clojure.test.check.generators :refer [generate]]))
 
-(def default-max-retries
-  "Maximum number of outer retry batches before giving up.
-   Each batch runs Malli's internal 100 such-that attempts, so this
-   effectively allows 100 * max-retries total generation attempts."
-  100)
-
 (defn retry-generate
   "Calls `(generate gen)` repeatedly until it succeeds.
    Only retries on `:malli.generator/such-that-failure` -- any other
@@ -28,7 +22,7 @@
    Use `(retry-generate gen)` for the default limit, or
    `(retry-generate gen 200)` for a custom limit."
   ([gen]
-   (retry-generate gen default-max-retries))
+   (retry-generate gen 100))
   ([gen max-retries]
    (loop [attempts 0]
      (let [result (try

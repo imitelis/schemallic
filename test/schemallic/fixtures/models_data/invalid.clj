@@ -471,7 +471,7 @@
                                               :credentials [:diploma]}}
                           :employees [{:id "uuid"
                                        :role {:type 123
-                                               :skills "none"
+                                              :skills "none"
                                               :projects [123]}
                                        :compensation "lot"}]}}
    :financial {:quarters {0 {:revenue "high"
