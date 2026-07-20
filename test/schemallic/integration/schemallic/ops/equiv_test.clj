@@ -7,6 +7,7 @@
 (deftest equiv-test
   (testing "equiv"
     (doseq [[label source target expected?] @equiv-sample]
+
       (testing label
         (let [result (atom nil)]
           (with-out-str (reset! result (o/equiv source target)))

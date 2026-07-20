@@ -19,7 +19,7 @@
 
   (let [raw (dissoc m :schemallic/entry-meta :doc)
         props (cond-> (select-keys raw malli-map-props)
-                (:open raw) (-> (dissoc :open) (assoc :closed false)))]
+                (:open raw) (as-> p (assoc (dissoc p :open) :closed false)))]
     (if-not (seq props)
       s
       (if (and (vector? s) (= :map (first s)))

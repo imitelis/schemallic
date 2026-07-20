@@ -9,6 +9,7 @@
 (deftest merge-test
   (testing "merge"
     (doseq [[label s1 s2 _override new-keys preserved-keys] @merge-sample]
+
       (testing label
         (let [result  (o/merge s1 s2)
               form    (m/form result)

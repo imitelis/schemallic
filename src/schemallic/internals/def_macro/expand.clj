@@ -40,7 +40,7 @@
       ;; vary-meta preserves reader metadata (e.g. ^{:author "team"})
       ;; already on the symbol while adding schemallic-specific entries.
       (def ~(-> sym
-                (vary-meta merge {:schemallic/validated-var true
+                (vary-meta merge {:schemallic/var true
                                   :schemallic/schema `(quote ~schema)})
                 (cond-> docstring (vary-meta assoc :doc docstring)))
         ~@(when docstring [docstring])
@@ -92,7 +92,7 @@
    Pipeline:
    1. extract-entry-metadata -- saves ^{} from leaf symbols into
       :schemallic/entry-meta (they'd vanish once resolved to Class objects)
-    2. store-schema -- resolves symbol refs, converts Schema -> Malli via
+   2. store-schema -- resolves symbol refs, converts Schema -> Malli via
        schema->malli/handle-map*, and registers the result in default-registry.
       Note: resolve-schema uses postwalk which strips map metadata, so the
       Malli form comes out bare -- no ^{:closed true} etc.
@@ -132,7 +132,7 @@
         ;; reflect :doc from schema metadata onto the var for tooling
         (alter-meta! #'~sym merge
                      (cond-> {:schemallic/schema ~lit
-                              :schemallic/malli-schema result#}
+                              :schemallic/malli result#}
                        (some? (:doc schema-meta#)) (assoc :doc (:doc schema-meta#))))
 
         result#))))

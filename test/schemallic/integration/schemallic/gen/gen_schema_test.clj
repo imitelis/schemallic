@@ -17,6 +17,7 @@
 
     (testing "with 1 param (num-keys only)"
       (doseq [num-keys (range 0 11)]
+
         (testing (str "num-keys=" num-keys)
           (let [rand-schema (g/gen-schema num-keys)
                 malli-schema (schema->malli rand-schema)]
@@ -28,6 +29,7 @@
     (testing "with 2 params (num-keys + depth)"
       (doseq [num-keys (range 0 11)
               depth (range 0 4)]
+
         (testing (str "num-keys=" num-keys ", depth=" depth)
           (let [rand-schema (g/gen-schema num-keys depth)
                 malli-schema (schema->malli rand-schema)]

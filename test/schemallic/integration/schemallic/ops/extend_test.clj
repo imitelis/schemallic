@@ -9,6 +9,7 @@
 (deftest extend-test
   (testing "extend"
     (doseq [[label base ext new-keys preserved-keys] @extend-sample]
+
       (testing label
         (let [result (o/extend base ext)
               form   (m/form result)

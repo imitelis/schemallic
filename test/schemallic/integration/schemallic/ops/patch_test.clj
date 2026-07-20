@@ -8,6 +8,7 @@
 (deftest patch-test
   (testing "patch"
     (doseq [[label base patch expected-keys overrides] @patch-sample]
+
       (testing label
         (let [result (o/patch base patch)
               form   (m/form result)]

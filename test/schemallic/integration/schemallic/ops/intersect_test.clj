@@ -8,6 +8,7 @@
 (deftest intersect-test
   (testing "intersect"
     (doseq [[label s1 s2 shared-keys absent-keys] @intersect-sample]
+
       (testing label
         (let [result  (o/intersect s1 s2)
               form    (m/form result)

@@ -7,7 +7,6 @@
    (clojure.lang Compiler$CompilerException)))
 
 (deftest def-valued-test
-
   (testing "s/def with value validates and defines var"
     (doseq [[label valid-form invalid-form] @models-valued-sample]
 
@@ -16,7 +15,7 @@
           (eval valid-form)
           (let [v (resolve (second valid-form))]
             (is (some? v))
-            (is (true? (-> v meta :schemallic/validated-var))))))
+            (is (true? (-> v meta :schemallic/var))))))
 
       (testing (str label " - invalid value throws at compile time")
         (with-temp-ns

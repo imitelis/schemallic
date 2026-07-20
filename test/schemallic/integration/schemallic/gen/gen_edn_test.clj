@@ -24,6 +24,7 @@
 
         (testing "with 1 param (num-keys only)"
           (doseq [num-keys (range 0 6)]
+
             (testing (str "num-keys=" num-keys)
               (let [metadata (g/gen-edn num-keys)]
                 (when (instance? IObj schema)
@@ -38,6 +39,7 @@
         (testing "with 2 params (num-keys + depth)"
           (doseq [num-keys (range 0 6)
                   depth (range 0 3)]
+
             (testing (str "num-keys=" num-keys ", depth=" depth)
               (let [metadata (g/gen-edn num-keys depth)]
                 (when (instance? IObj schema)

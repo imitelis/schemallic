@@ -8,6 +8,7 @@
 (deftest gen-schema-perf-test
   (testing "gen-schema generation time per size/depth"
     (doseq [[label n d iters warmup threshold] schema-configs]
+
       (testing (str label)
         (let [ms (mean-ms #(g/gen-schema n d) iters warmup)]
           (is (< ms threshold)
@@ -16,6 +17,7 @@
 (deftest gen-edn-perf-test
   (testing "gen-edn generation time per size/depth"
     (doseq [[label n d iters warmup threshold] edn-configs]
+
       (testing (str label)
         (let [ms (mean-ms #(g/gen-edn n d) iters warmup)]
           (is (< ms threshold)
@@ -23,6 +25,7 @@
 
 (deftest gen-data-perf-test
   (testing "gen-data performance"
+
     (testing "from a fixed schema"
       (let [ms (mean-ms #(g/gen-data data-fixed-schema) 50 5)]
         (is (< ms 100)

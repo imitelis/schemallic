@@ -7,6 +7,7 @@
 (deftest info-test
   (testing "info"
     (doseq [[label schema expected] @info-sample]
+
       (testing label
         (let [info (o/info schema)]
           (is (contains? info :schema))
