@@ -96,7 +96,7 @@
                           prop-val (get props prop-key)
                           msg     (when msg-fn (msg-fn prop-val))]
                       [:fn {:schemallic/prop  prop-key
-                            :schemallic/value prop-val
+                            :schemallic/val prop-val
                             :schemallic/message msg
                             :error/fn (fn [{:keys [_value]} _options]
                                         (or msg (str "must satisfy " (pr-str pred))))}

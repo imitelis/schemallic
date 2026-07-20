@@ -11,6 +11,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  humanize int tests
   *  schemallic.core schemas in fixtures
   *  tests for metadata valued and generated
+  *  tests for schemallic.core def and defn compat macros
 
 ### Medium:
   *  Proper `readme.md` carefully written docs

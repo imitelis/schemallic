@@ -149,10 +149,10 @@
           fn-opts (second (nth result 2))]
       (is (= "must be positive" (:schemallic/message fn-opts)))))
 
-  (testing "includes :schemallic/value in :fn opts"
+  (testing "includes :schemallic/val in :fn opts"
     (let [result (wrap-props :int {:gt 100})
           fn-opts (second (nth result 2))]
-      (is (= 100 (:schemallic/value fn-opts)))))
+      (is (= 100 (:schemallic/val fn-opts)))))
 
   (testing "validates prop/type compatibility — numeric on numeric"
     (let [result (wrap-props :int {:positive true})]

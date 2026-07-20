@@ -26,7 +26,7 @@
                   msg  (or (:schemallic/message opts)
                            (when-let [prop-key (:schemallic/prop opts)]
                              (when-let [msg-fn (get error-message prop-key)]
-                               (msg-fn (:schemallic/value opts))))
+                               (msg-fn (:schemallic/val opts))))
                            (cond
                              (= pred pos?)   "a positive number"
                              (= pred neg?)   "a negative number"

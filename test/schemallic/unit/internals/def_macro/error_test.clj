@@ -110,7 +110,7 @@
 
   (testing "[:fn] with :schemallic/prop but no message (fallback to prop-messages)"
     (let [schema [:fn {:schemallic/prop :gt
-                       :schemallic/value 100}
+                       :schemallic/val 100}
                   (fn [x] (> x 100))]]
       (is (= "must be greater than 100" (malli-schema-message schema)))))
 
