@@ -20,7 +20,7 @@
 (def pred-valid-email "not-an-email")
 
 ;; Nested predicates  
-(def pred-user {:age -5 :name ""})
+(def pred-user {:id "not-int" :age -5 :name ""})
 (def pred-user-scores {:age -1 :scores [-10 20]})
 (def pred-coordinate {:x "not-number" :y 20.3 :z -5})
 (def pred-vector-of-bounded-ints [150 25 200])
@@ -227,7 +227,7 @@
 (def const-user-with-min-age {:age 16 :name "Too Young"})
 (def const-coordinate-container {:coords {:x 10 :y 5} :label "Bad Coords"})
 (def const-user-scores {:user {:age 16 :scores [85 92]} :meta {:active true}})
-(def const-user-nickname {:nickname "hi"})
+(def const-user-nickname {:name 123 :nickname "hi"})
 (def const-vector-of-bounded-ints [10 150 75])
 (def const-optional-profile {:user {:age 25 :scores []} :meta {:active true}})
 (def const-profile-with-tuples {:user {:age 30 :scores [45 150 89]} :meta {:active true}})
@@ -470,12 +470,13 @@
                                     :profile {:name 123
                                               :credentials [:diploma]}}
                           :employees [{:id "uuid"
-                                       :role {:skills "none"
+                                       :role {:type 123
+                                               :skills "none"
                                               :projects [123]}
                                        :compensation "lot"}]}}
    :financial {:quarters {0 {:revenue "high"
                              :expenses {:rent "expensive"}
-                             :investments [{:symbol 123 :shares "many"}
+                             :investments [{:type 123 :symbol 123 :shares "many"}
                                            {:issuer 123 :maturity "soon"}]}}
                :audits {"today" {:firm 123
                                  :findings 123}}}})

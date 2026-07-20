@@ -21,7 +21,7 @@
 (def pred-valid-email "user@example.com")
 
 ;; Nested predicates
-(def pred-user {:age 25 :name "John Doe"})
+(def pred-user {:id 1 :age 25 :name "John Doe"})
 (def pred-user-scores {:age 30 :scores [85 92 78]})
 (def pred-coordinate {:x 10.5 :y 20.3 :z 5.0})
 (def pred-vector-of-bounded-ints [10 25 50 75 99])
@@ -225,7 +225,7 @@
 (def const-user-with-min-age {:age 25 :name "John Doe"})
 (def const-coordinate-container {:coords {:x 5 :y 10} :label "Main Office"})
 (def const-user-scores {:user {:age 25 :scores [85 92 78 95]} :meta {:active true}})
-(def const-user-nickname {:nickname "SuperUser"})
+(def const-user-nickname {:name "Alice" :nickname "SuperUser"})
 (def const-vector-of-bounded-ints [10 25 50 75 100])
 (def const-optional-profile {:user {:age 25 :scores [85 92]} :meta {:active true}})
 (def const-profile-with-tuples {:user {:age 30 :scores [45 67 89 23]} :meta {:active true}})
@@ -501,7 +501,8 @@
                                           :profile {:name "Tech Lead"
                                                     :credentials #{:architect :senior}}}
                                 :employees [{:id (random-uuid)
-                                             :role {:skills #{:clojure :python}
+                                             :role {:type :engineer
+                                                     :skills #{:clojure :python}
                                                     :projects ["Project A" nil]}
                                              :compensation {:base 120000.0
                                                             :bonus 15000.0
@@ -516,7 +517,7 @@
                                        :compensation 85000.0}]}}
    :financial {:quarters {2023 {:revenue 2000000.0
                                 :expenses {:salaries 800000.0 :office 200000.0}
-                                :investments [{:symbol "AAPL" :shares 100}
+                                :investments [{:type :stock :symbol "AAPL" :shares 100}
                                               {:issuer "US Treasury" :maturity (h/instant)}]}}
                :audits {(h/instant) {:firm "Big4 Auditors"
                                      :findings ["No major issues"]}}}})

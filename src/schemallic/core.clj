@@ -542,6 +542,21 @@
                               (build-multi-arity-schema
                                (map (fn [specs] (list '=> return-type (list* 'quote (map :schema specs))))
                                     arity-specs))))
+        ;; Build Schema.core function schema for :schema metadata
+        ;; (=> RetType ArgType1 ArgType2 ...) — same format as schema.core/defn
+        schema-core-forms
+        (when return-type
+          (if (= 1 (count (seq arity-specs)))
+            ;; Single arity: (=> RetType ArgType1 ArgType2 ...)
+            (list (apply list 'schema.core/=> return-type
+                         (mapv :schema (first arity-specs))))
+            ;; Multi-arity: one (=> ...) per arity
+            (mapv (fn [specs]
+                    (apply list 'schema.core/=> return-type
+                           (mapv :schema specs)))
+                  arity-specs)))
+        ;; Build :raw-arglists — annotated arglists like ([x :- s/Int y :- s/Str])
+        raw-arglists (mapv (fn [[arg-vec & _]] arg-vec) arities)
         ;; Build the function with optional docstring and schema metadata
         fn-form
         `(clojure.core/defn ~fn-name
@@ -558,9 +573,18 @@
                  `(~arg-names ~@validated-body))))]
 
     (if malli-schema-form
-      ;; With schema: emit defn + alter-meta! to attach :malli/schema
-      `(do ~fn-form
-           (alter-meta! #'~fn-name assoc :malli/schema ~malli-schema-form)
-           #'~fn-name)
+      ;; With schema: emit defn + metadata on both fn object and var
+      (let [schema-val (if (= 1 (count schema-core-forms))
+                         (first schema-core-forms)
+                         schema-core-forms)]
+        `(do ~fn-form
+             ;; Attach :schema to the function object itself (for schema.core/fn-schema)
+             (alter-var-root #'~fn-name vary-meta assoc :schema ~schema-val)
+             ;; Attach :malli/schema and :raw-arglists to the var (for schemallic/malli.dev)
+             (alter-meta! #'~fn-name assoc
+                          :malli/schema ~malli-schema-form
+                          :schema ~schema-val
+                          :raw-arglists '~raw-arglists)
+             #'~fn-name))
       ;; Without schema: emit plain defn
       fn-form)))

@@ -32,6 +32,7 @@
 ;; Nested predicates
 (def PredUser
   [:map {:closed true}
+   [:id [:int]]
    [:age [:fn pos?]]
    [:name [:fn #(> (count %) 0)]]])
 
@@ -135,6 +136,7 @@
 
 (def CondPreProfile
   [:or [:and [:fn #(contains? % :guest)] [:map {:closed true} [:guest [:map {:closed true} [:nickname [:string]] [:active [:boolean]]]]]]
+   [:and [:fn #(contains? % :username)] [:map {:closed true} [:username [:string]] [:active [:boolean]]]]
    [:and [:fn string?] [:string]]])
 
 ;; Complex cond-pre
@@ -561,7 +563,7 @@
    [:meta [:map {:closed true} [:active [:boolean]]]]])
 
 (def ConstUserNickname
-  [:map {:closed true} [:nickname [:and [:maybe [:string]] [:fn #(or (nil? %) (> (count %) 3))]]]])
+  [:map {:closed true} [:name [:string]] [:nickname [:and [:maybe [:string]] [:fn #(or (nil? %) (> (count %) 3))]]]])
 
 (def ConstVectorOfBoundedInts
   [:vector [:and [:int] [:fn #(<= % 100)]]])
@@ -775,6 +777,7 @@
    [:metadata [:map {:closed true}
                [:created [:inst]]
                [:updated [:maybe [:inst]]]
+               [:validation_fn {:optional true} [:fn fn?]]
                [:image_pattern [:re #"^https://.*\.(jpg|png)$"]]]]])
 
 (def APIConfig
@@ -808,7 +811,7 @@
              [:username [:re #"^[a-zA-Z0-9_]{3,20}$"]]
              [:display_name [:string]]
              [:verified [:boolean]]
-             [:follower_count [:and [:fn pos?] [:int]]]]]
+              [:follower_count [:and [:fn #(>= % 0)] [:int]]]]]
    [:content [:map {:closed true}
               [:text [:string]]
               [:mentions [:vector [:re #"^@[a-zA-Z0-9_]+$"]]]
@@ -972,10 +975,11 @@
     [:employees [:vector
                  [:map {:closed true}
                   [:id [:uuid]]
-                  [:role [:or
-                          [:and [:fn #(contains? % :skills)]
-                           [:map {:closed true} [:skills [:set [:keyword]]]
-                            [:projects [:vector [:maybe [:string]]]]]]
+                   [:role [:or
+                           [:and [:fn #(contains? % :skills)]
+                            [:map {:closed true} [:type [:keyword]]
+                             [:skills [:set [:keyword]]]
+                             [:projects [:vector [:maybe [:string]]]]]]
                           [:and [:fn #(contains? % :territory)]
                            [:map {:closed true} [:territory [:enum :north :south :east :west]]
                             [:clients [:map-of [:string]
@@ -996,9 +1000,10 @@
                 [:expenses [:map-of [:keyword] [:float]]]
                 [:investments [:vector
                                [:or
-                                [:and [:fn #(contains? % :shares)]
-                                 [:map {:closed true} [:symbol [:string]]
-                                  [:shares [:int]]]]
+                                 [:and [:fn #(contains? % :shares)]
+                                  [:map {:closed true} [:type [:keyword]]
+                                   [:symbol [:string]]
+                                   [:shares [:int]]]]
                                 [:and [:fn #(contains? % :maturity)]
                                  [:map {:closed true} [:issuer [:string]]
                                   [:maturity [:inst]]]]]]]]]]

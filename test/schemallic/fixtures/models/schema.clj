@@ -31,7 +31,8 @@
 
 ;; Nested predicates
 (s/def PredUser
-  {:age (s/pred pos?)
+  {:id s/Int
+   :age (s/pred pos?)
    :name (s/pred #(> (count %) 0))})
 
 (s/def PredUserScores
@@ -117,6 +118,7 @@
 (s/def CondPreProfile
   (s/cond-pre
    #(contains? % :guest) {:guest {:nickname s/Str :active s/Bool}}
+   #(contains? % :username) {:username s/Str :active s/Bool}
    string? s/Str))
 
 ;; Complex cond-pre
@@ -473,7 +475,8 @@
    :meta {:active s/Bool}})
 
 (s/def ConstUserNickname
-  {:nickname (s/constrained (s/maybe s/Str) #(or (nil? %) (> (count %) 3)))})
+  {:name s/Str
+   :nickname (s/constrained (s/maybe s/Str) #(or (nil? %) (> (count %) 3)))})
 
 (s/def ConstVectorOfBoundedInts
   [(s/constrained s/Int #(<= % 100))])
@@ -643,6 +646,7 @@
    :tags #{s/Keyword}
    :metadata {:created s/Inst
               :updated (s/maybe s/Inst)
+              (s/optional-key :validation_fn) fn?
               :image_pattern #"^https://.*\.(jpg|png)$"}})
 
 (s/def APIConfig
@@ -668,7 +672,7 @@
    :author {:username #"^[a-zA-Z0-9_]{3,20}$"
             :display_name s/Str
             :verified s/Bool
-            :follower_count (s/conditional pos? s/Int)}
+            :follower_count (s/conditional #(>= % 0) s/Int)}
    :content {:text s/Str
              :mentions [#"^@[a-zA-Z0-9_]+$"]
              :hashtags #{s/Keyword}
@@ -796,8 +800,9 @@
                               :credentials #{s/Keyword}}}
           :employees [{:id s/Uuid
                        :role (s/conditional
-                              #(contains? % :skills) {:skills #{s/Keyword}
-                                                      :projects [(s/maybe s/Str)]}
+                               #(contains? % :skills) {:type s/Keyword
+                                                       :skills #{s/Keyword}
+                                                       :projects [(s/maybe s/Str)]}
                               #(contains? % :territory) {:territory (s/enum :north :south :east :west)
                                                          :clients {s/Str (s/maybe {:industry s/Str
                                                                                    :revenue s/Num})}})
@@ -811,8 +816,9 @@
   {:quarters {s/Int {:revenue s/Num
                      :expenses {s/Keyword s/Num}
                      :investments [(s/conditional
-                                    #(contains? % :shares) {:symbol s/Str
-                                                            :shares s/Int}
+                                     #(contains? % :shares) {:type s/Keyword
+                                                             :symbol s/Str
+                                                             :shares s/Int}
                                     #(contains? % :maturity) {:issuer s/Str
                                                               :maturity s/Inst})]}}
    :audits {s/Inst (s/maybe {:firm s/Str

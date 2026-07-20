@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models-operated.info
   (:require
-   [schema.core :as s]))
+   [schemallic.core :as s]))
 
 (s/def OpsUser   {:id s/Int :name s/Str :email s/Str})
 (s/def OpsNested {:user {:id s/Int :name s/Str} :active s/Bool})

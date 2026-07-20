@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models-operated.extend
   (:require
-   [schema.core :as s]))
+   [schemallic.core :as s]))
 
 (s/def OpsUser    {:id s/Int :name s/Str :email s/Str})
 (s/def OpsAddress {:street s/Str :city s/Str :country s/Str})

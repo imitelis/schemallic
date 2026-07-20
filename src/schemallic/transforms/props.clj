@@ -134,16 +134,22 @@
       (wrap-props base extra)
       base)))
 
+(def source-location-keys
+  "Metadata keys added by the Clojure reader that are NOT schemallic props."
+  #{:line :column :end-line :end-column :file :source})
+
 (defn resolve-props-source
   "Resolve where metadata lives for a schema entry.
    Priority: (meta v) > entry-meta[key] > entry-meta[unwrapped-key].
    The third case handles s/optional-key where the key is an OptionalKey record,
-   not a plain keyword — entry-meta stores plain keywords as keys."
+   not a plain keyword — entry-meta stores plain keywords as keys.
+   Source location metadata (:line, :column, etc.) is stripped since it's not a prop."
   [v k entry-meta]
-  (or (some-> (meta v) not-empty)
-      (get entry-meta k)
-      (when-let [k2 (:k k)]
-        (get entry-meta k2))))
+  (let [raw (or (not-empty (apply dissoc (meta v) source-location-keys))
+                (get entry-meta k)
+                (when-let [k2 (:k k)]
+                  (get entry-meta k2)))]
+    (not-empty (apply dissoc raw source-location-keys))))
 
 (defn extract-all-props
   "Extract and split properties from a schema map entry's value and entry-meta.

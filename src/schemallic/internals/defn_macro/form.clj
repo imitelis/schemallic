@@ -2,7 +2,6 @@
   (:require
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.checks.malli :refer [malli-symbol?]]
    [schemallic.protocol :as p]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
@@ -47,15 +46,11 @@
     [forms]))
 
 (s/defn schema->malli-form :- (s/cond-pre s/Symbol s/Keyword ISeq)
-  "Converts a schema type to a Malli schema if it isn't already one."
+  "Converts a schema type to a Malli schema if it isn't already one.
+   Always wraps in schemallic.protocol/convert since it handles both
+   Schema.core objects and Malli forms correctly (Malli forms pass through unchanged)."
   [schema-type :- SLiteralMap]
-  ;; If the user already supplied a Malli schema, keep it as-is.
-  ;; Otherwise, build a form that converts the schema type at runtime.
-  (if (malli-symbol? schema-type)
-    schema-type
-    ;; This is syntax-quoted so the conversion happens in generated code,
-    ;; not at macro expansion time.
-    `(schemallic.protocol/convert ~schema-type)))
+  `(schemallic.protocol/convert ~schema-type))
 
 (s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument."

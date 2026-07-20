@@ -1,8 +1,8 @@
 (ns schemallic.fixtures.models-operated.intersect
   (:require
-   [schema.core :as s]))
+   [schemallic.core :as s]))
 
-(s/def OpsUser    {:id s/Int :name s/Str :email s/Str})
+(s/def OpsUser {:id s/Int :name s/Str :email s/Str})
 
 (def intersect-sample
   (delay
