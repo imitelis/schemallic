@@ -1,10 +1,47 @@
 (ns schemallic.transforms.props
   (:require
    [clojure.string :as str]
+   [schemallic.checks.malli :refer [string-base?]]
    [schemallic.transforms.re :refer [string-constraint->re]]
-   [schemallic.types.props :refer [native-type-props prop-messages type-level-props]])
+   [schemallic.types.props :refer [collection-props collection-types native-type-props
+                                   numeric-props numeric-types prop-messages
+                                   string-only-props type-level-props]])
   (:import
    [clojure.lang IObj]))
+
+(defn base-type-kind
+  "Classify a Malli base schema as :numeric, :string, :collection, or :other.
+   Handles both bare keywords like :int and vector forms like [:int {:min 18}]."
+  [base]
+  (let [tag (if (vector? base) (first base) base)]
+    (cond
+      (numeric-types tag)    :numeric
+      (string-base? base)    :string
+      (collection-types tag) :collection
+      :else                  :other)))
+
+(defn validate-props
+  "Check prop/type compatibility and throw on invalid combinations.
+   Returns nil when valid, throws ex-info with helpful message."
+  [base props]
+  (let [kind (base-type-kind base)
+        invalid (case kind
+                  :numeric    (select-keys props (into string-only-props collection-props))
+                  :string     (select-keys props (into numeric-props collection-props))
+                  :collection (select-keys props (into numeric-props string-only-props))
+                  :other      (select-keys props (into numeric-props (into string-only-props collection-props))))]
+    (when (seq invalid)
+      (throw (ex-info (str "Invalid props for " (name kind) " type " (pr-str base) ": "
+                           (str/join ", " (map (comp name key) invalid))
+                           ". These props are only supported on "
+                           (case kind
+                             :numeric    "numeric types"
+                             :string     "strings"
+                             :collection "collections"
+                             :other      "other types") ".")
+                      {:props (set (keys invalid))
+                       :base  base
+                       :kind  kind})))))
 
 (defn wrap-props
   "Wrap a Malli schema with :fn constraints from non-native properties.
@@ -20,6 +57,7 @@
    - :pred passes through a raw predicate fn (not wrapped)
    - Returns base unchanged when no matching props are present"
   [base props]
+  (validate-props base props)
   (let [base (string-constraint->re base props)
         prop-entries
         (cond-> []
