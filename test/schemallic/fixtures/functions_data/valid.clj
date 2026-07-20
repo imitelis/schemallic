@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.functions-data.valid
   (:require
-   [schema.core :as s]
+   [schemallic.core :as s]
    [schemallic.fixtures.helpers.functions :as h]))
 
 ;; Primitive types

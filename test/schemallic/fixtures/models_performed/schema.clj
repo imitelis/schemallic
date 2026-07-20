@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models-performed.schema
   (:require
-   [schema.core :as s]))
+   [schemallic.core :as s]))
 
 ;; Performed schemas
 (def small-schema

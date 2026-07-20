@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models.malli
   (:require
-   [schema.core :as s]
+   [schemallic.core :as s]
    [schemallic.fixtures.helpers.models :as h]))
 
 ;; Primitive types

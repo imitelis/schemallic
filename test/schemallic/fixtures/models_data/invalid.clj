@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models-data.invalid
   (:require
-   [schema.core :as s]))
+   [schemallic.core :as s]))
 
 ;; Primitive types
 (def prim-str 123)

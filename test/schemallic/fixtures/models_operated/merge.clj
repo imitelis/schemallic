@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models-operated.merge
   (:require
-   [schema.core :as s]))
+   [schemallic.core :as s]))
 
 (def merge-sample
   (delay

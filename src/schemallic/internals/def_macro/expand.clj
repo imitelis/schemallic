@@ -123,11 +123,16 @@
             ;; step 3: re-apply metadata as Malli map properties
             result# (apply-meta schema-meta# raw-schema#)]
 
-        (def ~sym result#)
+        ;; Store the original Schema object in the var (like schema.core/def does),
+        ;; not the Malli form. This ensures compatibility with schema.core/defn
+        ;; which expects Schema objects when building checkers.
+        ;; The Malli form is still in the registry via store-schema.
+        (def ~sym schema-val#)
 
         ;; reflect :doc from schema metadata onto the var for tooling
         (alter-meta! #'~sym merge
-                     (cond-> {:schemallic/schema ~lit}
+                     (cond-> {:schemallic/schema ~lit
+                              :schemallic/malli-schema result#}
                        (some? (:doc schema-meta#)) (assoc :doc (:doc schema-meta#))))
 
         result#))))

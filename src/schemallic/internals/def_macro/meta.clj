@@ -3,24 +3,28 @@
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))
 
+(def ^:private malli-map-props
+  "Keys that Malli recognizes as :map schema properties.
+   Other metadata (e.g. :doc, :version, :author) stays on the var only."
+  #{:closed :open :optional :title :description :group})
+
 (s/defn apply-meta :- MObject
-  "Apply arbitrary metadata as Malli properties on a :map schema."
+  "Apply recognized Malli properties from schema metadata onto a :map schema.
+
+   Only keys in `malli-map-props` are forwarded to the Malli form.
+   Other metadata (e.g. :doc, :version, :author) remains on the var
+   via alter-meta! in expand.clj — not injected into the Malli schema."
   [m :- (s/maybe s/Any)
    s :- MObject]
 
-  ;; resolve-schema uses postwalk which strips map metadata, so after
-  ;; store-schema the Malli form has no ^{} properties. We re-apply them here.
-  ;; :doc belongs on var metadata, not in Malli form properties.
-  ;; :schemallic/entry-meta is internal plumbing for leaf symbol metadata.
-  ;; Both are stripped before re-applying as Malli :map properties.
-  (if-not (and (map? m) (seq (dissoc m :schemallic/entry-meta :doc)))
-    s
-    (if (and (vector? s) (= :map (first s)))
-      (let [props (cond-> (dissoc m :schemallic/entry-meta :doc)
-                    ;; :open is syntactic sugar for :closed false
-                    (:open m) (#(assoc (dissoc % :open) :closed false)))
-            has-opts? (map? (second s))
-            sch-opts (if has-opts? (second s) {})
-            flds (if has-opts? (drop 2 s) (drop 1 s))]
-        (into [:map (merge sch-opts props)] flds))
-      s)))
+  (let [raw (dissoc m :schemallic/entry-meta :doc)
+        props (cond-> (select-keys raw malli-map-props)
+                (:open raw) (-> (dissoc :open) (assoc :closed false)))]
+    (if-not (seq props)
+      s
+      (if (and (vector? s) (= :map (first s)))
+        (let [has-opts? (map? (second s))
+              sch-opts (if has-opts? (second s) {})
+              flds (if has-opts? (drop 2 s) (drop 1 s))]
+          (into [:map (merge sch-opts props)] flds))
+        s))))

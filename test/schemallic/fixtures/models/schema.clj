@@ -1,6 +1,6 @@
 (ns schemallic.fixtures.models.schema
   (:require
-   [schema.core :as s]
+   [schemallic.core :as s]
    [schemallic.fixtures.helpers.models :as h]))
 
 ;; Primitive types
@@ -915,34 +915,34 @@
    :items [{:product s/Str :price s/Num}]})
 
 ;; Metadata schema schemas
-(s/def MetaSchemaProfile
-  (with-meta
-    {:username s/Str
-     :age s/Int
-     :active s/Bool}
-    {:doc "User profile without a docstring in def"}))
+(s/def
+  ^{:doc "User profile without a docstring in def"}
+  MetaSchemaProfile
+  {:username s/Str
+   :age s/Int
+   :active s/Bool})
 
-(s/def MetaSchemaProduct
-  (with-meta
-    {:name s/Str
-     :category (s/enum :electronics :books :clothing)
-     :price s/Num
-     :discount (s/maybe s/Num)}
-    {:doc "Product schema with category validation"
-     :version "1.0"
-     :author "product-team"}))
+(s/def
+  ^{:doc "Product schema with category validation"
+    :version "1.0"
+    :author "product-team"}
+  MetaSchemaProduct
+  {:name s/Str
+   :category (s/enum :electronics :books :clothing)
+   :price s/Num
+   :discount (s/maybe s/Num)})
 
-(s/def MetaSchemaApiResponse
-  (with-meta
-    {:status s/Int
-     :success s/Bool
-     :data s/Any
-     :errors (s/maybe [s/Str])
-     :meta {:request_id s/Str
-            :duration s/Num}}
-    {:doc "Standard API response format"
-     :examples [{:status 200 :success true :data {:users []}}]
-     :version "2.1"}))
+(s/def
+  ^{:doc "Standard API response format"
+    :examples [{:status 200 :success true :data {:users []}}]
+    :version "2.1"}
+  MetaSchemaApiResponse
+  {:status s/Int
+   :success s/Bool
+   :data s/Any
+   :errors (s/maybe [s/Str])
+   :meta {:request_id s/Str
+          :duration s/Num}})
 
 ;; Metadata vars schemas
 (s/def
@@ -973,40 +973,29 @@
 (s/def
   ^{:author "me" :version "1.0"}
   MetaMixedProfile
-  (with-meta
-    {:username s/Str
-     :age s/Int
-     :active s/Bool}
-    {:doc "User profile without a docstring in def"}))
+  {:username s/Str
+   :age s/Int
+   :active s/Bool})
 
 (s/def
   ^{:team "orders" :priority "high" :last-updated "2024-01-15"}
   MetaMixedOrder
-  (with-meta
-    {:order_id s/Str
-     :customer {:name s/Str :email s/Str}
-     :items [{:product s/Str :quantity s/Int :price s/Num}]
-     :status (s/enum :pending :processing :shipped :delivered)
-     :total s/Num}
-    {:doc "Complete order schema with customer and items"
-     :examples [{:order_id "ORD-001" :total 99.99}]
-     :validation-notes "Ensure total matches sum of item prices"}))
+  {:order_id s/Str
+   :customer {:name s/Str :email s/Str}
+   :items [{:product s/Str :quantity s/Int :price s/Num}]
+   :status (s/enum :pending :processing :shipped :delivered)
+   :total s/Num})
 
 (s/def
   ^{:service "notifications" :env "prod" :owner "platform-team"}
   MetaMixedNotification
-  (with-meta
-    {:id s/Uuid
-     :type (s/enum :email :sms :push :webhook)
-     :recipient s/Str
-     :content {:subject s/Str :body s/Str}
-     :priority (s/enum :low :normal :high :urgent)
-     :scheduled_at (s/maybe s/Inst)
-     :delivery_status (s/enum :queued :sent :delivered :failed)}
-    {:doc "Notification system message schema"
-     :schema-version "3.2"
-     :backwards-compatible ["3.0" "3.1"]
-     :migration-notes "Added delivery_status field in v3.2"}))
+  {:id s/Uuid
+   :type (s/enum :email :sms :push :webhook)
+   :recipient s/Str
+   :content {:subject s/Str :body s/Str}
+   :priority (s/enum :low :normal :high :urgent)
+   :scheduled_at (s/maybe s/Inst)
+   :delivery_status (s/enum :queued :sent :delivered :failed)})
 
 ;; Docstring schemas
 (s/def DocProfile

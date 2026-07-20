@@ -17,12 +17,12 @@
            (apply-meta {:title "Foo" :open true} [:map [:x :int]])))))
 
 (deftest apply-meta-arbitrary-test
-  (testing "arbitrary metadata flows through as map properties"
-    (is (= [:map {:author "me"} [:x :int]]
+  (testing "non-standard metadata NOT forwarded to Malli form (stays on var only)"
+    (is (= [:map [:x :int]]
            (apply-meta {:doc "A user" :author "me"} [:map [:x :int]]))))
 
-  (testing "nested values in metadata preserved"
-    (is (= [:map {:examples [{:id 1}] :version "2"} [:x :int]]
+  (testing "nested non-standard values not forwarded"
+    (is (= [:map [:x :int]]
            (apply-meta {:examples [{:id 1}] :version "2"} [:map [:x :int]]))))
 
   (testing "schemallic/entry-meta stripped from properties"
@@ -34,8 +34,8 @@
     (is (= [:map {:closed true} [:x :int]]
            (apply-meta {:doc "User schema" :closed true} [:map [:x :int]]))))
 
-  (testing ":doc stripped, other props preserved"
-    (is (= [:map {:version "1.0" :author "team"} [:x :int]]
+  (testing ":doc stripped, non-standard props also not forwarded"
+    (is (= [:map [:x :int]]
            (apply-meta {:doc "desc" :version "1.0" :author "team"} [:map [:x :int]]))))
 
   (testing "only :doc — metadata becomes empty, schema unchanged"
@@ -48,7 +48,7 @@
            (apply-meta {:title "Meta"} [:map {:closed true} [:x :int]]))))
 
   (testing "no double-nested opts when both sides have options"
-    (is (= [:map {:a 1 :b 2} [:x :int]]
+    (is (= [:map {:a 1} [:x :int]]
            (apply-meta {:b 2} [:map {:a 1} [:x :int]])))))
 
 (deftest apply-meta-noop-test
