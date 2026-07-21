@@ -8,7 +8,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Tests for docstring and mixed for models
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  fn-schema integration tests
-  *  humanize int tests
   *  tests for metadata valued and generated
 
 ### Medium:
