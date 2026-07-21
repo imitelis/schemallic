@@ -117,3 +117,53 @@
                      ((resolve 'greet2) 42)))
         (is (thrown? ExceptionInfo
                      ((resolve 'greet2) 42 "Smith")))))))
+
+(deftest defn-single-arity-schema-content-test
+  (testing "s/defn single-arity :schema contains correct return and arg types"
+    (with-temp-ns
+      (eval (list 'schemallic.core/defn 'add ':- 'schema.core/Int
+                  '[x :- schema.core/Int y :- schema.core/Int]
+                  '(+ x y)))
+      (let [md (meta (resolve 'add))
+            schema-val (:schema md)]
+        (is (instance? schema.core.FnSchema schema-val)
+            ":schema should be a FnSchema")
+        (is (= 1 (count (:input-schemas schema-val)))
+            "should have 1 arity group")
+        (is (= 2 (count (first (:input-schemas schema-val))))
+            "arity should have 2 args")))))
+
+(deftest defn-multi-arity-schema-content-test
+  (testing "s/defn multi-arity :schema entries contain correct types per arity"
+    (with-temp-ns
+      (eval (list 'schemallic.core/defn 'greet3 ':- 'schema.core/Str
+                  '([name :- schema.core/Str]
+                    (str "Hello, " name))
+                  '([title :- schema.core/Str name :- schema.core/Str]
+                    (str "Hello, " title " " name))))
+      (let [md (meta (resolve 'greet3))
+            schema-val (:schema md)]
+        (is (vector? schema-val))
+        (let [arity1 (first schema-val)
+              arity2 (second schema-val)]
+          (is (instance? schema.core.FnSchema arity1))
+          (is (instance? schema.core.FnSchema arity2))
+          (is (= 1 (count (first (:input-schemas arity1))))
+              "first arity has 1 arg")
+          (is (= 2 (count (first (:input-schemas arity2))))
+              "second arity has 2 args"))))))
+
+(deftest defn-schema-on-fn-object-test
+  (testing ":schema is present on both var and fn object"
+    (with-temp-ns
+      (eval (list 'schemallic.core/defn 'multiply ':- 'schema.core/Int
+                  '[a :- schema.core/Int b :- schema.core/Int]
+                  '(* a b)))
+      (let [var-md (meta (resolve 'multiply))
+            fn-md (meta @(resolve 'multiply))]
+        (is (some? (:schema var-md))
+            ":schema should be on var")
+        (is (some? (:schema fn-md))
+            ":schema should be on fn object")
+        (is (= (:schema var-md) (:schema fn-md))
+            "var and fn object :schema should be equal")))))

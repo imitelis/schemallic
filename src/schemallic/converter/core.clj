@@ -3,13 +3,14 @@
    [schema.core :as s]
    [schemallic.converter.dispatch :refer [resolve-type]]
    [schemallic.converter.handlers :refer [handle-both* handle-cond-pre*
-                                          handle-conditional*
-                                          handle-constrained* handle-either*
-                                          handle-enum* handle-eq* handle-fn*
-                                          handle-map* handle-map-of*
-                                          handle-maybe* handle-pred*
-                                          handle-re* handle-set*
-                                          handle-vector*]]
+                                           handle-conditional*
+                                           handle-constrained* handle-either*
+                                           handle-enum* handle-eq* handle-fn*
+                                           handle-fn-schema* handle-fn-schema-vector*
+                                           handle-map* handle-map-of*
+                                           handle-maybe* handle-pred*
+                                           handle-re* handle-set*
+                                           handle-vector*]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.protocol :as p]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
@@ -41,6 +42,8 @@
 (defmethod s->m :either [s]      (handle-either* s s->m))
 (defmethod s->m :conditional [s] (handle-conditional* s s->m))
 (defmethod s->m :fn [s]          (handle-fn* s))
+(defmethod s->m :fn-schema [s]   (handle-fn-schema* s s->m))
+(defmethod s->m :fn-schema-vector [s] (handle-fn-schema-vector* s s->m))
 (defmethod s->m :re [s]          (handle-re* s))
 (defmethod s->m :set [s]         (handle-set* s s->m))
 (defmethod s->m :vector [s]      (handle-vector* s s->m))

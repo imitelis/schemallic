@@ -11,8 +11,6 @@
      ["ISeqVal" f/ISeqVal]
      ["IMapVal" f/IMapVal]
      ["IVectorVal" f/IVectorVal]
-     ["FunctionSchemaVal" f/FunctionSchemaVal]
-     ["ComplexFunctionSchemaVal" f/ComplexFunctionSchemaVal]
      ["MixedTypeSetVal" f/MixedTypeSetVal]
      ["MixedVectorVal" f/MixedVectorVal]
      ["ComplexMixedVectorVal" f/ComplexMixedVectorVal]

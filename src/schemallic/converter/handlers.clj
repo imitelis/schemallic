@@ -4,10 +4,10 @@
    [schemallic.transforms.malli :refer [branches->malli entry->malli]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ConverterFn SObject]])
-  (:import
-   [java.util.regex Pattern]
-   [schema.core Both ConditionalSchema CondPre Constrained
-    Either EnumSchema EqSchema Maybe Predicate]))
+   (:import
+    [java.util.regex Pattern]
+    [schema.core Both ConditionalSchema CondPre Constrained
+     Either EnumSchema EqSchema FnSchema Maybe Predicate]))
 
 (s/defn handle-pred* :- MObject
   "Converts Schema predicate to Malli :fn schema.
@@ -93,6 +93,27 @@
     Wraps the function in [:fn f]."
   [f :- ConverterFn]
   [:fn f])
+
+(s/defn handle-fn-schema* :- MObject
+  "Converts Schema FnSchema to Malli :=> function schema.
+   (=> Str Bool) -> [:=> [:cat :string] :boolean]"
+  [s :- FnSchema
+   f :- ConverterFn]
+  (let [output (f (:output-schema s))
+        arities (:input-schemas s)
+        convert-arity (fn [arity]
+                        (let [inputs (mapv (comp f :schema) arity)]
+                          [:=> (into [:cat] inputs) output]))]
+    (if (= 1 (count arities))
+      (convert-arity (first arities))
+      (into [:or] (mapv convert-arity arities)))))
+
+(s/defn handle-fn-schema-vector* :- MObject
+  "Converts a vector of Schema FnSchema to Malli :or of :=> schemas.
+   [(=> Str Str) (=> Str Str Str)] -> [:or [:=> [:cat :string] :string] [:=> [:cat :string :string] :string]]"
+  [v :- [FnSchema]
+   f :- ConverterFn]
+  (into [:or] (mapv #(handle-fn-schema* % f) v)))
 
 (s/defn handle-re* :- MObject
   "Converts regex pattern to Malli regex schema.

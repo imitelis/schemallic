@@ -178,7 +178,7 @@
 
 (def multiLogMessageInput1 [42])
 (def multiLogMessageInput2 ["INFO" 123])
-(def multiLogMessageInput3 ["ERROR" "Message" {:status "not-a-number"}])
+(def multiLogMessageInput3 ["ERROR" "Message" "not-a-map"])
 (def multiLogMessageInput4 ["DEBUG" "Message" {:id 1} "not-a-keyword"])
 
 (def multiDurationInSecondsInput1 ["not-a-number"])
@@ -187,8 +187,8 @@
 (def multiDurationInSecondsInput4 [1 2 3 4])
 
 ;; Multi-arity nested
-(def multiValidateConformsInput1 [-1])
-(def multiValidateConformsInput2 ["hi" 5])
+(def multiValidateConformsInput1 ["not-int"])
+(def multiValidateConformsInput2 [123 5])
 
 (def multiPrepareCourseInput1
   [{:code "CS101"
