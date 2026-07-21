@@ -1,6 +1,8 @@
 {:linters {:unused-binding {:level :warning}
            :unused-import {:level :warning}
-           :unused-namespace {:level :warning}
+           :unused-namespace {:level :warning
+                              :exclude [schemallic.fixtures.helpers.models 
+                                        schemallic.fixtures.models.schema]}
            :unused-referred-var {:level :warning}
            :unused-private-var {:level :warning}
            :consistent-alias {:level :warning}

@@ -1,0 +1,14 @@
+{
+  "files.watcherExclude": {
+    "**/target/**": true
+  },
+  "calva.evalOnSave": true,
+  "editor.tokenColorCustomizations": {
+      "textMateRules": [
+        {
+          "scope": "entity.global.clojure",
+          "settings": { "foreground": "#4EC9B0FF" }
+        }
+      ]
+    }
+}
