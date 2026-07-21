@@ -17,6 +17,14 @@
             (is (some? v))
             (is (true? (-> v meta :schemallic/var))))))
 
+      (testing (str label " - valid value is stored correctly")
+        (with-temp-ns
+          (eval valid-form)
+          (let [v (resolve (second valid-form))
+                expected (last valid-form)]
+            (is (= expected @v)
+                (str label " var value should match")))))
+
       (testing (str label " - invalid value throws at compile time")
         (with-temp-ns
           (is (thrown?
