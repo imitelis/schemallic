@@ -2,6 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.functions.core :refer [functions-sample]]
+   [schemallic.integration.schemallic.aux.core :refer [label->sym]]
    [schemallic.integration.schemallic.aux.sandbox :refer [with-temp-ns]]))
 
 (deftest defn-valid-test
@@ -20,3 +21,27 @@
       (testing (str "Should fail: " sym)
         (with-temp-ns
           (is (thrown? Exception (eval invalid))))))))
+
+(deftest defn-metadata-test
+  (testing "s/defn attaches :schema, :malli/schema, :raw-arglists to var"
+    (doseq [[sym _valid _invalid] @functions-sample]
+
+      (testing (str "var metadata: " sym)
+        (let [fn-sym (label->sym sym)
+              v (ns-resolve 'schemallic.fixtures.functions.valid fn-sym)
+              md (meta v)]
+
+          (is (some? v)
+              (str sym " var should exist"))
+
+          (is (some? (:schema md))
+              (str sym " should have :schema on var"))
+
+          (is (some? (:malli/schema md))
+              (str sym " should have :malli/schema on var"))
+
+          (is (some? (:raw-arglists md))
+              (str sym " should have :raw-arglists on var"))
+
+          (is (vector? (:raw-arglists md))
+              (str sym " :raw-arglists should be a vector")))))))

@@ -1,5 +1,6 @@
 (ns schemallic.integration.schemallic.aux.core
   (:require
+   [clojure.string :as str]
    [schemallic.converter.core :refer [schema->malli]]))
 
 (defn map-schema? [schema]
@@ -29,3 +30,12 @@
         _result (schema->malli schema)
         end   (System/nanoTime)]
     (/ (- end start) 1e6))) ;; convert ns -> ms
+
+(defn label->sym
+  "Convert CamelCase label to kebab-case symbol."
+  [label]
+  (-> label
+      (str/replace #"([a-z])([A-Z])" "$1-$2")
+      (str/replace #"([A-Z]+)([A-Z][a-z])" "$1-$2")
+      str/lower-case
+      symbol))

@@ -9,9 +9,7 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  fn-schema integration tests
   *  humanize int tests
-  *  schemallic.core schemas in fixtures
   *  tests for metadata valued and generated
-  *  tests for schemallic.core def and defn compat macros
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
@@ -163,6 +161,19 @@ Define a function contract without defining a function:
 ```
 
 Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types emit runtime `(schemallic.protocol/convert ...)` forms.
+
+### Limitations
+
+- **Variadic args (`&`) not supported** — `(s/defn f [x :- s/Int & xs :- [s/Int]] ...)` does not compile. The macro expansion produces a form that `clojure.core/defn`'s spec rejects. Use multi-arity instead:
+  ```clojure
+  ;; Instead of: (s/defn f [x :- s/Int & xs :- [s/Int]] ...)
+  (s/defn f
+    ([x :- s/Int] (f x []))
+    ([x :- s/Int xs :- [s/Int]] ...))
+  ```
+- Return schema must be on the function name, not the arg vector
+- Schema metadata only processed on top-level arguments
+- Limited destructuring support (same as `schema.core/defn`)
 
 
 ## What Works
