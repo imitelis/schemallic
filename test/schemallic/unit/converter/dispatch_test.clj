@@ -1,6 +1,7 @@
 (ns schemallic.unit.converter.dispatch-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [schema.core :as sc]
    [schemallic.checks.malli :refer [malli-schema?]]
    [schemallic.checks.schema :refer [map-of-schema?]]
    [schemallic.converter.dispatch :refer [resolve-type]]
@@ -92,6 +93,20 @@
     (is (= :fn (resolve-type (fn [x] x))))
     (is (= :re (resolve-type #"foo\d+"))))
 
+  (testing "FnSchema types"
+    (let [fs (sc/=> s/Str [[(sc/->One s/Int false "x")]])]
+      (is (= :fn-schema (resolve-type fs))))
+    (let [fs (sc/=> s/Str [[(sc/->One s/Int false "x")]
+                           [(sc/->One s/Int false "x") (sc/->One s/Str false "y")]])]
+      (is (= :fn-schema (resolve-type fs)))))
+
+  (testing "FnSchema vector"
+    (let [fs1 (sc/=> s/Str [[(sc/->One s/Int false "x")]])
+          fs2 (sc/=> s/Int [[(sc/->One s/Str false "y")]])]
+      (is (= :fn-schema-vector (resolve-type [fs1 fs2]))))
+    (let [fs (sc/=> s/Bool [[(sc/->One s/Keyword false "k")]])]
+      (is (= :fn-schema-vector (resolve-type [fs])))))
+
   (testing "Collections"
     (is (= :set (resolve-type #{s/Int})))
     (is (= :vector (resolve-type [s/Int s/Str])))
@@ -103,4 +118,3 @@
     (is (= :fallback (resolve-type "hello")))
     (is (= :fallback (resolve-type :foo)))
     (is (= :fallback (resolve-type true)))))
-

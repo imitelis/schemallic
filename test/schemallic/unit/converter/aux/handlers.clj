@@ -8,3 +8,13 @@
         (= v s/Bool) :boolean
         (= v s/Keyword) :keyword
         :else v))
+
+(defn make-fn-schema
+  [return-type arg-vecs]
+  (new schema.core.FnSchema
+       return-type
+       (mapv (fn [args]
+               (mapv (fn [schema]
+                       (new schema.core.One schema false "arg"))
+                     args))
+             arg-vecs)))

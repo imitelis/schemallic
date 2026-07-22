@@ -1,7 +1,10 @@
 (ns schemallic.integration.schemallic.aux.core
   (:require
    [clojure.string :as str]
-   [schemallic.converter.core :refer [schema->malli]]))
+   [clojure.walk :as walk]
+   [schemallic.converter.core :refer [schema->malli]]
+   [schemallic.internals.fn-schema.build :refer [build-fn-schema]]
+   [schemallic.protocol :as p]))
 
 (defn map-schema? [schema]
   (and (vector? schema) (= (first schema) :map)))
@@ -39,3 +42,42 @@
       (str/replace #"([A-Z]+)([A-Z][a-z])" "$1-$2")
       str/lower-case
       symbol))
+
+(defn apply-input
+  [f input]
+  (if (vector? input)
+    (apply f input)
+    (f input)))
+
+(defn rejects-input?
+  [f invalid-input]
+  (try
+    (apply-input f invalid-input)
+    false
+    (catch clojure.lang.ExceptionInfo _ true)
+    (catch clojure.lang.ArityException _ true)
+    (catch ClassCastException _ true)))
+
+(defn resolve-convert-forms
+  [form]
+  (walk/postwalk
+   (fn [x]
+     (if (and (seq? x)
+              (= 'schemallic.protocol/convert (first x)))
+       (p/convert (second x))
+       x))
+   form))
+
+(defn build-malli-schema
+  [schema-core]
+  (let [schema-form (if (vector? schema-core)
+                      (let [arities (mapv (fn [fs]
+                                            (let [output (:output-schema fs)
+                                                  inputs (mapv :schema (first (:input-schemas fs)))]
+                                              (build-fn-schema output inputs)))
+                                          schema-core)]
+                        (into [:or] arities))
+                      (let [output (:output-schema schema-core)
+                            inputs (mapv :schema (first (:input-schemas schema-core)))]
+                        (build-fn-schema output inputs)))]
+    (resolve-convert-forms schema-form)))

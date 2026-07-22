@@ -3,8 +3,8 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.integration.schemallic.aux.sandbox :refer [with-temp-ns]])
   (:import
-   (java.io StringWriter)
-   (clojure.lang ExceptionInfo)))
+   (clojure.lang ExceptionInfo)
+   (java.io StringWriter)))
 
 (deftest defn-zero-arg-test
   (testing "s/defn with zero arguments compiles and runs"

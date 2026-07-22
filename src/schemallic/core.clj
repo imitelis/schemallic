@@ -540,7 +540,7 @@
                                                (map :schema (first arity-specs)))
                               ;; Multi-arity: [:function [:-> ...] ...]
                               (build-multi-arity-schema
-                               (map (fn [specs] (list '=> return-type (list* 'quote (map :schema specs))))
+                               (map (fn [specs] (apply list '=> return-type (map :schema specs)))
                                     arity-specs))))
         ;; Build Schema.core function schema for :schema metadata
         ;; (=> RetType ArgType1 ArgType2 ...) — same format as schema.core/defn

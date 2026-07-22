@@ -1,12 +1,16 @@
 (ns schemallic.unit.converter.handlers-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.converter.handlers :refer [handle-both* handle-cond-pre* handle-conditional*
+   [schema.core :as sc :refer [make-fn-schema]]
+   [schemallic.converter.handlers :refer [handle-both* handle-cond-pre*
+                                          handle-conditional*
                                           handle-constrained* handle-either*
                                           handle-enum* handle-eq* handle-fn*
-                                          handle-map* handle-map-of* handle-maybe*
-                                          handle-pred* handle-re*
-                                          handle-set* handle-vector*]]
+                                          handle-fn-schema*
+                                          handle-fn-schema-vector* handle-map*
+                                          handle-map-of* handle-maybe*
+                                          handle-pred* handle-re* handle-set*
+                                          handle-vector*]]
    [schemallic.core :as s]
    [schemallic.transforms.malli :refer [branches->malli]]
    [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
@@ -348,4 +352,77 @@
         (is (= (handle-map* (with-meta {:x (with-meta 'int {:tag "from-value"})}
                               {:schemallic/entry-meta {:x {:tag "from-entry-meta"}}}) flat)
                [:map {:closed true} [:x {:tag "from-value"} 'int]]))))))
+
+(deftest handle-fn-schema*-test
+  (testing "Single-arity with primitives"
+    (let [fs (make-fn-schema sc/Str [[sc/Int]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat sc/Int] sc/Str]))))
+
+  (testing "Single-arity with multiple args"
+    (let [fs (make-fn-schema sc/Str [[sc/Int sc/Bool sc/Keyword]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat sc/Int sc/Bool sc/Keyword] sc/Str]))))
+
+  (testing "Single-arity with zero args"
+    (let [fs (make-fn-schema sc/Int [[]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat] sc/Int]))))
+
+  (testing "Multi-arity (vector) produces [:or ...]"
+    (let [fs (make-fn-schema sc/Str [[sc/Int] [sc/Int sc/Str]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
+                     [:=> [:cat sc/Int sc/Str] sc/Str]]))))
+
+  (testing "Applies conversion function to sub-schemas"
+    (let [fs (make-fn-schema sc/Str [[sc/Int]])
+          result (handle-fn-schema* fs schema->malli-kw)]
+      (is (= result [:=> [:cat :int] :string]))))
+
+  (testing "Applies conversion to complex input types"
+    (let [fs (make-fn-schema sc/Str [[(sc/maybe sc/Int)]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat (sc/maybe sc/Int)] sc/Str]))))
+
+  (testing "Multi-arity with conversion function"
+    (let [fs (make-fn-schema sc/Int [[sc/Str] [sc/Str sc/Bool]])
+          result (handle-fn-schema* fs schema->malli-kw)]
+      (is (= result [:or [:=> [:cat :string] :int]
+                     [:=> [:cat :string :boolean] :int]])))))
+
+(deftest handle-fn-schema-vector*-test
+  (testing "Vector of single-arity schemas"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
+          fs2 (make-fn-schema sc/Int [[sc/Str]])
+          result (handle-fn-schema-vector* [fs1 fs2] identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
+                     [:=> [:cat sc/Str] sc/Int]]))))
+
+  (testing "Vector with mixed arities"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
+          fs2 (make-fn-schema sc/Bool [[sc/Str sc/Int]])
+          result (handle-fn-schema-vector* [fs1 fs2] identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
+                     [:=> [:cat sc/Str sc/Int] sc/Bool]]))))
+
+  (testing "Vector with single element"
+    (let [fs (make-fn-schema sc/Str [[sc/Int]])
+          result (handle-fn-schema-vector* [fs] identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]]))))
+
+  (testing "Applies conversion function"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
+          fs2 (make-fn-schema sc/Bool [[sc/Str]])
+          result (handle-fn-schema-vector* [fs1 fs2] schema->malli-kw)]
+      (is (= result [:or [:=> [:cat :int] :string]
+                     [:=> [:cat :string] :boolean]]))))
+
+  (testing "Vector of multi-arity schemas"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int] [sc/Int sc/Str]])
+          fs2 (make-fn-schema sc/Bool [[sc/Keyword]])
+          result (handle-fn-schema-vector* [fs1 fs2] identity)]
+      (is (= result [:or
+                     [:or [:=> [:cat sc/Int] sc/Str] [:=> [:cat sc/Int sc/Str] sc/Str]]
+                     [:=> [:cat sc/Keyword] sc/Bool]])))))
 

@@ -4,10 +4,10 @@
    [schemallic.transforms.malli :refer [branches->malli entry->malli]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ConverterFn SObject]])
-   (:import
-    [java.util.regex Pattern]
-    [schema.core Both ConditionalSchema CondPre Constrained
-     Either EnumSchema EqSchema FnSchema Maybe Predicate]))
+  (:import
+   [java.util.regex Pattern]
+   [schema.core Both ConditionalSchema CondPre Constrained
+    Either EnumSchema EqSchema FnSchema Maybe Predicate]))
 
 (s/defn handle-pred* :- MObject
   "Converts Schema predicate to Malli :fn schema.

@@ -7,10 +7,10 @@
                                      valid-schema-vector?]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.schema :refer [SObject]])
-   (:import
-    [java.util.regex Pattern]
-    [schema.core Both ConditionalSchema CondPre Constrained
-     Either EnumSchema EqSchema FnSchema Maybe Predicate]))
+  (:import
+   [java.util.regex Pattern]
+   [schema.core Both ConditionalSchema CondPre Constrained
+    Either EnumSchema EqSchema FnSchema Maybe Predicate]))
 
 (s/defn resolve-type :- s/Keyword
   "Determines the Schema type tag for the given value.
@@ -34,7 +34,7 @@
     (instance? Either s)            :either
     (instance? ConditionalSchema s) :conditional
     (instance? FnSchema s)          :fn-schema
-    (and (vector? s) (every? #(instance? FnSchema %) s)) :fn-schema-vector
+    (and (vector? s) (seq s) (every? #(instance? FnSchema %) s)) :fn-schema-vector
     (raw-function? s)               :fn
     (instance? Pattern s)           :re
     (single-element-set? s)         :set
