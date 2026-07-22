@@ -4,7 +4,9 @@
    [clojure.walk :as walk]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.internals.fn-schema.build :refer [build-fn-schema]]
-   [schemallic.protocol :as p]))
+   [schemallic.protocol :as p])
+  (:import
+   [clojure.lang ArityException ExceptionInfo]))
 
 (defn map-schema? [schema]
   (and (vector? schema) (= (first schema) :map)))
@@ -54,8 +56,8 @@
   (try
     (apply-input f invalid-input)
     false
-    (catch clojure.lang.ExceptionInfo _ true)
-    (catch clojure.lang.ArityException _ true)
+    (catch ExceptionInfo _ true)
+    (catch ArityException _ true)
     (catch ClassCastException _ true)))
 
 (defn resolve-convert-forms

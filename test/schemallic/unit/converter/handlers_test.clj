@@ -1,7 +1,7 @@
 (ns schemallic.unit.converter.handlers-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schema.core :as sc :refer [make-fn-schema]]
+   [schema.core :as sc]
    [schemallic.converter.handlers :refer [handle-both* handle-cond-pre*
                                           handle-conditional*
                                           handle-constrained* handle-either*
@@ -13,7 +13,7 @@
                                           handle-vector*]]
    [schemallic.core :as s]
    [schemallic.transforms.malli :refer [branches->malli]]
-   [schemallic.unit.converter.aux.handlers :refer [schema->malli-kw]]))
+   [schemallic.unit.converter.aux.handlers :refer [make-fn-schema schema->malli-kw]]))
 
 (deftest handle-pred*-test
   (testing "Converts predicate to [:fn predicate]"

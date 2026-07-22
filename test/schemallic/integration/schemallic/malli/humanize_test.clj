@@ -3,17 +3,8 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
+   [schemallic.integration.schemallic.aux.malli :refer [contains-strings?]]
    [schemallic.malli :as m]))
-
-(defn- contains-strings?
-  "Recursively checks that the structure contains at least one string
-   (at any nesting depth in maps, vectors, sets, or seqs)."
-  [x]
-  (cond
-    (string? x) true
-    (map? x)    (some contains-strings? (vals x))
-    (coll? x)   (some contains-strings? x)
-    :else       false))
 
 (deftest models-data-humanize-test
   (testing "Valid and invalid data against converted models using humanize"

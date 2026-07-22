@@ -1,12 +1,8 @@
 (ns schemallic.integration.schemallic.aux.malli
   (:require
-   [clojure.walk :as walk])
+   [clojure.walk :as walk]
+   [schemallic.props.malli :refer [map-props]])
   (:import [java.util.regex Pattern]))
-
-(def ^:private malli-standard-props
-  "Malli recognized :map properties — everything else is schema-level metadata
-   that apply-meta may inject but hand-written Malli forms don't include."
-  #{:closed :optional :title :description :group})
 
 (defn sanitize [form]
   (->> form
@@ -19,8 +15,8 @@
                  (= x (select-keys x [:line :column])))
             nil
             (and (map? x)
-                 (some malli-standard-props (keys x)))
-            (select-keys x malli-standard-props)
+                 (some map-props (keys x)))
+            (select-keys x map-props)
             (and (vector? x)
                  (#{:enum} (first x)))
             (into [(first x)] (sort (rest x)))
@@ -32,3 +28,11 @@
                    (nil? (second x)))
             (into [(first x)] (drop 2 x))
             x)))))
+
+(defn contains-strings?
+  [x]
+  (cond
+    (string? x) true
+    (map? x)    (some contains-strings? (vals x))
+    (coll? x)   (some contains-strings? x)
+    :else       false))
