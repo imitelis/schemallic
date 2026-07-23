@@ -6,6 +6,10 @@
    with both Schemallic-defined schemas (via s/def) and plain Clojure maps
    using Schemallic types directly.
 
+   NOTE: All composition operations (extend, merge, intersect, patch) are
+   designed for map schemas. Non-map inputs are handled gracefully but with
+   limited semantics — see individual function docstrings for details.
+
    ## Quick Start
 
    (require '[schemallic.core :as s]
@@ -111,6 +115,7 @@
   "Structural merge of two schemas.
    
    Combines fields from both schemas, with schema2 taking precedence on conflicts.
+   Primarily designed for map schemas — for non-map inputs, returns schema2.
 
    ## Examples:
 
@@ -128,6 +133,8 @@
   "Structural intersection of two schemas.
    
    Keeps only fields shared between both schemas, with types from schema2.
+   Primarily designed for map schemas — for non-map inputs, returns schema1
+   unchanged.
 
    ## Examples:
 
@@ -146,6 +153,7 @@
    
    Like merge, but works recursively into nested maps.
    Also accepts raw Clojure data (maps, vectors, sets, scalars) as schema2.
+   Primarily designed for map schemas — for non-map inputs, returns schema2.
 
    ## Examples:
 

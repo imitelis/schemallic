@@ -3,9 +3,11 @@
    [malli.core :as m]
    [malli.registry :as mr]))
 
-"Adds :inst as a Malli type, merged with the current dynamic registry.
-@@#' = double-deref: var -> atom -> snapshot (frozen at load time).
-Order matters: fast-registry wins on collision."
+;; WARNING: @@#'malli.registry/registry* double-dereferences a private var
+;; to capture the atom backing malli's default registry. This couples us
+;; to malli's internal implementation — will break if malli changes how
+;; registry* is stored or accessed. The `set-default-registry!` call
+;; also has load-time side effects, making load order important.
 
 (mr/set-default-registry!
  (mr/composite-registry

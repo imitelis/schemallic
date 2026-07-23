@@ -74,8 +74,10 @@
   "Intersects two Malli schemas by creating a new schema that represents 
    the common properties and constraints shared between them. 
    
-   Takes two Malli schemas and returns a new schema that captures the 
-   intersection of their definitions."
+   Primarily designed for map schemas — recursively merges shared keys
+   and intersects their value schemas. For non-map schemas, returns m1
+   unchanged (intersecting non-map types like :int and :string would
+   produce an impossible schema, so the first operand is kept)."
   [m1 :- MObject
    m2 :- MObject]
   (check-not-nil m1 :m1)

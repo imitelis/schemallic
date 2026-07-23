@@ -91,7 +91,7 @@
 (s/defn handle-fn* :- MObject
   "Converts a function predicate to Malli :fn schema.
     Wraps the function in [:fn f]."
-  [f :- ConverterFn]
+  [f :- (s/pred fn?)]
   [:fn f])
 
 (s/defn handle-fn-schema* :- MObject
