@@ -4,7 +4,7 @@
    [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
-   [schema.core OptionalKey Schema]))
+   [schema.core FnSchema OptionalKey Schema]))
 
 (def prim-set
   "Set of Schema primitive types that can be directly mapped to Malli primitives"
@@ -54,3 +54,8 @@
   "True if schema is a vector where all elements are valid schema elements"
   [s :- SObject]
   (and (vector? s) (every? schema-element? s)))
+
+(s/defn fn-schema-vector? :- s/Bool
+  "True if schema is a vector of Schema FnSchema"
+  [s :- SObject]
+  (and (vector? s) (seq s) (every? #(instance? FnSchema %) s)))

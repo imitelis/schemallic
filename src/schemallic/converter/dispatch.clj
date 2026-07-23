@@ -2,15 +2,24 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.malli :refer [malli-schema?]]
-   [schemallic.checks.schema :refer [map-of-schema? raw-function?
-                                     single-element-set?
+   [schemallic.checks.schema :refer [fn-schema-vector? map-of-schema?
+                                     raw-function? single-element-set?
                                      valid-schema-vector?]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
-   [schema.core Both ConditionalSchema CondPre Constrained
-    Either EnumSchema EqSchema FnSchema Maybe Predicate]))
+   [schema.core
+    Both
+    ConditionalSchema
+    CondPre
+    Constrained
+    Either
+    EnumSchema
+    EqSchema
+    FnSchema
+    Maybe
+    Predicate]))
 
 (s/defn resolve-type :- s/Keyword
   "Determines the Schema type tag for the given value.
@@ -34,7 +43,7 @@
     (instance? Either s)            :either
     (instance? ConditionalSchema s) :conditional
     (instance? FnSchema s)          :fn-schema
-    (and (vector? s) (seq s) (every? #(instance? FnSchema %) s)) :fn-schema-vector
+    (fn-schema-vector? s)           :fn-schema-vector
     (raw-function? s)               :fn
     (instance? Pattern s)           :re
     (single-element-set? s)         :set

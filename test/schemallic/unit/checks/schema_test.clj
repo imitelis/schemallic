@@ -1,9 +1,9 @@
 (ns schemallic.unit.checks.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.checks.schema :refer [raw-function? schema-element?
-                                     schema-primitive? single-element-set?
-                                     valid-schema-vector?]]
+   [schemallic.checks.schema :refer [fn-schema-vector? raw-function?
+                                     schema-element? schema-primitive?
+                                     single-element-set? valid-schema-vector?]]
    [schemallic.core :as s]))
 
 (deftest schema-primitive?-test
@@ -156,3 +156,26 @@
   (testing "Handles nested schema vectors"
     (is (valid-schema-vector? [[s/Int s/Str]]))
     (is (valid-schema-vector? [{:name s/Str} {:id s/Int}]))))
+
+(deftest fn-schema-vector?-test
+  (testing "True for vectors of FnSchema instances"
+    (is (fn-schema-vector? [(s/=> s/Int s/Str)]))
+    (is (fn-schema-vector? [(s/=> s/Bool s/Int) (s/=> s/Str s/Num)])))
+
+  (testing "False for empty vectors"
+    (is (not (fn-schema-vector? []))))
+
+  (testing "False for vectors with non-FnSchema elements"
+    (is (not (fn-schema-vector? [s/Str])))
+    (is (not (fn-schema-vector? [s/Int s/Bool])))
+    (is (not (fn-schema-vector? [(s/pred pos?)]))))
+
+  (testing "False for mixed vectors"
+    (is (not (fn-schema-vector? [(s/=> s/Int s/Str) s/Str]))))
+
+  (testing "False for non-vectors"
+    (is (not (fn-schema-vector? {})))
+    (is (not (fn-schema-vector? #{})))
+    (is (not (fn-schema-vector? "string")))
+    (is (not (fn-schema-vector? 42)))
+    (is (not (fn-schema-vector? nil)))))
