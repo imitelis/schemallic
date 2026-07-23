@@ -19,7 +19,8 @@
   "Extends a Malli schema with fields from another schema.
    Only adds NEW keys -- existing keys in m1 are never overwritten.
    For nested maps, extends recursively. For non-map schemas,
-   returns m1 unchanged (extension is additive by nature)."
+   returns m1 unchanged (extension is additive by nature --
+   you can't add fields to a non-map schema)."
   [m1 :- MObject
    m2 :- MObject]
   (check-not-nil m1 :m1)
@@ -55,26 +56,26 @@
    Unlike extend, merge overwrites existing keys -- m2's values win
    when both schemas define the same field. For nested maps, merges
    recursively with the same second-wins semantics.
-
-   Notes: Delegates to malli.util/merge instead of a custom merge because
-   mu/merge also handles non-map schemas (returns m2) and nested
-   :and/:or/:maybe combinators."
+   For non-map inputs, returns m1 unchanged (merging a non-map
+   into a map would discard the map structure)."
   [m1 :- MObject
    m2 :- MObject]
   (check-not-nil m1 :m1)
   (check-not-nil m2 :m2)
-  (try
-    (mu/merge m1 m2)
-    (catch Exception e
-      (throw (ex-info "Schema merge failed"
-                      {:m1 m1 :m2 m2}
-                      e)))))
+  (if (both-maps? m1 m2)
+    (try
+      (mu/merge m1 m2)
+      (catch Exception e
+        (throw (ex-info "Schema merge failed"
+                        {:m1 m1 :m2 m2}
+                        e))))
+    m1))
 
 (s/defn malli-intersect :- MObject
   "Intersects two Malli schemas by creating a new schema that represents 
    the common properties and constraints shared between them. 
    
-   Primarily designed for map schemas — recursively merges shared keys
+   Primarily designed for map schemas -- recursively keeps only shared keys
    and intersects their value schemas. For non-map schemas, returns m1
    unchanged (intersecting non-map types like :int and :string would
    produce an impossible schema, so the first operand is kept)."
@@ -108,7 +109,8 @@
    If a key exists only in m2, it is added to m1.
    Map properties (e.g. :closed) from m1 are preserved.
          
-   Works recursively for nested schemas.
+   Works recursively for nested schemas. Recurses through schema combinators
+   (:and, :or, :maybe) to reach inner maps.
 
    Notes: :optional is stripped during recursive patching -- it's structural
    metadata, not a schema property to propagate."

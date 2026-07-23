@@ -115,7 +115,7 @@
   "Structural merge of two schemas.
    
    Combines fields from both schemas, with schema2 taking precedence on conflicts.
-   Primarily designed for map schemas — for non-map inputs, returns schema2.
+   Returns schema1 unchanged for non-map inputs.
 
    ## Examples:
 
@@ -133,8 +133,7 @@
   "Structural intersection of two schemas.
    
    Keeps only fields shared between both schemas, with types from schema2.
-   Primarily designed for map schemas — for non-map inputs, returns schema1
-   unchanged.
+   Returns schema1 unchanged for non-map inputs.
 
    ## Examples:
 
@@ -153,7 +152,7 @@
    
    Like merge, but works recursively into nested maps.
    Also accepts raw Clojure data (maps, vectors, sets, scalars) as schema2.
-   Primarily designed for map schemas — for non-map inputs, returns schema2.
+   Recurses through schema combinators (:and, :or, :maybe) to reach inner maps.
 
    ## Examples:
 
