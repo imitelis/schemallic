@@ -301,7 +301,6 @@
                                :else                  s/Any))"
   s/conditional)
 
-#_{:clj-kondo/ignore [:deprecated-var]}
 (def either
   "A value that must satisfy at least one schema in schemas.
 
@@ -315,7 +314,6 @@
    (m/validate NumOrStr \"hi\") ; => true"
   s/either)
 
-#_{:clj-kondo/ignore [:deprecated-var]}
 (def both
   "A value that must satisfy every schema in schemas.
 

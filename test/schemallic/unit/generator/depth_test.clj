@@ -38,7 +38,7 @@
       (is (= :key (first result)))
       (let [value (second result)]
         (is (some? value)
-            (str "Expected a non-nil value, got: nil"))))))
+            "Expected a non-nil value, got: nil")))))
 
 (deftest random-depth-map-test
   (testing "Generates a map with a valid number of keys"

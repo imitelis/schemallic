@@ -1,4 +1,6 @@
-{:linters {:unused-binding {:level :warning}
+{:linters {:unused-binding {:level :warning
+                             :exclude-destructured-as true}
+           :deprecated-var {:level :off}
            :unused-import {:level :warning}
            :unused-namespace {:level :warning
                               :exclude [schemallic.fixtures.helpers.models 

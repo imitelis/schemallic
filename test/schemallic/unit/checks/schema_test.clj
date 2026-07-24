@@ -3,9 +3,9 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as sc]
    [schemallic.checks.schema :refer [fn-schema-vector? map-of-schema?
-                                      raw-function? schema-element?
-                                      schema-primitive? single-element-set?
-                                      valid-schema-vector?]]
+                                     raw-function? schema-element?
+                                     schema-primitive? single-element-set?
+                                     valid-schema-vector?]]
    [schemallic.core :as s]))
 
 (deftest schema-primitive?-test

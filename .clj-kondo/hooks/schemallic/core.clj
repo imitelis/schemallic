@@ -20,6 +20,25 @@
                        (recur (rest nodes) (conj result (first nodes)))))]
       (api/vector-node stripped))))
 
+(defn- strip-as-binding
+  "Strip :as sym from a map or vector destructuring node so clj-kondo
+   doesn't complain about unused bindings."
+  [node]
+  (if (= :map (api/tag node))
+    (let [children (:children node)
+          filtered (loop [nodes children result []]
+                     (cond
+                       (empty? nodes) result
+                       ;; :as <sym> — skip both nodes
+                       (and (= :token (api/tag (first nodes)))
+                            (= :as (api/sexpr (first nodes)))
+                            (second nodes))
+                       (recur (drop 2 nodes) result)
+                       :else
+                       (recur (rest nodes) (conj result (first nodes)))))]
+      (api/map-node filtered))
+    node))
+
 (defn- strip-arity-node [list-node]
   (let [children (:children list-node)
         new-children (map (fn [n]
@@ -56,8 +75,10 @@
                     meaningful-rest)
         new-rest (vec (map (fn [n]
                              (cond
-                               (= :vector (api/tag n)) (strip-schema-args n)
-                               (= :list   (api/tag n)) (strip-arity-node n)
+                               (= :vector (api/tag n))
+                               (strip-schema-args n)
+                               (= :list (api/tag n))
+                               (strip-arity-node n)
                                :else n))
                            rest-args))
         new-node (api/list-node

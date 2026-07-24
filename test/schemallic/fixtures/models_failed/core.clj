@@ -4,15 +4,17 @@
 
 (def failed-sample
   (delay
-    [;; Failed schemas
+    [;; Failed basic
      ["JavaColorVal" f/JavaColorVal]
      ["JavaFileVal" f/JavaFileVal]
      ["JavaThreadVal" f/JavaThreadVal]
      ["ISeqVal" f/ISeqVal]
      ["IMapVal" f/IMapVal]
      ["IVectorVal" f/IVectorVal]
+     ;; Failed mixed
      ["MixedTypeSetVal" f/MixedTypeSetVal]
      ["MixedVectorVal" f/MixedVectorVal]
-     ["ComplexMixedVectorVal" f/ComplexMixedVectorVal]
+     ["MixedVectorValMore" f/MixedVectorValMore]
+     ;; Failed others
      ["CustomSchemaVal" f/CustomSchemaVal]
      ["ProtocolSchemaVal" f/ProtocolSchemaVal]]))

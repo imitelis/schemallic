@@ -111,11 +111,10 @@
   (testing "wraps body when destructured args present"
     (let [specs [{:sym 'x :schema 's/Int}
                  {:destructuring '{:keys [a]} :temp-sym 'arg__1 :schema '{:a s/Int}}]
-          body '((+ x a))]
-      (let [form (destructure-let-form specs body)
-            inner (first form)]
-        (is (= 'clojure.core/let (first inner)))
-        (is (vector? (second inner)) "should have binding vector"))))
+          body '((+ x a))
+          inner (first (destructure-let-form specs body))]
+      (is (= 'clojure.core/let (first inner)))
+      (is (vector? (second inner)) "should have binding vector")))
 
   (testing "returns body unchanged when no destructured args"
     (let [specs [{:sym 'x :schema 's/Int} {:sym 'y :schema 's/Str}]
@@ -130,19 +129,15 @@
     (let [specs [{:destructuring '{:keys [a b]}
                   :temp-sym 'arg__42
                   :schema '{:a s/Int :b s/Str}}]
-          body '((str a b))]
-      (let [form (destructure-let-form specs body)
-            inner (first form)
-            bindings (second inner)]
-        (is (vector? bindings))
-        (is (= '{:keys [a b]} (first bindings)))
-        (is (= 'arg__42 (second bindings))))))
+          body '((str a b))
+          bindings (second (first (destructure-let-form specs body)))]
+      (is (vector? bindings))
+      (is (= '{:keys [a b]} (first bindings)))
+      (is (= 'arg__42 (second bindings)))))
 
   (testing "multiple destructured specs create multiple bindings"
     (let [specs [{:destructuring '{:keys [a]} :temp-sym 'arg__1 :schema '{:a s/Int}}
                  {:destructuring '[x y] :temp-sym 'arg__2 :schema '[s/Int s/Int]}]
-          body '((+ a x y))]
-      (let [form (destructure-let-form specs body)
-            inner (first form)
-            bindings (second inner)]
-        (is (= 4 (count bindings)) "should have 4 elements: 2 destructured-form/temp-sym pairs")))))
+          body '((+ a x y))
+          bindings (second (first (destructure-let-form specs body)))]
+      (is (= 4 (count bindings)) "should have 4 elements: 2 destructured-form/temp-sym pairs"))))
