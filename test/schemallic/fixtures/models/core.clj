@@ -206,24 +206,24 @@
      ["MetaVarUser" s/MetaVarUser m/MetaVarUser :map]
      ["MetaVarTransaction" s/MetaVarTransaction m/MetaVarTransaction :map]
 
-     ;; Metadata mixed schemas
-     ["MetaMixedProfile" s/MetaMixedProfile m/MetaMixedProfile :map]
-     ["MetaMixedOrder" s/MetaMixedOrder m/MetaMixedOrder :map]
-     ["MetaMixedNotification" s/MetaMixedNotification m/MetaMixedNotification :map]
+     ;; With-meta schemas
+     ["WithMetaProfile" s/WithMetaProfile m/WithMetaProfile :map]
+     ["WithMetaOrder" s/WithMetaOrder m/WithMetaOrder :map]
+     ["WithMetaNotification" s/WithMetaNotification m/WithMetaNotification :map]
 
-      ;; Docstring schemas
+     ;; Docstring schemas
      ["DocProfile" s/DocProfile m/DocProfile :map]
      ["DocProduct" s/DocProduct m/DocProduct :map]
      ["DocEvent" s/DocEvent m/DocEvent :map]
      ["DocTask" s/DocTask m/DocTask :map]
      ["DocApiResponse" s/DocApiResponse m/DocApiResponse :map]
 
-      ;; Def syntax (schemallic.core/def) - Schema definitions
-     ["DefSyntaxBasic" s/DefSyntaxBasic m/DefSyntaxBasic :map]
-     ["DefSyntaxDoc" s/DefSyntaxDoc m/DefSyntaxDoc :map]
-     ["DefSyntaxMeta" s/DefSyntaxMeta m/DefSyntaxMeta :map]
-     ["DefSyntaxDocMeta" s/DefSyntaxDocMeta m/DefSyntaxDocMeta :map]
+     ;; Docstring + metadata schemas
+     ["DocMetaProfile" s/DocMetaProfile m/DocMetaProfile :map]
+     ["DocMetaOrder" s/DocMetaOrder m/DocMetaOrder :map]
+     ["DocMetaNotification" s/DocMetaNotification m/DocMetaNotification :map]
 
-      ;; Def syntax - Medium complex schemas
-     ["DefSyntaxNestedDoc" s/DefSyntaxNestedDoc m/DefSyntaxNestedDoc :map]
-     ["DefSyntaxOptDoc" s/DefSyntaxOptDoc m/DefSyntaxOptDoc :map]]))
+     ;; Docstring + with-meta schemas
+     ["DocWithMetaProfile" s/DocWithMetaProfile m/DocWithMetaProfile :map]
+     ["DocWithMetaOrder" s/DocWithMetaOrder m/DocWithMetaOrder :map]
+     ["DocWithMetaNotification" s/DocWithMetaNotification m/DocWithMetaNotification :map]]))

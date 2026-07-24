@@ -1177,14 +1177,14 @@
    [:timestamp [:inst]]
    [:parties [:map {:closed true} [:sender [:string]] [:receiver [:string]]]]])
 
-;; Metadata mixed schemas
-(def MetaMixedProfile
+;; with-meta schemas
+(def WithMetaProfile
   [:map {:closed true}
    [:username [:string]]
    [:age [:int]]
    [:active [:boolean]]])
 
-(def MetaMixedOrder
+(def WithMetaOrder
   [:map {:examples [{:order_id "ORD-001" :total 99.99}]
          :validation-notes "Ensure total matches sum of item prices" :closed true}
    [:order_id [:string]]
@@ -1193,7 +1193,7 @@
    [:status [:enum :processing :pending :delivered :shipped]]
    [:total [:float]]])
 
-(def MetaMixedNotification
+(def WithMetaNotification
   [:map {:schema-version "3.2"
          :backwards-compatible ["3.0" "3.1"]
          :migration-notes "Added delivery_status field in v3.2" :closed true}
@@ -1241,33 +1241,52 @@
    [:errors [:maybe [:vector [:string]]]]
    [:meta [:map {:closed true} [:request_id [:string]] [:duration [:float]]]]])
 
-;; Defsyntax basic schemas
-(def DefSyntaxBasic
-  [:map {:closed true} [:name :string] [:age :int]])
+;; Docstring + metadata schemas
+(def DocMetaProfile
+  [:map {:author "team" :version "1.0" :closed true}
+   [:username [:string]]
+   [:age [:int]]
+   [:active [:boolean]]])
 
-(def DefSyntaxDoc
-  [:map {:closed true} [:name :string] [:age :int]])
+(def DocMetaOrder
+  [:map {:team "orders" :priority "high" :closed true}
+   [:order_id [:string]]
+   [:customer [:map {:closed true} [:name [:string]] [:email [:string]]]]
+   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:float]]]]]
+   [:status [:enum :processing :pending :delivered :shipped]]
+   [:total [:float]]])
 
-(def DefSyntaxMeta
-  [:map {:closed true} [:name :string] [:age :int]])
+(def DocMetaNotification
+  [:map {:service "notifications" :env "prod" :closed true}
+   [:id [:uuid]]
+   [:type [:enum :email :push :webhook :sms]]
+   [:recipient [:string]]
+   [:content [:map {:closed true} [:subject [:string]] [:body [:string]]]]
+   [:priority [:enum :urgent :normal :high :low]]
+   [:scheduled_at [:maybe [:inst]]]
+   [:delivery_status [:enum :delivered :sent :queued :failed]]])
 
-(def DefSyntaxDocMeta
-  [:map {:closed true} [:name :string] [:age :int]])
+;; Docstring + with-meta schemas
+(def DocWithMetaProfile
+  [:map {:author "team" :version "1.0" :closed true}
+   [:username [:string]]
+   [:age [:int]]
+   [:active [:boolean]]])
 
-;; Def syntax medium schemas
-(def DefSyntaxNestedDoc
-  [:map {:closed true}
-   [:name :string]
-   [:address [:map {:closed true}
-              [:street :string]
-              [:city :string]]]
-   [:contacts [:vector [:map {:closed true}
-                        [:type :keyword]
-                        [:value :string]]]]])
+(def DocWithMetaOrder
+  [:map {:team "orders" :priority "high" :closed true}
+   [:order_id [:string]]
+   [:customer [:map {:closed true} [:name [:string]] [:email [:string]]]]
+   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:float]]]]]
+   [:status [:enum :processing :pending :delivered :shipped]]
+   [:total [:float]]])
 
-(def DefSyntaxOptDoc
-  [:map {:closed true}
-   [:name :string]
-   [:age :int]
-   [:email {:optional true} :string]
-   [:phone {:optional true} :string]])
+(def DocWithMetaNotification
+  [:map {:service "notifications" :env "prod" :closed true}
+   [:id [:uuid]]
+   [:type [:enum :email :push :webhook :sms]]
+   [:recipient [:string]]
+   [:content [:map {:closed true} [:subject [:string]] [:body [:string]]]]
+   [:priority [:enum :urgent :normal :high :low]]
+   [:scheduled_at [:maybe [:inst]]]
+   [:delivery_status [:enum :delivered :sent :queued :failed]]])

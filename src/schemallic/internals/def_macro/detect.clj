@@ -21,9 +21,15 @@
        (string? (second args))
        (= ':- (nth args 2))))
 
+(s/defn with-meta-call? :- s/Bool
+  "Check if form is a (with-meta ...) call."
+  [form :- s/Any]
+  (and (seq? form) (= 'with-meta (first form))))
+
 ;; These two predicates are mutually exclusive and together cover every
 ;; (def name "docstring" X) form. If the third argument is a map, vector,
-;; or set we treat it as a schema definition; anything else is a regular variable.
+;; set, or (with-meta ...) call we treat it as a schema definition;
+;; anything else is a regular variable.
 (s/defn regular-def-with-docstring? :- s/Bool
   "Check if args represent a regular def with docstring: (def name \"docstring\" value)"
   [args :- [s/Any]]
@@ -31,14 +37,16 @@
        (string? (second args))
        (not (or (map? (nth args 2))
                 (vector? (nth args 2))
-                (set? (nth args 2))))))
+                (set? (nth args 2))
+                (with-meta-call? (nth args 2))))))
 
 (s/defn schema-def-with-docstring? :- s/Bool
   "Check if args represent a schema definition with docstring:
-   (def name \"docstring\" schema)"
+   (def name \"docstring\" schema) or (def name \"docstring\" (with-meta schema meta))"
   [args :- [s/Any]]
   (and (= 3 (count args))
        (string? (second args))
        (or (map? (nth args 2))
            (vector? (nth args 2))
-           (set? (nth args 2)))))
+           (set? (nth args 2))
+           (with-meta-call? (nth args 2)))))

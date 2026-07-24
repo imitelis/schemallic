@@ -5,7 +5,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 
 ## Missing
 ### Hard:
-  *  Tests for docstring and mixed for models
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
   *  tests for metadata valued and generated
 

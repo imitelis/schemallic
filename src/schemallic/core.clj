@@ -388,6 +388,23 @@
     (s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})  ; no extra keys allowed
     (s/def FlexibleUser ^{:closed false} {:id s/Int :name s/Str})  ; extra keys allowed
 
+    ;; Docstring + reader metadata (both on the schema)
+    (s/def UserProfile
+      \"A validated user profile\"
+      ^{:author \"team\" :version \"1.0\"}
+      {:id s/Int :name s/Str :email s/Str})
+
+    ;; Docstring + with-meta (both on the schema)
+    (s/def UserProfile
+      \"A validated user profile\"
+      (with-meta {:id s/Int :name s/Str :email s/Str}
+                 {:author \"team\" :version \"1.0\"}))
+
+    ;; with-meta alone (no docstring)
+    (s/def UserProfile
+      (with-meta {:id s/Int :name s/Str :email s/Str}
+                 {:author \"team\" :version \"1.0\"}))
+
     ;; Entry-level metadata (via ^{} on individual schema values)
     (s/def User {:id s/Int
                  :name s/Str
@@ -409,6 +426,9 @@
     (def name schema)
     (def name ^{:closed true} schema)
     (def name \"docstring\" schema)
+    (def name \"docstring\" ^{:closed true} schema)
+    (def name \"docstring\" (with-meta schema meta))
+    (def name (with-meta schema meta))
     (def name ^{:doc \"...\"} schema)
 
    ; Define validated variable

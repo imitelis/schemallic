@@ -975,33 +975,36 @@
    :timestamp s/Inst
    :parties {:sender s/Str :receiver s/Str}})
 
-;; Metadata mixed schemas
-(s/def
-  ^{:author "me" :version "1.0"}
-  MetaMixedProfile
-  {:username s/Str
-   :age s/Int
-   :active s/Bool})
+;; With-meta schemas
+(s/def WithMetaProfile
+  (with-meta
+    {:username s/Str
+     :age s/Int
+     :active s/Bool}
+    {:doc "User profile with author and version metadata"
+     :author "me" :version "1.0"}))
 
-(s/def
-  ^{:team "orders" :priority "high" :last-updated "2024-01-15"}
-  MetaMixedOrder
-  {:order_id s/Str
-   :customer {:name s/Str :email s/Str}
-   :items [{:product s/Str :quantity s/Int :price s/Num}]
-   :status (s/enum :pending :processing :shipped :delivered)
-   :total s/Num})
+(s/def WithMetaOrder
+  (with-meta
+    {:order_id s/Str
+     :customer {:name s/Str :email s/Str}
+     :items [{:product s/Str :quantity s/Int :price s/Num}]
+     :status (s/enum :pending :processing :shipped :delivered)
+     :total s/Num}
+    {:doc "Order schema with team and priority metadata"
+     :team "orders" :priority "high" :last-updated "2024-01-15"}))
 
-(s/def
-  ^{:service "notifications" :env "prod" :owner "platform-team"}
-  MetaMixedNotification
-  {:id s/Uuid
-   :type (s/enum :email :sms :push :webhook)
-   :recipient s/Str
-   :content {:subject s/Str :body s/Str}
-   :priority (s/enum :low :normal :high :urgent)
-   :scheduled_at (s/maybe s/Inst)
-   :delivery_status (s/enum :queued :sent :delivered :failed)})
+(s/def WithMetaNotification
+  (with-meta
+    {:id s/Uuid
+     :type (s/enum :email :sms :push :webhook)
+     :recipient s/Str
+     :content {:subject s/Str :body s/Str}
+     :priority (s/enum :low :normal :high :urgent)
+     :scheduled_at (s/maybe s/Inst)
+     :delivery_status (s/enum :queued :sent :delivered :failed)}
+    {:doc "Notification schema with service and environment metadata"
+     :service "notifications" :env "prod" :owner "platform-team"}))
 
 ;; Docstring schemas
 (s/def DocProfile
@@ -1042,30 +1045,61 @@
    :meta {:request_id s/Str
           :duration s/Num}})
 
-;; Def syntax basic schemas
-(s/def DefSyntaxBasic {:name s/Str :age s/Int})
-
-(s/def DefSyntaxDoc "A documented schema" {:name s/Str :age s/Int})
-
-(s/def ^{:author "team-a" :version "2.0"} DefSyntaxMeta
-  {:name s/Str :age s/Int})
-
-(s/def ^{:author "team-b"} DefSyntaxDocMeta
-  "Schema with both docstring and metadata"
-  {:name s/Str :age s/Int})
-
-;; Def syntax medium schemas
-(s/def DefSyntaxNestedDoc
-  "A user profile with nested address and contact information"
-  {:name s/Str
-   :address {:street s/Str
-             :city s/Str}
-   :contacts [{:type s/Keyword
-               :value s/Str}]})
-
-(s/def DefSyntaxOptDoc
-  "User profile with optional contact fields"
-  {:name s/Str
+;; Docstring + metadata schemas
+(s/def DocMetaProfile
+  "User profile with closed metadata"
+  ^{:author "team" :version "1.0"}
+  {:username s/Str
    :age s/Int
-   (s/optional-key :email) s/Str
-   (s/optional-key :phone) s/Str})
+   :active s/Bool})
+
+(s/def DocMetaOrder
+  "Order schema with priority metadata"
+  ^{:team "orders" :priority "high"}
+  {:order_id s/Str
+   :customer {:name s/Str :email s/Str}
+   :items [{:product s/Str :quantity s/Int :price s/Num}]
+   :status (s/enum :pending :processing :shipped :delivered)
+   :total s/Num})
+
+(s/def DocMetaNotification
+  "Notification schema with service metadata"
+  ^{:service "notifications" :env "prod"}
+  {:id s/Uuid
+   :type (s/enum :email :sms :push :webhook)
+   :recipient s/Str
+   :content {:subject s/Str :body s/Str}
+   :priority (s/enum :low :normal :high :urgent)
+   :scheduled_at (s/maybe s/Inst)
+   :delivery_status (s/enum :queued :sent :delivered :failed)})
+
+;; Docstring + with-meta schemas
+(s/def DocWithMetaProfile
+  "User profile with with-meta"
+  (with-meta
+    {:username s/Str
+     :age s/Int
+     :active s/Bool}
+    {:author "team" :version "1.0"}))
+
+(s/def DocWithMetaOrder
+  "Order schema with with-meta"
+  (with-meta
+    {:order_id s/Str
+     :customer {:name s/Str :email s/Str}
+     :items [{:product s/Str :quantity s/Int :price s/Num}]
+     :status (s/enum :pending :processing :shipped :delivered)
+     :total s/Num}
+    {:team "orders" :priority "high"}))
+
+(s/def DocWithMetaNotification
+  "Notification schema with with-meta"
+  (with-meta
+    {:id s/Uuid
+     :type (s/enum :email :sms :push :webhook)
+     :recipient s/Str
+     :content {:subject s/Str :body s/Str}
+     :priority (s/enum :low :normal :high :urgent)
+     :scheduled_at (s/maybe s/Inst)
+     :delivery_status (s/enum :queued :sent :delivered :failed)}
+    {:service "notifications" :env "prod"}))
