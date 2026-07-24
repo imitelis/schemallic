@@ -55,19 +55,42 @@
 (s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument.
    For destructured args (has :destructuring), validates the temp-sym (raw value).
-   For simple args (has :sym), validates the sym directly."
+   For simple args (has :sym), validates the sym directly.
+   For rest args (:rest true), converts sequence to map/vector before validation.
+   Skips validation for rest args when no values provided (nil).
+   Returns nil if no schema annotation is present."
   [spec :- STypedArg]
-  (let [sym (or (:temp-sym spec) (:sym spec))
-        schema (:schema spec)
-        malli-schema (schema->malli-form schema)]
-    `(when-not (m/validate ~malli-schema ~sym)
-       (throw (ex-info
-               (str "Argument validation failed: " '~sym " is not a valid " '~schema)
-               {:argument '~sym
-                :value ~sym
-                :expected-type '~schema
-                :malli-schema ~malli-schema
-                :explanation (m/explain ~malli-schema ~sym)})))))
+  (when-let [schema (:schema spec)]
+    (let [sym (or (:temp-sym spec) (:sym spec))
+          malli-schema (schema->malli-form schema)]
+      (if (:rest spec)
+        ;; Rest args: raw value is a sequence - validate only when non-nil
+        (let [validate-sym (cond
+                             ;; Map destructuring: convert seq to map
+                             (and (:destructuring spec) (map? (:destructuring spec)))
+                             `(apply hash-map ~sym)
+
+                             ;; Vector destructuring or plain & sym: convert seq to vector
+                             :else
+                             `(vec ~sym))]
+          `(when ~sym
+             (when-not (m/validate ~malli-schema ~validate-sym)
+               (throw (ex-info
+                       (str "Argument validation failed: " '~sym " is not a valid " '~schema)
+                       {:argument '~sym
+                        :value ~validate-sym
+                        :expected-type '~schema
+                        :malli-schema ~malli-schema
+                        :explanation (m/explain ~malli-schema ~validate-sym)})))))
+        ;; Regular args: validate directly
+        `(when-not (m/validate ~malli-schema ~sym)
+           (throw (ex-info
+                   (str "Argument validation failed: " '~sym " is not a valid " '~schema)
+                   {:argument '~sym
+                    :value ~sym
+                    :expected-type '~schema
+                    :malli-schema ~malli-schema
+                    :explanation (m/explain ~malli-schema ~sym)})))))))
 
 (s/defn return-validation-form :- ISeq
   "Generates a runtime Malli validation form for a function's return value."

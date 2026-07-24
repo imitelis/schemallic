@@ -990,7 +990,7 @@
 (def multiLogMessageOutput2 "[WARN] Low disk space")
 (def multiLogMessageInput3 ["ERROR" "Failed request" {:status 500 :service "api"}])
 (def multiLogMessageOutput3 "[ERROR] Failed request | context: {:status 500, :service \"api\"}")
-(def multiLogMessageInput4 ["DEBUG" "Processing item" {:id 42} [:fast :retry]])
+(def multiLogMessageInput4 ["DEBUG" "Processing item" {:id 42} :fast :retry])
 (def multiLogMessageOutput4 "[DEBUG] Processing item | context: {:id 42} | tags: [:fast :retry]")
 
 (def multiDurationInSecondsInput1 [45])

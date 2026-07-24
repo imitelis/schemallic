@@ -631,8 +631,14 @@
            ~@(when docstring [docstring])
            ~@(for [[arg-vec & body] arities]
                (let [arg-specs (parse-args-type arg-vec)
-                      ;; Use temp-sym for destructured args, sym for simple args
-                     arg-names (mapv #(or (:temp-sym %) (:sym %)) arg-specs)
+                      ;; Separate regular args from rest arg
+                     regular-specs (remove :rest arg-specs)
+                     rest-spec     (first (filter :rest arg-specs))
+                      ;; Build arg-names: [x y & rest__123]
+                     arg-names (vec (concat
+                                     (map #(or (:temp-sym %) (:sym %)) regular-specs)
+                                     (when rest-spec
+                                       ['& (or (:temp-sym rest-spec) (:sym rest-spec))])))
                      _ (check-return-type fn-name body return-type arg-specs)
                      raw-body (if return-type
                                 [(return-validation-form fn-name return-type body)]

@@ -58,11 +58,12 @@
                         ['callback '(fn [x] x)]
                         ['items '[{:id s/Int}]]
                         ['kebab-case-arg 's/Str]
-                        ['*dynamic-var* 's/Int]
-                        ['nil-arg nil]]]
+                        ['*dynamic-var* 's/Int]]]
     (testing (str "arg: " sym)
       (let [form (arg-validation-form {:sym sym :schema schema})]
-        (is (contains-node? form sym))))))
+        (is (contains-node? form sym)))))
+  (testing "nil schema returns nil"
+    (is (nil? (arg-validation-form {:sym 'nil-arg :schema nil})))))
 
 (deftest return-validation-form-test
   (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]

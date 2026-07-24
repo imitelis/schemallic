@@ -7,8 +7,7 @@
 (s/defn parse-args-type :- [STypedArg]
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str].
    Supports destructuring forms: {:keys [a] :as m} :- Schema, [x y] :- Schema.
-   Rest args with destructuring (e.g. & {:keys [...]} :- Schema) are detected
-   and a warning is emitted (not yet supported)."
+   Supports rest args with destructuring: & {:keys [a]} :- Schema."
   [arg-vec :- [SLiteralMap]]
   (loop [remain arg-vec
          specs []]
@@ -17,20 +16,50 @@
       (< (count remain) 3)
       specs
 
-      ;; & rest marker: skip and continue
+      ;; & rest marker: handle rest arg
       (= (first remain) '&)
       (let [after-rest (rest remain)]
         (cond
-          ;; & destructuring-form :- schema — not yet supported, warn and skip
+          ;; & destructuring-form :- schema
           (and (>= (count after-rest) 3)
                (destructuring-form? (first after-rest))
                (= (second after-rest) :-))
-          (do (binding [*out* *err*]
-                (println "Warning: rest arg with destructuring not yet supported, skipping:"
-                         (pr-str (take 3 after-rest))))
-              (recur (drop 3 after-rest) specs))
+          (let [rest-form (first after-rest)
+                rest-schema (nth after-rest 2)
+                tail (drop 3 after-rest)]
+            (recur tail (conj specs {:rest true
+                                     :destructuring rest-form
+                                     :temp-sym (gensym "rest__")
+                                     :schema rest-schema})))
 
-          ;; & sym :- schema or & sym (no annotation) — skip & and handle normally
+          ;; & sym :- schema
+          (and (>= (count after-rest) 3)
+               (symbol? (first after-rest))
+               (= (second after-rest) :-))
+          (let [rest-sym (first after-rest)
+                rest-schema (nth after-rest 2)
+                tail (drop 3 after-rest)]
+            (recur tail (conj specs {:rest true
+                                     :sym rest-sym
+                                     :schema rest-schema})))
+
+          ;; & sym (no annotation)
+          (and (>= (count after-rest) 1)
+               (symbol? (first after-rest)))
+          (let [rest-sym (first after-rest)
+                tail (rest after-rest)]
+            (recur tail (conj specs {:rest true
+                                     :sym rest-sym})))
+
+          ;; & destructuring-form (no annotation)
+          (and (>= (count after-rest) 1)
+               (destructuring-form? (first after-rest)))
+          (let [rest-form (first after-rest)
+                tail (rest after-rest)]
+            (recur tail (conj specs {:rest true
+                                     :destructuring rest-form
+                                     :temp-sym (gensym "rest__")})))
+
           :else
           (recur after-rest specs)))
 

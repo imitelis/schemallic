@@ -1092,3 +1092,19 @@
   '(s/defn destruct-no-destr-return :- s/Str
      [x :- s/Int]
      (* x x)))
+
+;; Destructuring rest args
+(def destruct-rest-map
+  '(s/defn destruct-rest-map :- s/Int
+     [name :- s/Str & {:keys [age city] :as opts} :- {s/Keyword s/Any}]
+     name))
+
+(def destruct-rest-vector
+  '(s/defn destruct-rest-vector :- s/Str
+     [x :- s/Int y :- s/Int & [z w] :- [s/Int s/Int]]
+     (+ x y (or z 0) (or w 0))))
+
+(def destruct-rest-mixed
+  '(s/defn destruct-rest-mixed :- s/Int
+     [prefix :- s/Str {:keys [label]} :- {:label s/Str} & {:keys [color size] :as style} :- {s/Keyword s/Any}]
+     prefix))

@@ -219,4 +219,9 @@
      ;; Destructuring no destructuring
      ["DestructNoDestrSimple" v/destruct-no-destr-simple i/destruct-no-destr-simple]
      ["DestructNoDestrThree" v/destruct-no-destr-three i/destruct-no-destr-three]
-     ["DestructNoDestrReturn" v/destruct-no-destr-return i/destruct-no-destr-return]]))
+     ["DestructNoDestrReturn" v/destruct-no-destr-return i/destruct-no-destr-return]
+
+     ;; Destructuring rest args
+     ["DestructRestMap" v/destruct-rest-map i/destruct-rest-map]
+     ["DestructRestVector" v/destruct-rest-vector i/destruct-rest-vector]
+     ["DestructRestMixed" v/destruct-rest-mixed i/destruct-rest-mixed]]))

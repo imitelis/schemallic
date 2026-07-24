@@ -99,10 +99,6 @@
         (is (= (:schema var-md) (:schema fn-md))
             "var and fn object :schema should be equal")))))
 
-;; ============================================================================
-;; Destructuring in arg vectors
-;; ============================================================================
-
 (deftest destruct-map-keys-validates-test
   (testing "map destructuring with :keys validates and destructures correctly"
     (with-temp-ns
@@ -200,3 +196,32 @@
         (is (= :-> (first malli-schema)) "should start with :->")
         (is (some? (m/schema malli-schema))
             "should be a valid Malli schema")))))
+
+(deftest destruct-rest-map-test
+  (testing "rest arg with map destructuring and schema"
+    (with-temp-ns
+      (eval '(schemallic.core/defn greet-with-opts :- schema.core/Str
+               [name :- schema.core/Str & {:keys [age city] :as opts} :- {schema.core/Keyword schema.core/Any}]
+               (str name " age=" age " city=" city)))
+      (is (= "Alice age=30 city=NYC"
+             ((resolve 'greet-with-opts) "Alice" :age 30 :city "NYC")))
+      (is (= "Bob age= city="
+             ((resolve 'greet-with-opts) "Bob"))))))
+
+(deftest destruct-rest-vector-test
+  (testing "rest arg with vector destructuring and schema"
+    (with-temp-ns
+      (eval '(schemallic.core/defn sum-rest :- schema.core/Int
+               [x :- schema.core/Int y :- schema.core/Int & [z w] :- [schema.core/Int schema.core/Int]]
+               (+ x y (or z 0) (or w 0))))
+      (is (= 10 ((resolve 'sum-rest) 1 2 3 4)))
+      (is (= 3 ((resolve 'sum-rest) 1 2))))))
+
+(deftest destruct-rest-mixed-test
+  (testing "simple args + destructured arg + rest with destructuring"
+    (with-temp-ns
+      (eval '(schemallic.core/defn format-label :- schema.core/Str
+               [prefix :- schema.core/Str {:keys [label]} :- {:label schema.core/Str} & {:keys [color size] :as style} :- {schema.core/Keyword schema.core/Any}]
+               (str prefix " " label " " color " " size)))
+      (is (= "ITEM Widget red large"
+             ((resolve 'format-label) "ITEM" {:label "Widget"} :color "red" :size "large"))))))
