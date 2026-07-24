@@ -2,9 +2,10 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as sc]
-   [schemallic.checks.schema :refer [fn-schema-vector? raw-function?
-                                     schema-element? schema-primitive?
-                                     single-element-set? valid-schema-vector?]]
+   [schemallic.checks.schema :refer [fn-schema-vector? map-of-schema?
+                                      raw-function? schema-element?
+                                      schema-primitive? single-element-set?
+                                      valid-schema-vector?]]
    [schemallic.core :as s]))
 
 (deftest schema-primitive?-test
@@ -180,3 +181,19 @@
     (is (not (fn-schema-vector? "string")))
     (is (not (fn-schema-vector? 42)))
     (is (not (fn-schema-vector? nil)))))
+
+(deftest map-of-schema?-test
+  (testing "map-of schemas (single non-keyword-keyed entry)"
+    (is (map-of-schema? {s/Str s/Int}))
+    (is (map-of-schema? {s/Keyword s/Any}))
+    (is (map-of-schema? {s/Symbol s/Str}))
+    (is (map-of-schema? {'foo s/Int})))
+
+  (testing "non-map-of schemas"
+    (is (not (map-of-schema? s/Str)))
+    (is (not (map-of-schema? s/Int)))
+    (is (not (map-of-schema? [s/Str])))
+    (is (not (map-of-schema? {:a s/Int})))
+    (is (not (map-of-schema? {s/Str s/Int s/Keyword s/Str})))
+    (is (not (map-of-schema? nil)))
+    (is (not (map-of-schema? {})))))

@@ -2,7 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.internals.defn-macro.form :refer [arg-validation-form normalize-arities-form
+   [schemallic.internals.defn-macro.form :refer [arg-validation-form destructure-let-form
+                                                 normalize-arities-form
                                                  return-validation-form schema->malli-form]]
    [schemallic.unit.internals.aux.defn-macro.form :refer [assert-keys-in-form
                                                           contains-node?]]))
@@ -88,3 +89,60 @@
     (let [form (return-validation-form 'test-fn 'TestType '((compute)))]
       (doseq [sym ['test-fn 'TestType]]
         (is (contains-node? form sym))))))
+
+(deftest arg-validation-form-destructuring-test
+  (testing "destructuring spec with temp-sym"
+    (let [form (arg-validation-form {:destructuring '{:keys [a b]}
+                                     :temp-sym 'arg__123
+                                     :schema '{:a s/Int :b s/Str}})]
+      (testing "uses temp-sym for validation, not destructuring form"
+        (is (contains-node? form 'arg__123))
+        (is (not (contains-node? form '{:keys [a b]}))))
+      (testing "still has malli validate structure"
+        (is (contains-node? form 'malli.core/validate))
+        (is (contains-node? form 'throw)))))
+
+  (testing "simple spec with :sym"
+    (let [form (arg-validation-form {:sym 'x :schema 's/Int})]
+      (is (contains-node? form 'x))
+      (is (not (contains-node? form :temp-sym))))))
+
+(deftest destructure-let-form-test
+  (testing "wraps body when destructured args present"
+    (let [specs [{:sym 'x :schema 's/Int}
+                 {:destructuring '{:keys [a]} :temp-sym 'arg__1 :schema '{:a s/Int}}]
+          body '((+ x a))]
+      (let [form (destructure-let-form specs body)
+            inner (first form)]
+        (is (= 'clojure.core/let (first inner)))
+        (is (vector? (second inner)) "should have binding vector"))))
+
+  (testing "returns body unchanged when no destructured args"
+    (let [specs [{:sym 'x :schema 's/Int} {:sym 'y :schema 's/Str}]
+          body '((str x y))]
+      (is (= body (destructure-let-form specs body)))))
+
+  (testing "returns body unchanged when specs empty"
+    (let [body '((+ 1 2))]
+      (is (= body (destructure-let-form [] body)))))
+
+  (testing "binding vector contains destructuring form and temp-sym"
+    (let [specs [{:destructuring '{:keys [a b]}
+                  :temp-sym 'arg__42
+                  :schema '{:a s/Int :b s/Str}}]
+          body '((str a b))]
+      (let [form (destructure-let-form specs body)
+            inner (first form)
+            bindings (second inner)]
+        (is (vector? bindings))
+        (is (= '{:keys [a b]} (first bindings)))
+        (is (= 'arg__42 (second bindings))))))
+
+  (testing "multiple destructured specs create multiple bindings"
+    (let [specs [{:destructuring '{:keys [a]} :temp-sym 'arg__1 :schema '{:a s/Int}}
+                 {:destructuring '[x y] :temp-sym 'arg__2 :schema '[s/Int s/Int]}]
+          body '((+ a x y))]
+      (let [form (destructure-let-form specs body)
+            inner (first form)
+            bindings (second inner)]
+        (is (= 4 (count bindings)) "should have 4 elements: 2 destructured-form/temp-sym pairs")))))

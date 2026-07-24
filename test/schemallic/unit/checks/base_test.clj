@@ -2,8 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.checks.base :refer [atomic-value? literal-collection?
-                                   literal-value?]]
+   [schemallic.checks.base :refer [atomic-value? destructuring-form?
+                                   literal-collection? literal-value?]]
    [schemallic.core :as s])
   (:import
    [java.util Date UUID]))
@@ -37,6 +37,26 @@
     (is (not (atomic-value? '(1 2 3))))
     (is (not (atomic-value? #{1 2 3})))
     (is (not (atomic-value? {:a 1})))))
+
+(deftest destructuring-form?-test
+  (testing "map forms are destructuring"
+    (is (destructuring-form? '{:keys [a b]}))
+    (is (destructuring-form? '{:keys [name age] :as user}))
+    (is (destructuring-form? '{:as m}))
+    (is (destructuring-form? {})))
+
+  (testing "vector forms are destructuring"
+    (is (destructuring-form? '[x y z]))
+    (is (destructuring-form? '[[a b] [c d]]))
+    (is (destructuring-form? [])))
+
+  (testing "non-destructuring forms"
+    (is (not (destructuring-form? 'x)))
+    (is (not (destructuring-form? "string")))
+    (is (not (destructuring-form? 42)))
+    (is (not (destructuring-form? :keyword)))
+    (is (not (destructuring-form? nil)))
+    (is (not (destructuring-form? '(list))))))
 
 (deftest literal-value?-test
   (testing "Detects basic literal values"

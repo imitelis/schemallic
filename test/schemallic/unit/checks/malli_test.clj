@@ -2,7 +2,27 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn?
-                                    malli-symbol? malli-valid? string-base?]]))
+                                    malli-schema? malli-symbol? malli-valid?
+                                    string-base?]]))
+
+(deftest malli-schema?-test
+  (testing "valid malli schemas (vector with keyword first)"
+    (is (malli-schema? [:string]))
+    (is (malli-schema? [:int]))
+    (is (malli-schema? [:map [:a :int]]))
+    (is (malli-schema? [:vector :string]))
+    (is (malli-schema? [:enum :a :b :c]))
+    (is (malli-schema? [:maybe :int]))
+    (is (malli-schema? [:or :int :string])))
+
+  (testing "non-malli forms"
+    (is (not (malli-schema? "string")))
+    (is (not (malli-schema? 42)))
+    (is (not (malli-schema? nil)))
+    (is (not (malli-schema? {:a 1})))
+    (is (not (malli-schema? '(fn [x] x))))
+    (is (not (malli-schema? :string)))
+    (is (not (malli-schema? :int)))))
 
 (deftest malli-symbol?-test
   (testing "Detects symbols starting with 'm/' as Malli schemas"
