@@ -6,7 +6,6 @@ A Clojure library that converts [Schema](https://github.com/plumatic/schema) def
 ## Missing
 ### Hard:
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
-  *  tests for metadata valued and generated
 
 ### Medium:
   *  Proper `readme.md` carefully written docs
@@ -21,7 +20,7 @@ Maps default to closed (`:closed true`) — extra keys are rejected unless expli
 ```clojure
 (s/def User {:id s/Int :name s/Str})
 
-(m/validate User {:id 1 :name "Alice"})              ;; => true
+(m/validate User {:id 1 :name "Alice"})               ;; => true
 (m/validate User {:id 1 :name "Alice" :role "admin"}) ;; => false (extra key)
 
 ;; Opt out when needed
@@ -84,6 +83,32 @@ Reader metadata on schema entry values becomes inline validation, similar to Pyt
 | `:pred` | Any | Custom predicate | `^{:pred odd?} s/Int` |
 
 **Note:** `:min`/`:max` are Malli native props applied directly to the type node. All other props become `[:fn]` constraints with custom error messages.
+
+### Metadata Placement
+
+Schema definitions and validated variables handle metadata differently:
+
+| Form | Metadata target | Result |
+|------|----------------|--------|
+| `(s/def Name schema)` | Schema value | Becomes Malli properties (`:closed`, `:examples`, etc.) |
+| `(s/def Name ^{:closed true} schema)` | Schema value | `[:map {:closed true} ...]` |
+| `(s/def name :- schema value)` | Symbol (var) | Preserved as Clojure var metadata |
+
+Schema metadata (on the value) → Malli properties via `apply-meta`:
+```clojure
+(s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})
+;; => [:map {:closed true} [:id :int] [:name :string]]
+```
+
+Var metadata (on the symbol) → Clojure tooling (`meta`, `doc`):
+```clojure
+(s/def ^{:doc {:summary "A user"}} user :- StrictUser {:id 1 :name "Alice"})
+;; (doc #'user) => {:summary "A user"}
+```
+
+`:doc`, `:author`, `:version` on a schema definition are stripped from the Malli form
+(they belong on the var, not in the schema). Use a schema definition with metadata on
+the schema value, then reference it in a validated variable to get both.
 
 ### Data Generation
 

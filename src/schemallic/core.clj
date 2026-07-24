@@ -380,9 +380,18 @@
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def Post {:author User :content s/Str :created s/Inst})
 
-   ;; Validated variables (runtime validation)
-   (s/def username :- s/Str \"john\")
-   (s/def config :- {:port s/Int} {:port 3000})
+    ;; Validated variables (runtime validation)
+    (s/def username :- s/Str \"john\")
+    (s/def config :- {:port s/Int} {:port 3000})
+
+    ;; Validated variable with metadata on the symbol
+    (s/def ^{:doc {:summary \"A username\"}} username :- s/Str \"john\")
+
+    ;; Validated variable with docstring
+    (s/def username \"The user's name\" :- s/Str \"john\")
+
+    ;; Validated variable with both docstring and metadata
+    (s/def ^{:doc {:summary \"A username\"}} username \"The user's name\" :- s/Str \"john\")
 
     ;; Closed vs open schemas (via ^{} reader metadata on the map)
     (s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})  ; no extra keys allowed
@@ -420,6 +429,27 @@
     For validated variables (name :- schema value):
     - Initial value is validated against schema at definition time
     - Failures throw ExceptionInfo with detailed Malli explanations
+    - Metadata (reader ^{} or with-meta) on the symbol is preserved on the var
+    - Docstrings are preserved on the var as :doc metadata
+
+    ## Metadata Placement
+
+    Schema definitions and validated variables handle metadata differently:
+
+    Schema definitions (name schema):
+    - Metadata goes on the schema VALUE (the map/vector/set)
+    - Becomes Malli properties via apply-meta (e.g. ^{:closed true} -> [:map {:closed true} ...])
+    - ^{:doc \"...\"}, ^{:author \"...\"}, ^{:version \"...\"} are stripped from Malli
+      (they belong on the var, not in the schema definition)
+
+    Validated variables (name :- schema value):
+    - Metadata goes on the SYMBOL (which becomes the var)
+    - Survives as Clojure var metadata (visible via (meta #'name), doc, etc.)
+    - Does NOT become Malli properties (the schema is separate from the var)
+
+    In short: schema metadata -> Malli properties, var metadata -> Clojure tooling.
+    If you need both, use a schema definition with metadata on the schema value,
+    then reference it in a validated variable.
    
     Syntax:
     ; Define reusable schema
@@ -431,11 +461,13 @@
     (def name (with-meta schema meta))
     (def name ^{:doc \"...\"} schema)
 
-   ; Define validated variable
+   ; Define validated variable (metadata on the symbol, not the schema)
    (def name :- schema value)
    (def name \"docstring\" :- schema value)
    (def ^{:doc {:any :map}} name :- schema value)
-   (def ^{:doc {:any :map}} name \"docstring\" :- schema value)"
+   (def ^{:doc {:any :map}} name \"docstring\" :- schema value)
+   (def (with-meta name {:doc \"desc\"}) :- schema value)
+   (def (with-meta name {:doc {:summary \"s\"}}) \"docstring\" :- schema value)"
   [& args]
   (cond
     ;; Case: (def name "docstring" :- schema value)
