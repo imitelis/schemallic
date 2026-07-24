@@ -1017,3 +1017,78 @@
               :scores false}
        :meta {:active 123
               :created []}})))
+
+;; Destructuring map
+(def destruct-map-keys
+  '(s/defn destruct-map-keys :- s/Int
+     [{:keys [user-name age] :as user} :- s/Any]
+     user-name))
+
+(def destruct-map-mixed-with-simple
+  '(s/defn destruct-map-mixed-with-simple :- s/Int
+     [{:keys [id user-name] :as user} :- s/Any
+      prefix :- s/Str]
+     user-name))
+
+(def destruct-map-just-as
+  '(s/defn destruct-map-just-as :- s/Int
+     [{:as user} :- s/Any]
+     (:user-name user)))
+
+;; Destructuring vector
+(def destruct-vector-sum
+  '(s/defn destruct-vector-sum :- s/Str
+     [[x y z] :- [s/Int s/Int s/Int]]
+     (+ x y z)))
+
+(def destruct-vector-mixed-with-simple
+  '(s/defn destruct-vector-mixed-with-simple :- s/Int
+     [[x y] :- [s/Int s/Int]
+      label :- s/Str]
+     (+ x y)))
+
+(def destruct-vector-with-map
+  '(s/defn destruct-vector-with-map :- s/Int
+     [[x y] :- [s/Int s/Int]
+      {:keys [label color]} :- {:label s/Str :color s/Keyword}]
+     (+ x y)))
+
+;; Destructuring multi-arity
+(def destruct-multi-arity
+  '(s/defn destruct-multi-arity :- s/Int
+     ([{:keys [user-name] :as user} :- s/Any]
+      user-name)
+     ([{:keys [user-name age]} :- s/Any greeting :- s/Str]
+      user-name)))
+
+(def destruct-multi-arity-three
+  '(s/defn destruct-multi-arity-three :- s/Int
+     ([x :- s/Int]
+      (str "single: " x))
+     ([x :- s/Int y :- s/Int]
+      (str "double: " x "+" y))
+     ([x :- s/Int y :- s/Int z :- s/Int]
+      (str "triple: " x "+" y "+" z))))
+
+(def destruct-multi-arity-mixed
+  '(s/defn destruct-multi-arity-mixed :- s/Str
+     ([{:keys [a b]} :- {:a s/Int :b s/Int}]
+      (+ a b))
+     ([x :- s/Int y :- s/Int]
+      (+ x y))))
+
+;; Destructuring no destructuring
+(def destruct-no-destr-simple
+  '(s/defn destruct-no-destr-simple :- s/Str
+     [x :- s/Int y :- s/Int]
+     (+ x y)))
+
+(def destruct-no-destr-three
+  '(s/defn destruct-no-destr-three :- s/Int
+     [a :- s/Str b :- s/Str c :- s/Str]
+     (str a b c)))
+
+(def destruct-no-destr-return
+  '(s/defn destruct-no-destr-return :- s/Str
+     [x :- s/Int]
+     (* x x)))

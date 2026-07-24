@@ -199,4 +199,24 @@
 
      ;; Docstring and metadata nested
      ["DocMetaCreateAnimal" v/doc-meta-create-animal i/doc-meta-create-animal]
-     ["DocMetaCreatePredUserProfile" v/doc-meta-create-pred-user-profile i/doc-meta-create-pred-user-profile]]))
+     ["DocMetaCreatePredUserProfile" v/doc-meta-create-pred-user-profile i/doc-meta-create-pred-user-profile]
+
+     ;; Destructuring map
+     ["DestructMapKeys" v/destruct-map-keys i/destruct-map-keys]
+     ["DestructMapMixedWithSimple" v/destruct-map-mixed-with-simple i/destruct-map-mixed-with-simple]
+     ["DestructMapJustAs" v/destruct-map-just-as i/destruct-map-just-as]
+
+     ;; Destructuring vector
+     ["DestructVectorSum" v/destruct-vector-sum i/destruct-vector-sum]
+     ["DestructVectorMixedWithSimple" v/destruct-vector-mixed-with-simple i/destruct-vector-mixed-with-simple]
+     ["DestructVectorWithMap" v/destruct-vector-with-map i/destruct-vector-with-map]
+
+     ;; Destructuring multi-arity
+     ["DestructMultiArity" v/destruct-multi-arity i/destruct-multi-arity]
+     ["DestructMultiArityThree" v/destruct-multi-arity-three i/destruct-multi-arity-three]
+     ["DestructMultiArityMixed" v/destruct-multi-arity-mixed i/destruct-multi-arity-mixed]
+
+     ;; Destructuring no destructuring
+     ["DestructNoDestrSimple" v/destruct-no-destr-simple i/destruct-no-destr-simple]
+     ["DestructNoDestrThree" v/destruct-no-destr-three i/destruct-no-destr-three]
+     ["DestructNoDestrReturn" v/destruct-no-destr-return i/destruct-no-destr-return]]))

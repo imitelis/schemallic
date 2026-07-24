@@ -98,3 +98,105 @@
         (is (some? (:schema fn-md)) ":schema should be on fn object")
         (is (= (:schema var-md) (:schema fn-md))
             "var and fn object :schema should be equal")))))
+
+;; ============================================================================
+;; Destructuring in arg vectors
+;; ============================================================================
+
+(deftest destruct-map-keys-validates-test
+  (testing "map destructuring with :keys validates and destructures correctly"
+    (with-temp-ns
+      (eval '(schemallic.core/defn greet-user :- schema.core/Str
+               [{:keys [name age]} :- {:id schema.core/Int :name schema.core/Str :age schema.core/Int}]
+               (str "Hello " name ", age " age)))
+      (is (= "Hello Alice, age 30"
+             ((resolve 'greet-user) {:id 1 :name "Alice" :age 30})))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'greet-user) "not-a-map"))))))
+
+(deftest destruct-map-mixed-with-simple-test
+  (testing "mixed destructured + simple args validate correctly"
+    (with-temp-ns
+      (eval '(schemallic.core/defn format-user :- schema.core/Str
+               [{:keys [id name]} :- {:id schema.core/Int :name schema.core/Str}
+                prefix :- schema.core/Str]
+               (str prefix " #" id " " name)))
+      (is (= "User #1 Alice"
+             ((resolve 'format-user) {:id 1 :name "Alice"} "User")))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'format-user) {:id 1 :name "Alice"} 42))))))
+
+(deftest destruct-map-just-as-test
+  (testing ":as destructuring works (no :keys)"
+    (with-temp-ns
+      (eval '(schemallic.core/defn user-info :- schema.core/Str
+               [{:as user} :- {:name schema.core/Str :age schema.core/Int}]
+               (str (:name user) " is " (:age user))))
+      (is (= "Bob is 25"
+             ((resolve 'user-info) {:name "Bob" :age 25}))))))
+
+(deftest destruct-vector-sum-test
+  (testing "vector destructuring validates and destructures"
+    (with-temp-ns
+      (eval '(schemallic.core/defn sum-coords :- schema.core/Int
+               [[x y z] :- [schema.core/Int schema.core/Int schema.core/Int]]
+               (+ x y z)))
+      (is (= 6 ((resolve 'sum-coords) [1 2 3])))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'sum-coords) [1 "bad" 3])))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'sum-coords) [1 2]))))))
+
+(deftest destruct-vector-mixed-with-simple-test
+  (testing "vector destructuring mixed with simple args"
+    (with-temp-ns
+      (eval '(schemallic.core/defn format-coord :- schema.core/Str
+               [[x y] :- [schema.core/Int schema.core/Int]
+                label :- schema.core/Str]
+               (str label ": (" x ", " y ")")))
+      (is (= "Point: (3, 4)"
+             ((resolve 'format-coord) [3 4] "Point"))))))
+
+(deftest destruct-multi-arity-test
+  (testing "multi-arity function with destructured args"
+    (with-temp-ns
+      (eval '(schemallic.core/defn describe-animal :- schema.core/Str
+               ([{:keys [type name]} :- {:type schema.core/Keyword :name schema.core/Str}]
+                (str type " " name))
+               ([{:keys [type name age]} :- {:type schema.core/Keyword :name schema.core/Str :age schema.core/Int}
+                 detail :- schema.core/Bool]
+                (if detail
+                  (str type " " name " (age: " age ")")
+                  (str type " " name)))))
+      (is (= ":dog Rex" ((resolve 'describe-animal) {:type :dog :name "Rex"})))
+      (is (= ":cat Whiskers (age: 5)"
+             ((resolve 'describe-animal) {:type :cat :name "Whiskers" :age 5} true)))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'describe-animal) {:type :cat :name "Whiskers" :age "not-int"} true))))))
+
+(deftest destruct-no-destr-simple-test
+  (testing "simple args without destructuring still work correctly"
+    (with-temp-ns
+      (eval '(schemallic.core/defn add-two :- schema.core/Int
+               [x :- schema.core/Int y :- schema.core/Int]
+               (+ x y)))
+      (is (= 7 ((resolve 'add-two) 3 4)))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'add-two) 3 "not-int")))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'add-two) "not-int" 4))))))
+
+(deftest destruct-malli-schema-form-test
+  (testing "defn with destructured args produces correct :malli/schema"
+    (with-temp-ns
+      (eval '(schemallic.core/defn process-data :- schema.core/Str
+               [{:keys [x y]} :- {:x schema.core/Int :y schema.core/Int}
+                label :- schema.core/Str]
+               (str label ": " x "+" y)))
+      (let [md (meta (resolve 'process-data))
+            malli-schema (:malli/schema md)]
+        (is (some? malli-schema) ":malli/schema should be on var")
+        (is (vector? malli-schema) "should be a vector")
+        (is (= :-> (first malli-schema)) "should start with :->")
+        (is (some? (m/schema malli-schema))
+            "should be a valid Malli schema")))))

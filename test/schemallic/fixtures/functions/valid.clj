@@ -1357,3 +1357,66 @@
            :scores scores}
     :meta {:active active
            :created created}}))
+
+;; Destructuring map
+(s/defn destruct-map-keys :- s/Str
+  [{:keys [user-name age] :as user} :- m/PredUser]
+  (str user-name " (age " age ")"))
+
+(s/defn destruct-map-mixed-with-simple :- s/Str
+  [{:keys [id user-name] :as user} :- m/PredUser
+   prefix :- s/Str]
+  (str prefix " #" id " " user-name))
+
+(s/defn destruct-map-just-as :- s/Str
+  [{:as user} :- m/PredUser]
+  (str (:user-name user) " is " (:age user)))
+
+;; Destructuring vector
+(s/defn destruct-vector-sum :- s/Int
+  [[x y z] :- [s/Int s/Int s/Int]]
+  (+ x y z))
+
+(s/defn destruct-vector-mixed-with-simple :- s/Str
+  [[x y] :- [s/Int s/Int]
+   label :- s/Str]
+  (str label ": (" x ", " y ")"))
+
+(s/defn destruct-vector-with-map :- s/Str
+  [[x y] :- [s/Int s/Int]
+   {:keys [label color]} :- {:label s/Str :color s/Keyword}]
+  (str label " (" x "," y ") " (name color)))
+
+;; Destructuring multi-arity
+(s/defn destruct-multi-arity :- s/Str
+  ([{:keys [user-name] :as user} :- m/PredUser]
+   (str "Hello, " user-name))
+  ([{:keys [user-name age]} :- m/PredUser greeting :- s/Str]
+   (str greeting ", " user-name " (age " age ")")))
+
+(s/defn destruct-multi-arity-three :- s/Str
+  ([x :- s/Int]
+   (str "single: " x))
+  ([x :- s/Int y :- s/Int]
+   (str "double: " x "+" y))
+  ([x :- s/Int y :- s/Int z :- s/Int]
+   (str "triple: " x "+" y "+" z)))
+
+(s/defn destruct-multi-arity-mixed :- s/Int
+  ([{:keys [a b]} :- {:a s/Int :b s/Int}]
+   (+ a b))
+  ([x :- s/Int y :- s/Int]
+   (+ x y)))
+
+;; Destructuring no destructuring
+(s/defn destruct-no-destr-simple :- s/Int
+  [x :- s/Int y :- s/Int]
+  (+ x y))
+
+(s/defn destruct-no-destr-three :- s/Str
+  [a :- s/Str b :- s/Str c :- s/Str]
+  (str a b c))
+
+(s/defn destruct-no-destr-return :- s/Int
+  [x :- s/Int]
+  (* x x))

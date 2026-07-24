@@ -80,14 +80,21 @@
     :custom-fns #{(s/pred fn?)}}})
 
 (def STypedArg
-  "One typed binding from a `defn` arg vector (`sym :- schema`) or input to `arg-validation-form`."
-  {:sym    s/Symbol
-   :schema s/Any})
+  "One typed binding from a `defn` arg vector (`sym :- schema`) or input to `arg-validation-form`.
+   Supports both simple (sym :- schema) and destructured ({:keys [...] :as sym} :- schema) forms."
+  (s/conditional
+   #(contains? % :destructuring)
+   {:destructuring s/Any
+    :temp-sym      s/Symbol
+    :schema        s/Any}
+   :else
+   {:sym    s/Symbol
+    :schema s/Any}))
 
 (def SArgMeta
-  "Arg metadata for typed `defn` compile-time checks: production uses `:sym` / `:schema`; tests may use `:name` / `:type`."
+  "Arg metadata for typed `defn` compile-time checks: production uses `:sym` / `:schema` or `:destructuring` / `:schema`; tests may use `:name` / `:type`."
   (s/conditional
-   #(contains? % :sym) STypedArg
+   #(or (contains? % :sym) (contains? % :destructuring)) STypedArg
    :else {:name s/Symbol :type s/Any}))
 
 (def CompValErrOpts

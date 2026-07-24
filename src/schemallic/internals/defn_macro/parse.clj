@@ -1,28 +1,60 @@
 (ns schemallic.internals.defn-macro.parse
   (:require
    [schema.core :as s]
+   [schemallic.checks.base :refer [destructuring-form?]]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]]))
 
 (s/defn parse-args-type :- [STypedArg]
-  "Parse typed arguments from vector like [x :- s/Int y :- s/Str]"
+  "Parse typed arguments from vector like [x :- s/Int y :- s/Str].
+   Supports destructuring forms: {:keys [a] :as m} :- Schema, [x y] :- Schema.
+   Rest args with destructuring (e.g. & {:keys [...]} :- Schema) are detected
+   and a warning is emitted (not yet supported)."
   [arg-vec :- [SLiteralMap]]
   (loop [remain arg-vec
          specs []]
-    (if (< (count remain) 3)
+    (cond
+      ;; Done: fewer than 3 elements left
+      (< (count remain) 3)
       specs
-      (let [[sym arrow schema & tail] remain]
+
+      ;; & rest marker: skip and continue
+      (= (first remain) '&)
+      (let [after-rest (rest remain)]
         (cond
-          (= arrow :-)
-          (recur tail (conj specs {:sym sym :schema schema}))
+          ;; & destructuring-form :- schema — not yet supported, warn and skip
+          (and (>= (count after-rest) 3)
+               (destructuring-form? (first after-rest))
+               (= (second after-rest) :-))
+          (do (binding [*out* *err*]
+                (println "Warning: rest arg with destructuring not yet supported, skipping:"
+                         (pr-str (take 3 after-rest))))
+              (recur (drop 3 after-rest) specs))
 
-          (= sym '&)
-          (recur (drop 1 remain) specs)
-
+          ;; & sym :- schema or & sym (no annotation) — skip & and handle normally
           :else
-          (do (when (symbol? sym)
-                (binding [*out* *err*]
-                  (println "Warning: arg" sym "missing :- type annotation, skipping")))
-              (recur (drop 1 remain) specs)))))))
+          (recur after-rest specs)))
+
+      ;; Standard triple: first-element :- schema
+      (= (second remain) :-)
+      (let [arg-form (first remain)
+            schema   (nth remain 2)
+            tail     (drop 3 remain)]
+        (if (destructuring-form? arg-form)
+          ;; Destructured arg: map or vector binding
+          (recur tail (conj specs {:destructuring arg-form
+                                   :temp-sym      (gensym "arg__")
+                                   :schema        schema}))
+          ;; Simple arg: symbol binding
+          (recur tail (conj specs {:sym    arg-form
+                                   :schema schema}))))
+
+      ;; No :- after first element: skip with warning
+      :else
+      (let [arg-form (first remain)]
+        (when (or (symbol? arg-form) (map? arg-form) (vector? arg-form))
+          (binding [*out* *err*]
+            (println "Warning: arg" (pr-str arg-form) "missing :- type annotation, skipping")))
+        (recur (rest remain) specs)))))
 
 (s/defn parse-return-type :- [(s/maybe SLiteralMap) [SLiteralMap]]
   "Parse return type annotation and separate it from function forms.

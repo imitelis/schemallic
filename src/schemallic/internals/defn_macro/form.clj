@@ -53,13 +53,13 @@
   `(schemallic.protocol/convert ~schema-type))
 
 (s/defn arg-validation-form :- ISeq
-  "Generates a runtime Malli validation form for a single function argument."
+  "Generates a runtime Malli validation form for a single function argument.
+   For destructured args (has :destructuring), validates the temp-sym (raw value).
+   For simple args (has :sym), validates the sym directly."
   [spec :- STypedArg]
-  ;; Precompute the Malli schema *form* once so it can be reused
-  ;; in both validation and error reporting.
-  (let [{:keys [sym schema]} spec
+  (let [sym (or (:temp-sym spec) (:sym spec))
+        schema (:schema spec)
         malli-schema (schema->malli-form schema)]
-    ;; Generate a runtime check that throws with rich context on failure.
     `(when-not (m/validate ~malli-schema ~sym)
        (throw (ex-info
                (str "Argument validation failed: " '~sym " is not a valid " '~schema)
@@ -70,7 +70,7 @@
                 :explanation (m/explain ~malli-schema ~sym)})))))
 
 (s/defn return-validation-form :- ISeq
-  "Generates a runtime Malli validation form for a function’s return value."
+  "Generates a runtime Malli validation form for a function's return value."
   [fn-name :- s/Symbol
    return-type :- SLiteralMap
    body :- [SLiteralMap]]
@@ -87,3 +87,15 @@
                           :expected-type '~return-type
                           :malli-schema ~malli-schema
                           :explanation (m/explain ~malli-schema result#)}))))))
+
+(s/defn destructure-let-form :- ISeq
+  "Wraps body forms in a let that destructures temp-syms into their binding forms.
+   For each spec with :destructuring, generates [destructured-form temp-sym] bindings.
+   Returns body unchanged if no destructured args are present."
+  [specs  :- [STypedArg]
+   body   :- ISeq]
+  (let [ds-specs (filter :destructuring specs)]
+    (if (seq ds-specs)
+      (let [bindings (vec (mapcat (fn [s] [(:destructuring s) (:temp-sym s)]) ds-specs))]
+        `((let [~@bindings] ~@body)))
+      body)))

@@ -7,6 +7,13 @@
 ;; Forward declaration for recursive calls
 (declare literal-collection?)
 
+(s/defn destructuring-form? :- s/Bool
+  "True if form is a Clojure destructuring form (map or vector).
+   Used to detect typed destructured args like {:keys [a] :as m} :- Schema
+   or [x y] :- Schema in defn arg vectors."
+  [form :- s/Any]
+  (or (map? form) (vector? form)))
+
 (s/defn atomic-value? :- s/Bool
   "Returns true if value is an atomic EDN value.
    

@@ -100,6 +100,7 @@
                                                   validated-var-expansion]]
    [schemallic.internals.defn-macro.check :refer [check-return-type]]
    [schemallic.internals.defn-macro.form :refer [arg-validation-form
+                                                 destructure-let-form
                                                  normalize-arities-form
                                                  return-validation-form]]
    [schemallic.internals.defn-macro.parse :refer [parse-args-type
@@ -536,6 +537,22 @@
      ([first :- s/Str last :- s/Str]
       (str \"Hello \" first \" \" last)))
 
+   ;; Map destructuring
+   (s/defn greet-user :- s/Str
+     [{:keys [name age]} :- {:name s/Str :age s/Int}]
+     (str \"Hello \" name \", age \" age))
+
+   ;; Vector destructuring
+   (s/defn sum-coords :- s/Int
+     [[x y z] :- [s/Int s/Int s/Int]]
+     (+ x y z))
+
+   ;; Mixed: destructured + simple args
+   (s/defn format-user :- s/Str
+     [{:keys [id name]} :- {:id s/Int :name s/Str}
+      prefix :- s/Str]
+     (str prefix \" #\" id \" \" name))
+
    ## Validation Behavior
 
    - Arguments validated on function entry
@@ -555,7 +572,8 @@
 
    - Return schema must be on function name (not the arg vector)
    - Schema metadata only processed on top-level arguments
-   - Limited destructuring support (same as schema.core/defn)
+   - Supports map destructuring ({:keys [...]} :- Schema) and vector destructuring ([x y] :- Schema)
+   - Rest args with destructuring (e.g. & {:keys [...]} :- Schema) not yet supported
    - No final attr-map support on multi-arity functions
    
    Syntax:
@@ -615,13 +633,16 @@
            ~@(when docstring [docstring])
            ~@(for [[arg-vec & body] arities]
                (let [arg-specs (parse-args-type arg-vec)
-                     arg-names (mapv :sym arg-specs)
+                      ;; Use temp-sym for destructured args, sym for simple args
+                     arg-names (mapv #(or (:temp-sym %) (:sym %)) arg-specs)
                      _ (check-return-type fn-name body return-type arg-specs)
+                     raw-body (if return-type
+                                [(return-validation-form fn-name return-type body)]
+                                body)
+                      ;; Validation forms + destructure let wrapping body
                      validated-body (concat
                                      (map arg-validation-form arg-specs)
-                                     (if return-type
-                                       [(return-validation-form fn-name return-type body)]
-                                       body))]
+                                     (destructure-let-form arg-specs raw-body))]
                  `(~arg-names ~@validated-body))))]
 
     (if malli-schema-form
