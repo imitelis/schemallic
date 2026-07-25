@@ -13,6 +13,10 @@
       (testing (str "Testing " label)
         (testing "with 0 params (defaults)"
           (let [metadata (g/gen-edn)]
+            (is (map? metadata)
+                "Generated EDN should be a map")
+            (is (every? keyword? (keys metadata))
+                "Generated EDN keys should be keywords")
             (when (instance? IObj schema)
               (let [schema-with-meta (with-meta schema metadata)]
                 (is (= (meta schema-with-meta) metadata)
@@ -27,6 +31,13 @@
 
             (testing (str "num-keys=" num-keys)
               (let [metadata (g/gen-edn num-keys)]
+                (is (map? metadata)
+                    (str "Generated EDN should be a map for keys=" num-keys))
+                (is (every? keyword? (keys metadata))
+                    (str "Generated EDN keys should be keywords for keys=" num-keys))
+                (when (pos? num-keys)
+                  (is (= num-keys (count metadata))
+                      (str "Generated EDN should have " num-keys " keys")))
                 (when (instance? IObj schema)
                   (let [schema-with-meta (with-meta schema metadata)]
                     (is (= (meta schema-with-meta) metadata)
@@ -42,6 +53,13 @@
 
             (testing (str "num-keys=" num-keys ", depth=" depth)
               (let [metadata (g/gen-edn num-keys depth)]
+                (is (map? metadata)
+                    (str "Generated EDN should be a map for keys=" num-keys " depth=" depth))
+                (is (every? keyword? (keys metadata))
+                    (str "Generated EDN keys should be keywords for keys=" num-keys " depth=" depth))
+                (when (pos? num-keys)
+                  (is (= num-keys (count metadata))
+                      (str "Generated EDN should have " num-keys " keys for depth=" depth)))
                 (when (instance? IObj schema)
                   (let [schema-with-meta (with-meta schema metadata)]
                     (is (= (meta schema-with-meta) metadata)

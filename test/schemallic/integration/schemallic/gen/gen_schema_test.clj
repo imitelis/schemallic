@@ -13,7 +13,11 @@
         (is (some? malli-schema)
             (str "Conversion failed.\n"
                  "Random schema:\n" (pr-str rand-schema) "\n\n"
-                 "Malli schema:\n" (pr-str malli-schema)))))
+                 "Malli schema:\n" (pr-str malli-schema)))
+        (is (vector? malli-schema)
+            (str "Malli schema should be a vector for " (pr-str rand-schema)))
+        (is (= :map (first malli-schema))
+            (str "Generated schema should convert to :map for " (pr-str rand-schema)))))
 
     (testing "with 1 param (num-keys only)"
       (doseq [num-keys (range 0 11)]
@@ -24,7 +28,14 @@
             (is (some? malli-schema)
                 (str "Conversion failed.\n"
                      "Random schema:\n" (pr-str rand-schema) "\n\n"
-                     "Malli schema:\n" (pr-str malli-schema)))))))
+                     "Malli schema:\n" (pr-str malli-schema)))
+            (is (vector? malli-schema)
+                (str "Malli schema should be a vector for num-keys=" num-keys))
+            (is (= :map (first malli-schema))
+                (str "Generated schema should convert to :map for num-keys=" num-keys))
+            (when (pos? num-keys)
+              (is (= num-keys (count (filter vector? malli-schema)))
+                  (str "Malli schema should have " num-keys " entries for num-keys=" num-keys)))))))
 
     (testing "with 2 params (num-keys + depth)"
       (doseq [num-keys (range 0 11)
@@ -36,4 +47,11 @@
             (is (some? malli-schema)
                 (str "Conversion failed.\n"
                      "Random schema:\n" (pr-str rand-schema) "\n\n"
-                     "Malli schema:\n" (pr-str malli-schema)))))))))
+                     "Malli schema:\n" (pr-str malli-schema)))
+            (is (vector? malli-schema)
+                (str "Malli schema should be a vector for num-keys=" num-keys " depth=" depth))
+            (is (= :map (first malli-schema))
+                (str "Generated schema should convert to :map for num-keys=" num-keys " depth=" depth))
+            (when (pos? num-keys)
+              (is (= num-keys (count (filter vector? malli-schema)))
+                  (str "Malli schema should have " num-keys " entries for num-keys=" num-keys " depth=" depth)))))))))

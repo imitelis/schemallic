@@ -1461,21 +1461,21 @@
    :- {:user s/Str :addresses [{:street s/Str :city s/Str}]}]
   (str user " lives at " street ", " city))
 
-;; :or defaults
+;; Destructuring :or
 (s/defn destruct-or-basic :- s/Str
-  [{:keys [name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
-  (str greeting ", " name))
+  [{:keys [user-name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
+  (str greeting ", " user-name))
 
 (s/defn destruct-or-nested :- s/Str
-  [{:keys [name] {:keys [street city zip] :or {zip "00000"}} :address}
+  [{:keys [user-name] {:keys [street city zip] :or {zip "00000"}} :address}
    :- {:name s/Str :address {:street s/Str :city s/Str :zip s/Str}}]
-  (str name " at " street ", " city " " zip))
+  (str user-name " at " street ", " city " " zip))
 
 (s/defn destruct-or-rest :- s/Str
-  [name :- s/Str & {:keys [greeting prefix] :or {greeting "Hello" prefix "Mr."}} :- {:greeting s/Str :prefix s/Str}]
-  (str prefix " " name ", " greeting))
+  [user-name :- s/Str & {:keys [greeting prefix] :or {greeting "Hello" prefix "Mr."}} :- {:greeting s/Str :prefix s/Str}]
+  (str prefix " " user-name ", " greeting))
 
-;; :syms
+;; Destructuring :syms
 (s/defn destruct-syms :- s/Str
   [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
   (str user-name " is " user-age))

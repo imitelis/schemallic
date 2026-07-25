@@ -234,7 +234,7 @@
      ["DestructNestedDeepVector" v/destruct-nested-deep-vector i/destruct-nested-deep-vector]
      ["DestructNestedDeepMixed" v/destruct-nested-deep-mixed i/destruct-nested-deep-mixed]
 
-     ;; Destructuring :or defaults
+     ;; Destructuring :or
      ["DestructOrBasic" v/destruct-or-basic i/destruct-or-basic]
      ["DestructOrNested" v/destruct-or-nested i/destruct-or-nested]
      ["DestructOrRest" v/destruct-or-rest i/destruct-or-rest]

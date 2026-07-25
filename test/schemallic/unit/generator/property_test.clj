@@ -15,7 +15,7 @@
 
 (defspec t-gen-data-conforms-to-schema 100
   (prop/for-all [num-keys (gen/choose 1 5)
-                 depth    (gen/choose 1 2)]
+                 depth    (gen/choose 1 4)]
                 (let [schema    (g/gen-schema num-keys depth)
                       malli-sch (try (schema->malli schema) (catch Exception _exc nil))]
                   (if (and malli-sch
@@ -41,13 +41,14 @@
 
 (defspec t-random-schema-converts 100
   (prop/for-all [num-keys (gen/choose 1 5)
-                 depth    (gen/choose 1 2)]
+                 depth    (gen/choose 1 4)]
                 (let [malli-sch (try (schema->malli (g/gen-schema num-keys depth))
                                      (catch Exception _exc nil))]
                   (some? malli-sch))))
 
 (defspec t-gen-data-round-trip-via-primitives 50
-  (prop/for-all [prim (gen/elements [s/Int s/Str s/Bool s/Keyword s/Symbol])]
+  (prop/for-all [prim (gen/elements [s/Int s/Str s/Bool s/Keyword s/Symbol
+                                     s/Num s/Uuid s/Inst])]
                 (let [malli-sch (schema->malli prim)
                       data      (g/gen-data prim)]
                   (m/validate malli-sch data))))

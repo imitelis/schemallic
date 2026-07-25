@@ -1142,7 +1142,7 @@
       :- {:user s/Str :addresses [{:street s/Str :city s/Str}]}]
      user))
 
-;; :or defaults
+;; Destructuring :or
 (def destruct-or-basic
   '(s/defn destruct-or-basic :- s/Int
      [{:keys [name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
@@ -1159,7 +1159,7 @@
      [name :- s/Str & {:keys [greeting prefix] :or {greeting "Hello" prefix "Mr."}} :- {:greeting s/Str :prefix s/Str}]
      name))
 
-;; :syms
+;; Destructuring :syms
 (def destruct-syms
   '(s/defn destruct-syms :- s/Int
      [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]

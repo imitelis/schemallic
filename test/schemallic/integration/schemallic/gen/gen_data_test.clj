@@ -1,6 +1,7 @@
 (ns schemallic.integration.schemallic.gen.gen-data-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.gen :as g]
@@ -22,7 +23,12 @@
                                      (is false (str "gen-data threw for " label ": " (ex-message e)))
                                      ::error))]
                 (is (not= generated ::error)
-                    (str "gen-data returned an error for " label)))))
+                    (str "gen-data returned an error for " label))
+                (when (not= generated ::error)
+                  (is (m/validate malli-schema generated)
+                      (str "Generated data doesn't conform to schema for " label
+                           "\nSchema:     " (pr-str malli-schema)
+                           "\nGenerated:  " (pr-str generated)))))))
 
           (testing "with seed"
             (when (and malli-schema (generatable? malli-schema) (map? valid))
@@ -34,4 +40,9 @@
                   (is (seed-preserved? valid generated)
                       (str "Seed values should be preserved in generated data for " label
                            "\nSeed:      " (pr-str valid)
-                           "\nGenerated: " (pr-str generated))))))))))))
+                           "\nGenerated: " (pr-str generated)))
+                  (is (m/validate malli-schema generated)
+                      (str "Seeded generated data doesn't conform to schema for " label
+                           "\nSchema:     " (pr-str malli-schema)
+                           "\nSeed:       " (pr-str valid)
+                           "\nGenerated:  " (pr-str generated))))))))))))
