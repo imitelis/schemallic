@@ -29,13 +29,13 @@
             (if (both-maps? m1 m2)
               (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
                     {m2-entries :entries}                 (parse-map-entries m2)
-                    fields1 (entry-by-key m1-entries)
-                    fields2 (entry-by-key m2-entries)
+                    entries1 (entry-by-key m1-entries)
+                    entries2 (entry-by-key m2-entries)
                     base  (if m1-props [:map m1-props] [:map])]
                 (into base
                       (concat
-                       (for [[k e1] fields1]
-                         (if-let [e2 (get fields2 k)]
+                       (for [[k e1] entries1]
+                         (if-let [e2 (get entries2 k)]
                            (let [s1 (last e1) s2 (last e2)]
                              (if (and (sequential? s1) (sequential? s2)
                                       (= :map (first s1)) (= :map (first s2)))
@@ -46,7 +46,7 @@
                                e1))
                            e1))
                        (for [e2 m2-entries
-                             :when (not (contains? fields1 (first e2)))]
+                             :when (not (contains? entries1 (first e2)))]
                          e2))))
               m1))]
     (extend* m1 m2)))
@@ -87,11 +87,11 @@
             (if (both-maps? m1 m2)
               (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
                     {m2-entries :entries}                 (parse-map-entries m2)
-                    flds1 (entry-by-key m1-entries)
-                    flds2 (entry-by-key m2-entries)]
+                    entries1 (entry-by-key m1-entries)
+                    entries2 (entry-by-key m2-entries)]
                 (into (if m1-props [:map m1-props] [:map])
-                      (for [[k e1] flds1
-                            :let [e2 (get flds2 k)]
+                      (for [[k e1] entries1
+                            :let [e2 (get entries2 k)]
                             :when e2]
                         (let [s1             (last e1)
                               s2             (last e2)
@@ -135,9 +135,9 @@
                    (= :map (first m1)) (= :map (first m2)))
               (let [{m1-props :props m1-entries :entries} (parse-map-entries m1)
                     {m2-entries :entries}                 (parse-map-entries m2)
-                    flds1    (entry-by-key m1-entries)
-                    flds2    (entry-by-key m2-entries)
-                    patched  (merge-with patch-entry flds1 flds2)]
+                    entries1 (entry-by-key m1-entries)
+                    entries2 (entry-by-key m2-entries)
+                    patched  (merge-with patch-entry entries1 entries2)]
                 (if m1-props
                   (into [:map m1-props] (vals patched))
                   (into [:map] (vals patched))))

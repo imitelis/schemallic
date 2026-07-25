@@ -72,8 +72,8 @@
    equal-fn :- MEqualFn]
   (let [opts1 (when (map? (second m1)) (second m1))
         opts2 (when (map? (second m2)) (second m2))
-        flds1 (if opts1 (drop 2 m1) (rest m1))
-        flds2 (if opts2 (drop 2 m2) (rest m2))]
+        entries1 (if opts1 (drop 2 m1) (rest m1))
+        entries2 (if opts2 (drop 2 m2) (rest m2))]
     (and (if (and opts1 opts2) (equal-fn opts1 opts2 (inc depth))
              (and (nil? opts1) (nil? opts2)))
-         (map-fields-equal? flds1 flds2 depth debug-fn equal-fn))))
+         (map-fields-equal? entries1 entries2 depth debug-fn equal-fn))))

@@ -10,17 +10,17 @@
    Only keys in `map-props` are forwarded to the Malli form.
    Other metadata (e.g. :doc, :version, :author) remains on the var
    via alter-meta! in expand.clj — not injected into the Malli schema."
-  [m :- (s/maybe s/Any)
-   s :- MObject]
+  [meta-map :- (s/maybe s/Any)
+   schema :- MObject]
 
-  (let [raw (dissoc m :schemallic/entry-meta :doc)
+  (let [raw (dissoc meta-map :schemallic/entry-meta :doc)
         props (cond-> (select-keys raw map-props)
                 (:open raw) (as-> p (assoc (dissoc p :open) :closed false)))]
     (if-not (seq props)
-      s
-      (if (and (vector? s) (= :map (first s)))
-        (let [has-opts? (map? (second s))
-              sch-opts (if has-opts? (second s) {})
-              flds (if has-opts? (drop 2 s) (drop 1 s))]
-          (into [:map (merge sch-opts props)] flds))
-        s))))
+      schema
+      (if (and (vector? schema) (= :map (first schema)))
+        (let [has-opts? (map? (second schema))
+              sch-opts (if has-opts? (second schema) {})
+              entries (if has-opts? (drop 2 schema) (drop 1 schema))]
+          (into [:map (merge sch-opts props)] entries))
+        schema))))

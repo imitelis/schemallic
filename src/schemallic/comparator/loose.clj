@@ -40,6 +40,6 @@
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [flds1 (rest m1)
-        flds2 (rest m2)]
-    (map-fields-equiv? flds1 flds2 depth debug-fn equal-fn)))
+  (let [entries1 (rest m1)
+        entries2 (rest m2)]
+    (map-fields-equiv? entries1 entries2 depth debug-fn equal-fn)))

@@ -77,20 +77,20 @@
 
 (deftest map-fields-equal?-test
   (testing "Various map-field scenarios"
-    (doseq [[flds1 flds2 expected]
+    (doseq [[entries1 entries2 expected]
             [[[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :str]] true]
              [[[:key1 :int]]                 [[:key2 :str]]           false]
              [[[:key1 :int] [:key2 :str]] [[:key2 :str] [:key1 :int]] true]
              [[[:key1 :int] [:key2 :str]] [[:key1 :int] [:key2 :bool]] false]
              [[] [] true]]]
-      (check-equal map-fields-equal? flds1 flds2 expected)))
+      (check-equal map-fields-equal? entries1 entries2 expected)))
 
   (testing "Debug function called on key/value mismatch"
-    (doseq [[flds1 flds2 expected msg]
+    (doseq [[entries1 entries2 expected msg]
             [[[[:a :int]] [[:b :str]] false "Different map keys:"]
              [[[:key :int]] [[:key :str]] false "Mismatch at key:"]]]
       (let [{:keys [debug mock-equal calls]} (make-debug-mock)]
-        (is (= expected (map-fields-equal? flds1 flds2 0 debug mock-equal)))
+        (is (= expected (map-fields-equal? entries1 entries2 0 debug mock-equal)))
         (is (= 1 (count @calls)))
         (is (= msg (first (first @calls)))))))
 
@@ -116,9 +116,9 @@
           m2 [:map [:a :int] [:b :str]]]
       (with-redefs [map-fields-equal? mock-fields-equal?]
         (map-schema-equal? m1 m2 3 debug-fn (constantly true))
-        (let [[flds1 flds2 depth] (first @calls)]
-          (is (= [[:a :int] [:b :str]] flds1))
-          (is (= [[:a :int] [:b :str]] flds2))
+        (let [[entries1 entries2 depth] (first @calls)]
+          (is (= [[:a :int] [:b :str]] entries1))
+          (is (= [[:a :int] [:b :str]] entries2))
           (is (= 3 depth)))))))
 
 (deftest recursive-functions-joined-test

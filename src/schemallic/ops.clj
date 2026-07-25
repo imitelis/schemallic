@@ -73,21 +73,21 @@
 
 (defn equiv
   "Schema compatibility checking.
-   
-   Returns true if source-schema is compatible with target-schema.
-   Target may have extra fields (subset relationship).
+    
+    Returns true if schema1 is compatible with schema2.
+    schema2 may have extra fields (subset relationship).
 
-   ## Examples:
+    ## Examples:
 
-   (s/def User {:id s/Int :name s/Str :email s/Str})
-   (o/equiv User {:id s/Int :name s/Str :email s/Str :age s/Int})  ; => true
-   (o/equiv User {:id s/Int :name s/Str})                          ; => false
+    (s/def User {:id s/Int :name s/Str :email s/Str})
+    (o/equiv User {:id s/Int :name s/Str :email s/Str :age s/Int})  ; => true
+    (o/equiv User {:id s/Int :name s/Str})                          ; => false
 
-   Args: source-schema, target-schema
-   Returns: Boolean"
-  [source-schema target-schema]
-  (malli-equiv? (p/convert (check-not-nil source-schema :source-schema))
-                (p/convert (check-not-nil target-schema :target-schema))))
+    Args: schema1, schema2
+    Returns: Boolean"
+  [schema1 schema2]
+  (malli-equiv? (p/convert (check-not-nil schema1 :schema1))
+                (p/convert (check-not-nil schema2 :schema2))))
 
 (defn extend
   "Extends a schema with additional fields from another schema.
