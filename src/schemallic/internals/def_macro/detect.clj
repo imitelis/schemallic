@@ -30,6 +30,7 @@
  (def name \"docstring\" X) form. If the third argument is a map, vector,
  set, or (with-meta ...) call we treat it as a schema definition;
  anything else is a regular variable."
+
 (s/defn regular-def-with-docstring? :- s/Bool
   "Check if args represent a regular def with docstring: (def name \"docstring\" value)"
   [args :- [s/Any]]
