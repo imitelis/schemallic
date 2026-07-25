@@ -3,43 +3,12 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.protocol :as p]
+   [schemallic.transforms.schema :refer [binding->schema-key sym->keyword]]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
    [clojure.lang ISeq]))
 
-(defn- binding->schema-key
-  "Extracts the mapping from destructuring binding names to schema keys.
-   Returns a map of binding-name → schema-key.
-   For :keys: name → :name
-   For :syms: syms-name → 'name
-   For :strs: name → \"name\"
-   For explicit bindings: {sym key} → sym → key"
-  [destructuring-form]
-  (when (map? destructuring-form)
-    (let [;; :keys [a b c] → {a :a, b :b, c :c}
-          keys-map (when-let [ks (:keys destructuring-form)]
-                     (into {} (map (fn [k] [(name k) (keyword k)]) ks)))
-          ;; :strs [a b c] → {a "a", b "b", c "c"}
-          strs-map (when-let [ss (:strs destructuring-form)]
-                     (into {} (map (fn [s] [(name s) (name s)]) ss)))
-          ;; :syms [a b c] → {a 'a, b 'b, c 'c}
-          syms-map (when-let [ss (:syms destructuring-form)]
-                     (into {} (map (fn [s] [(name s) s]) ss)))
-          ;; explicit bindings: {x :foo} → {"x" :foo}
-          explicit-bindings (into {}
-                                  (filter (fn [[k _]] (not (keyword? k)))
-                                          (dissoc destructuring-form :keys :strs :syms :or :as :when :while)))]
-      (merge keys-map strs-map syms-map explicit-bindings))))
-
-(defn- or-keyword
-  "Convert a symbol/string to keyword for schema key matching."
-  [x]
-  (cond (keyword? x) x
-        (symbol? x) (keyword x)
-        (string? x) (keyword x)
-        :else x))
-
-(defn- nested-destructuring-for-key
+(defn nested-destructuring-for-key
   "Given a destructuring form and a keyword schema key, find the nested
    destructuring form for that key. Handles :keys, :strs, :syms, and explicit bindings.
    For explicit bindings like {nested-form :address}, returns nested-form."
@@ -58,7 +27,7 @@
           ;; Returns the binding NAME (left side) which could be a map (nested destructuring)
           explicit-match (some (fn [[bk sv]]
                                  (when (and (not (keyword? bk))
-                                            (= (or-keyword sv) schema-key))
+                                            (= (sym->keyword sv) schema-key))
                                    bk))
                                (dissoc ds-form :keys :strs :syms :or :as :when :while))
           binding-name (or keys-match strs-match syms-match explicit-match)]
@@ -69,20 +38,20 @@
           ;; Otherwise, look up the nested form from the ds-form
           (get ds-form binding-name))))))
 
-(defn- or-keys-from-destructuring
+(defn or-keys-from-destructuring
   "Extracts schema keys that should be optional based on :or defaults.
    Returns a set of schema keys that have defaults (should be optional in validation)."
   [destructuring-form]
   (when (map? destructuring-form)
     (when-let [or-map (:or destructuring-form)]
-      (let [b2k (binding->schema-key destructuring-form)]
+      (let [binding-map (binding->schema-key destructuring-form)]
         (set (map (fn [binding-name]
-                    (or (b2k (name binding-name))
-                        (b2k binding-name)
-                        (or-keyword binding-name)))
+                    (or (binding-map (name binding-name))
+                        (binding-map binding-name)
+                        (sym->keyword binding-name)))
                   (keys or-map)))))))
 
-(defn- apply-optional-recursive
+(defn apply-optional-recursive
   "Recursively walk destructuring form and schema together, adding
    {:optional true} for :or-defaulted keys at each level."
   [ds-form schema]
@@ -156,7 +125,8 @@
   [schema-type :- SLiteralMap]
   (if (and (vector? schema-type)
            (keyword? (first schema-type)))
-    schema-type  ;; Already a Malli form (possibly with embedded convert calls)
+    ;; Already a Malli form (possibly with embedded convert calls)
+    schema-type
     `(schemallic.protocol/convert ~schema-type)))
 
 (s/defn arg-validation-form :- ISeq

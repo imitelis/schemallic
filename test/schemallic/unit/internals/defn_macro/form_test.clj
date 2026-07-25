@@ -2,9 +2,14 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.internals.defn-macro.form :refer [arg-validation-form destructure-let-form
+   [schemallic.internals.defn-macro.form :refer [apply-optional-recursive
+                                                 arg-validation-form
+                                                 destructure-let-form
+                                                 nested-destructuring-for-key
                                                  normalize-arities-form
-                                                 return-validation-form schema->malli-form]]
+                                                 or-keys-from-destructuring
+                                                 return-validation-form
+                                                 schema->malli-form]]
    [schemallic.unit.internals.aux.defn-macro.form :refer [assert-keys-in-form
                                                           contains-node?]]))
 
@@ -142,3 +147,62 @@
           body '((+ a x y))
           bindings (second (first (destructure-let-form specs body)))]
       (is (= 4 (count bindings)) "should have 4 elements: 2 destructured-form/temp-sym pairs"))))
+
+(deftest nested-destructuring-for-key-test
+  (testing "nested map in :keys"
+    (is (= '{:keys [street city]}
+           (nested-destructuring-for-key '{:keys [address] address {:keys [street city]}}
+                                         :address))))
+  (testing "nested vector in :keys"
+    (is (= '[x y]
+           (nested-destructuring-for-key '{:keys [coords] coords [x y]}
+                                         :coords))))
+  (testing "key not found"
+    (is (nil? (nested-destructuring-for-key '{:keys [a]} :b))))
+  (testing "nested :syms"
+    (is (= '{:keys [street]}
+           (nested-destructuring-for-key '{:syms [addr] addr {:keys [street]}}
+                                         :addr))))
+  (testing "nil for non-map"
+    (is (nil? (nested-destructuring-for-key '[x y] :x)))))
+
+(deftest or-keys-from-destructuring-test
+  (testing "basic :or"
+    (is (= #{:greeting}
+           (or-keys-from-destructuring '{:keys [name greeting] :or {greeting "Hello"}}))))
+  (testing "no :or returns nil"
+    (is (nil? (or-keys-from-destructuring '{:keys [name]}))))
+  (testing ":strs + :or"
+    (is (= #{"age"}
+           (or-keys-from-destructuring '{:strs [name age] :or {age 0}}))))
+  (testing ":syms + :or"
+    (is (= #{'age}
+           (or-keys-from-destructuring '{:syms [name age] :or {age 0}}))))
+  (testing "nil for non-map"
+    (is (nil? (or-keys-from-destructuring '[x y])))))
+
+(deftest apply-optional-recursive-test
+  (testing "single level :or key marked optional"
+    (let [result (apply-optional-recursive
+                  '{:keys [name greeting] :or {greeting "Hello"}}
+                  '{:name s/Str :greeting s/Str})]
+      (is (= :map (first result)))
+      (is (some #(and (vector? %)
+                      (= :greeting (first %))
+                      (map? (second %))
+                      (true? (:optional (second %))))
+                result))))
+  (testing "nested maps recursive optional"
+    (let [result (apply-optional-recursive
+                  '{:keys [name] {:keys [zip]} :address :or {zip "00000"}}
+                  '{:name s/Str :address {:street s/Str :zip s/Str}})]
+      (is (= :map (first result)))
+      (is (some #(and (vector? %) (= :address (first %))
+                      (vector? (second %)) (= :map (first (second %))))
+                result))))
+  (testing "non-map schema passthrough"
+    (is (= 's/Str
+           (apply-optional-recursive '{:keys [a]} 's/Str))))
+  (testing "map-of schema passthrough"
+    (is (= '{s/Keyword s/Any}
+           (apply-optional-recursive '{:keys [a]} '{s/Keyword s/Any})))))

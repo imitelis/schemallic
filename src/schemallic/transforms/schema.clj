@@ -4,6 +4,38 @@
    [schemallic.checks.schema :refer [schema-primitive?]]
    [schemallic.types.schema :refer [SPrimEnum ValidRes]]))
 
+(defn sym->keyword
+  "Convert a symbol/string/keyword to keyword for schema key matching."
+  [x]
+  (cond (keyword? x) x
+        (symbol? x) (keyword x)
+        (string? x) (keyword x)
+        :else x))
+
+(defn binding->schema-key
+  "Extracts the mapping from destructuring binding names to schema keys.
+   Returns a map of binding-name → schema-key.
+   For :keys: name → :name
+   For :syms: syms-name → 'name
+   For :strs: name → \"name\"
+   For explicit bindings: {sym key} → sym → key"
+  [destructuring-form]
+  (when (map? destructuring-form)
+    (let [;; :keys [a b c] → {a :a, b :b, c :c}
+          keys-map (when-let [ks (:keys destructuring-form)]
+                     (into {} (map (fn [k] [(name k) (keyword k)]) ks)))
+          ;; :strs [a b c] → {a "a", b "b", c "c"}
+          strs-map (when-let [ss (:strs destructuring-form)]
+                     (into {} (map (fn [s] [(name s) (name s)]) ss)))
+          ;; :syms [a b c] → {a 'a, b 'b, c 'c}
+          syms-map (when-let [ss (:syms destructuring-form)]
+                     (into {} (map (fn [s] [(name s) s]) ss)))
+          ;; explicit bindings: {x :foo} → {"x" :foo}
+          explicit-bindings (into {}
+                                  (filter (fn [[k _]] (not (keyword? k)))
+                                          (dissoc destructuring-form :keys :strs :syms :or :as :when :while)))]
+      (merge keys-map strs-map syms-map explicit-bindings))))
+
 (s/defn primitive->type :- ValidRes
   "Maps schema.core primitive types to Malli schemas.
      

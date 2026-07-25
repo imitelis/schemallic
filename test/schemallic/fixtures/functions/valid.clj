@@ -1483,3 +1483,8 @@
 (s/defn destruct-syms-or :- s/Str
   [{user-name 'name user-role 'role :or {user-role "viewer"}} :- {'name s/Str 'role s/Str}]
   (str user-name " [" user-role "]"))
+
+(s/defn destruct-syms-mixed :- s/Str
+  [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}
+   prefix :- s/Str]
+  (str prefix " " user-name " is " user-age))

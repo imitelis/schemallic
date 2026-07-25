@@ -241,4 +241,5 @@
 
      ;; Destructuring :syms
      ["DestructSyms" v/destruct-syms i/destruct-syms]
-     ["DestructSymsOr" v/destruct-syms-or i/destruct-syms-or]]))
+     ["DestructSymsOr" v/destruct-syms-or i/destruct-syms-or]
+     ["DestructSymsMixed" v/destruct-syms-mixed i/destruct-syms-mixed]]))

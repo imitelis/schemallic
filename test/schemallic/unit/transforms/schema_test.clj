@@ -2,7 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.transforms.schema :refer [primitive->type schema->malli-key]]))
+   [schemallic.transforms.schema :refer [binding->schema-key primitive->type schema->malli-key
+                                         sym->keyword]]))
 
 (deftest primitive->type-test
   (testing "primitive schemas"
@@ -42,3 +43,37 @@
     (is (nil? (schema->malli-key {:id s/Int})))
     (is (nil? (schema->malli-key [s/Str])))
     (is (nil? (schema->malli-key (s/pred pos?))))))
+
+(deftest sym->keyword-test
+  (testing "symbol to keyword"
+    (is (= :name (sym->keyword 'name)))
+    (is (= :user-name (sym->keyword 'user-name))))
+  (testing "string to keyword"
+    (is (= :name (sym->keyword "name")))
+    (is (= :foo (sym->keyword "foo"))))
+  (testing "keyword passthrough"
+    (is (= :name (sym->keyword :name)))
+    (is (= :user/name (sym->keyword :user/name))))
+  (testing "other types passthrough"
+    (is (= 42 (sym->keyword 42)))
+    (is (nil? (sym->keyword nil)))))
+
+(deftest binding->schema-key-test
+  (testing ":keys bindings"
+    (is (= {"a" :a "b" :b "c" :c}
+           (binding->schema-key {:keys ['a 'b 'c]}))))
+  (testing ":strs bindings"
+    (is (= {"a" "a" "b" "b"}
+           (binding->schema-key {:strs ['a 'b]}))))
+  (testing ":syms bindings"
+    (is (= {"name" 'name "age" 'age}
+           (binding->schema-key {:syms ['name 'age]}))))
+  (testing "explicit bindings"
+    (is (= '{user-name :name user-age :age}
+           (binding->schema-key '{user-name :name user-age :age}))))
+  (testing "mixed :keys + explicit"
+    (is (= '{"id" :id "name" :name user-name :user-name}
+           (binding->schema-key '{:keys [id name] user-name :user-name}))))
+  (testing "nil for non-map"
+    (is (nil? (binding->schema-key '[x y])))
+    (is (nil? (binding->schema-key 'not-a-map)))))
