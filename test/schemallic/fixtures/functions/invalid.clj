@@ -1108,3 +1108,36 @@
   '(s/defn destruct-rest-mixed :- s/Int
      [prefix :- s/Str {:keys [label]} :- {:label s/Str} & {:keys [color size] :as style} :- {s/Keyword s/Any}]
      prefix))
+
+;; Destructuring nested
+(def destruct-nested-map
+  '(s/defn destruct-nested-map :- s/Int
+     [{:keys [name] {:keys [street city]} :address} :- {:name s/Str :address {:street s/Str :city s/Str}}]
+     name))
+
+(def destruct-nested-vector
+  '(s/defn destruct-nested-vector :- s/Str
+     [[x [y z]] :- [s/Int [s/Int s/Int]]]
+     (+ x y z)))
+
+(def destruct-nested-mixed
+  '(s/defn destruct-nested-mixed :- s/Int
+     [{:keys [name] [x y] :coords} :- {:name s/Str :coords [s/Int s/Int]}]
+     name))
+
+(def destruct-nested-deep-map
+  '(s/defn destruct-nested-deep-map :- s/Int
+     [{:keys [a] {:keys [b] {:keys [c]} :inner} :outer}
+      :- {:a s/Str :outer {:b s/Str :inner {:c s/Str}}}]
+     a))
+
+(def destruct-nested-deep-vector
+  '(s/defn destruct-nested-deep-vector :- s/Str
+     [[[x y] z] :- [s/Int [s/Int s/Int]]]
+     (+ x y z)))
+
+(def destruct-nested-deep-mixed
+  '(s/defn destruct-nested-deep-mixed :- s/Int
+     [{:keys [user] [{:keys [street city]}] :addresses}
+      :- {:user s/Str :addresses [{:street s/Str :city s/Str}]}]
+     user))

@@ -224,4 +224,12 @@
      ;; Destructuring rest args
      ["DestructRestMap" v/destruct-rest-map i/destruct-rest-map]
      ["DestructRestVector" v/destruct-rest-vector i/destruct-rest-vector]
-     ["DestructRestMixed" v/destruct-rest-mixed i/destruct-rest-mixed]]))
+     ["DestructRestMixed" v/destruct-rest-mixed i/destruct-rest-mixed]
+
+     ;; Destructuring nested
+     ["DestructNestedMap" v/destruct-nested-map i/destruct-nested-map]
+     ["DestructNestedVector" v/destruct-nested-vector i/destruct-nested-vector]
+     ["DestructNestedMixed" v/destruct-nested-mixed i/destruct-nested-mixed]
+     ["DestructNestedDeepMap" v/destruct-nested-deep-map i/destruct-nested-deep-map]
+     ["DestructNestedDeepVector" v/destruct-nested-deep-vector i/destruct-nested-deep-vector]
+     ["DestructNestedDeepMixed" v/destruct-nested-deep-mixed i/destruct-nested-deep-mixed]]))

@@ -225,3 +225,69 @@
                (str prefix " " label " " color " " size)))
       (is (= "ITEM Widget red large"
              ((resolve 'format-label) "ITEM" {:label "Widget"} :color "red" :size "large"))))))
+
+(deftest destruct-nested-map-test
+  (testing "nested map destructuring with validation"
+    (with-temp-ns
+      (eval '(schemallic.core/defn person-address :- schema.core/Str
+               [{:keys [name] {:keys [street city]} :address} :- {:name schema.core/Str :address {:street schema.core/Str :city schema.core/Str}}]
+               (str name " lives at " street ", " city)))
+      (is (= "Alice lives at 123 Main, NYC"
+             ((resolve 'person-address) {:name "Alice" :address {:street "123 Main" :city "NYC"}})))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'person-address) {:name 123 :address {:street 456 :city 789}}))))))
+
+(deftest destruct-nested-vector-test
+  (testing "nested vector destructuring with validation"
+    (with-temp-ns
+      (eval '(schemallic.core/defn sum-nested :- schema.core/Int
+               [[x [y z]] :- [schema.core/Int [schema.core/Int schema.core/Int]]]
+               (+ x y z)))
+      (is (= 6 ((resolve 'sum-nested) [1 [2 3]])))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'sum-nested) ["a" ["b" "c"]]))))))
+
+(deftest destruct-nested-mixed-test
+  (testing "mixed nested destructuring: map with nested vector"
+    (with-temp-ns
+      (eval '(schemallic.core/defn locate-person :- schema.core/Str
+               [{:keys [name] [x y] :coords} :- {:name schema.core/Str :coords [schema.core/Int schema.core/Int]}]
+               (str name " at (" x "," y ")")))
+      (is (= "Alice at (10,20)"
+             ((resolve 'locate-person) {:name "Alice" :coords [10 20]})))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'locate-person) {:name 123 :coords ["a" "b"]}))
+           "should reject invalid types"))))
+
+(deftest destruct-nested-deep-map-test
+  (testing "3-level deep map destructuring with validation"
+    (with-temp-ns
+      (eval '(schemallic.core/defn deep-person :- schema.core/Str
+               [{:keys [a] {:keys [b] {:keys [c]} :inner} :outer}
+                :- {:a schema.core/Str :outer {:b schema.core/Str :inner {:c schema.core/Str}}}]
+               (str a b c)))
+      (is (= "ABC" ((resolve 'deep-person) {:a "A" :outer {:b "B" :inner {:c "C"}}})))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'deep-person) {:a 1 :outer {:b 2 :inner {:c 3}}}))))))
+
+(deftest destruct-nested-deep-vector-test
+  (testing "2-level deep vector destructuring with validation"
+    (with-temp-ns
+      (eval '(schemallic.core/defn deep-sum :- schema.core/Int
+               [[[x y] z] :- [[schema.core/Int schema.core/Int] schema.core/Int]]
+               (+ x y z)))
+      (is (= 6 ((resolve 'deep-sum) [[1 2] 3])))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                            ((resolve 'deep-sum) [["a" "b"] "c"]))))))
+
+(deftest destruct-nested-deep-mixed-test
+  (testing "deep mixed: map containing vector containing map"
+    (with-temp-ns
+      (eval '(schemallic.core/defn deep-mixed-addr :- schema.core/Str
+               [{:keys [user] [{:keys [street city]}] :addresses}
+                :- {:user schema.core/Str :addresses [{:street schema.core/Str :city schema.core/Str}]}]
+               (str user " lives at " street ", " city)))
+      (is (= "Bob lives at Main, NYC"
+             ((resolve 'deep-mixed-addr) {:user "Bob" :addresses [{:street "Main" :city "NYC"}]})))
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
+                             ((resolve 'deep-mixed-addr) {:user 123 :addresses [{:street 456 :city 789}]}))))))

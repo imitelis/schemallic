@@ -186,16 +186,66 @@ Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types em
 
 ### Limitations
 
-- **Variadic args (`&`) not supported** — `(s/defn f [x :- s/Int & xs :- [s/Int]] ...)` does not compile. The macro expansion produces a form that `clojure.core/defn`'s spec rejects. Use multi-arity instead:
-  ```clojure
-  ;; Instead of: (s/defn f [x :- s/Int & xs :- [s/Int]] ...)
-  (s/defn f
-    ([x :- s/Int] (f x []))
-    ([x :- s/Int xs :- [s/Int]] ...))
-  ```
 - Return schema must be on the function name, not the arg vector
 - Schema metadata only processed on top-level arguments
-- Limited destructuring support (same as `schema.core/defn`)
+
+### Destructuring
+
+`s/defn` supports destructuring in arg vectors — map, vector, mixed, nested, and rest args — with full validation at every level.
+
+**Map destructuring:**
+
+```clojure
+(s/defn greet :- s/Str
+  [{:keys [name greeting]} :- {:name s/Str :greeting s/Str}]
+  (str greeting ", " name))
+
+(greet {:name "Alice" :greeting "Hello"})  ;; => "Hello, Alice"
+(greet {:name 123 :greeting "Hello"})      ;; => throws
+```
+
+**Vector destructuring:**
+
+```clojure
+(s/defn sum-coords :- s/Int
+  [[x y] :- [s/Int s/Int]]
+  (+ x y))
+
+(sum-coords [1 2])   ;; => 3
+(sum-coords ["a" "b"]) ;; => throws
+```
+
+**Mixed (map with nested vector):**
+
+```clojure
+(s/defn format-location :- s/Str
+  [{:keys [city [lat lng]]} :- {:city s/Str :coords [s/Num s/Num]}]
+  (str city " (" lat ", " lng ")"))
+```
+
+**Rest args:**
+
+```clojure
+(s/defn sum-all :- s/Int
+  [x :- s/Int & {:keys [y z]} :- {:y s/Int :z s/Int}]
+  (+ x (or y 0) (or z 0)))
+
+(sum-all 1 :y 2 :z 3)  ;; => 6
+```
+
+Rest args receive raw sequences at runtime — schemallic converts them to maps/vectors before validation, then destructures as usual.
+
+**Multi-arity with destructuring:**
+
+```clojure
+(s/defn greet
+  ([{:keys [name]} :- {:name s/Str}]
+   (str "Hello, " name))
+  ([{:keys [name greeting]} :- {:name s/Str :greeting s/Str}]
+   (str greeting ", " name)))
+```
+
+Any map form in arg position triggers map destructuring; any vector form triggers vector destructuring. Works identically to `schema.core/defn`.
 
 
 ## What Works
@@ -213,6 +263,10 @@ Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types em
 | `s/constrained` | `[:and ...]` | `(s/constrained s/Int pos? even?)` |
 | `s/pred` | `[:fn ...]` | `(s/pred pos?)` -> `[:fn pos?]` |
 | `s/=>` / `s/defn` return types | `[:-> ...]` or `[:function ...]` | `(s/defn f [x :- s/Int] :- s/Str ...)` |
+| Map destructuring | Validates whole map arg | `(s/defn f [{:keys [n]} :- {:n s/Int}] ...)` |
+| Vector destructuring | Validates vector arg | `(s/defn f [[x y] :- [s/Int s/Int]] ...)` |
+| Nested destructuring | Recursive validation | `(s/defn f [{:keys [a] {:keys [b]} :inner} :- ...] ...)` |
+| Rest args (`&`) | Seq-to-map/vec conversion + validation | `(s/defn f [x :- s/Int & {:keys [y]} :- ...] ...)` |
 | Maps | `[:map ...]` | `{:name s/Str}` -> `[:map [:name [:string]]]` |
 | Nested maps | `[:map ...]` (recursive) | `{:user {:id s/Int}}` |
 | Vectors | `[:vector ...]` or `[:tuple ...]` | `[s/Int]` -> `[:vector [:int]]` |

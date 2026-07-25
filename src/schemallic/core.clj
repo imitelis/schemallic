@@ -551,10 +551,37 @@
       prefix :- s/Str]
      (str prefix \" #\" id \" \" name))
 
+   ;; Nested map destructuring
+   (s/defn person-address :- s/Str
+     [{:keys [name] {:keys [street city]} :address} :- {:name s/Str :address {:street s/Str :city s/Str}}]
+     (str name \" lives at \" street \", \" city))
+
+   ;; Nested vector destructuring
+   (s/defn sum-nested :- s/Int
+     [[x [y z]] :- [s/Int [s/Int s/Int]]]
+     (+ x y z))
+
+   ;; Rest args with map destructuring
+   (s/defn greet-with-opts :- s/Str
+     [name :- s/Str & {:keys [greeting]} :- {:greeting s/Str}]
+     (str (or greeting \"Hello\") \", \" name))
+
+   ;; Rest args with vector destructuring
+   (s/defn sum-rest :- s/Int
+     [x :- s/Int & [y z] :- [s/Int s/Int]]
+     (+ x (or y 0) (or z 0)))
+
+   ;; Rest args with mixed destructuring
+   (s/defn log-event :- s/Str
+     [event :- s/Keyword & {:keys [level msg] :as opts} :- {:level s/Str :msg s/Str}]
+     (str (name event) \" [\" level \"] \" msg))
+
    ## Validation Behavior
 
    - Arguments validated on function entry
    - Return value validated before exit
+   - Destructuring: map/vector/mixed args validated against their schema; nested forms validated recursively
+   - Rest args (`&`): sequences converted to maps/vectors before validation, nil rest args skipped
    - Failures throw ExceptionInfo:
      - 'Argument validation failed: <details>'
      - 'Return value validation failed: <details>'
