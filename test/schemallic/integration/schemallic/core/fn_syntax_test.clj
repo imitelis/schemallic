@@ -257,7 +257,7 @@
              ((resolve 'locate-person) {:name "Alice" :coords [10 20]})))
       (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
                             ((resolve 'locate-person) {:name 123 :coords ["a" "b"]}))
-           "should reject invalid types"))))
+          "should reject invalid types"))))
 
 (deftest destruct-nested-deep-map-test
   (testing "3-level deep map destructuring with validation"
@@ -290,4 +290,4 @@
       (is (= "Bob lives at Main, NYC"
              ((resolve 'deep-mixed-addr) {:user "Bob" :addresses [{:street "Main" :city "NYC"}]})))
       (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Argument validation failed"
-                             ((resolve 'deep-mixed-addr) {:user 123 :addresses [{:street 456 :city 789}]}))))))
+                            ((resolve 'deep-mixed-addr) {:user 123 :addresses [{:street 456 :city 789}]}))))))

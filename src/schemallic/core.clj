@@ -571,12 +571,22 @@
      [x :- s/Int & [y z] :- [s/Int s/Int]]
      (+ x (or y 0) (or z 0)))
 
-   ;; Rest args with mixed destructuring
-   (s/defn log-event :- s/Str
-     [event :- s/Keyword & {:keys [level msg] :as opts} :- {:level s/Str :msg s/Str}]
-     (str (name event) \" [\" level \"] \" msg))
+     ;; Rest args with mixed destructuring
+     (s/defn log-event :- s/Str
+       [event :- s/Keyword & {:keys [level msg] :as opts} :- {:level s/Str :msg s/Str}]
+       (str (name event) \" [\" level \"] \" msg))
 
-   ## Validation Behavior
+     ;; :or defaults (keys with defaults are marked {:optional true})
+     (s/defn greet :- s/Str
+       [{:keys [name greeting] :or {greeting \"Hello\"}} :- {:name s/Str :greeting s/Str}]
+       (str greeting \", \" name))
+
+    ;; :syms destructuring
+    (s/defn get-user :- s/Str
+      [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
+      (str user-name \" is \" user-age))
+
+    ## Validation Behavior
 
    - Arguments validated on function entry
    - Return value validated before exit
@@ -597,8 +607,6 @@
 
    - Return schema must be on function name (not the arg vector)
    - Schema metadata only processed on top-level arguments
-   - Supports map destructuring ({:keys [...]} :- Schema) and vector destructuring ([x y] :- Schema)
-   - Rest args with destructuring (e.g. & {:keys [...]} :- Schema) not yet supported
    - No final attr-map support on multi-arity functions
    
    Syntax:

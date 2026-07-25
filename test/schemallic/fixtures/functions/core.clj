@@ -226,10 +226,19 @@
      ["DestructRestVector" v/destruct-rest-vector i/destruct-rest-vector]
      ["DestructRestMixed" v/destruct-rest-mixed i/destruct-rest-mixed]
 
-     ;; Destructuring nested
+      ;; Destructuring nested
      ["DestructNestedMap" v/destruct-nested-map i/destruct-nested-map]
      ["DestructNestedVector" v/destruct-nested-vector i/destruct-nested-vector]
      ["DestructNestedMixed" v/destruct-nested-mixed i/destruct-nested-mixed]
      ["DestructNestedDeepMap" v/destruct-nested-deep-map i/destruct-nested-deep-map]
      ["DestructNestedDeepVector" v/destruct-nested-deep-vector i/destruct-nested-deep-vector]
-     ["DestructNestedDeepMixed" v/destruct-nested-deep-mixed i/destruct-nested-deep-mixed]]))
+     ["DestructNestedDeepMixed" v/destruct-nested-deep-mixed i/destruct-nested-deep-mixed]
+
+     ;; Destructuring :or defaults
+     ["DestructOrBasic" v/destruct-or-basic i/destruct-or-basic]
+     ["DestructOrNested" v/destruct-or-nested i/destruct-or-nested]
+     ["DestructOrRest" v/destruct-or-rest i/destruct-or-rest]
+
+     ;; Destructuring :syms
+     ["DestructSyms" v/destruct-syms i/destruct-syms]
+     ["DestructSymsOr" v/destruct-syms-or i/destruct-syms-or]]))

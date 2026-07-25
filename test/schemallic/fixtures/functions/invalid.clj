@@ -1141,3 +1141,31 @@
      [{:keys [user] [{:keys [street city]}] :addresses}
       :- {:user s/Str :addresses [{:street s/Str :city s/Str}]}]
      user))
+
+;; :or defaults
+(def destruct-or-basic
+  '(s/defn destruct-or-basic :- s/Int
+     [{:keys [name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
+     name))
+
+(def destruct-or-nested
+  '(s/defn destruct-or-nested :- s/Int
+     [{:keys [name] {:keys [street city zip] :or {zip "00000"}} :address}
+      :- {:name s/Str :address {:street s/Str :city s/Str :zip s/Str}}]
+     name))
+
+(def destruct-or-rest
+  '(s/defn destruct-or-rest :- s/Int
+     [name :- s/Str & {:keys [greeting prefix] :or {greeting "Hello" prefix "Mr."}} :- {:greeting s/Str :prefix s/Str}]
+     name))
+
+;; :syms
+(def destruct-syms
+  '(s/defn destruct-syms :- s/Int
+     [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
+     user-name))
+
+(def destruct-syms-or
+  '(s/defn destruct-syms-or :- s/Int
+     [{user-name 'name user-role 'role :or {user-role "viewer"}} :- {'name s/Str 'role s/Str}]
+     user-name))

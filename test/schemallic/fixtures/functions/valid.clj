@@ -1460,3 +1460,26 @@
   [{:keys [user] [{:keys [street city]}] :addresses}
    :- {:user s/Str :addresses [{:street s/Str :city s/Str}]}]
   (str user " lives at " street ", " city))
+
+;; :or defaults
+(s/defn destruct-or-basic :- s/Str
+  [{:keys [name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
+  (str greeting ", " name))
+
+(s/defn destruct-or-nested :- s/Str
+  [{:keys [name] {:keys [street city zip] :or {zip "00000"}} :address}
+   :- {:name s/Str :address {:street s/Str :city s/Str :zip s/Str}}]
+  (str name " at " street ", " city " " zip))
+
+(s/defn destruct-or-rest :- s/Str
+  [name :- s/Str & {:keys [greeting prefix] :or {greeting "Hello" prefix "Mr."}} :- {:greeting s/Str :prefix s/Str}]
+  (str prefix " " name ", " greeting))
+
+;; :syms
+(s/defn destruct-syms :- s/Str
+  [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
+  (str user-name " is " user-age))
+
+(s/defn destruct-syms-or :- s/Str
+  [{user-name 'name user-role 'role :or {user-role "viewer"}} :- {'name s/Str 'role s/Str}]
+  (str user-name " [" user-role "]"))

@@ -235,6 +235,37 @@ Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types em
 
 Rest args receive raw sequences at runtime — schemallic converts them to maps/vectors before validation, then destructures as usual.
 
+**`:or` defaults:**
+
+Keys listed in `:or` are automatically marked `{:optional true}` in the Malli schema, so omitted keys use their default value without failing validation:
+
+```clojure
+(s/defn greet :- s/Str
+  [{:keys [name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
+  (str greeting ", " name))
+
+(greet {:name "Alice"})              ;; => "Hello, Alice"
+(greet {:name "Alice" :greeting "Hi"}) ;; => "Hi, Alice"
+```
+
+`:or` works at any nesting level, including inside rest args:
+
+```clojure
+(s/defn greet-opts :- s/Str
+  [name :- s/Str & {:keys [greeting prefix] :or {greeting "Hello" prefix "Mr."}} :- {:greeting s/Str :prefix s/Str}]
+  (str prefix " " name ", " greeting))
+```
+
+**`:syms` destructuring:**
+
+Symbol-based destructuring works the same way as `:keys`, but with quoted symbols as keys in the schema:
+
+```clojure
+(s/defn get-user :- s/Str
+  [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
+  (str user-name " is " user-age))
+```
+
 **Multi-arity with destructuring:**
 
 ```clojure
@@ -267,6 +298,8 @@ Any map form in arg position triggers map destructuring; any vector form trigger
 | Vector destructuring | Validates vector arg | `(s/defn f [[x y] :- [s/Int s/Int]] ...)` |
 | Nested destructuring | Recursive validation | `(s/defn f [{:keys [a] {:keys [b]} :inner} :- ...] ...)` |
 | Rest args (`&`) | Seq-to-map/vec conversion + validation | `(s/defn f [x :- s/Int & {:keys [y]} :- ...] ...)` |
+| `:or` defaults | `{:optional true}` on defaulted keys | `(s/defn f [{:keys [n] :or {n 0}} :- {:n s/Int}] ...)` |
+| `:syms` destructuring | Schema keys as quoted symbols | `(s/defn f [{x 'x} :- {'x s/Int}] ...)` |
 | Maps | `[:map ...]` | `{:name s/Str}` -> `[:map [:name [:string]]]` |
 | Nested maps | `[:map ...]` (recursive) | `{:user {:id s/Int}}` |
 | Vectors | `[:vector ...]` or `[:tuple ...]` | `[s/Int]` -> `[:vector [:int]]` |
