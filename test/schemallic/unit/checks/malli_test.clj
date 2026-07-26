@@ -25,19 +25,19 @@
     (is (not (malli-schema? :int)))))
 
 (deftest malli-symbol?-test
-  (testing "Detects symbols starting with 'm/' as Malli schemas"
+  (testing "detects symbols starting with 'm/' as Malli schemas"
     (is (malli-symbol? 'm/int))
     (is (malli-symbol? 'm/str)))
 
-  (testing "Detects symbols containing 'malli' as Malli schemas"
+  (testing "detects symbols containing 'malli' as Malli schemas"
     (is (malli-symbol? 'my-malli-schema))
     (is (malli-symbol? 'user.malli.type)))
 
-  (testing "Returns false for symbols that are not Malli schemas"
+  (testing "returns false for symbols that are not Malli schemas"
     (is (not (malli-symbol? 'not-a-schema)))
     (is (not (malli-symbol? 'foo/bar))))
 
-  (testing "Returns false for non-symbol values"
+  (testing "returns false for non-symbol values"
     (is (not (malli-symbol? 42)))
     (is (not (malli-symbol? "m/string")))
     (is (not (malli-symbol? {:a 1})))))
@@ -86,50 +86,50 @@
 
 (deftest both-maps?-test
   (testing "returns true for two [:map ...] schemas"
-    (is (true? (both-maps? [:map [:a :int]] [:map [:b :string]])))
-    (is (true? (both-maps? [:map] [:map])))
-    (is (true? (both-maps? [:map {:closed true} [:a :int]]
-                           [:map {:open true} [:b :string]]))))
+    (is (both-maps? [:map [:a :int]] [:map [:b :string]]))
+    (is (both-maps? [:map] [:map]))
+    (is (both-maps? [:map {:closed true} [:a :int]]
+                    [:map {:open true} [:b :string]])))
 
   (testing "returns false when either is not a map schema"
-    (is (false? (both-maps? :int [:map [:a :int]])))
-    (is (false? (both-maps? [:map [:a :int]] :string)))
-    (is (false? (both-maps? :int :string)))
-    (is (false? (both-maps? [:= 1] [:map [:a :int]])))
-    (is (false? (both-maps? [:map [:a :int]] [:= 1]))))
+    (is (not (both-maps? :int [:map [:a :int]])))
+    (is (not (both-maps? [:map [:a :int]] :string)))
+    (is (not (both-maps? :int :string)))
+    (is (not (both-maps? [:= 1] [:map [:a :int]])))
+    (is (not (both-maps? [:map [:a :int]] [:= 1]))))
 
   (testing "returns false for non-sequential values"
-    (is (false? (both-maps? nil nil)))
-    (is (false? (both-maps? {} {})))
-    (is (false? (both-maps? 42 42))))
+    (is (not (both-maps? nil nil)))
+    (is (not (both-maps? {} {})))
+    (is (not (both-maps? 42 42))))
 
   (testing "returns false for other sequential types"
-    (is (false? (both-maps? [:vector :int] [:map [:a :int]])))
-    (is (false? (both-maps? [:map-of :int :string] [:map [:a :int]])))
-    (is (false? (both-maps? [:or :int :string] [:and :int :string])))))
+    (is (not (both-maps? [:vector :int] [:map [:a :int]])))
+    (is (not (both-maps? [:map-of :int :string] [:map [:a :int]])))
+    (is (not (both-maps? [:or :int :string] [:and :int :string])))))
 
 (deftest string-base?-test
   (testing "bare :string keyword"
-    (is (true? (string-base? :string))))
+    (is (string-base? :string)))
 
   (testing "vector form [:string ...]"
-    (is (true? (string-base? [:string])))
-    (is (true? (string-base? [:string {:min 1}])))
-    (is (true? (string-base? [:string {:max 50}]))))
+    (is (string-base? [:string]))
+    (is (string-base? [:string {:min 1}]))
+    (is (string-base? [:string {:max 50}])))
 
   (testing "non-string keywords"
-    (is (false? (string-base? :int)))
-    (is (false? (string-base? :boolean)))
-    (is (false? (string-base? :keyword)))
-    (is (false? (string-base? :number))))
+    (is (not (string-base? :int)))
+    (is (not (string-base? :boolean)))
+    (is (not (string-base? :keyword)))
+    (is (not (string-base? :number))))
 
   (testing "vectors with non-string first element"
-    (is (false? (string-base? [:int])))
-    (is (false? (string-base? [:vector :string])))
-    (is (false? (string-base? [:map [:name :string]]))))
+    (is (not (string-base? [:int])))
+    (is (not (string-base? [:vector :string])))
+    (is (not (string-base? [:map [:name :string]]))))
 
   (testing "non-vector non-keyword values"
-    (is (false? (string-base? "string")))
-    (is (false? (string-base? 42)))
-    (is (false? (string-base? nil)))
-    (is (false? (string-base? #"[a-z]+")))))
+    (is (not (string-base? "string")))
+    (is (not (string-base? 42)))
+    (is (not (string-base? nil)))
+    (is (not (string-base? #"[a-z]+")))))

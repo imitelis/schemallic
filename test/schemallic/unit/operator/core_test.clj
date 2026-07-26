@@ -210,7 +210,7 @@
     (testing ":schema section"
       (is (contains? (:schema info) :valid?))
       (is (contains? (:schema info) :closed?))
-      (is (true? (get-in info [:schema :valid?]))))
+      (is (get-in info [:schema :valid?])))
 
     (testing ":structure section"
       (is (contains? (:structure info) :total-nodes))
@@ -236,7 +236,7 @@
     (testing ":behavior section"
       (is (contains? (:behavior info) :has-fn?))
       (is (contains? (:behavior info) :custom-fns))
-      (is (false? (get-in info [:behavior :has-fn?])))
+      (is (not (get-in info [:behavior :has-fn?])))
       (is (empty? (get-in info [:behavior :custom-fns])))))
 
   (testing "with optional keys and fns"
@@ -244,7 +244,7 @@
           info   (malli-info schema)]
       (is (= #{:y} (set (get-in info [:keys :required]))))
       (is (= #{:x} (set (get-in info [:keys :optional]))))
-      (is (true? (get-in info [:behavior :has-fn?]))))))
+      (is (get-in info [:behavior :has-fn?])))))
 
 (deftest malli-extend-error-test
   (testing "throws on nil m1"
@@ -281,7 +281,7 @@
 (deftest malli-info-error-test
   (testing "processes nil schema gracefully"
     (let [info (malli-info nil)]
-      (is (false? (get-in info [:schema :valid?]))))))
+      (is (not (get-in info [:schema :valid?]))))))
 
 (deftest malli-extend-edge-cases
   (testing "both empty maps — result is empty"

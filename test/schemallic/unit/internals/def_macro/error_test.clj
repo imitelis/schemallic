@@ -21,7 +21,7 @@
     (testing (str "malli-schema-message for collection " schema)
       (is (= expected (malli-schema-message schema)))))
 
-  (testing "Map schema object"
+  (testing "map schema object"
     (let [schema [:map [:id :int] [:name :string]]]
       (is (= "a map with the required structure"
              (malli-schema-message (m/schema schema)))))))
@@ -40,16 +40,16 @@
     (testing (str "Other basic type " schema)
       (is (= expected (malli-schema-message schema)))))
 
-  (testing "Enum schemas"
+  (testing "enum schemas"
     (is (= "one of (:red :green :blue)"
            (malli-schema-message [:enum :red :green :blue]))))
 
-  (testing "Unknown schemas fallback"
+  (testing "unknown schemas fallback"
     (is (= "[:custom-type \"param\"]"
            (malli-schema-message [:custom-type "param"])))
     (is (= "unknown-keyword" (malli-schema-message 'unknown-keyword))))
 
-  (testing "Malli schema objects"
+  (testing "malli schema objects"
     (let [schema (m/schema [:map [:id :int]])]
       (is (= "a map with the required structure"
              (malli-schema-message schema))))))
@@ -61,14 +61,14 @@
         explanation {:errors [{:path [:id] :value "oops" :schema :int}
                               {:path [:name] :value 42 :schema :string}]}
         msg (format-validation-error var-name schema value explanation)]
-    (testing "Error message includes variable, schema, and value"
+    (testing "error message includes variable, schema, and value"
       (is (string? msg))
       (is (re-find #"Schema validation failed for variable 'x'" msg))
       (is (re-find #"\[:id\].*should be an integer" msg))
       (is (re-find #"\[:name\].*should be a string" msg))
       (is (re-find #"Actual value:.*" msg))))
 
-  (testing "Without explanation"
+  (testing "without explanation"
     (let [msg (format-validation-error 'y :int 42 nil)]
       (is (re-find #"Schema validation failed for variable 'y'" msg))
       (is (re-find #"Expected: :int" msg))

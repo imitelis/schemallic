@@ -5,7 +5,7 @@
    [schemallic.gen :as g]))
 
 (deftest gen-schema-test
-  (testing "Generated schemas can be converted to Malli"
+  (testing "generated schemas can be converted to Malli"
 
     (testing "with 0 params (defaults)"
       (let [rand-schema (g/gen-schema)

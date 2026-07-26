@@ -4,7 +4,7 @@
    [schemallic.fixtures.functions-data.core :refer [functions-data-sample]]))
 
 (deftest defn-data-test
-  (testing "Valid and invalid function executions with test data"
+  (testing "valid and invalid function executions with test data"
     (doseq [[sym func valid-input expected-output _unused] @functions-data-sample]
 
       (testing (str "Valid execution: " sym)

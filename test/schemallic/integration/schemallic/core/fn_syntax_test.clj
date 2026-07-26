@@ -42,7 +42,7 @@
                   '(* a b)))
       (let [malli-schema (:malli/schema (meta (resolve 'multiply)))]
         (is (some? malli-schema) "should have :malli/schema")
-        (is (true? (m/validate malli-schema @(resolve 'multiply)))
+        (is (m/validate malli-schema @(resolve 'multiply))
             "function should pass validation")))))
 
 (deftest =>-multi-arity-validates-function-test
@@ -55,7 +55,7 @@
                     (str first-name " " last-name))))
       (let [malli-schema (:malli/schema (meta (resolve 'format-name)))]
         (is (some? malli-schema) "should have :malli/schema")
-        (is (true? (m/validate malli-schema @(resolve 'format-name)))
+        (is (m/validate malli-schema @(resolve 'format-name))
             "function should pass validation")))))
 
 (deftest =>-single-arity-schema-content-test

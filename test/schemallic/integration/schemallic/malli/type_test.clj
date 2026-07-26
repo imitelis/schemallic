@@ -5,7 +5,7 @@
    [schemallic.malli :as m]))
 
 (deftest schema-models-type-test
-  (testing "Checking malli.core/type for converted schemas"
+  (testing "checking malli.core/type for converted schemas"
     (doseq [[label _schema malli expected-type] @models-sample]
 
       (testing (str "Checking type for: " label)

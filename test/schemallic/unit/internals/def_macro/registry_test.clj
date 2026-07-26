@@ -9,7 +9,7 @@
    [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry]]))
 
 (deftest resolve-schema-test
-  (testing "Resolves direct schema references"
+  (testing "resolves direct schema references"
     (reset-registry)
     (store-schema 'simple {:a int?})
     (let [schema {:ref 'simple}]
@@ -17,7 +17,7 @@
              {:ref [:map {:closed true} [:a [:fn int?]]]})
           "Direct schema references should be resolved")))
 
-  (testing "Resolves nested schema references"
+  (testing "resolves nested schema references"
     (reset-registry)
     (store-schema 'base {:x int?})
     (store-schema 'nested {:y 'base})
@@ -25,7 +25,7 @@
       (is (= (resolve-schema schema) {:z [:map {:closed true} [:y [:map {:closed true} [:x [:fn int?]]]]]}))
       "Nested schema references should be resolved"))
 
-  (testing "Handles circular references"
+  (testing "handles circular references"
     (reset-registry)
     (store-schema 's1 {:b 's2})
     (store-schema 's2 {:a 's1})
@@ -34,7 +34,7 @@
              {:c [:map {:closed true} [:b [:= 's2]]]}))
       "Circular references should not cause infinite loops"))
 
-  (testing "Leaves non-existent references as symbols"
+  (testing "leaves non-existent references as symbols"
     (reset-registry)
     (store-schema 'existing {:x int?})
     (let [schema {:ref 'non-existent :valid 'existing}]
@@ -42,7 +42,7 @@
              {:ref 'non-existent, :valid [:map {:closed true} [:x [:fn int?]]]})
           "Non-existent references should remain as symbols")))
 
-  (testing "Handles complex nested structures"
+  (testing "handles complex nested structures"
     (reset-registry)
     (store-schema 'user {:id int? :name string?})
     (store-schema 'group {:users ['user] :admin 'user})
@@ -58,13 +58,13 @@
           "Complex nested structures should be resolved correctly"))))
 
 (deftest store-schema-test
-  (testing "Basic storage and retrieval"
+  (testing "basic storage and retrieval"
     (reset-registry)
     (let [s {:a int?}]
       (store-schema 'simple s)
       (is (m/validate (lookup-schema 'simple) {:a 42}))))
 
-  (testing "Schema referencing another schema"
+  (testing "schema referencing another schema"
     (reset-registry)
     (store-schema 'base {:x int?})
     (store-schema 'derived {:y 'base})
@@ -117,13 +117,13 @@
       (let [schema-var (schema-f)]
         (is (m/validate schema-var result-val)))))
 
-  (testing "Non-existent reference remains as symbol"
+  (testing "non-existent reference remains as symbol"
     (reset-registry)
     (let [s (store-schema 'with-missing {:ref 'non-existent :value int?})]
       (is (some? s))
       (is (some? (lookup-schema 'with-missing)))))
 
-  (testing "Complex nested structures"
+  (testing "complex nested structures"
     (reset-registry)
     (store-schema 'user {:id int? :name string?})
     (let [result (store-schema 'user-group {:users ['user] :admin 'user :metadata {:created inst?}})]
@@ -131,7 +131,7 @@
                               :admin {:id 2 :name "admin"}
                               :metadata {:created #inst "2025-01-25"}}))))
 
-  (testing "Empty schema"
+  (testing "empty schema"
     (reset-registry)
     (let [result (store-schema 'empty {})]
       (is (some? result))
@@ -139,17 +139,17 @@
 
 (deftest lookup-schema-edge-cases-test
   (reset-registry)
-  (testing "Non-existent schema returns nil"
+  (testing "non-existent schema returns nil"
     (is (nil? (lookup-schema 'does-not-exist))))
 
-  (testing "Multiple stores and retrieval"
+  (testing "multiple stores and retrieval"
     (doseq [[sym schema value] [['s1 {:x int?} {:x 1}]
                                 ['s2 {:y string?} {:y "test"}]
                                 ['s3 {:z boolean?} {:z true}]]]
       (store-schema sym schema)
       (is (m/validate (lookup-schema sym) value))))
 
-  (testing "Schema retrieval returns same object"
+  (testing "schema retrieval returns same object"
     (reset-registry)
     (store-schema 'read-only {:immutable int?})
     (let [s1 (lookup-schema 'read-only)
@@ -203,13 +203,13 @@
           "Stored and retrieved should be identical"))))
 
 (deftest store-schema-edge-cases-nil-test
-  (testing "Storing nil schema converts to [:nil]"
+  (testing "storing nil schema converts to [:nil]"
     (reset-registry)
     (store-schema 'nil-val nil)
     (is (= (lookup-schema 'nil-val) [:nil])
         "nil schema should be stored as [:nil]"))
 
-  (testing "Storing with nil symbol"
+  (testing "storing with nil symbol"
     (reset-registry)
     (let [result (store-schema nil {:a int?})]
       (is (some? result)

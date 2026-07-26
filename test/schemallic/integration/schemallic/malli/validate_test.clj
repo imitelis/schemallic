@@ -6,7 +6,7 @@
    [schemallic.malli :as m]))
 
 (deftest models-data-validation-test
-  (testing "Valid and invalid data against converted models"
+  (testing "valid and invalid data against converted models"
     (doseq [[label schema valid-data invalid-data] @models-data-sample]
       (let [malli (schema->malli schema)]
 

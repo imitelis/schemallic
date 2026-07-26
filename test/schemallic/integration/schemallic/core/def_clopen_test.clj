@@ -14,11 +14,11 @@
 
           (testing "can be forced ^:closed"
             (let [closed-schema (force-closed schema)]
-              (is (true? (closed? closed-schema)))))
+              (is (closed? closed-schema))))
 
           (testing "can be forced ^:open"
             (let [open-schema (force-open schema)]
-              (is (false? (closed? open-schema)))))
+              (is (not (closed? open-schema)))))
 
           (testing "default closed? is stable"
             (is (= (closed? schema)

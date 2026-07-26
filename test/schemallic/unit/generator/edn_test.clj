@@ -7,24 +7,24 @@
    [schemallic.unit.generator.aux.edn :refer [all-atomic? random-edn-at-depth]]))
 
 (deftest random-edn-value-test
-  (testing "Returns an atomic value at depth 0"
+  (testing "returns an atomic value at depth 0"
     (let [value (random-edn-value 0)]
       (is (atomic-value? value)
           (str "Expected atomic, got: " value))))
 
-  (testing "Returns a collection of atomic values at depth 1"
+  (testing "returns a collection of atomic values at depth 1"
     (let [value (random-edn-value 1)]
       (is (or (vector? value) (set? value) (map? value))
           (str "Expected collection at depth 1, got: " value))
       (is (all-atomic? value)
           (str "Expected only atomic values at depth 1, got: " value))))
 
-  (testing "Returns a vector, set, or map at depth > 1"
+  (testing "returns a vector, set, or map at depth > 1"
     (let [value (random-edn-value 2)]
       (is (or (vector? value) (set? value) (map? value) (atomic-value? value))
           (str "Expected collection or atomic at depth 2, got: " value))))
 
-  (testing "Respect depth in edn generation"
+  (testing "respect depth in edn generation"
     (let [depth 3]
       (doseq [_idx (range 10)]
         (let [value (random-edn-at-depth depth)]
@@ -32,7 +32,7 @@
               (str "Max depth exceeded: " (max-depth value) " for value " value)))))))
 
 (deftest random-edn-map-test
-  (testing "Generates a map with the correct number of keys"
+  (testing "generates a map with the correct number of keys"
     (let [num-keys 5
           edn-map (random-edn-map num-keys)]
       (is (= num-keys (count edn-map)))
@@ -40,14 +40,14 @@
       (is (= (count edn-map) (count (distinct (keys edn-map))))
           "random-edn-map should not generate duplicate keys")))
 
-  (testing "Values are atomic at default depth 0"
+  (testing "values are atomic at default depth 0"
     (let [num-keys 3
           edn-map (random-edn-map num-keys)]
       (is (= num-keys (count edn-map)))
       (is (every? atomic-value? (vals edn-map))
           (str "Expected atomic values at depth 0, got: " edn-map))))
 
-  (testing "Values can be collections at depth > 0"
+  (testing "values can be collections at depth > 0"
     (let [num-keys 5
           edn-map (random-edn-map num-keys 1)]
       (is (= num-keys (count edn-map)))
@@ -56,7 +56,7 @@
       (is (every? #(all-atomic? %) (vals edn-map))
           (str "Expected only atomic-valued collections at depth 1, got: " edn-map))))
 
-  (testing "Handles zero keys gracefully"
+  (testing "handles zero keys gracefully"
     (let [num-keys 0
           edn-map (random-edn-map num-keys)]
       (is (empty? edn-map))

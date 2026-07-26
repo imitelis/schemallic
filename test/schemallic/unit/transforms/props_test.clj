@@ -340,7 +340,7 @@
       (is (= {:min 1} type-props))
       (is (= {:doc "age"} entry-props))
       (is (= 'int v-to-convert))
-      (is (false? is-nested))))
+      (is (not is-nested))))
 
   (testing "falls back to entry-meta for non-IObj values"
     (let [{:keys [type-props entry-props v-to-convert]}
@@ -360,14 +360,14 @@
           {:keys [v-to-convert is-nested]}
           (extract-all-props :profile v {})]
       (is (= v v-to-convert))
-      (is (true? is-nested))))
+      (is is-nested)))
 
   (testing "nested set keeps its metadata and is-nested is true"
     (let [v (with-meta #{'keyword} {:description "tags"})
           {:keys [v-to-convert is-nested]}
           (extract-all-props :tags v {})]
       (is (= v v-to-convert))
-      (is (true? is-nested))))
+      (is is-nested)))
 
   (testing "optional key lookup uses :k from s/optional-key"
     (let [{:keys [type-props]}

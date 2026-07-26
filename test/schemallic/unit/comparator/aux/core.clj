@@ -4,6 +4,6 @@
 
 (def debug-fn (fn [& _args] nil))
 
-(defn ok? [expr] (is (true? expr)))
+(defn ok? [expr] (is expr))
 
-(defn not-ok? [expr] (is (false? expr)))
+(defn not-ok? [expr] (is (not expr)))

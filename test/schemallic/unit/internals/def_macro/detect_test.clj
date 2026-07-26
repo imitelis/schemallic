@@ -57,7 +57,7 @@
       (is (= expected (schema-def-with-docstring? form))))))
 
 (deftest edge-cases-test
-  (testing "Edge cases for validated-var-form? and schema-def-form?"
+  (testing "edge cases for validated-var-form? and schema-def-form?"
     (doseq [[f form expected] [[validated-var-form? nil false]
                                [validated-var-form? ['name ':- 'schema 'value 'extra 'args] false]
                                [validated-var-form? ['name ':- 'schema "doc" 'value] true]
@@ -66,7 +66,7 @@
                                [schema-def-form? ['name 'schema 'extra] false]]]
       (is (= expected (f form)))))
 
-  (testing "Interaction between detection functions"
+  (testing "interaction between detection functions"
     (let [args1 ['name "docstring" 'value]
           args2 ['user "A schema" {:id 's/Int}]]
 

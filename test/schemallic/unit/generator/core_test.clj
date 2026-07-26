@@ -14,11 +14,11 @@
     (is (map? (random-schema 3 2)))
     (is (not (empty? (random-schema 3 2)))))
 
-  (testing "Keys are valid"
+  (testing "keys are valid"
     (let [schema (random-schema 4 2)]
       (is (every? valid-sch-key? (keys schema)))))
 
-  (testing "Generated schemas are valid data structures"
+  (testing "generated schemas are valid data structures"
     (let [schema (random-schema 5 3)]
       (doseq [[sch-key _value] schema]
         (is (valid-sch-key? sch-key)))))
@@ -39,10 +39,10 @@
     (is (thrown? clojure.lang.ExceptionInfo (random-schema -1 2)))
     (is (thrown? clojure.lang.ExceptionInfo (random-schema 3 -2))))
 
-  (testing "Zero keys still returns a map"
+  (testing "zero keys still returns a map"
     (is (map? (random-schema 0 2))))
 
-  (testing "Repeated calls do not throw"
+  (testing "repeated calls do not throw"
     (dotimes [_idx 10]
       (is (map? (random-schema 3 2))))))
 
@@ -73,7 +73,7 @@
     (is (thrown? clojure.lang.ExceptionInfo (random-edn -1 2)))
     (is (thrown? clojure.lang.ExceptionInfo (random-edn 3 -2))))
 
-  (testing "Repeated calls do not throw"
+  (testing "repeated calls do not throw"
     (dotimes [_idx 10]
       (is (map? (random-edn 3 2))))))
 
@@ -115,11 +115,11 @@
           value (random-data schema)]
       (is (m/validate schema value))))
 
-  (testing "Repeated calls do not throw"
+  (testing "repeated calls do not throw"
     (dotimes [_idx 10]
       (is (some? (random-data [:vector int?])))))
 
-  (testing "Simple schemas generate simple values"
+  (testing "simple schemas generate simple values"
     (is (int?     (random-data int?)))
     (is (string?  (random-data string?)))
     (is (boolean? (random-data boolean?)))

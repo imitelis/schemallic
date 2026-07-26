@@ -9,7 +9,7 @@
                                                       seed-preserved?]]))
 
 (deftest gen-data-test
-  (testing "Generated data conforms to converted schemas"
+  (testing "generated data conforms to converted schemas"
     (doseq [[label schema valid _invalid] @models-data-sample]
 
       (testing (str "Testing " label)

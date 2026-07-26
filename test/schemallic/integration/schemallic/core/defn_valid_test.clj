@@ -6,7 +6,7 @@
    [schemallic.integration.schemallic.aux.sandbox :refer [with-temp-ns]]))
 
 (deftest defn-valid-test
-  (testing "Valid and invalid functions against defn macros"
+  (testing "valid and invalid functions against defn macros"
     (doseq [[sym valid invalid] @functions-sample]
 
       (testing (str "Should compile: " sym)

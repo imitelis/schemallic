@@ -25,7 +25,7 @@
     (is (atomic-value? :kw))
     (is (atomic-value? 'sym)))
 
-  (testing "UUID and inst are atomic"
+  (testing "uUID and inst are atomic"
     (is (atomic-value? (UUID/randomUUID)))
     (is (atomic-value? (Date.))))
 
@@ -59,7 +59,7 @@
     (is (not (destructuring-form? '(list))))))
 
 (deftest literal-value?-test
-  (testing "Detects basic literal values"
+  (testing "detects basic literal values"
     (is (literal-value? "hello"))
     (is (literal-value? 42))
     (is (literal-value? 3.14))
@@ -70,41 +70,41 @@
     (is (literal-value? (Date.)))
     (is (literal-value? nil)))
 
-  (testing "Detects collections of literals"
+  (testing "detects collections of literals"
     (is (literal-value? [1 2 3]))
     (is (literal-value? {:a 1 :b 2}))
     (is (literal-value? '(:x :y :z))))
 
-  (testing "Detects nested literal collections"
+  (testing "detects nested literal collections"
     (is (literal-value? [[1 2] {:a 3}]))
     (is (literal-value? {:nested [1 {:k :v}]})))
 
-  (testing "Rejects Malli schema objects"
+  (testing "rejects Malli schema objects"
     (is (not (literal-value? (m/schema [:map [:a int?]]))))
     (is (not (literal-value? [{:a (m/schema [:map [:x int?]])}]))))
 
-  (testing "Rejects non-literal, non-schema objects"
+  (testing "rejects non-literal, non-schema objects"
     (is (not (literal-value? (Object.))))))
 
 (deftest literal-collection?-test
   (testing "simple literal collections"
-    (is (true? (literal-collection? [1 2 3])))
-    (is (true? (literal-collection? {:a 1 :b 2})))
-    (is (true? (literal-collection? #{:a :b})))
-    (is (true? (literal-collection? '(foo bar))))
-    (is (true? (literal-collection? #{:x #inst "2020"}))))
+    (is (literal-collection? [1 2 3]))
+    (is (literal-collection? {:a 1 :b 2}))
+    (is (literal-collection? #{:a :b}))
+    (is (literal-collection? '(foo bar)))
+    (is (literal-collection? #{:x #inst "2020"})))
 
   (testing "nested literal collections"
-    (is (true? (literal-collection?
-                {:a [1 2 {:b #{:x}}]}))))
+    (is (literal-collection?
+         {:a [1 2 {:b #{:x}}]})))
 
   (testing "non-literal values inside"
-    (is (false? (literal-collection? [1 (atom 2)])))
-    (is (false? (literal-collection? {:a (fn [] 1)}))))
+    (is (not (literal-collection? [1 (atom 2)])))
+    (is (not (literal-collection? {:a (fn [] 1)}))))
 
   (testing "schema objects inside should be rejected"
-    (is (false? (literal-collection? [(s/eq s/Num)])))
-    (is (false? (literal-collection? {:x s/Str})))
-    (is (false? (literal-collection? {:x s/Str :y {:z (s/maybe s/Symbol)}})))
-    (is (false? (literal-collection? {:a [1 2 (s/eq s/Keyword)]})))
-    (is (false? (literal-collection? {:a [1 2 (s/eq s/Keyword)] :y #{:x s/Bool}})))))
+    (is (not (literal-collection? [(s/eq s/Num)])))
+    (is (not (literal-collection? {:x s/Str})))
+    (is (not (literal-collection? {:x s/Str :y {:z (s/maybe s/Symbol)}})))
+    (is (not (literal-collection? {:a [1 2 (s/eq s/Keyword)]})))
+    (is (not (literal-collection? {:a [1 2 (s/eq s/Keyword)] :y #{:x s/Bool}})))))

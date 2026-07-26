@@ -7,7 +7,7 @@
    [clojure.lang IObj]))
 
 (deftest gen-edn-test
-  (testing "Generated EDN as metadata to existing schemas"
+  (testing "generated EDN as metadata to existing schemas"
     (doseq [[label schema _malli _type] @models-sample]
 
       (testing (str "Testing " label)

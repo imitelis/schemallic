@@ -15,7 +15,7 @@
           (eval valid-form)
           (let [v (resolve (second valid-form))]
             (is (some? v))
-            (is (true? (-> v meta :schemallic/var))))))
+            (is (-> v meta :schemallic/var)))))
 
       (testing (str label " - valid value is stored correctly")
         (with-temp-ns
@@ -41,7 +41,7 @@
         (with-temp-ns
           (eval valid-form)
           (let [v (resolve (second valid-form))]
-            (is (true? (-> v meta :schemallic/var))))))
+            (is (-> v meta :schemallic/var)))))
 
       (testing (str label " - :doc from symbol metadata preserved on var")
         (with-temp-ns

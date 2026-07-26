@@ -7,7 +7,7 @@
    [schemallic.malli :as m]))
 
 (deftest models-data-humanize-test
-  (testing "Valid and invalid data against converted models using humanize"
+  (testing "valid and invalid data against converted models using humanize"
     (doseq [[label schema valid-data invalid-data] @models-data-sample]
       (let [malli (schema->malli schema)]
 
