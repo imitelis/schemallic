@@ -1,4 +1,4 @@
-(ns schemallic.internals.def-macro.detect
+(ns ^:no-doc schemallic.internals.def-macro.detect
   (:require
    [schema.core :as s]))
 

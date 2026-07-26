@@ -1,4 +1,4 @@
-(ns schemallic.comparator.loose
+(ns ^:no-doc schemallic.comparator.loose
   (:require
    [clojure.set :refer [intersection subset?]]
    [schema.core :as s]

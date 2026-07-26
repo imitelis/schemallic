@@ -1,4 +1,4 @@
-(ns schemallic.generator.key
+(ns ^:no-doc schemallic.generator.key
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]))

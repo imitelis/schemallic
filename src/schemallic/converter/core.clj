@@ -1,4 +1,4 @@
-(ns schemallic.converter.core
+(ns ^:no-doc schemallic.converter.core
   (:require
    [schema.core :as s]
    [schemallic.converter.dispatch :refer [resolve-type]]

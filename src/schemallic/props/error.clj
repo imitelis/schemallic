@@ -1,4 +1,4 @@
-(ns schemallic.props.error)
+(ns ^:no-doc schemallic.props.error)
 
 (def error-message
   "Maps prop keys to human-readable message templates.

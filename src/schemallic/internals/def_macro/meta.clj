@@ -1,4 +1,4 @@
-(ns schemallic.internals.def-macro.meta
+(ns ^:no-doc schemallic.internals.def-macro.meta
   (:require
    [schema.core :as s]
    [schemallic.props.malli :refer [map-props]]

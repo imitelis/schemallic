@@ -1,4 +1,4 @@
-(ns schemallic.operator.guard
+(ns ^:no-doc schemallic.operator.guard
   (:require
    [schema.core :as s]))
 

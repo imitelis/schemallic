@@ -1,4 +1,4 @@
-(ns schemallic.transforms.schema
+(ns ^:no-doc schemallic.transforms.schema
   (:require
    [schema.core :as s]
    [schemallic.checks.schema :refer [schema-primitive?]]

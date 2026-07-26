@@ -1,4 +1,4 @@
-(ns schemallic.operator.core
+(ns ^:no-doc schemallic.operator.core
   (:require
    [malli.util :as mu]
    [schema.core :as s]

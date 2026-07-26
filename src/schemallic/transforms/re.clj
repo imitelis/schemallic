@@ -1,4 +1,4 @@
-(ns schemallic.transforms.re
+(ns ^:no-doc schemallic.transforms.re
   (:require
    [clojure.string :as str]
    [schema.core :as s]

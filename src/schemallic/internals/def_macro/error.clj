@@ -1,5 +1,5 @@
 
-(ns schemallic.internals.def-macro.error
+(ns ^:no-doc schemallic.internals.def-macro.error
   (:require
    [clojure.string :refer [join]]
    [malli.core :as m]

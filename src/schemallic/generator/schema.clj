@@ -1,4 +1,4 @@
-(ns schemallic.generator.schema
+(ns ^:no-doc schemallic.generator.schema
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]

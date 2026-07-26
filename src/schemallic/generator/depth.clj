@@ -1,4 +1,4 @@
-(ns schemallic.generator.depth
+(ns ^:no-doc schemallic.generator.depth
   (:require
    [schema.core :as s]
    [schemallic.generator.edn :refer [random-edn-value]]

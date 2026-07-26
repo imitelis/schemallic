@@ -1,4 +1,4 @@
-(ns schemallic.checks.malli
+(ns ^:no-doc schemallic.checks.malli
   (:require
    [clojure.string :as str]
    [malli.core :as m]

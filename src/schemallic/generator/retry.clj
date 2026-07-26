@@ -1,4 +1,4 @@
-(ns schemallic.generator.retry
+(ns ^:no-doc schemallic.generator.retry
   "Retry logic for Malli generators. Such-that constraints depend on random
    sampling and can fail nondeterministically even when the schema is
    structurally generatable. This namespace provides a retry wrapper.

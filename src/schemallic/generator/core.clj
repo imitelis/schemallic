@@ -1,4 +1,4 @@
-(ns schemallic.generator.core
+(ns ^:no-doc schemallic.generator.core
   (:require
    [malli.generator :refer [generator]]
    [schema.core :as s]

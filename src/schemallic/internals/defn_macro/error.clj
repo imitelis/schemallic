@@ -1,4 +1,4 @@
-(ns schemallic.internals.defn-macro.error
+(ns ^:no-doc schemallic.internals.defn-macro.error
   (:require
    [schema.core :as s]
    [schemallic.types.schema :refer [CompValErrOpts SLiteralMap SObject]]))

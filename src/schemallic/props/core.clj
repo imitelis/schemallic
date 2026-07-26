@@ -1,4 +1,4 @@
-(ns schemallic.props.core)
+(ns ^:no-doc schemallic.props.core)
 
 (def type-level-props
   "Property keys that are recognized at the type-node level by Malli or our wrappers.

@@ -1,4 +1,4 @@
-(ns schemallic.generator.error
+(ns ^:no-doc schemallic.generator.error
   (:require
    [schema.core :as s]))
 

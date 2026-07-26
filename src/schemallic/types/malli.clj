@@ -1,4 +1,4 @@
-(ns schemallic.types.malli
+(ns ^:no-doc schemallic.types.malli
   (:require
    [malli.core :as m]
    [schema.core :as s]))

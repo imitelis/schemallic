@@ -1,4 +1,4 @@
-(ns schemallic.operator.parsers
+(ns ^:no-doc schemallic.operator.parsers
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))

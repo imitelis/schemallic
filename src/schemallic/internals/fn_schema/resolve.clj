@@ -1,4 +1,4 @@
-(ns schemallic.internals.fn-schema.resolve
+(ns ^:no-doc schemallic.internals.fn-schema.resolve
   "Schema type resolution: convert Prismatic Schema types to Malli keywords
    at macro time, or emit runtime conversion forms for complex types."
   (:require

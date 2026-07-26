@@ -1,4 +1,4 @@
-(ns schemallic.internals.defn-macro.form
+(ns ^:no-doc schemallic.internals.defn-macro.form
   (:require
    [malli.core :as m]
    [schema.core :as s]

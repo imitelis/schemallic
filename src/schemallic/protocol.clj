@@ -1,4 +1,4 @@
-(ns schemallic.protocol)
+(ns ^:no-doc schemallic.protocol)
 
 (defprotocol SchemallicConverter
   "Protocol for converting Prismatic Schema objects to Malli schemas.

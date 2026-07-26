@@ -1,4 +1,4 @@
-(ns schemallic.operator.collect
+(ns ^:no-doc schemallic.operator.collect
   (:require
    [clojure.set :refer [union]]
    [schema.core :as s]

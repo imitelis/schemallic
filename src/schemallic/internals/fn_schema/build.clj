@@ -1,4 +1,4 @@
-(ns schemallic.internals.fn-schema.build
+(ns ^:no-doc schemallic.internals.fn-schema.build
   "Schema form construction: build [:-> ...] and [:function ...] Malli schemas."
   (:require
    [clojure.walk :as walk]

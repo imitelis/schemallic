@@ -1,4 +1,4 @@
-(ns schemallic.props.malli)
+(ns ^:no-doc schemallic.props.malli)
 
 (def numeric-types
   "Set of numeric type keywords."

@@ -1,4 +1,4 @@
-(ns schemallic.comparator.core
+(ns ^:no-doc schemallic.comparator.core
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [make-debug-printer]]

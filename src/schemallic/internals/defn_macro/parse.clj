@@ -1,4 +1,4 @@
-(ns schemallic.internals.defn-macro.parse
+(ns ^:no-doc schemallic.internals.defn-macro.parse
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [destructuring-form?]]

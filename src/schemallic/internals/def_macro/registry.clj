@@ -1,4 +1,4 @@
-(ns schemallic.internals.def-macro.registry
+(ns ^:no-doc schemallic.internals.def-macro.registry
   (:require
    [clojure.walk :as walk]
    [schema.core :as s]

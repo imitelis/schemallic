@@ -1,4 +1,4 @@
-(ns schemallic.comparator.simple
+(ns ^:no-doc schemallic.comparator.simple
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [debug-mismatch]]

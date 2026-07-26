@@ -1,4 +1,4 @@
-(ns schemallic.comparator.recursive
+(ns ^:no-doc schemallic.comparator.recursive
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [debug-mismatch]]

@@ -1,4 +1,4 @@
-(ns schemallic.converter.handlers
+(ns ^:no-doc schemallic.converter.handlers
   (:require
    [schema.core :as s]
    [schemallic.transforms.malli :refer [branches->malli entry->malli]]

@@ -1,4 +1,4 @@
-(ns schemallic.converter.dispatch
+(ns ^:no-doc schemallic.converter.dispatch
   (:require
    [schema.core :as s]
    [schemallic.checks.malli :refer [malli-schema?]]

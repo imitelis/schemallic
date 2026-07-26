@@ -1,4 +1,4 @@
-(ns schemallic.checks.schema
+(ns ^:no-doc schemallic.checks.schema
   (:require
    [schema.core :as s]
    [schemallic.types.schema :refer [SObject]])

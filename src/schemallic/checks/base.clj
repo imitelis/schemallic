@@ -1,4 +1,4 @@
-(ns schemallic.checks.base
+(ns ^:no-doc schemallic.checks.base
   (:require
    [schema.core :as s]
    [schemallic.checks.schema :refer [raw-function?]]

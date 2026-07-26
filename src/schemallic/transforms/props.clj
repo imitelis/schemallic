@@ -1,4 +1,4 @@
-(ns schemallic.transforms.props
+(ns ^:no-doc schemallic.transforms.props
   (:require
    [clojure.string :as str]
    [schemallic.checks.malli :refer [string-base?]]

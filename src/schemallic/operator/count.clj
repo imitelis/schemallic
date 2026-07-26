@@ -1,4 +1,4 @@
-(ns schemallic.operator.count
+(ns ^:no-doc schemallic.operator.count
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))

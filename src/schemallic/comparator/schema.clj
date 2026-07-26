@@ -1,4 +1,4 @@
-(ns schemallic.comparator.schema
+(ns ^:no-doc schemallic.comparator.schema
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))

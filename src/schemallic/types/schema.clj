@@ -1,4 +1,4 @@
-(ns schemallic.types.schema
+(ns ^:no-doc schemallic.types.schema
   (:require
    [schema.core :as s])
   (:import

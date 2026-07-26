@@ -1,4 +1,4 @@
-(ns schemallic.internals.defn-macro.check
+(ns ^:no-doc schemallic.internals.defn-macro.check
   (:require
    [schema.core :as s]
    [schemallic.internals.def-macro.registry :as registry]

@@ -1,4 +1,4 @@
-(ns schemallic.types.registry
+(ns ^:no-doc schemallic.types.registry
   (:require
    [malli.core :as m]
    [malli.registry :as mr]))

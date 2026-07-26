@@ -1,4 +1,4 @@
-(ns schemallic.generator.edn
+(ns ^:no-doc schemallic.generator.edn
   (:require
    [schema.core :as s]
    [schemallic.generator.key :refer [random-key]]
