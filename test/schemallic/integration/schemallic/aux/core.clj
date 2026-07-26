@@ -2,7 +2,6 @@
   (:require
    [clojure.string :as str]
    [clojure.walk :as walk]
-   [schemallic.converter.core :refer [schema->malli]]
    [schemallic.internals.fn-schema.build :refer [build-fn-schema]]
    [schemallic.protocol :as p])
   (:import
@@ -29,12 +28,6 @@
           entries (drop 2 schema)]
       (into (if (empty? opts) [:map] [:map opts]) entries))
     schema))
-
-(defn timed-schema->malli [schema]
-  (let [start (System/nanoTime)
-        _result (schema->malli schema)
-        end   (System/nanoTime)]
-    (/ (- end start) 1e6))) ;; convert ns -> ms
 
 (defn label->sym
   "Convert CamelCase label to kebab-case symbol."

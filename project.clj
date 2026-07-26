@@ -29,7 +29,8 @@
             "gen"         ["test" ":gen"]
             "malli"       ["test" ":malli"]
             "ops"         ["test" ":ops"]
-            "integration" ["test" ":integration"]}
+            "integration" ["test" ":integration"]
+            "performance" ["test" ":performance"]}
   :test-selectors {:checks      (fn [m] (.contains (str (:ns m)) "unit.checks"))
                    :internals   (fn [m] (.contains (str (:ns m)) "unit.internals"))
                    :transforms  (fn [m] (.contains (str (:ns m)) "unit.transforms"))
@@ -42,7 +43,8 @@
                    :gen         (fn [m] (.contains (str (:ns m)) "integration.schemallic.gen"))
                    :malli       (fn [m] (.contains (str (:ns m)) "integration.schemallic.malli"))
                    :ops         (fn [m] (.contains (str (:ns m)) "integration.schemallic.ops"))
-                   :integration (fn [m] (.contains (str (:ns m)) "schemallic.integration"))}
+                    :integration (fn [m] (.contains (str (:ns m)) "schemallic.integration"))
+                    :performance (fn [m] (.contains (str (:ns m)) "schemallic.performance"))}
   :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]
                              [lein-cljfmt     "0.9.2"]
                              [lein-kibit      "0.1.11"]
