@@ -1,6 +1,7 @@
 (ns schemallic.unit.converter.core-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [malli.core :as m]
    [schemallic.converter.core :refer [s->m schema->malli]]
    [schemallic.converter.handlers :refer [handle-both* handle-conditional*
                                           handle-constrained* handle-either*
@@ -9,11 +10,16 @@
                                           handle-pred* handle-re* handle-set*
                                           handle-vector*]]
    [schemallic.core :as s]
-   [schemallic.transforms.malli :refer [data->malli literal->malli]])
+   [schemallic.internals.def-macro.registry :refer [lookup-schema]]
+   [schemallic.transforms.malli :refer [data->malli literal->malli]]
+   [schemallic.unit.converter.aux.handlers :refer [RecursiveTree]])
   (:import
    [clojure.lang ExceptionInfo]
    [java.time Instant]
    [java.util Date UUID]))
+
+(declare SelfRef)
+(s/def SelfRef {:value s/Int :children [(s/recursive #'SelfRef)]})
 
 (deftest s->m-dispatch-test
   (testing "dispatches to the right handler based on type"
@@ -111,6 +117,23 @@
       (is (= [:string] (second result)))
       (is (= :fn (ffirst (nnext result))))
       (is (fn? (second (first (nnext result))))))))
+
+(deftest recursive-schema-conversion-test
+  (testing "self-recursive map schema becomes a validating [:schema ...] form"
+    (let [m-schema (schema->malli RecursiveTree)]
+      (is (m/validate m-schema {:value 1 :children []}))
+      (is (m/validate m-schema {:value 1 :children [{:value 2 :children [{:value 3 :children []}]}]}))
+      (is (not (m/validate m-schema {:value "x" :children []})))
+      (is (not (m/validate m-schema {:value 1 :children [:not-a-tree]})))
+      (is (m/validate m-schema {:value 1 :children [{:value 2 :children []}]}))))
+
+  (testing "schemallic s/def registers a self-contained recursive schema"
+    (let [m-schema (lookup-schema 'SelfRef)]
+      (is (some? m-schema))
+      (is (m/validate m-schema {:value 1 :children [{:value 2 :children []}]}))
+      (is (not (m/validate m-schema {:value "x"}))))
+    (is (m/validate (schema->malli SelfRef)
+                    {:value 1 :children [{:value 2 :children [{:value 3 :children []}]}]}))))
 
 (deftest schema->malli-test
   (testing "wraps primitive keywords in vector"

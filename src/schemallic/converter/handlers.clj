@@ -1,13 +1,21 @@
 (ns ^:no-doc schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli entry->malli]]
+   [schemallic.transforms.malli :refer [branches->malli entry->malli
+                                        primitives->malli var->key]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ConverterFn SObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core Both ConditionalSchema CondPre Constrained
-    Either EnumSchema EqSchema FnSchema Maybe Predicate]))
+    Either EnumSchema EqSchema FnSchema Maybe Predicate Recursive]))
+
+(def ^:dynamic *recursive-schemas*
+  "Set of var-derived registry keys currently being converted. Guards against
+   infinite recursion when a schema references itself via s/recursive: the
+   first occurrence emits the [:schema {:registry ...} key] wrapper while
+   self-references inside its body emit [:ref key]."
+  #{})
 
 (s/defn handle-pred* :- MObject
   "Converts Schema predicate to Malli :fn schema.
@@ -107,6 +115,32 @@
     (if (= 1 (count arities))
       (convert-arity (first arities))
       (into [:or] (mapv convert-arity arities)))))
+
+(s/defn handle-recursive* :- MObject
+  "Converts Schema Recursive to a self-contained Malli :schema form with a
+   :registry and a :ref root, so recursive references resolve locally.
+   The first occurrence of a recursive var wraps its converted body in
+   [:schema {:registry {ref-key body}} ref-key]; self-references inside the
+   body (converted while ref-key is on the *recursive-schemas* stack) become
+   [:ref ref-key].
+
+   (s/def Tree {:value s/Int :children [(s/recursive #'Tree)]}) ->
+   [:schema {:registry {:ns/Tree [:map {:closed true} [:value :int]
+                                  [:children [:vector [:ref :ns/Tree]]]]}} :ns/Tree]"
+  [s  :- Recursive
+   f :- ConverterFn]
+  (let [v (:derefable s)]
+    (when-not (var? v)
+      (throw (ex-info (str "s/recursive must reference a Var (e.g. #'Tree) to "
+                           "build a self-contained Malli :schema registry; got: "
+                           (pr-str v))
+                      {:value v :type (type v)})))
+    (let [ref-key (var->key v)]
+      (if (contains? *recursive-schemas* ref-key)
+        [:ref ref-key]
+        (binding [*recursive-schemas* (conj *recursive-schemas* ref-key)]
+          (let [body (primitives->malli (f (deref v)))]
+            [:schema {:registry {ref-key body}} ref-key]))))))
 
 (s/defn handle-fn-schema-vector* :- MObject
   "Converts a vector of Schema FnSchema to Malli :or of :=> schemas.

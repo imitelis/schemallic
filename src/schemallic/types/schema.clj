@@ -4,7 +4,7 @@
   (:import
    [java.util.regex Pattern]
    [schema.core ConditionalSchema CondPre Constrained
-    EnumSchema EqSchema Maybe Predicate]))
+    EnumSchema EqSchema Maybe Predicate Recursive]))
 
 (s/def SObject
   "A valid Prismatic Schema object -- a type that can be used in schema.core's
@@ -22,6 +22,7 @@
          (instance? Constrained x)
          (instance? CondPre x)
          (instance? ConditionalSchema x)
+         (instance? Recursive x)
          (instance? Pattern x)
          (fn? x)
          (nil? x)

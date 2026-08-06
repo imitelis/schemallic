@@ -184,4 +184,9 @@
      ;; Ultra complex
      ["GameCharacter" s/GameCharacter v/game-character i/game-character]
      ["Company" s/Company v/company i/company]
-     ["Experiment" s/Experiment v/experiment i/experiment]]))
+     ["Experiment" s/Experiment v/experiment i/experiment]
+
+     ;; Recursive schemas
+     ["RecursiveTree" s/RecursiveTree v/recursive-tree i/recursive-tree]
+     ["RecursiveList" s/RecursiveList v/recursive-list i/recursive-list]
+     ["RecursiveBinaryTree" s/RecursiveBinaryTree v/recursive-binary-tree i/recursive-binary-tree]]))

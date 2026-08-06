@@ -700,3 +700,19 @@
                                       :extra {:gift-wrapped true
                                               :coupon "SAVE10"
                                               :promos [:summer :clearance]}}})
+
+;; Recursive schemas
+(def recursive-tree
+  {:value 1
+   :children [{:value 2 :children []}
+              {:value 3 :children [{:value 4 :children []}]}]})
+
+(def recursive-list
+  {:value 1 :next {:value 2 :next {:value 3 :next nil}}})
+
+(def recursive-binary-tree
+  {:value 1
+   :left {:value 2
+          :left {:value 4 :left nil :right nil}
+          :right nil}
+   :right {:value 3 :left nil :right nil}})

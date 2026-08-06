@@ -9,8 +9,8 @@
                                           handle-fn-schema* handle-fn-schema-vector*
                                           handle-map* handle-map-of*
                                           handle-maybe* handle-pred*
-                                          handle-re* handle-set*
-                                          handle-vector*]]
+                                          handle-re* handle-recursive*
+                                          handle-set* handle-vector*]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.protocol :as p]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
@@ -38,6 +38,7 @@
 (defmethod s->m :both [s]        (handle-both* s s->m))
 (defmethod s->m :eq [s]          (handle-eq* s))
 (defmethod s->m :enum [s]        (handle-enum* s))
+(defmethod s->m :recursive [s]   (handle-recursive* s s->m))
 (defmethod s->m :maybe [s]       (handle-maybe* s s->m))
 (defmethod s->m :either [s]      (handle-either* s s->m))
 (defmethod s->m :conditional [s] (handle-conditional* s s->m))

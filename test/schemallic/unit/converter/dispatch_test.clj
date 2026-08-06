@@ -5,7 +5,8 @@
    [schemallic.checks.malli :refer [malli-schema?]]
    [schemallic.checks.schema :refer [map-of-schema?]]
    [schemallic.converter.dispatch :refer [resolve-type]]
-   [schemallic.core :as s]))
+   [schemallic.core :as s]
+   [schemallic.unit.converter.aux.handlers :refer [RecursiveTree]]))
 
 (deftest malli-schema?-test
   (testing "true for vectors starting with keywords"
@@ -87,7 +88,8 @@
     (is (= :both (resolve-type (s/both s/Str (s/pred pos?)))))
     (is (= :cond-pre (resolve-type (s/cond-pre s/Int s/Str))))
     (is (= :conditional (resolve-type (s/conditional odd? s/Int even? s/Str))))
-    (is (= :either (resolve-type (s/either s/Str s/Int)))))
+    (is (= :either (resolve-type (s/either s/Str s/Int))))
+    (is (= :recursive (resolve-type (s/recursive #'RecursiveTree)))))
 
   (testing "bare types"
     (is (= :fn (resolve-type (fn [x] x))))

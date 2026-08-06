@@ -1,7 +1,42 @@
 # schemallic
 #### /SKEE-muh-lik/
 
-A Clojure library that converts [Schema](https://github.com/plumatic/schema) definitions to [Malli](https://github.com/metosin/malli) schemas, enabling seamless migration between these validation libraries.
+Schema typed models, functions, data generation and operations for Clojure. Schema.core syntax in, Malli ecosystem out. And a semantic bridge between [Schema](https://github.com/plumatic/schema) and [Malli](https://github.com/metosin/malli), seamless migration between these validation libraries.
+
+## Descriptions
+
+### One-liners
+
+- Schema definition, validation, and composition for Clojure. Schema.core syntax in, Malli ecosystem out.
+- Define schemas with Schema.core. Validate, compose, and generate with Malli.
+- Schema.core syntax. Malli power. One toolkit.
+
+### Capability-forward
+
+- Define, validate, compose, compare, and generate schemas for Clojure — all powered by Malli under the hood.
+- Schema definitions, typed functions, validation, composition, and test data generation for Clojure. Schema.core syntax in, Malli ecosystem out.
+
+### Ecosystem-forward
+
+- Schema.core frontend, Malli backend. Validate, compose, and generate test data from a single schema definition.
+- Write once in Schema.core syntax, use everywhere in the Malli ecosystem — Reitit, coercion, JSON Schema, OpenAPI.
+- Bridge your Schema.core code to Malli. Then compose, compare, and generate from the schemas you already have.
+
+### Pydantic-style (reader metadata as constraints)
+
+- Define schemas with Pydantic-style constraints via reader metadata. Validate with Malli.
+- Schema definitions with inline validation constraints — `^{:min 0 :max 150}` on your types, enforced at runtime.
+- Clojure schemas with Pydantic-like field constraints, powered by Malli.
+
+### Short/punchy for project.clj
+
+- Schema validation and composition toolkit for Clojure
+- Schema definition, validation, and structural composition
+- Schemas with constraints, composition, and test data generation
+
+### What it actually does in one breath
+
+- Define schemas with Schema.core syntax and reader metadata constraints, validate data against Malli, compose schemas with structural operations, and generate conforming test data.
 
 ## Missing
 ### Hard:
@@ -308,7 +343,7 @@ Any map form in arg position triggers map destructuring; any vector form trigger
 | `s/optional-key` | `{:optional true}` | `{(s/optional-key :age) s/Int}` |
 | Regex patterns | `[:re ...]` | `#"^[A-Z]"` -> `[:re #"^[A-Z]"]` |
 | `s/if` | `[:or ...]` | `(s/if string? s/Str s/Int)` |
-| `s/recursive` | Not implemented | Self-referential schemas (trees) |
+| `s/recursive` | `[:schema {:registry ...}]` with `[:ref ...]` | `(s/def Tree {:value s/Int :children [(s/recursive #'Tree)]})` |
 | `^{:min 1}` metadata | `[:int {:min 1}]` | Pydantic-style validation |
 
 **Note:** `s/either` and `s/both` are deprecated in Schema.core (replaced by `s/conditional` and `s/constrained`), but schemallic supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
@@ -346,6 +381,29 @@ If you need value-based branching inside a schema field, use `s/constrained` ins
 (s/constrained s/Int #(>= % 2000))
 ```
 
+### Recursive Schemas (`s/recursive`)
+
+`s/recursive` self-references (tree structures, linked lists, etc.) convert to a self-contained Malli `[:schema {:registry ...}]` form. The first occurrence of a recursive var wraps its converted body in a registry; self-references inside the body become `[:ref key]`:
+
+```clojure
+;; Prismatic
+(s/def Tree {:value s/Int
+             :children [(s/recursive #'Tree)]})
+
+;; Malli
+[:map {:closed true}
+ [:value [:int]]
+ [:children
+  [:vector
+   [:schema
+    {:registry {:my.ns/Tree [:map {:closed true}
+                             [:value [:int]]
+                             [:children [:vector [:ref :my.ns/Tree]]]]}}
+    :my.ns/Tree]]]]
+```
+
+The registry key is derived from the referenced var's namespace and name, so recursive references resolve locally without a global registry. `s/recursive` must reference a var (e.g. `#'Tree`); passing a non-var derefable throws.
+
 ### What We Ignore
 
 These Schema.core features are **not converted** and will throw:
@@ -354,7 +412,6 @@ These Schema.core features are **not converted** and will throw:
 |---------|--------|
 | `s/defrecord` (record schemas) | Malli has its own record support |
 | `s/protocol` (protocol schemas) | Not a validation concern |
-| `s/recursive` (self-referential) | No practical use in data validation |
 | Java classes (`Color`, `File`, `Thread`) | Not a validation pattern |
 | Protocol interfaces (`IFn`, `ISeq`) | Not a validation pattern |
 | Mixed sets (`#{s/Bool s/Uuid s/Inst}`) | Use `:or` instead |

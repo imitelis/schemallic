@@ -1,7 +1,9 @@
 (ns schemallic.unit.converter.handlers-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [malli.core :as m]
    [schema.core :as sc]
+   [schemallic.converter.core :refer [s->m]]
    [schemallic.converter.handlers :refer [handle-both* handle-cond-pre*
                                           handle-conditional*
                                           handle-constrained* handle-either*
@@ -9,11 +11,15 @@
                                           handle-fn-schema*
                                           handle-fn-schema-vector* handle-map*
                                           handle-map-of* handle-maybe*
-                                          handle-pred* handle-re* handle-set*
+                                          handle-pred* handle-re*
+                                          handle-recursive* handle-set*
                                           handle-vector*]]
    [schemallic.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli]]
-   [schemallic.unit.converter.aux.handlers :refer [make-fn-schema schema->malli-kw]]))
+   [schemallic.transforms.malli :refer [branches->malli var->key]]
+   [schemallic.unit.converter.aux.handlers :refer [make-fn-schema
+                                                   RecursiveTree schema->malli-kw]])
+  (:import
+   [clojure.lang ExceptionInfo]))
 
 (deftest handle-pred*-test
   (testing "converts predicate to [:fn predicate]"
@@ -426,3 +432,27 @@
                      [:or [:=> [:cat sc/Int] sc/Str] [:=> [:cat sc/Int sc/Str] sc/Str]]
                      [:=> [:cat sc/Keyword] sc/Bool]])))))
 
+(deftest handle-recursive*-test
+  (testing "derives a namespace-qualified registry keyword from a var"
+    (is (= :schemallic.unit.converter.aux.handlers/RecursiveTree
+           (var->key #'RecursiveTree))))
+
+  (testing "converts a recursive schema to a self-contained [:schema {:registry ...} key]"
+    (let [ref-key :schemallic.unit.converter.aux.handlers/RecursiveTree
+          result (handle-recursive* (s/recursive #'RecursiveTree) s->m)]
+      (is (= [:schema
+              {:registry {ref-key [:map {:closed true}
+                                   [:value :int]
+                                   [:children [:vector [:ref ref-key]]]]}}
+              ref-key]
+             result))))
+
+  (testing "the emitted form validates leaf and nested trees"
+    (let [schema (handle-recursive* (s/recursive #'RecursiveTree) s->m)]
+      (is (m/validate schema {:value 1 :children []}))
+      (is (m/validate schema {:value 1 :children [{:value 2 :children [{:value 3 :children []}]}]}))))
+
+  (testing "throws a clear error for non-var derefables"
+    (is (thrown-with-msg? ExceptionInfo
+                          #"s/recursive must reference a Var"
+                          (handle-recursive* (s/recursive (atom {:x s/Int})) identity)))))

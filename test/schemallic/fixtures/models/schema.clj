@@ -1103,3 +1103,20 @@
      :scheduled_at (s/maybe s/Inst)
      :delivery_status (s/enum :queued :sent :delivered :failed)}
     {:service "notifications" :env "prod"}))
+
+;; Recursive schemas
+(declare RecursiveTree)
+(s/def RecursiveTree
+  {:value s/Int
+   :children [(s/recursive #'RecursiveTree)]})
+
+(declare RecursiveList)
+(s/def RecursiveList
+  {:value s/Int
+   :next (s/maybe (s/recursive #'RecursiveList))})
+
+(declare RecursiveBinaryTree)
+(s/def RecursiveBinaryTree
+  {:value s/Int
+   :left (s/maybe (s/recursive #'RecursiveBinaryTree))
+   :right (s/maybe (s/recursive #'RecursiveBinaryTree))})

@@ -226,4 +226,9 @@
      ;; Docstring + with-meta schemas
      ["DocWithMetaProfile" s/DocWithMetaProfile m/DocWithMetaProfile :map]
      ["DocWithMetaOrder" s/DocWithMetaOrder m/DocWithMetaOrder :map]
-     ["DocWithMetaNotification" s/DocWithMetaNotification m/DocWithMetaNotification :map]]))
+     ["DocWithMetaNotification" s/DocWithMetaNotification m/DocWithMetaNotification :map]
+
+     ;; Recursive schemas
+     ["RecursiveTree" s/RecursiveTree m/RecursiveTree :map]
+     ["RecursiveList" s/RecursiveList m/RecursiveList :map]
+     ["RecursiveBinaryTree" s/RecursiveBinaryTree m/RecursiveBinaryTree :map]]))

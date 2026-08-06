@@ -631,3 +631,10 @@
                                       :extra {:gift-wrapped "not-bool"
                                               :coupon 42
                                               :promos "not-vector"}}})
+
+;; Recursive schemas
+(def recursive-tree {:value "not-an-int" :children []})
+
+(def recursive-list {:value "not-an-int" :next nil})
+
+(def recursive-binary-tree {:value "not-an-int" :left nil :right nil})

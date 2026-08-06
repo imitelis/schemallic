@@ -1290,3 +1290,54 @@
    [:priority [:enum :urgent :normal :high :low]]
    [:scheduled_at [:maybe [:inst]]]
    [:delivery_status [:enum :delivered :sent :queued :failed]]])
+
+;; Recursive schemas
+(def RecursiveTree
+  [:map {:closed true}
+   [:value [:int]]
+   [:children
+    [:vector
+     [:schema
+      {:registry
+       {:schemallic.fixtures.models.schema/RecursiveTree
+        [:map {:closed true}
+         [:value [:int]]
+         [:children [:vector [:ref :schemallic.fixtures.models.schema/RecursiveTree]]]]}}
+      :schemallic.fixtures.models.schema/RecursiveTree]]]])
+
+(def RecursiveList
+  [:map {:closed true}
+   [:value [:int]]
+   [:next
+    [:maybe
+     [:schema
+      {:registry
+       {:schemallic.fixtures.models.schema/RecursiveList
+        [:map {:closed true}
+         [:value [:int]]
+         [:next [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveList]]]]}}
+      :schemallic.fixtures.models.schema/RecursiveList]]]])
+
+(def RecursiveBinaryTree
+  [:map {:closed true}
+   [:value [:int]]
+   [:left
+    [:maybe
+     [:schema
+      {:registry
+       {:schemallic.fixtures.models.schema/RecursiveBinaryTree
+        [:map {:closed true}
+         [:value [:int]]
+         [:left [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
+         [:right [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]]}}
+      :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
+   [:right
+    [:maybe
+     [:schema
+      {:registry
+       {:schemallic.fixtures.models.schema/RecursiveBinaryTree
+        [:map {:closed true}
+         [:value [:int]]
+         [:left [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
+         [:right [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]]}}
+      :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]])

@@ -327,6 +327,20 @@
    (m/validate PosInt -1)  ; => false"
   s/both)
 
+(def recursive
+  "Support for (mutually) recursive schemas by passing a var that points to a
+   schema, e.g. (s/recursive #'ExampleRecursiveSchema).
+
+   Converts to a self-contained Malli [:schema {:registry ...} key] form whose
+   self-references resolve locally via [:ref key].
+
+   ## Examples:
+
+   (declare Tree)
+   (s/def Tree {:value s/Int :children [(s/recursive #'Tree)]})
+   (m/validate Tree {:value 1 :children [{:value 2 :children []}]}) ; => true"
+  s/recursive)
+
 (def optional-key
   "Marks a map key as optional. Absent keys are valid, present ones are validated.
 

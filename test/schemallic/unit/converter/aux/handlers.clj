@@ -1,6 +1,11 @@
 (ns schemallic.unit.converter.aux.handlers
   (:require [schema.core :as s]))
 
+(declare RecursiveTree)
+(def RecursiveTree
+  {:value s/Int
+   :children [(s/recursive #'RecursiveTree)]})
+
 (defn schema->malli-kw
   [v]
   (cond (= v s/Str) :string

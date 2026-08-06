@@ -9,17 +9,8 @@
    [schemallic.types.schema :refer [SObject]])
   (:import
    [java.util.regex Pattern]
-   [schema.core
-    Both
-    ConditionalSchema
-    CondPre
-    Constrained
-    Either
-    EnumSchema
-    EqSchema
-    FnSchema
-    Maybe
-    Predicate]))
+   [schema.core Both ConditionalSchema CondPre Constrained
+    Either EnumSchema EqSchema FnSchema Maybe Predicate Recursive]))
 
 (s/defn resolve-type :- s/Keyword
   "Determines the Schema type tag for the given value.
@@ -39,6 +30,7 @@
     (instance? Both s)              :both
     (instance? EqSchema s)          :eq
     (instance? EnumSchema s)        :enum
+    (instance? Recursive s)         :recursive
     (instance? Maybe s)             :maybe
     (instance? Either s)            :either
     (instance? ConditionalSchema s) :conditional

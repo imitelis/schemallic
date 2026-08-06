@@ -24,6 +24,12 @@
   [entries]
   (into {} (map (fn [e] [(first e) (last e)]) entries)))
 
+(s/defn var->key :- s/Symbol
+  "Derives a namespace-qualified Malli registry keyword from a var,
+   e.g. (var->key #'Tree) -> :my.ns/Tree."
+  [v :- s/Schema]
+  (keyword (str (ns-name (:ns (meta v))) "/" (:name (meta v)))))
+
 (s/defn literal->malli :- MLiteralMap
   "Convert EDN scalar literals to Malli literal-equality schemas.
        
