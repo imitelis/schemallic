@@ -4,9 +4,9 @@
    [malli.core :as m]
    [schemallic.converter.core]
    [schemallic.internals.def-macro.registry :refer [->SchemallicAtomRegistry get-schema
-                                                    lookup-schema resolve-schema
+                                                    lookup-schema registry-key resolve-schema
                                                     resolve-symbols store store-schema]]
-   [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry]]))
+   [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry with-ns]]))
 
 (deftest resolve-schema-test
   (testing "resolves direct schema references"
@@ -201,6 +201,71 @@
           r2 (get-schema reg 'y)]
       (is (identical? r1 r2)
           "Stored and retrieved should be identical"))))
+
+(deftest registry-key-test
+  (testing "qualifies unqualified symbols with the current namespace"
+    (with-ns 'foo.ns
+      #(is (= 'foo.ns/User (registry-key 'User)))))
+
+  (testing "leaves already-qualified symbols unchanged"
+    (is (= 'other.ns/User (registry-key 'other.ns/User))))
+
+  (testing "leaves non-symbols unchanged"
+    (is (= :user (registry-key :user)))
+    (is (nil? (registry-key nil))))
+
+  (testing "returns the bare symbol when *ns* is unavailable"
+    (binding [*ns* nil]
+      (is (= 'User (registry-key 'User))))))
+
+(deftest namespace-qualified-keys-test
+  (testing "same bare name in two namespaces resolves independently"
+    (reset-registry)
+    (with-ns 'alpha.ns #(store-schema 'User {:id int?}))
+    (with-ns 'beta.ns  #(store-schema 'User {:name string?}))
+    (with-ns 'alpha.ns
+      #(is (= (resolve-schema {:ref 'User})
+              {:ref [:map {:closed true} [:id [:fn int?]]]})))
+    (with-ns 'beta.ns
+      #(is (= (resolve-schema {:ref 'User})
+              {:ref [:map {:closed true} [:name [:fn string?]]]}))))
+
+  (testing "load-order swap does not cross-contaminate same-ns references"
+    (reset-registry)
+    (with-ns 'alpha.ns #(store-schema 'User {:id int?}))
+    (with-ns 'beta.ns  #(store-schema 'User {:name string?}))
+    ;; alpha.ns re-defines or converts a dependent schema AFTER beta.ns loaded;
+    ;; it must still resolve to alpha.ns's own User, not beta.ns's.
+    (with-ns 'alpha.ns
+      #(let [profile (store-schema 'Profile {:user 'User})]
+         (is (= profile
+                [:map {:closed true} [:user [:map {:closed true} [:id [:fn int?]]]]])))))
+
+  (testing "lookup-schema prefers the defining namespace's entry"
+    (reset-registry)
+    (with-ns 'alpha.ns #(store-schema 'User {:id int?}))
+    (with-ns 'beta.ns  #(store-schema 'User {:name string?}))
+    (with-ns 'alpha.ns
+      #(do (is (m/validate (lookup-schema 'User) {:id 1}))
+           (is (not (m/validate (lookup-schema 'User) {:name "x"})))))
+    (with-ns 'beta.ns
+      #(do (is (m/validate (lookup-schema 'User) {:name "x"}))
+           (is (not (m/validate (lookup-schema 'User) {:id 1}))))))
+
+  (testing "cross-namespace bare reference falls back to the last registered definition"
+    (reset-registry)
+    (with-ns 'alpha.ns #(store-schema 'User {:id int?}))
+    (with-ns 'beta.ns  #(store-schema 'User {:name string?}))
+    (with-ns 'gamma.ns
+      #(is (= (resolve-schema {:ref 'User})
+              {:ref [:map {:closed true} [:name [:fn string?]]]}))))
+
+  (testing "already-qualified symbols are stored unchanged"
+    (reset-registry)
+    (store-schema 'qualified/User {:id int?})
+    (is (some? (lookup-schema 'qualified/User)))
+    (is (= (resolve-schema {:ref 'qualified/User})
+           {:ref [:map {:closed true} [:id [:fn int?]]]}))))
 
 (deftest store-schema-edge-cases-nil-test
   (testing "storing nil schema converts to [:nil]"

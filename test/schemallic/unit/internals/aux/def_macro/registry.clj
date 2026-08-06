@@ -3,3 +3,10 @@
 
 (defn reset-registry []
   (registry/reset-default-registry))
+
+(defn with-ns
+  "Run f with *ns* bound to a throwaway namespace, so registry keys are
+   qualified as if defined from that namespace."
+  [ns-name f]
+  (binding [*ns* (create-ns ns-name)]
+    (f)))

@@ -6,9 +6,23 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 
+(defn registry-key
+  "Namespace-qualify a symbol for registry storage, when possible.
+   Returns the symbol unchanged when it is already qualified or *ns* is
+   unavailable. Qualifying keys prevents silent collisions when two namespaces
+   define the same schema name (e.g. User) with different shapes."
+  [sym]
+  (if (and (symbol? sym)
+           (nil? (namespace sym))
+           *ns*)
+    (symbol (str *ns*) (name sym))
+    sym))
+
 (defprotocol SchemallicRegistry
   "Protocol for schema storage registries.
-   Implementations handle storing and resolving Malli schemas by symbol."
+   Implementations handle storing and resolving Malli schemas by symbol.
+   Lookups resolve a symbol by preferring its namespace-qualified key (derived
+   from *ns*) and falling back to the bare symbol."
   (store [this sym malli-schema]
     "Store a Malli schema under a symbol key. Returns the stored schema.")
   (get-schema [this sym]
@@ -23,14 +37,16 @@
     malli-schema)
 
   (get-schema [_this sym]
-    (get @registry sym))
+    (or (get @registry (registry-key sym))
+        (get @registry sym)))
 
-  (resolve-symbols [_this s]
+  (resolve-symbols [this s]
     (walk/postwalk
      (fn [v]
-       (if (and (symbol? v)
-                (contains? @registry v))
-         (get @registry v)
+       (if (symbol? v)
+         (if-let [stored (get-schema this v)]
+           stored
+           v)
          v))
      s)))
 
@@ -42,13 +58,19 @@
   (resolve-symbols default-registry s))
 
 (s/defn store-schema :- MObject
-  "Converts a schema to Malli and stores it in the default registry."
+  "Converts a schema to Malli and stores it in the default registry.
+   Registered under both the namespace-qualified and bare symbol, so references
+   from the defining namespace stay precise while cross-namespace bare
+   references keep working."
   [sym :- s/Symbol
    s :- SObject]
-  (let [resolved (resolve-schema s)
-        m        (p/convert resolved)
-        final    (p/wrap m)]
-    (store default-registry sym final)
+  (let [resolved  (resolve-schema s)
+        m         (p/convert resolved)
+        final     (p/wrap m)
+        qualified (registry-key sym)]
+    (store default-registry qualified final)
+    (when (not= qualified sym)
+      (store default-registry sym final))
     final))
 
 (s/defn lookup-schema :- (s/maybe MObject)
