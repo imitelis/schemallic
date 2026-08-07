@@ -11,8 +11,9 @@
                                           handle-maybe* handle-pred*
                                           handle-re* handle-recursive*
                                           handle-set* handle-vector*]]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
-   [schemallic.protocol :as p]
+   [schemallic.shared.protocol :as p]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
@@ -61,9 +62,10 @@
   (try
     (s->m s)
     (catch Exception e
-      (throw (ex-info (str "Schema conversion failed: " (.getMessage e))
-                      {:schema s :type (type s)}
-                      e)))))
+      (raise :converter/failed
+             (str "Schema conversion failed: " (.getMessage e))
+             {:schema s :type (type s)}
+             e))))
 
 (def default-converter
   "Default SchemallicConverter implementation wrapping the core conversion pipeline."

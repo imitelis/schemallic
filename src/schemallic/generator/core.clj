@@ -2,6 +2,7 @@
   (:require
    [malli.generator :refer [generator]]
    [schema.core :as s]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.generator.depth :refer [random-depth-map]]
    [schemallic.generator.edn :refer [random-edn-map]]
    [schemallic.generator.error :refer [validate-keys-and-depth]]
@@ -21,7 +22,7 @@
   ([num-keys :- s/Int
     depth    :- s/Int]
    (if-let [err (validate-keys-and-depth num-keys depth)]
-     (throw (ex-info (:error err) (:context err)))
+     (raise :generator/invalid-args (:error err) (:context err))
      (random-schema-map num-keys depth random-schema))))
 
 (s/defn random-edn :- {s/Keyword s/Any}
@@ -35,7 +36,7 @@
   ([num-keys :- s/Int
     depth :- s/Int]
    (if-let [err (validate-keys-and-depth num-keys depth)]
-     (throw (ex-info (:error err) (:context err)))
+     (raise :generator/invalid-args (:error err) (:context err))
      (cond
        (zero? num-keys)
        {}

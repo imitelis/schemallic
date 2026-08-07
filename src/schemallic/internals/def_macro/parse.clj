@@ -1,6 +1,7 @@
 (ns ^:no-doc schemallic.internals.def-macro.parse
   (:require
    [schema.core :as s]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.internals.def-macro.detect :refer [regular-def-with-docstring?
                                                   schema-def-form?
                                                   schema-def-with-docstring?
@@ -89,7 +90,8 @@
                    "Schema definitions with docstrings should use with-meta:\n"
                    "  (def UserSchema (with-meta {:id s/Int} {:doc \"A user schema\"}))\n"
                    "Provided: " (pr-str args))]
-      (throw (ex-info msg
-                      {:args args
-                       :arg-count arg-count
-                       :expected "One of the supported def forms"})))))
+      (raise :def-macro/invalid-syntax
+             msg
+             {:args args
+              :arg-count arg-count
+              :expected "One of the supported def forms"}))))

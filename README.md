@@ -42,10 +42,6 @@ Schema typed models, functions, data generation and operations for Clojure. Sche
 ### Hard:
   *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
 
-### Medium:
-  *  Proper `readme.md` carefully written docs
-  *  Library versioning, `CD` releasing, maven checkout
-
 ## Features
 
 ### Closed Maps by Default

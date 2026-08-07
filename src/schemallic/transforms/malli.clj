@@ -2,6 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.transforms.props :refer [extract-all-props merge-type-props]]
    [schemallic.types.malli :refer [MCollSet MLiteralMap
                                    MObject MPrimSet]]
@@ -52,7 +53,7 @@
     (and (coll? v) (literal-collection? v)) [:= v]
 
     :else
-    (throw (ex-info "Not a pure literal value" {:value v :type (type v)}))))
+    (raise :transform/not-literal "Not a pure literal value" {:value v :type (type v)})))
 
 (s/defn entry->malli :- [s/Any]
   "Convert a single Schema map entry [k v] to its Malli representation.

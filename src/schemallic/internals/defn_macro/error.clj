@@ -1,6 +1,7 @@
 (ns ^:no-doc schemallic.internals.defn-macro.error
   (:require
    [schema.core :as s]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.types.schema :refer [CompValErrOpts SLiteralMap SObject]]))
 
 (s/defn compile-validation-error :- s/Any
@@ -26,4 +27,4 @@
                     structure (assoc :expected-structure structure)
                     allowed-values (assoc :allowed-values allowed-values)
                     parameter-type (assoc :parameter-type parameter-type))]
-    (throw (ex-info msg full-data))))
+    (raise :defn-macro/compile-validation msg full-data)))

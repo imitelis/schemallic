@@ -2,7 +2,7 @@
   (:require
    [clojure.walk :as walk]
    [schema.core :as s]
-   [schemallic.protocol :as p]
+   [schemallic.shared.protocol :as p]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 

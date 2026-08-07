@@ -1,6 +1,7 @@
 (ns ^:no-doc schemallic.converter.handlers
   (:require
    [schema.core :as s]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.transforms.malli :refer [branches->malli entry->malli
                                         primitives->malli var->key]]
    [schemallic.types.malli :refer [MObject]]
@@ -146,10 +147,11 @@
    f :- ConverterFn]
   (let [v (:derefable s)]
     (when-not (var? v)
-      (throw (ex-info (str "s/recursive must reference a Var (e.g. #'Tree) to "
-                           "build a self-contained Malli :schema registry; got: "
-                           (pr-str v))
-                      {:value v :type (type v)})))
+      (raise :converter/recursive-not-var
+             (str "s/recursive must reference a Var (e.g. #'Tree) to "
+                  "build a self-contained Malli :schema registry; got: "
+                  (pr-str v))
+             {:value v :type (type v)}))
     (let [ref-key (var->key v)]
       (if (contains? *recursive-schemas* ref-key)
         [:ref ref-key]

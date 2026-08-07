@@ -3,6 +3,7 @@
    [clojure.string :as str]
    [schema.core :as s]
    [schemallic.checks.malli :refer [string-base?]]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.props.core :refer [collection-props native-type-props
                                   numeric-props string-only-props
                                   type-level-props]]
@@ -37,17 +38,18 @@
                   :collection (select-keys props (into numeric-props string-only-props))
                   :other      (select-keys props (into numeric-props (into string-only-props collection-props))))]
     (when (seq invalid)
-      (throw (ex-info (str "Invalid props for " (name kind) " type " (pr-str base) ": "
-                           (str/join ", " (map (comp name key) invalid))
-                           ". These props are only supported on "
-                           (case kind
-                             :numeric    "numeric types"
-                             :string     "strings"
-                             :collection "collections"
-                             :other      "other types") ".")
-                      {:props (set (keys invalid))
-                       :base  base
-                       :kind  kind})))))
+      (raise :transform/invalid-props
+             (str "Invalid props for " (name kind) " type " (pr-str base) ": "
+                  (str/join ", " (map (comp name key) invalid))
+                  ". These props are only supported on "
+                  (case kind
+                    :numeric    "numeric types"
+                    :string     "strings"
+                    :collection "collections"
+                    :other      "other types") ".")
+             {:props (set (keys invalid))
+              :base  base
+              :kind  kind}))))
 
 (s/defn wrap-props :- MObject
   "Wrap a Malli schema with :fn constraints from non-native properties.

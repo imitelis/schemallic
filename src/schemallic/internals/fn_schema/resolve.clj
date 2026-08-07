@@ -33,4 +33,4 @@
         malli-key (when (schema-primitive? resolved)
                     (schema->malli-key resolved))]
     (or malli-key
-        `(schemallic.protocol/convert ~form))))
+        `(schemallic.shared.protocol/convert ~form))))

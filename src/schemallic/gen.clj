@@ -59,7 +59,7 @@
   (:require
    [schema.core :as s]
    [schemallic.generator.core :refer [random-data random-edn random-schema]]
-   [schemallic.protocol :as p]
+   [schemallic.shared.protocol :as p]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn gen-schema :- s/Schema

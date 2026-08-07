@@ -12,7 +12,7 @@
    => [:-> :int :int :int]
 
    (build-fn-schema {:id s/Int} [s/Str])
-   => [:-> :string (schemallic.protocol/convert {:id s/Int})]"
+   => [:-> :string (schemallic.shared.protocol/convert {:id s/Int})]"
   [return-type :- s/Any
    arg-types :- [s/Any]]
   (into [:->]

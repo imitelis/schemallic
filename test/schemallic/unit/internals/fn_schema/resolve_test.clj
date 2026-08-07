@@ -29,4 +29,4 @@
   (testing "emits runtime conversion for complex types"
     (let [result (resolve-schema-type {:id s/Int})]
       (is (seq? result))
-      (is (= 'schemallic.protocol/convert (first result))))))
+      (is (= 'schemallic.shared.protocol/convert (first result))))))

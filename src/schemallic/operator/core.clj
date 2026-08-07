@@ -3,6 +3,7 @@
    [malli.util :as mu]
    [schema.core :as s]
    [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn? malli-valid?]]
+   [schemallic.shared.error :refer [raise]]
    [schemallic.operator.collect :refer [collect-all-types* collect-custom-fns*
                                         collect-leaf-types*
                                         collect-optional-keys*
@@ -66,9 +67,10 @@
     (try
       (mu/merge m1 m2)
       (catch Exception e
-        (throw (ex-info "Schema merge failed"
-                        {:m1 m1 :m2 m2}
-                        e))))
+        (raise :operator/merge-failed
+               "Schema merge failed"
+               {:m1 m1 :m2 m2}
+               e)))
     m1))
 
 (s/defn malli-intersect :- MObject
