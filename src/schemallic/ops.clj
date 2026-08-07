@@ -46,13 +46,16 @@
    - Testing schema relationships"
   (:refer-clojure :exclude [extend merge])
   (:require
+   [schema.core :as s]
    [schemallic.comparator.core :refer [malli-equal? malli-equiv?]]
    [schemallic.operator.core :refer [malli-extend malli-info malli-intersect
                                      malli-merge malli-patch]]
    [schemallic.operator.guard :refer [check-not-nil]]
-   [schemallic.protocol :as p]))
+   [schemallic.protocol :as p]
+   [schemallic.types.malli :refer [MObject]]
+   [schemallic.types.schema :refer [SInfoMap SObject]]))
 
-(defn equal
+(s/defn equal :- s/Bool
   "Strict structural equality between schemas.
    
    Compares converted Malli forms for exact match - same fields, types, and structure.
@@ -67,11 +70,12 @@
 
    Args: schema1, schema2
    Returns: Boolean"
-  [schema1 schema2]
+  [schema1 :- SObject
+   schema2 :- SObject]
   (malli-equal? (p/convert (check-not-nil schema1 :schema1))
                 (p/convert (check-not-nil schema2 :schema2))))
 
-(defn equiv
+(s/defn equiv :- s/Bool
   "Schema compatibility checking.
     
     Returns true if schema1 is compatible with schema2.
@@ -85,11 +89,12 @@
 
     Args: schema1, schema2
     Returns: Boolean"
-  [schema1 schema2]
+  [schema1 :- SObject
+   schema2 :- SObject]
   (malli-equiv? (p/convert (check-not-nil schema1 :schema1))
                 (p/convert (check-not-nil schema2 :schema2))))
 
-(defn extend
+(s/defn extend :- MObject
   "Extends a schema with additional fields from another schema.
    
    Adds new keys only -- existing fields are never overwritten.
@@ -107,11 +112,12 @@
 
    Args: base-schema, extension-schema
    Returns: New schema with added fields"
-  [base-schema extension-schema]
+  [base-schema :- SObject
+   extension-schema :- SObject]
   (malli-extend (p/convert (check-not-nil base-schema :base-schema))
                 (p/convert (check-not-nil extension-schema :extension-schema))))
 
-(defn merge
+(s/defn merge :- MObject
   "Structural merge of two schemas.
    
    Combines fields from both schemas, with schema2 taking precedence on conflicts.
@@ -125,11 +131,12 @@
 
    Args: schema1, schema2
    Returns: New schema with merged fields"
-  [schema1 schema2]
+  [schema1 :- SObject
+   schema2 :- SObject]
   (malli-merge (p/convert (check-not-nil schema1 :schema1))
                (p/convert (check-not-nil schema2 :schema2))))
 
-(defn intersect
+(s/defn intersect :- MObject
   "Structural intersection of two schemas.
    
    Keeps only fields shared between both schemas, with types from schema2.
@@ -143,11 +150,12 @@
 
    Args: schema1, schema2
    Returns: New schema with only shared fields"
-  [schema1 schema2]
+  [schema1 :- SObject
+   schema2 :- SObject]
   (malli-intersect (p/convert (check-not-nil schema1 :schema1))
                    (p/convert (check-not-nil schema2 :schema2))))
 
-(defn patch
+(s/defn patch :- MObject
   "Recursively patches schema1 with the structure and keys from schema2.
    
    Like merge, but works recursively into nested maps.
@@ -168,11 +176,12 @@
 
    Args: schema1, schema2
    Returns: New schema with schema1 patched by schema2"
-  [schema1 schema2]
+  [schema1 :- SObject
+   schema2 :- SObject]
   (malli-patch (p/convert (check-not-nil schema1 :schema1))
                (p/convert (check-not-nil schema2 :schema2))))
 
-(defn info
+(s/defn info :- SInfoMap
   "Schema introspection and analysis.
    
    Returns a normalized description of the schema's structure and types.
@@ -185,5 +194,5 @@
 
    Args: schema
    Returns: Map with type info and nested structure"
-  [schema]
+  [schema :- SObject]
   (malli-info (p/convert (check-not-nil schema :schema))))

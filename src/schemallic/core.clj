@@ -625,17 +625,17 @@
    
    Syntax:
    ; Define reusable function
-   (defn fn-name :- ReturnSchema
+   (s/defn fn-name :- ReturnSchema
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
      (function-body))
-   (defn fn-name :- ReturnSchema
+   (s/defn fn-name :- ReturnSchema
      \"docstring\" 
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
      (function-body))
-   (defn ^{:doc {:any :map}} fn-name :- ReturnSchema
+   (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
      (function-body))
-   (defn ^{:doc {:any :map}} fn-name :- ReturnSchema
+   (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
      \"docstring\"
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
      (function-body))"

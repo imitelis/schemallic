@@ -1,8 +1,7 @@
 (ns ^:no-doc schemallic.checks.base
   (:require
    [schema.core :as s]
-   [schemallic.checks.schema :refer [raw-function?]]
-   [schemallic.types.schema :refer [SObject]]))
+   [schemallic.checks.schema :refer [raw-function?]]))
 
 ;; Forward declaration for recursive calls
 (declare literal-collection?)
@@ -23,7 +22,7 @@
    - other EDN atomic types: UUID, instants or nil
    
    Returns false for anything else."
-  [v :- SObject]
+  [v :- s/Any]
   (or (nil? v)
       (boolean? v)
       (string? v)

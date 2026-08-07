@@ -2,24 +2,24 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.schema :refer [schema-primitive?]]
-   [schemallic.types.schema :refer [SPrimEnum ValidRes]]))
+   [schemallic.types.schema :refer [SObject SPrimEnum ValidRes]]))
 
-(defn sym->keyword
+(s/defn sym->keyword :- s/Any
   "Convert a symbol/string/keyword to keyword for schema key matching."
-  [x]
+  [x :- s/Any]
   (cond (keyword? x) x
         (symbol? x) (keyword x)
         (string? x) (keyword x)
         :else x))
 
-(defn binding->schema-key
+(s/defn binding->schema-key :- (s/maybe {s/Str s/Any})
   "Extracts the mapping from destructuring binding names to schema keys.
    Returns a map of binding-name → schema-key.
    For :keys: name → :name
    For :syms: syms-name → 'name
    For :strs: name → \"name\"
    For explicit bindings: {sym key} → sym → key"
-  [destructuring-form]
+  [destructuring-form :- s/Any]
   (when (map? destructuring-form)
     (let [;; :keys [a b c] → {a :a, b :b, c :c}
           keys-map (when-let [ks (:keys destructuring-form)]
@@ -59,10 +59,10 @@
     (= s s/Any)     [:any]
     :else           nil))
 
-(defn schema->malli-key
+(s/defn schema->malli-key :- (s/maybe s/Keyword)
   "Convert a resolved Prismatic Schema type to a Malli keyword at macro time.
    Returns a keyword like :int, :string, :boolean, etc.
    Returns nil for non-primitive types."
-  [schema-type]
+  [schema-type :- SObject]
   (when (schema-primitive? schema-type)
     (first (primitive->type schema-type))))

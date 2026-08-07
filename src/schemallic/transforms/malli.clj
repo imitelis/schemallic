@@ -5,7 +5,7 @@
    [schemallic.transforms.props :refer [extract-all-props merge-type-props]]
    [schemallic.types.malli :refer [MCollSet MLiteralMap
                                    MObject MPrimSet]]
-   [schemallic.types.schema :refer [SLiteralMap SObject]]))
+   [schemallic.types.schema :refer [ConverterFn SLiteralMap SObject]]))
 
 (s/defn branches->malli :- MObject
   "Combines a sequence of Malli schema branches into a single schema.
@@ -19,15 +19,15 @@
     (= 1 (count m)) (first m)
     :else (into [:or] m)))
 
-(defn entries->map
+(s/defn entries->map :- {s/Any s/Any}
   "Convert a collection of [key value] pairs into a map."
-  [entries]
+  [entries :- s/Any]
   (into {} (map (fn [e] [(first e) (last e)]) entries)))
 
-(s/defn var->key :- s/Symbol
+(s/defn var->key :- s/Keyword
   "Derives a namespace-qualified Malli registry keyword from a var,
    e.g. (var->key #'Tree) -> :my.ns/Tree."
-  [v :- s/Schema]
+  [v :- clojure.lang.Var]
   (keyword (str (ns-name (:ns (meta v))) "/" (:name (meta v)))))
 
 (s/defn literal->malli :- MLiteralMap
@@ -54,15 +54,18 @@
     :else
     (throw (ex-info "Not a pure literal value" {:value v :type (type v)}))))
 
-(defn entry->malli
+(s/defn entry->malli :- [s/Any]
   "Convert a single Schema map entry [k v] to its Malli representation.
    Produces [:key type], [:key props type], or [:key {:optional true} ...] depending on:
    - is-nested: map/set values preserve their own structure
    - optional?: s/optional-key? keys get {:optional true}
    - has-props?: entry-level metadata (from ^{} or entry-meta) placed between key and type"
-  ([entry f]
+  ([entry :- [s/Any s/Any]
+    f :- ConverterFn]
    (entry->malli entry f {}))
-  ([[k v] f entry-meta]
+  ([[k v] :- [s/Any s/Any]
+    f :- ConverterFn
+    entry-meta :- (s/maybe {s/Keyword s/Any})]
    (let [{:keys [type-props entry-props v-to-convert is-nested]}
          (extract-all-props k v entry-meta)
          converted (f v-to-convert)

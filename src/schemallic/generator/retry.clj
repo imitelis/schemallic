@@ -7,9 +7,10 @@
    attempts (default 100). A maximum retry limit prevents infinite loops
    on schemas with zero or near-zero probability."
   (:require
-   [clojure.test.check.generators :refer [generate]]))
+   [clojure.test.check.generators :refer [generate]]
+   [schema.core :as s]))
 
-(defn retry-generate
+(s/defn retry-generate :- s/Any
   "Calls `(generate gen)` repeatedly until it succeeds.
    Only retries on `:malli.generator/such-that-failure` -- any other
    exception propagates immediately.
@@ -21,9 +22,10 @@
 
    Use `(retry-generate gen)` for the default limit, or
    `(retry-generate gen 200)` for a custom limit."
-  ([gen]
+  ([gen :- s/Any]
    (retry-generate gen 100))
-  ([gen max-retries]
+  ([gen :- s/Any
+    max-retries :- s/Int]
    (loop [attempts 0]
      (let [result (try
                     (generate gen)

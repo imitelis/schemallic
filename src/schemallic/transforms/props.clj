@@ -1,6 +1,7 @@
 (ns ^:no-doc schemallic.transforms.props
   (:require
    [clojure.string :as str]
+   [schema.core :as s]
    [schemallic.checks.malli :refer [string-base?]]
    [schemallic.props.core :refer [collection-props native-type-props
                                   numeric-props string-only-props
@@ -8,14 +9,15 @@
    [schemallic.props.error :refer [error-message]]
    [schemallic.props.malli :refer [collection-types numeric-types]]
    [schemallic.props.meta :refer [source-location-keys]]
-   [schemallic.transforms.re :refer [string-constraint->re]])
+   [schemallic.transforms.re :refer [string-constraint->re]]
+   [schemallic.types.malli :refer [MObject]])
   (:import
    [clojure.lang IObj]))
 
-(defn base-type-kind
+(s/defn base-type-kind :- (s/enum :numeric :string :collection :other)
   "Classify a Malli base schema as :numeric, :string, :collection, or :other.
    Handles both bare keywords like :int and vector forms like [:int {:min 18}]."
-  [base]
+  [base :- MObject]
   (let [tag (if (vector? base) (first base) base)]
     (cond
       (numeric-types tag)    :numeric
@@ -23,10 +25,11 @@
       (collection-types tag) :collection
       :else                  :other)))
 
-(defn validate-props
+(s/defn validate-props :- (s/eq nil)
   "Check prop/type compatibility and throw on invalid combinations.
    Returns nil when valid, throws ex-info with helpful message."
-  [base props]
+  [base :- MObject
+   props :- {s/Keyword s/Any}]
   (let [kind (base-type-kind base)
         invalid (case kind
                   :numeric    (select-keys props (into string-only-props collection-props))
@@ -46,7 +49,7 @@
                        :base  base
                        :kind  kind})))))
 
-(defn wrap-props
+(s/defn wrap-props :- MObject
   "Wrap a Malli schema with :fn constraints from non-native properties.
    Produces [:and base [:fn {:schemallic/prop :gt} pred] ...] -- one wrapper per
    constraint so Malli reports which specific one failed.
@@ -59,7 +62,8 @@
    - :re uses Malli's native [:re] schema for validation and generation
    - :pred passes through a raw predicate fn (not wrapped)
    - Returns base unchanged when no matching props are present"
-  [base props]
+  [base :- MObject
+   props :- {s/Keyword s/Any}]
   (validate-props base props)
   (let [base (string-constraint->re base props)
         prop-entries
@@ -104,16 +108,16 @@
                   prop-entries))
       base)))
 
-(defn split-props
+(s/defn split-props :- [(s/maybe {s/Keyword s/Any}) (s/maybe {s/Keyword s/Any})]
   "Separate a props map into [type-level-props entry-level-props].
    Returns [nil nil] when props is nil."
-  [props]
+  [props :- (s/maybe {s/Keyword s/Any})]
   (if props
     [(select-keys props type-level-props)
      (apply dissoc props type-level-props)]
     [nil nil]))
 
-(defn merge-type-props
+(s/defn merge-type-props :- MObject
   "Merge type-level properties into a converted Malli type node.
    Native props (:min, :max) go directly on the type node.
    Non-native props are converted to :fn constraints via wrap-props.
@@ -122,7 +126,8 @@
    - Vectors like [:tag children...] get native props merged into an opts map,
      creating one if absent: [:tag {:min 18} children...]
    - Bare keywords like :int get wrapped: [:int {:min 18}]"
-  [converted type-props]
+  [converted :- MObject
+   type-props :- {s/Keyword s/Any}]
   (let [native (select-keys type-props native-type-props)
         extra (apply dissoc type-props native)
         base (if (seq native)
@@ -137,23 +142,31 @@
       (wrap-props base extra)
       base)))
 
-(defn resolve-props-source
+(s/defn resolve-props-source :- (s/maybe {s/Keyword s/Any})
   "Resolve where metadata lives for a schema entry.
    Priority: (meta v) > entry-meta[key] > entry-meta[unwrapped-key].
    The third case handles s/optional-key where the key is an OptionalKey record,
    not a plain keyword — entry-meta stores plain keywords as keys.
    Source location metadata (:line, :column, etc.) is stripped since it's not a prop."
-  [v k entry-meta]
+  [v :- s/Any
+   k :- s/Any
+   entry-meta :- (s/maybe {s/Keyword s/Any})]
   (let [raw (or (not-empty (apply dissoc (meta v) source-location-keys))
                 (get entry-meta k)
                 (when-let [k2 (:k k)]
                   (get entry-meta k2)))]
     (not-empty (apply dissoc raw source-location-keys))))
 
-(defn extract-all-props
+(s/defn extract-all-props
+  :- {:type-props   (s/maybe {s/Keyword s/Any})
+      :entry-props  (s/maybe {s/Keyword s/Any})
+      :v-to-convert s/Any
+      :is-nested    s/Bool}
   "Extract and split properties from a schema map entry's value and entry-meta.
    Returns {:type-props <map> :entry-props <map> :v-to-convert <value> :is-nested <bool>}"
-  [k v entry-meta]
+  [k :- s/Any
+   v :- s/Any
+   entry-meta :- (s/maybe {s/Keyword s/Any})]
   (let [props   (resolve-props-source v k entry-meta)
         nested? (and (some? (meta v)) (or (map? v) (set? v)))
         clean-v (if nested?

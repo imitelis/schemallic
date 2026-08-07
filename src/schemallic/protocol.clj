@@ -1,4 +1,8 @@
-(ns ^:no-doc schemallic.protocol)
+(ns ^:no-doc schemallic.protocol
+  (:require
+   [schema.core :as s]
+   [schemallic.types.malli :refer [MObject]]
+   [schemallic.types.schema :refer [SObject]]))
 
 (defprotocol SchemallicConverter
   "Protocol for converting Prismatic Schema objects to Malli schemas.
@@ -14,12 +18,12 @@
    Set once during startup by schemallic.converter.core."
   (atom nil))
 
-(defn convert
+(s/defn convert :- MObject
   "Convenience: convert a Schema object to Malli via the default converter."
-  [s]
+  [s :- SObject]
   (convert-schema @default-converter s))
 
-(defn wrap
+(s/defn wrap :- MObject
   "Convenience: post-process a Malli form via the default converter."
-  [m]
+  [m :- MObject]
   (wrap-primitives @default-converter m))

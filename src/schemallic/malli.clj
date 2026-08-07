@@ -60,81 +60,86 @@
   (:require
    [malli.core :as m]
    [malli.error :as me]
-   [schemallic.protocol :as p]))
+   [schema.core :as s]
+   [schemallic.protocol :as p]
+   [schemallic.types.schema :refer [SObject]]))
 
-(defn form
+(s/defn form :- [s/Any]
   "Returns the Malli form representation of a schema.
-  
+   
    ## Examples:
-  
+   
    (s/def User {:id s/Int :name s/Str})
    (m/form User)
    ;; => [:map [:id :int] [:name :string]]
-  
+   
    Args: schema
    Returns: Malli form vector"
-  [schema]
+  [schema :- SObject]
   (m/form (p/convert schema)))
 
-(defn type
+(s/defn type :- s/Keyword
   "Returns the Malli type of a schema.
-  
+   
    ## Examples:
-  
+   
    (s/def User {:id s/Int :name s/Str})
    (m/type User)   ; => :map
    (m/type s/Int)  ; => :int
-  
+   
    Args: schema
    Returns: Malli type keyword"
-  [schema]
+  [schema :- SObject]
   (m/type (p/convert schema)))
 
-(defn validate
+(s/defn validate :- s/Bool
   "Validates a value against a schema. Returns true if valid, false otherwise.
-  
+   
    ## Examples:
-  
+   
    (s/def User {:id s/Int :name s/Str})
    (m/validate User {:id 1 :name \"John\"})   ; => true
    (m/validate User {:id \"x\" :name \"John\"}) ; => false
-   
+    
    Args: schema, value
    Returns: Boolean"
-  [schema value]
+  [schema :- SObject
+   value :- s/Any]
   (m/validate (p/convert schema) value))
 
-(defn explain
+(s/defn explain :- (s/maybe {s/Keyword s/Any})
   "Returns nil if value is valid, or a detailed error map if not.
-  
+   
    ## Examples:
-  
+   
    (s/def User {:id s/Int :name s/Str})
    (m/explain User {:id 1 :name \"John\"})    ; => nil
    (m/explain User {:id \"x\" :name \"John\"})
    ;; => {:schema [...], :value {...}, :errors [...]}
-   
+    
    Args: schema, value
    Returns: nil if valid, error map if invalid"
-  [schema value]
+  [schema :- SObject
+   value :- s/Any]
   (m/explain (p/convert schema) value))
 
-(defn humanize
+(s/defn humanize :- (s/maybe {s/Any [s/Str]})
   "Returns human-readable error messages grouped by path.
    Uses the same message generator as valued schemas (s/def :-).
-  
+   
    ## Examples:
-  
+   
    (s/def User {:id s/Int :name s/Str})
    (m/humanize User {:id 1 :name \"John\"})    ; => nil
    (m/humanize User {:id \"x\" :name \"John\"})
    ;; => {:id [\"should be an integer\"]}
-   
+    
    (s/def PositiveInt ^{:positive true} s/Int)
    (m/humanize PositiveInt -5)
    ;; => [\"must be positive\"]
-   
+    
    Args: schema, value
    Returns: nil if valid, map of path -> [message] if invalid"
-  [schema value]
+  [schema :- SObject
+   value :- s/Any]
   (me/humanize (m/explain (p/convert schema) value)))

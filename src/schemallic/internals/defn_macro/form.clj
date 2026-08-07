@@ -8,11 +8,12 @@
   (:import
    [clojure.lang ISeq]))
 
-(defn nested-destructuring-for-key
+(s/defn nested-destructuring-for-key :- (s/maybe s/Any)
   "Given a destructuring form and a keyword schema key, find the nested
    destructuring form for that key. Handles :keys, :strs, :syms, and explicit bindings.
    For explicit bindings like {nested-form :address}, returns nested-form."
-  [ds-form schema-key]
+  [ds-form :- s/Any
+   schema-key :- s/Keyword]
   (when (map? ds-form)
     (let [;; Check if schema-key matches a :keys binding
           keys-match (when-let [ks (:keys ds-form)]
@@ -38,10 +39,10 @@
           ;; Otherwise, look up the nested form from the ds-form
           (get ds-form binding-name))))))
 
-(defn or-keys-from-destructuring
+(s/defn or-keys-from-destructuring :- (s/maybe #{s/Any})
   "Extracts schema keys that should be optional based on :or defaults.
    Returns a set of schema keys that have defaults (should be optional in validation)."
-  [destructuring-form]
+  [destructuring-form :- s/Any]
   (when (map? destructuring-form)
     (when-let [or-map (:or destructuring-form)]
       (let [binding-map (binding->schema-key destructuring-form)]
@@ -51,10 +52,11 @@
                         (sym->keyword binding-name)))
                   (keys or-map)))))))
 
-(defn apply-optional-recursive
+(s/defn apply-optional-recursive :- SLiteralMap
   "Recursively walk destructuring form and schema together, adding
    {:optional true} for :or-defaulted keys at each level."
-  [ds-form schema]
+  [ds-form :- s/Any
+   schema :- SLiteralMap]
   (cond
     ;; Both are maps with keyword keys — walk entries
     (and (map? schema) (map? ds-form) (every? keyword? (keys schema)))

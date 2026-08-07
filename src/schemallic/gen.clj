@@ -57,10 +57,12 @@
    - Maximum nesting depth
    - Custom generators for specific schema types"
   (:require
+   [schema.core :as s]
    [schemallic.generator.core :refer [random-data random-edn random-schema]]
-   [schemallic.protocol :as p]))
+   [schemallic.protocol :as p]
+   [schemallic.types.schema :refer [SObject]]))
 
-(defn gen-schema
+(s/defn gen-schema :- s/Schema
   "Generates a random schema map with a specified number of keys and depth.
    Each key can be optionally wrapped with s/optional-key, and values are
    recursively generated using random-schema and random-value constructors.
@@ -89,12 +91,13 @@
    Returns: A random schema map."
   ([]
    (gen-schema 5 3))
-  ([num-keys]
+  ([num-keys :- s/Int]
    (gen-schema num-keys 3))
-  ([num-keys depth]
+  ([num-keys :- s/Int
+    depth :- s/Int]
    (random-schema num-keys depth)))
 
-(defn gen-edn
+(s/defn gen-edn :- {s/Keyword s/Any}
   "Generate a random EDN map with keyword keys and depth-safe nested values.
    
    Can be called with 0, 1, or 2 arguments:
@@ -111,7 +114,7 @@
    ;; Custom number of keys and depth
    (g/gen-edn 2 1)
    ;; => {:D2t3MN7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"}, 
-          :rm0zg :ylpd8ls}
+         :rm0zg :ylpd8ls}
    
    Args:
    - num-keys: Number of keys in the EDN map (default: 5)
@@ -120,12 +123,13 @@
    Returns: A random EDN map."
   ([]
    (gen-edn 5 3))
-  ([num-keys]
+  ([num-keys :- s/Int]
    (gen-edn num-keys 3))
-  ([num-keys depth]
+  ([num-keys :- s/Int
+    depth :- s/Int]
    (random-edn num-keys depth)))
 
-(defn gen-data
+(s/defn gen-data :- s/Any
   "Generate a single random value that conforms to a Schemallic schema.
 
    This is a thin wrapper around `random-data`, provided for consistency
@@ -148,7 +152,8 @@
    Returns: Random data conforming to the schema, with the seed data included."
   ([]
    (gen-data any?))
-  ([schema]
+  ([schema :- SObject]
    (random-data (p/convert schema)))
-  ([schema seed]
+  ([schema :- SObject
+    seed :- (s/maybe {s/Keyword s/Any})]
    (random-data (p/convert schema) seed)))

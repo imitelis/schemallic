@@ -6,12 +6,12 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SObject]]))
 
-(defn registry-key
+(s/defn registry-key :- s/Symbol
   "Namespace-qualify a symbol for registry storage, when possible.
    Returns the symbol unchanged when it is already qualified or *ns* is
    unavailable. Qualifying keys prevents silent collisions when two namespaces
    define the same schema name (e.g. User) with different shapes."
-  [sym]
+  [sym :- s/Symbol]
   (if (and (symbol? sym)
            (nil? (namespace sym))
            *ns*)
@@ -78,7 +78,7 @@
   [sym :- s/Symbol]
   (get-schema default-registry sym))
 
-(defn reset-default-registry
+(s/defn reset-default-registry :- (s/eq {})
   "Clears all entries from the default registry. Useful for testing."
   []
   (reset! (:registry default-registry) {}))

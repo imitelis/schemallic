@@ -88,10 +88,13 @@
          (when err-details
            (str "Validation errors:\n" err-details)))))
 
-(defn format-conditional-error
+(s/defn format-conditional-error :- s/Str
   "Format error for cond-pre/conditional with branch info.
    Shows which branch was attempted and whether it failed on predicate or schema."
-  [errors]
+  [errors :- [{:branch-index s/Int
+               :predicate-desc s/Str
+               :schema-desc s/Str
+               :failed-on s/Keyword}]]
   (let [branch-errors (group-by :branch-index errors)]
     (str "conditional branches tried:\n"
          (join "\n"
