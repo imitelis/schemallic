@@ -84,30 +84,6 @@
   (testing "functions in maps"
     (is (malli-has-fn? {:validator string?}))))
 
-(deftest both-maps?-test
-  (testing "returns true for two [:map ...] schemas"
-    (is (both-maps? [:map [:a :int]] [:map [:b :string]]))
-    (is (both-maps? [:map] [:map]))
-    (is (both-maps? [:map {:closed true} [:a :int]]
-                    [:map {:open true} [:b :string]])))
-
-  (testing "returns false when either is not a map schema"
-    (is (not (both-maps? :int [:map [:a :int]])))
-    (is (not (both-maps? [:map [:a :int]] :string)))
-    (is (not (both-maps? :int :string)))
-    (is (not (both-maps? [:= 1] [:map [:a :int]])))
-    (is (not (both-maps? [:map [:a :int]] [:= 1]))))
-
-  (testing "returns false for non-sequential values"
-    (is (not (both-maps? nil nil)))
-    (is (not (both-maps? {} {})))
-    (is (not (both-maps? 42 42))))
-
-  (testing "returns false for other sequential types"
-    (is (not (both-maps? [:vector :int] [:map [:a :int]])))
-    (is (not (both-maps? [:map-of :int :string] [:map [:a :int]])))
-    (is (not (both-maps? [:or :int :string] [:and :int :string])))))
-
 (deftest string-base?-test
   (testing "bare :string keyword"
     (is (string-base? :string)))
@@ -133,3 +109,27 @@
     (is (not (string-base? 42)))
     (is (not (string-base? nil)))
     (is (not (string-base? #"[a-z]+")))))
+
+(deftest both-maps?-test
+  (testing "returns true for two [:map ...] schemas"
+    (is (both-maps? [:map [:a :int]] [:map [:b :string]]))
+    (is (both-maps? [:map] [:map]))
+    (is (both-maps? [:map {:closed true} [:a :int]]
+                    [:map {:open true} [:b :string]])))
+
+  (testing "returns false when either is not a map schema"
+    (is (not (both-maps? :int [:map [:a :int]])))
+    (is (not (both-maps? [:map [:a :int]] :string)))
+    (is (not (both-maps? :int :string)))
+    (is (not (both-maps? [:= 1] [:map [:a :int]])))
+    (is (not (both-maps? [:map [:a :int]] [:= 1]))))
+
+  (testing "returns false for non-sequential values"
+    (is (not (both-maps? nil nil)))
+    (is (not (both-maps? {} {})))
+    (is (not (both-maps? 42 42))))
+
+  (testing "returns false for other sequential types"
+    (is (not (both-maps? [:vector :int] [:map [:a :int]])))
+    (is (not (both-maps? [:map-of :int :string] [:map [:a :int]])))
+    (is (not (both-maps? [:or :int :string] [:and :int :string])))))

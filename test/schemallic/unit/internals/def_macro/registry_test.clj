@@ -8,6 +8,22 @@
                                                     resolve-symbols store store-schema]]
    [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry with-ns]]))
 
+(deftest registry-key-test
+  (testing "qualifies unqualified symbols with the current namespace"
+    (with-ns 'foo.ns
+      #(is (= 'foo.ns/User (registry-key 'User)))))
+
+  (testing "leaves already-qualified symbols unchanged"
+    (is (= 'other.ns/User (registry-key 'other.ns/User))))
+
+  (testing "leaves non-symbols unchanged"
+    (is (= :user (registry-key :user)))
+    (is (nil? (registry-key nil))))
+
+  (testing "returns the bare symbol when *ns* is unavailable"
+    (binding [*ns* nil]
+      (is (= 'User (registry-key 'User))))))
+
 (deftest resolve-schema-test
   (testing "resolves direct schema references"
     (reset-registry)
@@ -201,22 +217,6 @@
           r2 (get-schema reg 'y)]
       (is (identical? r1 r2)
           "Stored and retrieved should be identical"))))
-
-(deftest registry-key-test
-  (testing "qualifies unqualified symbols with the current namespace"
-    (with-ns 'foo.ns
-      #(is (= 'foo.ns/User (registry-key 'User)))))
-
-  (testing "leaves already-qualified symbols unchanged"
-    (is (= 'other.ns/User (registry-key 'other.ns/User))))
-
-  (testing "leaves non-symbols unchanged"
-    (is (= :user (registry-key :user)))
-    (is (nil? (registry-key nil))))
-
-  (testing "returns the bare symbol when *ns* is unavailable"
-    (binding [*ns* nil]
-      (is (= 'User (registry-key 'User))))))
 
 (deftest namespace-qualified-keys-test
   (testing "same bare name in two namespaces resolves independently"

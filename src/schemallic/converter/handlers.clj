@@ -17,35 +17,13 @@
    self-references inside its body emit [:ref key]."
   #{})
 
+;; Primitive handlers
+
 (s/defn handle-pred* :- MObject
   "Converts Schema predicate to Malli :fn schema.
   (s/pred pos?) -> [:fn pos?]"
   [s :- Predicate]
   [:fn (:p? s)])
-
-(s/defn handle-constrained* :- MObject
-  "Converts Schema constrained to Malli :and schema.
-   (s/constrained s/Int pos? even?) -> [:and :int pos? even?]"
-  [s  :- Constrained
-   f :- ConverterFn]
-  (let [base-sch  (.-schema s)
-        post-cond (.-postcondition s)
-        conv-sch  (f base-sch)]
-    [:and conv-sch [:fn post-cond]]))
-
-(s/defn handle-either* :- MObject
-  "Converts deprecated Schema Either to Malli :or schema.
-   (s/either s/Str s/Int) -> [:or :string :int]"
-  [s  :- Either
-   f :- ConverterFn]
-  (into [:or] (map f (:schemas s))))
-
-(s/defn handle-both* :- MObject
-  "Converts deprecated Schema Both to Malli :and schema.
-   (s/both s/Str (s/pred pos?)) -> [:and :string [:fn pos?]]"
-  [s  :- Both
-   f :- ConverterFn]
-  (into [:and] (map f (:schemas s))))
 
 (s/defn handle-eq* :- MObject
   "Converts Schema EqSchema to Malli equality or schema.
@@ -64,6 +42,22 @@
    Takes the set of valid values and creates [:enum val1 val2 ...]."
   [s :- EnumSchema]
   (into [:enum] (:vs s)))
+
+;; Composition handlers
+
+(s/defn handle-either* :- MObject
+  "Converts deprecated Schema Either to Malli :or schema.
+   (s/either s/Str s/Int) -> [:or :string :int]"
+  [s  :- Either
+   f :- ConverterFn]
+  (into [:or] (map f (:schemas s))))
+
+(s/defn handle-both* :- MObject
+  "Converts deprecated Schema Both to Malli :and schema.
+   (s/both s/Str (s/pred pos?)) -> [:and :string [:fn pos?]]"
+  [s  :- Both
+   f :- ConverterFn]
+  (into [:and] (map f (:schemas s))))
 
 (s/defn handle-maybe* :- MObject
   "Converts Schema Maybe to Malli maybe schema.
@@ -96,6 +90,18 @@
            [:and [:fn pred] (f schema)])
          (:preds-and-schemas s))))
 
+(s/defn handle-constrained* :- MObject
+  "Converts Schema constrained to Malli :and schema.
+   (s/constrained s/Int pos? even?) -> [:and :int pos? even?]"
+  [s  :- Constrained
+   f :- ConverterFn]
+  (let [base-sch  (.-schema s)
+        post-cond (.-postcondition s)
+        conv-sch  (f base-sch)]
+    [:and conv-sch [:fn post-cond]]))
+
+;; Function-schema handlers
+
 (s/defn handle-fn* :- MObject
   "Converts a function predicate to Malli :fn schema.
     Wraps the function in [:fn f]."
@@ -116,6 +122,15 @@
       (convert-arity (first arities))
       (into [:or] (mapv convert-arity arities)))))
 
+(s/defn handle-fn-schema-vector* :- MObject
+  "Converts a vector of Schema FnSchema to Malli :or of :=> schemas.
+   [(=> Str Str) (=> Str Str Str)] -> [:or [:=> [:cat :string] :string] [:=> [:cat :string :string] :string]]"
+  [v :- [FnSchema]
+   f :- ConverterFn]
+  (into [:or] (mapv #(handle-fn-schema* % f) v)))
+
+;; Recursive handler
+
 (s/defn handle-recursive* :- MObject
   "Converts Schema Recursive to a self-contained Malli :schema form with a
    :registry and a :ref root, so recursive references resolve locally.
@@ -126,7 +141,7 @@
 
    (s/def Tree {:value s/Int :children [(s/recursive #'Tree)]}) ->
    [:schema {:registry {:ns/Tree [:map {:closed true} [:value :int]
-                                  [:children [:vector [:ref :ns/Tree]]]]}} :ns/Tree]"
+                                 [:children [:vector [:ref :ns/Tree]]]]}} :ns/Tree]"
   [s  :- Recursive
    f :- ConverterFn]
   (let [v (:derefable s)]
@@ -142,12 +157,7 @@
           (let [body (primitives->malli (f (deref v)))]
             [:schema {:registry {ref-key body}} ref-key]))))))
 
-(s/defn handle-fn-schema-vector* :- MObject
-  "Converts a vector of Schema FnSchema to Malli :or of :=> schemas.
-   [(=> Str Str) (=> Str Str Str)] -> [:or [:=> [:cat :string] :string] [:=> [:cat :string :string] :string]]"
-  [v :- [FnSchema]
-   f :- ConverterFn]
-  (into [:or] (mapv #(handle-fn-schema* % f) v)))
+;; Collection handlers
 
 (s/defn handle-re* :- MObject
   "Converts regex pattern to Malli regex schema.

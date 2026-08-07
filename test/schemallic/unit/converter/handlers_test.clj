@@ -37,32 +37,36 @@
     (let [positive? (fn [x] (> x 0))]
       (is (= (handle-pred* {:p? positive?}) [:fn positive?])))))
 
-(deftest handle-cond-pre*-test
-  (testing "wraps each branch in [:and [:fn pred] schema]"
-    (let [schemas {:schemas [odd? s/Int even? s/Str]}]
-      (is (= (handle-cond-pre* schemas identity)
-             [:or [:and [:fn odd?] s/Int] [:and [:fn even?] s/Str]]))))
+(deftest handle-eq*-test
+  (testing "literal value becomes [:= value]"
+    (is (= (handle-eq* {:v 42}) [:= 42])))
 
-  (testing "works with map schemas"
-    (let [schemas {:schemas [map? {:a s/Int} string? {:b s/Str}]}]
-      (is (= (handle-cond-pre* schemas identity)
-             [:or [:and [:fn map?] {:a s/Int}] [:and [:fn string?] {:b s/Str}]]))))
+  (testing "function becomes [:fn function]"
+    (is (= (handle-eq* {:v inc}) [:fn inc])))
 
-  (testing "works with nested schemas"
-    (let [schemas {:schemas [odd? [s/Int] even? {:c s/Bool}]}]
-      (is (= (handle-cond-pre* schemas identity)
-             [:or [:and [:fn odd?] [s/Int]] [:and [:fn even?] {:c s/Bool}]]))))
+  (testing "collections become [:fn #(= % v)]"
+    (doseq [collection [{:a 1} [1 2 3] #{1 2 3}]]
+      (let [[schema pred-fn] (handle-eq* {:v collection})]
+        (is (= schema :fn))
+        (is (pred-fn collection))
+        (is (not (pred-fn (if (map? collection) {:b 2}
+                              (if (vector? collection) [4 5 6] #{4 5 6}))))))))
 
-  (testing "applies custom mapping function to sub-schemas"
-    (let [schemas {:schemas [odd? s/Int even? s/Str]}
-          input-fn #(if (= % s/Int) :int :other)]
-      (is (= (handle-cond-pre* schemas input-fn)
-             [:or [:and [:fn odd?] :int] [:and [:fn even?] :other]]))))
+  (testing "nil becomes [:nil]"
+    (is (= (handle-eq* {:v nil}) [:nil]))))
 
-  (testing "drops unpaired trailing predicate"
-    (let [schemas {:schemas [odd? s/Int even?]}]
-      (is (= (handle-cond-pre* schemas identity)
-             [:or [:and [:fn odd?] s/Int]])))))
+(deftest handle-enum*-test
+  (testing "converts enum values to [:enum ...]"
+    (is (= (handle-enum* {:vs #{1 2 3}}) [:enum 1 3 2])))
+
+  (testing "enum of strings"
+    (is (= (handle-enum* {:vs #{"a" "b"}}) [:enum "a" "b"])))
+
+  (testing "enum with mixed types"
+    (is (= (handle-enum* {:vs #{:x 42}}) [:enum :x 42])))
+
+  (testing "enum with single element"
+    (is (= (handle-enum* {:vs #{true}}) [:enum true]))))
 
 (deftest handle-either*-test
   (testing "converts Either schemas to [:or ...]"
@@ -101,6 +105,67 @@
     (let [schema (s/both [s/Int] #{s/Int})]
       (is (= (handle-both* schema identity) [:and [s/Int] #{s/Int}])))))
 
+(deftest handle-maybe*-test
+  (testing "wraps inner schema in [:maybe ...]"
+    (is (= (handle-maybe* {:schema :inner} identity) [:maybe :inner])))
+
+  (testing "handles nil schema"
+    (is (= (handle-maybe* {:schema nil} identity) [:maybe nil])))
+
+  (testing "handles nested schema"
+    (is (= (handle-maybe* {:schema [:enum 1 2]} identity) [:maybe [:enum 1 2]])))
+
+  (testing "handles complex schema"
+    (is (= (handle-maybe* {:schema [:set :int]} identity) [:maybe [:set :int]]))))
+
+(deftest handle-cond-pre*-test
+  (testing "wraps each branch in [:and [:fn pred] schema]"
+    (let [schemas {:schemas [odd? s/Int even? s/Str]}]
+      (is (= (handle-cond-pre* schemas identity)
+             [:or [:and [:fn odd?] s/Int] [:and [:fn even?] s/Str]]))))
+
+  (testing "works with map schemas"
+    (let [schemas {:schemas [map? {:a s/Int} string? {:b s/Str}]}]
+      (is (= (handle-cond-pre* schemas identity)
+             [:or [:and [:fn map?] {:a s/Int}] [:and [:fn string?] {:b s/Str}]]))))
+
+  (testing "works with nested schemas"
+    (let [schemas {:schemas [odd? [s/Int] even? {:c s/Bool}]}]
+      (is (= (handle-cond-pre* schemas identity)
+             [:or [:and [:fn odd?] [s/Int]] [:and [:fn even?] {:c s/Bool}]]))))
+
+  (testing "applies custom mapping function to sub-schemas"
+    (let [schemas {:schemas [odd? s/Int even? s/Str]}
+          input-fn #(if (= % s/Int) :int :other)]
+      (is (= (handle-cond-pre* schemas input-fn)
+             [:or [:and [:fn odd?] :int] [:and [:fn even?] :other]]))))
+
+  (testing "drops unpaired trailing predicate"
+    (let [schemas {:schemas [odd? s/Int even?]}]
+      (is (= (handle-cond-pre* schemas identity)
+             [:or [:and [:fn odd?] s/Int]])))))
+
+(deftest handle-conditional*-test
+  (testing "wraps each branch in [:and [:fn pred] schema]"
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
+      (is (= (handle-conditional* {:preds-and-schemas [[:p1 :s1] [:p2 :s2]]} identity)
+             [:or [:and [:fn :p1] :s1] [:and [:fn :p2] :s2]]))))
+
+  (testing "single branch"
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
+      (is (= (handle-conditional* {:preds-and-schemas [[:p :s]]} identity)
+             [:or [:and [:fn :p] :s]]))))
+
+  (testing "empty branches"
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
+      (is (= (handle-conditional* {:preds-and-schemas []} identity)
+             [:or]))))
+
+  (testing "multiple branches"
+    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
+      (is (= (handle-conditional* {:preds-and-schemas [[:p1 :s1] [:p2 :s2] [:p3 :s3]]} identity)
+             [:or [:and [:fn :p1] :s1] [:and [:fn :p2] :s2] [:and [:fn :p3] :s3]])))))
+
 (deftest handle-constrained*-test
   (testing "converts constrained schema to [:and base [:fn predicate]]"
     (let [schema (s/constrained s/Int pos?)
@@ -133,71 +198,6 @@
       (is (= extracted-base s/Int))
       (is (= extracted-pred even?)))))
 
-(deftest handle-eq*-test
-  (testing "literal value becomes [:= value]"
-    (is (= (handle-eq* {:v 42}) [:= 42])))
-
-  (testing "function becomes [:fn function]"
-    (is (= (handle-eq* {:v inc}) [:fn inc])))
-
-  (testing "collections become [:fn #(= % v)]"
-    (doseq [collection [{:a 1} [1 2 3] #{1 2 3}]]
-      (let [[schema pred-fn] (handle-eq* {:v collection})]
-        (is (= schema :fn))
-        (is (pred-fn collection))
-        (is (not (pred-fn (if (map? collection) {:b 2}
-                              (if (vector? collection) [4 5 6] #{4 5 6}))))))))
-
-  (testing "nil becomes [:nil]"
-    (is (= (handle-eq* {:v nil}) [:nil]))))
-
-(deftest handle-enum*-test
-  (testing "converts enum values to [:enum ...]"
-    (is (= (handle-enum* {:vs #{1 2 3}}) [:enum 1 3 2])))
-
-  (testing "enum of strings"
-    (is (= (handle-enum* {:vs #{"a" "b"}}) [:enum "a" "b"])))
-
-  (testing "enum with mixed types"
-    (is (= (handle-enum* {:vs #{:x 42}}) [:enum :x 42])))
-
-  (testing "enum with single element"
-    (is (= (handle-enum* {:vs #{true}}) [:enum true]))))
-
-(deftest handle-maybe*-test
-  (testing "wraps inner schema in [:maybe ...]"
-    (is (= (handle-maybe* {:schema :inner} identity) [:maybe :inner])))
-
-  (testing "handles nil schema"
-    (is (= (handle-maybe* {:schema nil} identity) [:maybe nil])))
-
-  (testing "handles nested schema"
-    (is (= (handle-maybe* {:schema [:enum 1 2]} identity) [:maybe [:enum 1 2]])))
-
-  (testing "handles complex schema"
-    (is (= (handle-maybe* {:schema [:set :int]} identity) [:maybe [:set :int]]))))
-
-(deftest handle-conditional*-test
-  (testing "wraps each branch in [:and [:fn pred] schema]"
-    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional* {:preds-and-schemas [[:p1 :s1] [:p2 :s2]]} identity)
-             [:or [:and [:fn :p1] :s1] [:and [:fn :p2] :s2]]))))
-
-  (testing "single branch"
-    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional* {:preds-and-schemas [[:p :s]]} identity)
-             [:or [:and [:fn :p] :s]]))))
-
-  (testing "empty branches"
-    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional* {:preds-and-schemas []} identity)
-             [:or]))))
-
-  (testing "multiple branches"
-    (with-redefs [branches->malli (fn [xs] (into [:or] xs))]
-      (is (= (handle-conditional* {:preds-and-schemas [[:p1 :s1] [:p2 :s2] [:p3 :s3]]} identity)
-             [:or [:and [:fn :p1] :s1] [:and [:fn :p2] :s2] [:and [:fn :p3] :s3]])))))
-
 (deftest handle-fn*-test
   (testing "wraps a named function"
     (is (= (handle-fn* inc) [:fn inc])))
@@ -215,6 +215,104 @@
 
   (testing "wraps a predicate function"
     (is (= (handle-fn* pos?) [:fn pos?]))))
+
+(deftest handle-fn-schema*-test
+  (testing "single-arity with primitives"
+    (let [fs (make-fn-schema sc/Str [[sc/Int]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat sc/Int] sc/Str]))))
+
+  (testing "single-arity with multiple args"
+    (let [fs (make-fn-schema sc/Str [[sc/Int sc/Bool sc/Keyword]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat sc/Int sc/Bool sc/Keyword] sc/Str]))))
+
+  (testing "single-arity with zero args"
+    (let [fs (make-fn-schema sc/Int [[]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat] sc/Int]))))
+
+  (testing "multi-arity (vector) produces [:or ...]"
+    (let [fs (make-fn-schema sc/Str [[sc/Int] [sc/Int sc/Str]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
+                     [:=> [:cat sc/Int sc/Str] sc/Str]]))))
+
+  (testing "applies conversion function to sub-schemas"
+    (let [fs (make-fn-schema sc/Str [[sc/Int]])
+          result (handle-fn-schema* fs schema->malli-kw)]
+      (is (= result [:=> [:cat :int] :string]))))
+
+  (testing "applies conversion to complex input types"
+    (let [fs (make-fn-schema sc/Str [[(sc/maybe sc/Int)]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat (sc/maybe sc/Int)] sc/Str]))))
+
+  (testing "multi-arity with conversion function"
+    (let [fs (make-fn-schema sc/Int [[sc/Str] [sc/Str sc/Bool]])
+          result (handle-fn-schema* fs schema->malli-kw)]
+      (is (= result [:or [:=> [:cat :string] :int]
+                     [:=> [:cat :string :boolean] :int]])))))
+
+(deftest handle-fn-schema-vector*-test
+  (testing "vector of single-arity schemas"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
+          fs2 (make-fn-schema sc/Int [[sc/Str]])
+          result (handle-fn-schema-vector* [fs1 fs2] identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
+                     [:=> [:cat sc/Str] sc/Int]]))))
+
+  (testing "vector with mixed arities"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
+          fs2 (make-fn-schema sc/Bool [[sc/Str sc/Int]])
+          result (handle-fn-schema-vector* [fs1 fs2] identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
+                     [:=> [:cat sc/Str sc/Int] sc/Bool]]))))
+
+  (testing "vector with single element"
+    (let [fs (make-fn-schema sc/Str [[sc/Int]])
+          result (handle-fn-schema-vector* [fs] identity)]
+      (is (= result [:or [:=> [:cat sc/Int] sc/Str]]))))
+
+  (testing "applies conversion function"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
+          fs2 (make-fn-schema sc/Bool [[sc/Str]])
+          result (handle-fn-schema-vector* [fs1 fs2] schema->malli-kw)]
+      (is (= result [:or [:=> [:cat :int] :string]
+                     [:=> [:cat :string] :boolean]]))))
+
+  (testing "vector of multi-arity schemas"
+    (let [fs1 (make-fn-schema sc/Str [[sc/Int] [sc/Int sc/Str]])
+          fs2 (make-fn-schema sc/Bool [[sc/Keyword]])
+          result (handle-fn-schema-vector* [fs1 fs2] identity)]
+      (is (= result [:or
+                     [:or [:=> [:cat sc/Int] sc/Str] [:=> [:cat sc/Int sc/Str] sc/Str]]
+                     [:=> [:cat sc/Keyword] sc/Bool]])))))
+
+(deftest handle-recursive*-test
+  (testing "derives a namespace-qualified registry keyword from a var"
+    (is (= :schemallic.unit.converter.aux.handlers/RecursiveTree
+           (var->key #'RecursiveTree))))
+
+  (testing "converts a recursive schema to a self-contained [:schema {:registry ...} key]"
+    (let [ref-key :schemallic.unit.converter.aux.handlers/RecursiveTree
+          result (handle-recursive* (s/recursive #'RecursiveTree) s->m)]
+      (is (= [:schema
+              {:registry {ref-key [:map {:closed true}
+                                   [:value :int]
+                                   [:children [:vector [:ref ref-key]]]]}}
+              ref-key]
+             result))))
+
+  (testing "the emitted form validates leaf and nested trees"
+    (let [schema (handle-recursive* (s/recursive #'RecursiveTree) s->m)]
+      (is (m/validate schema {:value 1 :children []}))
+      (is (m/validate schema {:value 1 :children [{:value 2 :children [{:value 3 :children []}]}]}))))
+
+  (testing "throws a clear error for non-var derefables"
+    (is (thrown-with-msg? ExceptionInfo
+                          #"s/recursive must reference a Var"
+                          (handle-recursive* (s/recursive (atom {:x s/Int})) identity)))))
 
 (deftest handle-re*-test
   (testing "wraps a simple regex"
@@ -358,101 +456,3 @@
         (is (= (handle-map* (with-meta {:x (with-meta 'int {:tag "from-value"})}
                               {:schemallic/entry-meta {:x {:tag "from-entry-meta"}}}) flat)
                [:map {:closed true} [:x {:tag "from-value"} 'int]]))))))
-
-(deftest handle-fn-schema*-test
-  (testing "single-arity with primitives"
-    (let [fs (make-fn-schema sc/Str [[sc/Int]])
-          result (handle-fn-schema* fs identity)]
-      (is (= result [:=> [:cat sc/Int] sc/Str]))))
-
-  (testing "single-arity with multiple args"
-    (let [fs (make-fn-schema sc/Str [[sc/Int sc/Bool sc/Keyword]])
-          result (handle-fn-schema* fs identity)]
-      (is (= result [:=> [:cat sc/Int sc/Bool sc/Keyword] sc/Str]))))
-
-  (testing "single-arity with zero args"
-    (let [fs (make-fn-schema sc/Int [[]])
-          result (handle-fn-schema* fs identity)]
-      (is (= result [:=> [:cat] sc/Int]))))
-
-  (testing "multi-arity (vector) produces [:or ...]"
-    (let [fs (make-fn-schema sc/Str [[sc/Int] [sc/Int sc/Str]])
-          result (handle-fn-schema* fs identity)]
-      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
-                     [:=> [:cat sc/Int sc/Str] sc/Str]]))))
-
-  (testing "applies conversion function to sub-schemas"
-    (let [fs (make-fn-schema sc/Str [[sc/Int]])
-          result (handle-fn-schema* fs schema->malli-kw)]
-      (is (= result [:=> [:cat :int] :string]))))
-
-  (testing "applies conversion to complex input types"
-    (let [fs (make-fn-schema sc/Str [[(sc/maybe sc/Int)]])
-          result (handle-fn-schema* fs identity)]
-      (is (= result [:=> [:cat (sc/maybe sc/Int)] sc/Str]))))
-
-  (testing "multi-arity with conversion function"
-    (let [fs (make-fn-schema sc/Int [[sc/Str] [sc/Str sc/Bool]])
-          result (handle-fn-schema* fs schema->malli-kw)]
-      (is (= result [:or [:=> [:cat :string] :int]
-                     [:=> [:cat :string :boolean] :int]])))))
-
-(deftest handle-fn-schema-vector*-test
-  (testing "vector of single-arity schemas"
-    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
-          fs2 (make-fn-schema sc/Int [[sc/Str]])
-          result (handle-fn-schema-vector* [fs1 fs2] identity)]
-      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
-                     [:=> [:cat sc/Str] sc/Int]]))))
-
-  (testing "vector with mixed arities"
-    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
-          fs2 (make-fn-schema sc/Bool [[sc/Str sc/Int]])
-          result (handle-fn-schema-vector* [fs1 fs2] identity)]
-      (is (= result [:or [:=> [:cat sc/Int] sc/Str]
-                     [:=> [:cat sc/Str sc/Int] sc/Bool]]))))
-
-  (testing "vector with single element"
-    (let [fs (make-fn-schema sc/Str [[sc/Int]])
-          result (handle-fn-schema-vector* [fs] identity)]
-      (is (= result [:or [:=> [:cat sc/Int] sc/Str]]))))
-
-  (testing "applies conversion function"
-    (let [fs1 (make-fn-schema sc/Str [[sc/Int]])
-          fs2 (make-fn-schema sc/Bool [[sc/Str]])
-          result (handle-fn-schema-vector* [fs1 fs2] schema->malli-kw)]
-      (is (= result [:or [:=> [:cat :int] :string]
-                     [:=> [:cat :string] :boolean]]))))
-
-  (testing "vector of multi-arity schemas"
-    (let [fs1 (make-fn-schema sc/Str [[sc/Int] [sc/Int sc/Str]])
-          fs2 (make-fn-schema sc/Bool [[sc/Keyword]])
-          result (handle-fn-schema-vector* [fs1 fs2] identity)]
-      (is (= result [:or
-                     [:or [:=> [:cat sc/Int] sc/Str] [:=> [:cat sc/Int sc/Str] sc/Str]]
-                     [:=> [:cat sc/Keyword] sc/Bool]])))))
-
-(deftest handle-recursive*-test
-  (testing "derives a namespace-qualified registry keyword from a var"
-    (is (= :schemallic.unit.converter.aux.handlers/RecursiveTree
-           (var->key #'RecursiveTree))))
-
-  (testing "converts a recursive schema to a self-contained [:schema {:registry ...} key]"
-    (let [ref-key :schemallic.unit.converter.aux.handlers/RecursiveTree
-          result (handle-recursive* (s/recursive #'RecursiveTree) s->m)]
-      (is (= [:schema
-              {:registry {ref-key [:map {:closed true}
-                                   [:value :int]
-                                   [:children [:vector [:ref ref-key]]]]}}
-              ref-key]
-             result))))
-
-  (testing "the emitted form validates leaf and nested trees"
-    (let [schema (handle-recursive* (s/recursive #'RecursiveTree) s->m)]
-      (is (m/validate schema {:value 1 :children []}))
-      (is (m/validate schema {:value 1 :children [{:value 2 :children [{:value 3 :children []}]}]}))))
-
-  (testing "throws a clear error for non-var derefables"
-    (is (thrown-with-msg? ExceptionInfo
-                          #"s/recursive must reference a Var"
-                          (handle-recursive* (s/recursive (atom {:x s/Int})) identity)))))

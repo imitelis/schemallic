@@ -23,28 +23,30 @@
   "Converts Schema objects to their Malli equivalents using multimethod dispatch.
    Dispatch is determined by resolve-type which returns a keyword tag.
 
-   Ordering principle: most specific / schema-wrapper types first (Predicate, Constrained, Both),
-   then optional wrappers (Maybe, Either, Conditional), then bare functions & regexes,
-   followed by collections (Set, Vector, Map), and finally literal fallbacks.
-   This ensures wrapped or nested schemas are converted correctly before generic checks."
+   Ordering principle: passthrough forms first (already-Malli, primitives), then
+   primitive handlers (Predicate, EqSchema, EnumSchema), composition wrappers
+   (Either, Both, Maybe, CondPre, ConditionalSchema, Constrained), function
+   schemas (bare fns, FnSchema, vectors of FnSchema), Recursive, then collections
+   (Pattern, Set, Vector, MapOf, Map), and finally literal fallbacks.
+   This mirrors the category order of the handlers in converter.handlers."
   resolve-type
   :default :fallback)
 
 (defmethod s->m :malli [s]       s)
 (defmethod s->m :primitive [s]   (primitive->type s))
 (defmethod s->m :predicate [s]   (handle-pred* s))
-(defmethod s->m :cond-pre [s]    (handle-cond-pre* s s->m))
-(defmethod s->m :constrained [s] (handle-constrained* s s->m))
-(defmethod s->m :both [s]        (handle-both* s s->m))
 (defmethod s->m :eq [s]          (handle-eq* s))
 (defmethod s->m :enum [s]        (handle-enum* s))
-(defmethod s->m :recursive [s]   (handle-recursive* s s->m))
-(defmethod s->m :maybe [s]       (handle-maybe* s s->m))
 (defmethod s->m :either [s]      (handle-either* s s->m))
+(defmethod s->m :both [s]        (handle-both* s s->m))
+(defmethod s->m :maybe [s]       (handle-maybe* s s->m))
+(defmethod s->m :cond-pre [s]    (handle-cond-pre* s s->m))
 (defmethod s->m :conditional [s] (handle-conditional* s s->m))
+(defmethod s->m :constrained [s] (handle-constrained* s s->m))
 (defmethod s->m :fn [s]          (handle-fn* s))
 (defmethod s->m :fn-schema [s]   (handle-fn-schema* s s->m))
 (defmethod s->m :fn-schema-vector [s] (handle-fn-schema-vector* s s->m))
+(defmethod s->m :recursive [s]   (handle-recursive* s s->m))
 (defmethod s->m :re [s]          (handle-re* s))
 (defmethod s->m :set [s]         (handle-set* s s->m))
 (defmethod s->m :vector [s]      (handle-vector* s s->m))
