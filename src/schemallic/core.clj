@@ -100,7 +100,8 @@
                                                  return-validation-form]]
    [schemallic.internals.defn-macro.parse :refer [parse-defn-args]]
    [schemallic.internals.fn-schema.build :refer [build-fn-schema
-                                                 build-multi-arity-schema]]))
+                                                 build-multi-arity-schema]]
+   [schemallic.internals.fn-schema.parse :refer [parse-fn-schema-args]]))
 
 ;; Schema.core wrappers
 (def Int
@@ -368,14 +369,16 @@
    Args: In single-arity mode, first arg is return type, rest are arg types.
          In multi-arity mode, each arg is an (=> ReturnType ArgType ...) form."
   [& args]
-  (if (and (list? (first args))
-           (= '=> (ffirst args)))
-    ;; Multi-arity: (=> ...) (=> ...) ...
-    (build-multi-arity-schema args)
-    ;; Single arity: Ret Arg1 Arg2 ...
-    (let [ret (first args)
-          fargs (rest args)]
-      (build-fn-schema ret fargs))))
+  (let [{:keys [kind arities]} (parse-fn-schema-args args)]
+    (case kind
+      :single-arity
+      (build-fn-schema (:return-type (first arities))
+                       (:arg-types (first arities)))
+      :multi-arity
+      (build-multi-arity-schema
+       (map (fn [{:keys [return-type arg-types]}]
+              (apply list '=> return-type arg-types))
+            arities)))))
 
 ;; Schemallic macros
 (defmacro def
@@ -645,7 +648,7 @@
         fn-form
         `(clojure.core/defn ~sym
            ~@(when doc [doc])
-           ~@(for [{:keys [arg-vec specs body]} arities]
+           ~@(for [{:keys [_arg-vec specs body]} arities]
                (let [regular-specs (remove :rest specs)
                       ;; Separate regular args from rest arg
                      rest-spec     (first (filter :rest specs))

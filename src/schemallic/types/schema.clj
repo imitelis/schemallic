@@ -150,6 +150,22 @@
    :return-type (s/maybe SLiteralMap)
    :arities     [DefnArity]})
 
+(s/def FnSchemaArity
+  "One arity of a schemallic => function schema: the return type and the list
+   of argument types."
+  {:return-type SLiteralMap
+   :arg-types   [SLiteralMap]})
+
+(s/def FnSchemaArgs
+  "Parsed and normalized args for the schemallic => macro.
+
+   parse-fn-schema-args classifies the raw arg list into either a single arity
+   ((=> ReturnType ArgType1 ...)) or a multi-arity ((=> (=> ...) (=> ...))).
+   The :kind discriminator keeps the macro body uniform: :arities holds one
+   entry for :single-arity and one per arity for :multi-arity."
+  {:kind    (s/enum :single-arity :multi-arity)
+   :arities [FnSchemaArity]})
+
 (def ConverterFn
   "Function that converts Schema objects to Malli objects.
    Used as a callback in schema conversion handlers.
