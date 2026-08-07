@@ -14,5 +14,6 @@ pom.xml.asc
 .eastwood
 .env
 .clj-kondo/.cache
+.clj-kondo/imports
 .lsp/
 .calva/
