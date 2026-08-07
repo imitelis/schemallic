@@ -1,11 +1,10 @@
-(ns ^:no-doc schemallic.shared.error
-  "Shared error contract for Schemallic.
+(ns ^:no-doc schemallic.error
+  "Error contract for Schemallic.
 
    Every error thrown by the library uses `raise`, which guarantees the
-   exception's ex-data conforms to `schemallic.types.schema/SErrorData`:
-   a keyword map that always contains a machine-readable :code plus any
-   module-specific context keys. The human-readable message lives on the
-   exception itself (ex-info message).
+   exception's ex-data is a keyword map that always contains a
+   machine-readable :code plus any module-specific context keys. The
+   human-readable message lives on the exception itself (ex-info message).
 
    (try
      ...
@@ -14,8 +13,8 @@
   (:require
    [schema.core :as s]))
 
-(s/defn raise :- s/Any
-  "Throw an `ex-info` with standardized ex-data.
+(s/defn raise :- nil
+  "Throw an `ex-info` with standardized ex-data. Never returns.
 
    The data map always gets `:code` assoc'd in, so `(:code (ex-data e))`
    is guaranteed for every Schemallic error. `context` carries the

@@ -1,7 +1,7 @@
 (ns ^:no-doc schemallic.converter.handlers
   (:require
    [schema.core :as s]
-   [schemallic.shared.error :refer [raise]]
+   [schemallic.error :refer [raise]]
    [schemallic.transforms.malli :refer [branches->malli entry->malli
                                         primitives->malli var->key]]
    [schemallic.types.malli :refer [MObject]]

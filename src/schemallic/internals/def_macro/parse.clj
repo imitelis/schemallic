@@ -1,7 +1,7 @@
 (ns ^:no-doc schemallic.internals.def-macro.parse
   (:require
    [schema.core :as s]
-   [schemallic.shared.error :refer [raise]]
+   [schemallic.error :refer [raise]]
    [schemallic.internals.def-macro.detect :refer [regular-def-with-docstring?
                                                   schema-def-form?
                                                   schema-def-with-docstring?

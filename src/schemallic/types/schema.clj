@@ -56,16 +56,6 @@
    fn?     s/Any
    nil?    s/Any))
 
-(def SErrorData
-  "Standard shape for ex-data on all errors thrown by Schemallic.
-   Every error carries a machine-readable :code keyword plus arbitrary
-   keyword context (the message lives on the exception itself). Callers
-   can rely on (:code (ex-data e)) for programmatic handling."
-  (s/constrained
-   {s/Keyword s/Any}
-   #(contains? % :code)
-   'error-data-with-code))
-
 (def SInfoMap
   "Type definition for the comprehensive schema information map returned by schema-info."
   {:schema

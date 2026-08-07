@@ -2,7 +2,7 @@
   (:require
    [malli.generator :refer [generator]]
    [schema.core :as s]
-   [schemallic.shared.error :refer [raise]]
+   [schemallic.error :refer [raise]]
    [schemallic.generator.depth :refer [random-depth-map]]
    [schemallic.generator.edn :refer [random-edn-map]]
    [schemallic.generator.error :refer [validate-keys-and-depth]]

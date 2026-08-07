@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
-   [schemallic.shared.error :refer [raise]]
+   [schemallic.error :refer [raise]]
    [schemallic.transforms.props :refer [extract-all-props merge-type-props]]
    [schemallic.types.malli :refer [MCollSet MLiteralMap
                                    MObject MPrimSet]]

@@ -48,10 +48,10 @@
   (:require
    [schema.core :as s]
    [schemallic.comparator.core :refer [malli-equal? malli-equiv?]]
+   [schemallic.converter.protocol :as p]
    [schemallic.operator.core :refer [malli-extend malli-info malli-intersect
                                      malli-merge malli-patch]]
    [schemallic.operator.guard :refer [check-not-nil]]
-   [schemallic.shared.protocol :as p]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SInfoMap SObject]]))
 

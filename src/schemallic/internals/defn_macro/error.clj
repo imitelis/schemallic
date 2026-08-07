@@ -1,7 +1,7 @@
 (ns ^:no-doc schemallic.internals.defn-macro.error
   (:require
    [schema.core :as s]
-   [schemallic.shared.error :refer [raise]]
+   [schemallic.error :refer [raise]]
    [schemallic.types.schema :refer [CompValErrOpts SLiteralMap SObject]]))
 
 (s/defn compile-validation-error :- s/Any

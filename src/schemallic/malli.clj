@@ -61,7 +61,7 @@
    [malli.core :as m]
    [malli.error :as me]
    [schema.core :as s]
-   [schemallic.shared.protocol :as p]
+   [schemallic.converter.protocol :as p]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn form :- [s/Any]

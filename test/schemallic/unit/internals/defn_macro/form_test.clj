@@ -94,7 +94,7 @@
         (let [result (schema->malli-form schema)]
           (is (seq? result))
           (is (= schema (second result)))
-          (is (contains-node? result 'schemallic.shared.protocol/convert))))))
+          (is (contains-node? result 'schemallic.converter.protocol/convert))))))
 
   (testing "complex schema expressions preserved"
     (doseq [schema ['(s/maybe {:a s/Int})

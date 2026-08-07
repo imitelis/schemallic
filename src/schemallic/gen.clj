@@ -58,8 +58,8 @@
    - Custom generators for specific schema types"
   (:require
    [schema.core :as s]
+   [schemallic.converter.protocol :as p]
    [schemallic.generator.core :refer [random-data random-edn random-schema]]
-   [schemallic.shared.protocol :as p]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn gen-schema :- s/Schema

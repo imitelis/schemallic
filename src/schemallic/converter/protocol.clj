@@ -1,4 +1,4 @@
-(ns ^:no-doc schemallic.shared.protocol
+(ns ^:no-doc schemallic.converter.protocol
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]

@@ -6,10 +6,10 @@
    Each outer retry represents a fresh batch of Malli's internal such-that
    attempts (default 100). A maximum retry limit prevents infinite loops
    on schemas with zero or near-zero probability."
-   (:require
-    [clojure.test.check.generators :refer [generate]]
-    [schema.core :as s]
-    [schemallic.shared.error :refer [raise]]))
+  (:require
+   [clojure.test.check.generators :refer [generate]]
+   [schema.core :as s]
+   [schemallic.error :refer [raise]]))
 
 (s/defn retry-generate :- s/Any
   "Calls `(generate gen)` repeatedly until it succeeds.

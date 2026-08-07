@@ -11,9 +11,9 @@
                                           handle-maybe* handle-pred*
                                           handle-re* handle-recursive*
                                           handle-set* handle-vector*]]
-   [schemallic.shared.error :refer [raise]]
+   [schemallic.converter.protocol :as p]
+   [schemallic.error :refer [raise]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
-   [schemallic.shared.protocol :as p]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]

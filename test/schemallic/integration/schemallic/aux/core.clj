@@ -2,8 +2,8 @@
   (:require
    [clojure.string :as str]
    [clojure.walk :as walk]
-   [schemallic.internals.fn-schema.build :refer [build-fn-schema]]
-   [schemallic.shared.protocol :as p])
+   [schemallic.converter.protocol :as p]
+   [schemallic.internals.fn-schema.build :refer [build-fn-schema]])
   (:import
    [clojure.lang ArityException ExceptionInfo]))
 
@@ -58,7 +58,7 @@
   (walk/postwalk
    (fn [x]
      (if (and (seq? x)
-              (= 'schemallic.shared.protocol/convert (first x)))
+              (= 'schemallic.converter.protocol/convert (first x)))
        (p/convert (second x))
        x))
    form))

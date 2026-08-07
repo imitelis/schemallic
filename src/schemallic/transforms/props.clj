@@ -3,7 +3,7 @@
    [clojure.string :as str]
    [schema.core :as s]
    [schemallic.checks.malli :refer [string-base?]]
-   [schemallic.shared.error :refer [raise]]
+   [schemallic.error :refer [raise]]
    [schemallic.props.core :refer [collection-props native-type-props
                                   numeric-props string-only-props
                                   type-level-props]]

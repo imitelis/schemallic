@@ -2,10 +2,10 @@
   (:require
    [malli.core :as m]
    [schema.core :as s]
+   [schemallic.converter.protocol :as p]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.internals.def-macro.registry :refer [store-schema]]
-   [schemallic.shared.protocol :as p]
    [schemallic.types.schema :refer [SObject]])
   (:import
    [clojure.lang ISeq]))
@@ -23,7 +23,7 @@
     value :- SObject]
    `(let [schema# ~schema
           value# ~value
-          malli-schema# (schemallic.shared.protocol/convert schema#)]
+          malli-schema# (schemallic.converter.protocol/convert schema#)]
 
       ;; Validate the value against the schema
       (when-not (m/validate malli-schema# value#)

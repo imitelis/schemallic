@@ -1,7 +1,7 @@
 (ns ^:no-doc schemallic.operator.guard
   (:require
    [schema.core :as s]
-   [schemallic.shared.error :refer [raise]]))
+   [schemallic.error :refer [raise]]))
 
 (s/defn check-not-nil :- s/Any
   "Throws if v is nil, with a message naming the argument.

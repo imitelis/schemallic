@@ -2,7 +2,7 @@
   (:require
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.shared.protocol :as p]
+   [schemallic.converter.protocol :as p]
    [schemallic.transforms.schema :refer [binding->schema-key sym->keyword]]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
@@ -69,13 +69,13 @@
               (let [nested-ds (nested-destructuring-for-key ds-form k)]
                 (if nested-ds
                   [k (apply-optional-recursive nested-ds v)]
-                  [k `(schemallic.shared.protocol/convert ~v)]))
+                  [k `(schemallic.converter.protocol/convert ~v)]))
               ;; Top-level key with :or default
               (and (keyword? k) or-keys (or-keys k))
-              [k {:optional true} `(schemallic.shared.protocol/convert ~v)]
+              [k {:optional true} `(schemallic.converter.protocol/convert ~v)]
               ;; Regular key
               :else
-              [k `(schemallic.shared.protocol/convert ~v)]))]
+              [k `(schemallic.converter.protocol/convert ~v)]))]
       (into [:map] (map convert-entry schema)))
     ;; Not a map — pass through
     :else
@@ -122,14 +122,14 @@
 (s/defn schema->malli-form :- (s/cond-pre s/Symbol s/Keyword ISeq)
   "Converts a schema type to a Malli schema if it isn't already one.
    If schema is a Malli vector form (starts with :map, :vector, etc.), returns it unchanged.
-   Otherwise wraps in schemallic.shared.protocol/convert since it handles both
+   Otherwise wraps in schemallic.converter.protocol/convert since it handles both
    Schema.core objects and Malli forms correctly."
   [schema-type :- SLiteralMap]
   (if (and (vector? schema-type)
            (keyword? (first schema-type)))
     ;; Already a Malli form (possibly with embedded convert calls)
     schema-type
-    `(schemallic.shared.protocol/convert ~schema-type)))
+    `(schemallic.converter.protocol/convert ~schema-type)))
 
 (s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument.
