@@ -1,7 +1,11 @@
 (ns schemallic.unit.internals.defn-macro.parse-test
   (:require
    [clojure.test :refer [deftest is testing use-fixtures]]
-   [schemallic.internals.defn-macro.parse :refer [parse-args-type parse-return-type]]))
+   [schema.core :as s]
+   [schemallic.internals.defn-macro.parse :refer [parse-args-type
+                                                  parse-defn-args
+                                                  parse-return-type]]
+   [schemallic.types.schema :refer [DefnArgs]]))
 
 (use-fixtures :once (fn [f]
                       (binding [*err* (java.io.StringWriter.)]
@@ -113,3 +117,79 @@
             [nil '(:-)]]]]
     (testing desc
       (is (= expected (parse-return-type input))))))
+
+(deftest parse-defn-args-single-arity-test
+  (testing "plain single arity without return type or docstring"
+    (let [m (parse-defn-args 'add '([x] x))]
+      (is (= 'add (:name m)))
+      (is (nil? (:sym-meta m)))
+      (is (nil? (:doc m)))
+      (is (nil? (:return-type m)))
+      (is (= [{:arg-vec '[x] :specs [] :body '(x)}] (:arities m)))))
+
+  (testing "typed return with annotated args"
+    (let [m (parse-defn-args 'add '(:- s/Int [x :- s/Int] (+ x 1)))]
+      (is (= 's/Int (:return-type m)))
+      (is (= '[x :- s/Int] (:arg-vec (first (:arities m)))))
+      (is (= [{:sym 'x :schema 's/Int}] (:specs (first (:arities m)))))
+      (is (= '((+ x 1)) (:body (first (:arities m)))))))
+
+  (testing "docstring only"
+    (let [m (parse-defn-args 'add '("Adds one" [x] x))]
+      (is (= "Adds one" (:doc m)))
+      (is (nil? (:return-type m)))))
+
+  (testing "return type with docstring"
+    (let [m (parse-defn-args 'add '(:- s/Int "Adds one" [x :- s/Int] (+ x 1)))]
+      (is (= "Adds one" (:doc m)))
+      (is (= 's/Int (:return-type m))))))
+
+(deftest parse-defn-args-multi-arity-test
+  (testing "multi-arity with return type"
+    (let [m (parse-defn-args 'greet '(:- s/Str ([x] (str "Hi " x)) ([x y] (str x y))))]
+      (is (= 2 (count (:arities m))))
+      (is (= ['[x] '[x y]] (mapv :arg-vec (:arities m))))))
+
+  (testing "multi-arity with docstring"
+    (let [m (parse-defn-args 'greet '("Greets" ([x] (str "Hi " x)) ([x y] (str x y))))]
+      (is (= "Greets" (:doc m)))
+      (is (= 2 (count (:arities m)))))))
+
+(deftest parse-defn-args-specs-test
+  (testing "destructured and rest args parse into specs"
+    (let [m (parse-defn-args 'f '([{:keys [a]} :- {:a s/Int} & xs :- [s/Int]] (str a)))]
+      (is (= [{:destructuring '{:keys [a]} :schema '{:a s/Int}}
+              {:rest true :sym 'xs :schema '[s/Int]}]
+             (mapv #(dissoc % :temp-sym) (:specs (first (:arities m)))))
+          "expect destructured + rest specs")))
+
+  (testing "unannotated rest arg has no :schema"
+    (let [m (parse-defn-args 'f '([x :- s/Int & xs] (reduce + x xs)))]
+      (is (= [{:sym 'x :schema 's/Int} {:rest true :sym 'xs}]
+             (:specs (first (:arities m)))))))
+
+  (testing "untyped args produce empty specs"
+    (let [m (parse-defn-args 'f '([x] x))]
+      (is (= [] (:specs (first (:arities m))))))))
+
+(deftest parse-defn-args-metadata-test
+  (testing "metadata on the name symbol is preserved"
+    (let [m (parse-defn-args (with-meta 'add {:doc {:type :fn}})
+                             '(:- s/Int [x :- s/Int] x))]
+      (is (= {:doc {:type :fn}} (:sym-meta m)))
+      (is (= {:doc {:type :fn}} (meta (:name m)))))))
+
+(deftest parse-defn-args-conforms-test
+  (testing "every supported shape conforms to DefnArgs"
+    (doseq [[desc args] [["plain single arity" '([x] x)]
+                         ["docstring only" '("doc" [x] x)]
+                         ["typed return" '(:- s/Int [x :- s/Int] (+ x 1))]
+                         ["typed return + docstring" '(:- s/Int "doc" [x :- s/Int] (+ x 1))]
+                         ["multi-arity" '(:- s/Str ([x :- s/Str] x)
+                                             ([x :- s/Str y :- s/Str] (str x y)))]
+                         ["destructured arg" '([{:keys [a]} :- {:a s/Int}] (str a))]
+                         ["rest arg" '([x :- s/Int & xs :- [s/Int]] (reduce + x xs))]
+                         ["unannotated rest arg" '([x :- s/Int & xs] (reduce + x xs))]]]
+      (let [m (parse-defn-args 'f args)]
+        (is (= m (s/validate DefnArgs m))
+            (str desc " should conform to DefnArgs"))))))

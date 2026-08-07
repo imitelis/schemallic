@@ -65,8 +65,8 @@
     (doseq [args ['(foo)
                   '(foo 1 2 3)
                   '()]
-             :let [caught (try (parse-def-args args)
-                               (catch Exception e e))]]
+            :let [caught (try (parse-def-args args)
+                              (catch Exception e e))]]
       (is (instance? clojure.lang.ExceptionInfo caught)
           (str (pr-str args) " should throw"))
       (is (re-find #"Invalid def syntax" (ex-message caught))))))

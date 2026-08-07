@@ -97,10 +97,8 @@
    [schemallic.internals.defn-macro.check :refer [check-return-type]]
    [schemallic.internals.defn-macro.form :refer [arg-validation-form
                                                  destructure-let-form
-                                                 normalize-arities-form
                                                  return-validation-form]]
-   [schemallic.internals.defn-macro.parse :refer [parse-args-type
-                                                  parse-return-type]]
+   [schemallic.internals.defn-macro.parse :refer [parse-defn-args]]
    [schemallic.internals.fn-schema.build :refer [build-fn-schema
                                                  build-multi-arity-schema]]))
 
@@ -616,15 +614,8 @@
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
      (function-body))"
   [fn-name & args]
-  (let [[return-type forms] (parse-return-type args)
-        [docstring remaining-forms] (if (and (seq forms)
-                                             (string? (first forms)))
-                                      [(first forms) (rest forms)]
-                                      [nil forms])
-        arities (normalize-arities-form remaining-forms)
-        ;; Build arg-specs for each arity (for schema generation)
-        arity-specs (for [[arg-vec & _body] arities]
-                      (parse-args-type arg-vec))
+  (let [{:keys [doc return-type arities] sym :name} (parse-defn-args fn-name args)
+        arity-specs (mapv :specs arities)
         ;; Generate Malli schema form for var metadata
         malli-schema-form (when return-type
                             (if (= 1 (count arity-specs))
@@ -649,29 +640,28 @@
                            (mapv :schema specs)))
                   arity-specs)))
         ;; Build :raw-arglists — annotated arglists like ([x :- s/Int y :- s/Str])
-        raw-arglists (mapv (fn [[arg-vec & _]] arg-vec) arities)
+        raw-arglists (mapv :arg-vec arities)
         ;; Build the function with optional docstring and schema metadata
         fn-form
-        `(clojure.core/defn ~fn-name
-           ~@(when docstring [docstring])
-           ~@(for [[arg-vec & body] arities]
-               (let [arg-specs (parse-args-type arg-vec)
+        `(clojure.core/defn ~sym
+           ~@(when doc [doc])
+           ~@(for [{:keys [arg-vec specs body]} arities]
+               (let [regular-specs (remove :rest specs)
                       ;; Separate regular args from rest arg
-                     regular-specs (remove :rest arg-specs)
-                     rest-spec     (first (filter :rest arg-specs))
+                     rest-spec     (first (filter :rest specs))
                       ;; Build arg-names: [x y & rest__123]
                      arg-names (vec (concat
                                      (map #(or (:temp-sym %) (:sym %)) regular-specs)
                                      (when rest-spec
                                        ['& (or (:temp-sym rest-spec) (:sym rest-spec))])))
-                     _ (check-return-type fn-name body return-type arg-specs)
+                     _ (check-return-type sym body return-type specs)
                      raw-body (if return-type
-                                [(return-validation-form fn-name return-type body)]
+                                [(return-validation-form sym return-type body)]
                                 body)
                       ;; Validation forms + destructure let wrapping body
                      validated-body (concat
-                                     (map arg-validation-form arg-specs)
-                                     (destructure-let-form arg-specs raw-body))]
+                                     (map arg-validation-form specs)
+                                     (destructure-let-form specs raw-body))]
                  `(~arg-names ~@validated-body))))]
 
     (if malli-schema-form
@@ -681,12 +671,12 @@
                          schema-core-forms)]
         `(do ~fn-form
              ;; Attach :schema to the function object itself (for schema.core/fn-schema)
-             (alter-var-root #'~fn-name vary-meta assoc :schema ~schema-val)
+             (alter-var-root #'~sym vary-meta assoc :schema ~schema-val)
              ;; Attach :malli/schema and :raw-arglists to the var (for schemallic/malli.dev)
-             (alter-meta! #'~fn-name assoc
+             (alter-meta! #'~sym assoc
                           :malli/schema ~malli-schema-form
                           :schema ~schema-val
                           :raw-arglists '~raw-arglists)
-             #'~fn-name))
+             #'~sym))
       ;; Without schema: emit plain defn
       fn-form)))

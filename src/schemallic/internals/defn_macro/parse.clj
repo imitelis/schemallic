@@ -2,7 +2,8 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [destructuring-form?]]
-   [schemallic.types.schema :refer [SLiteralMap STypedArg]]))
+   [schemallic.internals.defn-macro.form :refer [normalize-arities-form]]
+   [schemallic.types.schema :refer [DefnArgs SLiteralMap STypedArg]]))
 
 (s/defn parse-args-type :- [STypedArg]
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str].
@@ -12,11 +13,8 @@
   (loop [remain arg-vec
          specs []]
     (cond
-      ;; Done: fewer than 3 elements left
-      (< (count remain) 3)
-      specs
-
-      ;; & rest marker: handle rest arg
+      ;; & rest marker: handle rest arg (checked before the count guard so a
+      ;; trailing unannotated rest arg like [x :- s/Int & xs] is not dropped)
       (= (first remain) '&)
       (let [after-rest (rest remain)]
         (cond
@@ -62,6 +60,10 @@
 
           :else
           (recur after-rest specs)))
+
+      ;; Done: fewer than 3 elements left
+      (< (count remain) 3)
+      specs
 
       ;; Standard triple: first-element :- schema
       (= (second remain) :-)
@@ -119,3 +121,33 @@
     ;; Case: ([args] body...)
     :else
     [nil forms]))
+
+(s/defn parse-defn-args :- DefnArgs
+  "Classify and normalize the raw arg list of the schemallic defn macro.
+
+   Handles all supported shapes:
+   - (defn name [args] body...)                          ; plain
+   - (defn name \"docstring\" [args] body...)            ; with docstring
+   - (defn name :- Ret [args] body...)                   ; typed return
+   - (defn name :- Ret \"docstring\" [args] body...)     ; typed + docstring
+   - (defn name :- Ret ([args1] body1) ([args2] body2))  ; multi-arity
+   - (defn name \"docstring\" ([args1] body1) ([args2] body2))
+
+   Returns one map with :name, :sym-meta, :doc, :return-type and normalized
+   :arities. Each arity carries its parsed :specs so the macro never re-parses."
+  [fn-name :- s/Symbol
+   args    :- [s/Any]]
+  (let [[return-type forms] (parse-return-type args)
+        [docstring remaining] (if (and (seq forms) (string? (first forms)))
+                                [(first forms) (rest forms)]
+                                [nil forms])
+        arities (mapv (fn [[arg-vec & body]]
+                        {:arg-vec arg-vec
+                         :specs   (parse-args-type arg-vec)
+                         :body    body})
+                      (normalize-arities-form remaining))]
+    {:name        fn-name
+     :sym-meta    (meta fn-name)
+     :doc         docstring
+     :return-type return-type
+     :arities     arities}))

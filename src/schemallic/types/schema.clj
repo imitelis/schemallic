@@ -82,18 +82,25 @@
 
 (def STypedArg
   "One typed binding from a `defn` arg vector (`sym :- schema`) or input to `arg-validation-form`.
-   Supports both simple (sym :- schema) and destructured ({:keys [...] :as sym} :- schema) forms."
+   Supports both simple (sym :- schema) and destructured ({:keys [...] :as sym} :- schema) forms.
+   Rest args (`&`) are marked with `:rest true` and may omit `:schema` when unannotated."
   (s/conditional
    #(contains? % :destructuring)
    {:destructuring s/Any
     :temp-sym      s/Symbol
-    :schema        s/Any}
+    (s/optional-key :schema) s/Any
+    (s/optional-key :rest) s/Bool}
+   #(contains? % :rest)
+   {:sym s/Symbol
+    (s/optional-key :schema) s/Any
+    :rest s/Bool}
    :else
    {:sym    s/Symbol
     :schema s/Any}))
 
 (def SArgMeta
-  "Arg metadata for typed `defn` compile-time checks: production uses `:sym` / `:schema` or `:destructuring` / `:schema`; tests may use `:name` / `:type`."
+  "Arg metadata for typed `defn` compile-time checks: production uses `:sym` / `:schema` 
+   or `:destructuring` / `:schema`; tests may use `:name` / `:type`."
   (s/conditional
    #(or (contains? % :sym) (contains? % :destructuring)) STypedArg
    :else {:name s/Symbol :type s/Any}))
@@ -120,6 +127,29 @@
    :schema-meta (s/maybe {s/Keyword s/Any})
    :value (s/maybe s/Any)})
 
+(s/def DefnArity
+  "One normalized arity of a schemallic defn: the raw arg vector, the parsed
+   typed-arg specs (shared with the schema-building passes so each arity is
+   parsed only once), and the body forms."
+  {:arg-vec [SLiteralMap]
+   :specs   [STypedArg]
+   :body    [s/Any]})
+
+(s/def DefnArgs
+  "Parsed and normalized args for the schemallic defn macro.
+
+   parse-defn-args classifies the raw arg list (optional return type, optional
+   docstring, and single or multi arities) into one map so the macro body stays
+   uniform. :sym-meta carries reader metadata attached to the name symbol, and
+   :return-type is nil when no `:- Ret` annotation is present. Arity bodies are
+   parsed into :specs once and reused for both schema generation and function
+   expansion."
+  {:name        s/Symbol
+   :sym-meta    (s/maybe {s/Keyword s/Any})
+   :doc         (s/maybe s/Str)
+   :return-type (s/maybe SLiteralMap)
+   :arities     [DefnArity]})
+
 (def ConverterFn
   "Function that converts Schema objects to Malli objects.
    Used as a callback in schema conversion handlers.
@@ -137,6 +167,7 @@
   (s/pred fn? 'rand-sch-gen-fn?))
 
 (def RandGenFn
-  "Function that generates a random Schema object based on depth, random schema generator, and random value generator.
+  "Function that generates a random Schema object based on depth, 
+   random schema generator, and random value generator.
    Runtime check: confirms the value is a function."
   (s/pred fn? 'rand-gen-fn?))
