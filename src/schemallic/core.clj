@@ -90,14 +90,10 @@
   (:require
    [schema.core :as s]
    [schemallic.converter.core]
-   [schemallic.internals.def-macro.detect :refer [regular-def-with-docstring?
-                                                  schema-def-form?
-                                                  schema-def-with-docstring?
-                                                  validated-var-form?
-                                                  validated-var-with-docstring?]]
    [schemallic.internals.def-macro.expand :refer [regular-def-expansion
                                                   schema-def-expansion
                                                   validated-var-expansion]]
+   [schemallic.internals.def-macro.parse :refer [parse-def-args]]
    [schemallic.internals.defn-macro.check :refer [check-return-type]]
    [schemallic.internals.defn-macro.form :refer [arg-validation-form
                                                  destructure-let-form
@@ -482,47 +478,27 @@
    (def (with-meta name {:doc \"desc\"}) :- schema value)
    (def (with-meta name {:doc {:summary \"s\"}}) \"docstring\" :- schema value)"
   [& args]
-  (cond
-    ;; Case: (def name "docstring" :- schema value)
-    (validated-var-with-docstring? args)
-    (let [[sym docstring _arrow schema value] args]
-      (validated-var-expansion sym schema docstring value))
+  (let [{:keys [kind doc schema value] sym :name} (parse-def-args args)]
+    (case kind
+      ;; Validated variable: (def name :- schema value)
+      ;;                    (def name "docstring" :- schema value)
+      :validated-var
+      (if (some? doc)
+        (validated-var-expansion sym schema doc value)
+        (validated-var-expansion sym schema value))
 
-    ;; Case: (def name :- schema value)
-    (validated-var-form? args)
-    (let [[sym _arrow schema value] args]
-      (validated-var-expansion sym schema value))
+      ;; Schema definition: (def name schema)
+      ;;                    (def name "docstring" schema)
+      :schema-def
+      (if (some? doc)
+        (schema-def-expansion sym doc schema)
+        (schema-def-expansion sym schema))
 
-    ;; Case: (def name "docstring" schema)
-    (schema-def-with-docstring? args)
-    (let [[sym docstring schema] args]
-      (schema-def-expansion sym docstring schema))
-
-    ;; Case: (def name "docstring" value)
-    (regular-def-with-docstring? args)
-    (let [[sym docstring value] args]
-      (regular-def-expansion sym docstring value))
-
-    ;; Case: (def name schema)
-    (schema-def-form? args)
-    (let [[sym schema] args]
-      (schema-def-expansion sym schema))
-
-    :else
-    (let [arg-count (count args)
-          msg (str "Invalid def syntax: got " arg-count " arguments.\n"
-                   "Supported forms:\n"
-                   "  (def name schema)                    ; Schema definition\n"
-                   "  (def name \"docstring\" value)         ; Regular variable with docstring\n"
-                   "  (def name :- schema value)           ; Validated variable\n"
-                   "  (def name \"docstring\" :- schema value)  ; Validated variable with docstring\n"
-                   "Schema definitions with docstrings should use with-meta:\n"
-                   "  (def UserSchema (with-meta {:id s/Int} {:doc \"A user schema\"}))\n"
-                   "Provided: " (pr-str args))]
-      (throw (ex-info msg
-                      {:args args
-                       :arg-count arg-count
-                       :expected "One of the supported def forms"})))))
+      ;; Regular variable: (def name "docstring" value)
+      :regular-def
+      (if (some? doc)
+        (regular-def-expansion sym doc value)
+        (regular-def-expansion sym value)))))
 
 (defmacro defn
   "Define a function with Schema.core type annotations using Malli validation.

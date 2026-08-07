@@ -104,6 +104,22 @@
    (s/optional-key :allowed-values)   s/Any
    (s/optional-key :parameter-type)   s/Any})
 
+(s/def DefArgs
+  "Parsed and normalized args for the schemallic def macro.
+
+   The def macro supports several shapes (schema definitions, validated
+   variables, regular variables with a docstring); parse-def-args classifies
+   each into one map with a :kind discriminator so the macro body stays
+   uniform. :name carries any reader metadata attached to the symbol, and
+   :schema-meta any metadata on the schema value."
+  {:kind (s/enum :schema-def :validated-var :regular-def)
+   :name s/Symbol
+   :sym-meta (s/maybe {s/Keyword s/Any})
+   :doc (s/maybe s/Str)
+   :schema (s/maybe SObject)
+   :schema-meta (s/maybe {s/Keyword s/Any})
+   :value (s/maybe s/Any)})
+
 (def ConverterFn
   "Function that converts Schema objects to Malli objects.
    Used as a callback in schema conversion handlers.
