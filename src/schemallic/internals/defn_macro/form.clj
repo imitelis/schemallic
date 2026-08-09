@@ -3,6 +3,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
+   [schemallic.error :refer [raise]]
    [schemallic.transforms.schema :refer [binding->schema-key sym->keyword]]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
@@ -158,22 +159,22 @@
                              `(vec ~sym))]
           `(when ~sym
              (when-not (m/validate ~malli-schema ~validate-sym)
-               (throw (ex-info
-                       (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
-                       {:argument '~sym
-                        :value ~validate-sym
-                        :expected-type '~effective-schema
-                        :malli-schema ~malli-schema
-                        :explanation (m/explain ~malli-schema ~validate-sym)})))))
+               (raise :defn-macro/argument-validation
+                      (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
+                      {:argument '~sym
+                       :value ~validate-sym
+                       :expected-type '~effective-schema
+                       :malli-schema ~malli-schema
+                       :explanation (m/explain ~malli-schema ~validate-sym)}))))
         ;; Regular args: validate directly
         `(when-not (m/validate ~malli-schema ~sym)
-           (throw (ex-info
-                   (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
-                   {:argument '~sym
-                    :value ~sym
-                    :expected-type '~effective-schema
-                    :malli-schema ~malli-schema
-                    :explanation (m/explain ~malli-schema ~sym)})))))))
+           (raise :defn-macro/argument-validation
+                  (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
+                  {:argument '~sym
+                   :value ~sym
+                   :expected-type '~effective-schema
+                   :malli-schema ~malli-schema
+                   :explanation (m/explain ~malli-schema ~sym)}))))))
 
 (s/defn return-validation-form :- ISeq
   "Generates a runtime Malli validation form for a function's return value."
@@ -186,13 +187,14 @@
     `(let [result# (do ~@body)]
        (if (m/validate ~malli-schema result#)
          result#
-         (throw (ex-info (str "Return value validation failed: function " '~fn-name
-                              " returned " (pr-str result#) " but expected " '~return-type)
-                         {:function '~fn-name
-                          :value result#
-                          :expected-type '~return-type
-                          :malli-schema ~malli-schema
-                          :explanation (m/explain ~malli-schema result#)}))))))
+         (raise :defn-macro/return-validation
+                (str "Return value validation failed: function " '~fn-name
+                     " returned " (pr-str result#) " but expected " '~return-type)
+                {:function '~fn-name
+                 :value result#
+                 :expected-type '~return-type
+                 :malli-schema ~malli-schema
+                 :explanation (m/explain ~malli-schema result#)})))))
 
 (s/defn destructure-let-form :- ISeq
   "Wraps body forms in a let that destructures temp-syms into their binding forms.

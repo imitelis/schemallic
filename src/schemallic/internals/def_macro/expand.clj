@@ -3,6 +3,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
+   [schemallic.error :refer [raise]]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.internals.def-macro.registry :refer [store-schema]]
@@ -29,12 +30,12 @@
       (when-not (m/validate malli-schema# value#)
         (let [explanation# (m/explain malli-schema# value#)
               err-msg# (format-validation-error '~sym schema# value# explanation#)]
-          (throw (ex-info err-msg#
-                          {:variable-name '~sym
-                           :expected-schema schema#
-                           :actual-value value#
-                           :validation-explanation explanation#
-                           :error-type :schema-validation-failed}))))
+          (raise :def-macro/value-validation
+                 err-msg#
+                 {:variable-name '~sym
+                  :expected-schema schema#
+                  :actual-value value#
+                  :validation-explanation explanation#})))
 
       ;; Create the validated def with optional docstring.
       ;; vary-meta preserves reader metadata (e.g. ^{:author "team"})

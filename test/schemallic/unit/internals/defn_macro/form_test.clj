@@ -106,7 +106,7 @@
   (let [form (arg-validation-form {:sym 'x :schema 'MySchema})]
     (testing "basic structure"
       (is (= 'clojure.core/when-not (first form)))
-      (doseq [sym ['malli.core/validate 'throw 'clojure.core/ex-info]]
+      (doseq [sym ['malli.core/validate 'schemallic.error/raise]]
         (is (contains-node? form sym))))
 
     (testing "argument usage"
@@ -133,7 +133,7 @@
   (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]
     (testing "basic structure"
       (is (= 'clojure.core/let (first form)))
-      (doseq [sym ['malli.core/validate 'if 'throw 'clojure.core/ex-info]]
+      (doseq [sym ['malli.core/validate 'if 'schemallic.error/raise]]
         (is (contains-node? form sym))))
     (testing "error metadata"
       (assert-keys-in-form form [:function :value :expected-type :malli-schema :explanation]))))
@@ -165,7 +165,7 @@
         (is (not (contains-node? form '{:keys [a b]}))))
       (testing "still has malli validate structure"
         (is (contains-node? form 'malli.core/validate))
-        (is (contains-node? form 'throw)))))
+        (is (contains-node? form 'schemallic.error/raise)))))
 
   (testing "simple spec with :sym"
     (let [form (arg-validation-form {:sym 'x :schema 's/Int})]

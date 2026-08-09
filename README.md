@@ -229,7 +229,7 @@ Define a function contract without defining a function:
 ;;     [:-> :string :string :string]]
 ```
 
-Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types emit runtime `(schemallic.protocol/convert ...)` forms.
+Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types emit runtime `(schemallic.converter.protocol/convert ...)` forms.
 
 ### Limitations
 
@@ -469,7 +469,7 @@ Schemallic uses two protocols to decouple interface from implementation:
 
 | Protocol | Namespace | Purpose |
 |----------|-----------|---------|
-| `SchemallicConverter` | `schemallic.protocol` | Schema.core → Malli conversion |
+| `SchemallicConverter` | `schemallic.converter.protocol` | Schema.core → Malli conversion |
 | `SchemallicRegistry` | `internals.def-macro.registry` | Macro-time schema storage |
 
 **Why protocols?**
