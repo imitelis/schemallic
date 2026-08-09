@@ -115,6 +115,22 @@ Reader metadata on schema entry values becomes inline validation, similar to Pyt
 
 **Note:** `:min`/`:max` are Malli native props applied directly to the type node. All other props become `[:fn]` constraints with custom error messages.
 
+### Bare Predicates
+
+Schemallic accepts bare predicate fns anywhere a schema is expected. They become opaque `[:fn pred]` schemas:
+
+```clojure
+(s/def GameCharacterSettings {:id uuid?})   ;; -> [:map [:id [:fn uuid?]]]
+```
+
+When a native schema.core type exists, prefer it — it maps to a first-class Malli type with richer error messages and coercion support:
+
+```clojure
+(s/def GameCharacterSettings {:id s/Uuid})  ;; -> [:map [:id :uuid]]
+```
+
+This applies inside `s/def`/`s/defn` annotations. (If you define schemas with schema.core's own `s/def` instead, bare predicates are rejected by schema.core itself — use `s/Uuid` there.)
+
 ### Metadata Placement
 
 Schema definitions and validated variables handle metadata differently:
