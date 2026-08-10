@@ -2,7 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.internals.def-macro.registry :refer [default-registry store]]
+   [schemallic.internals.def-macro.protocol :refer [default-registry store]]
+   [schemallic.internals.def-macro.registry]
    [schemallic.internals.defn-macro.check :refer [check-collection-type check-mismatch-type
                                                   check-primitive-type check-return-type
                                                   resolve-schema-form resolve-symbol-var]]
@@ -110,7 +111,7 @@
                                  [{:sym 'x :schema 's/Int}]))))
 
 (deftest check-mismatch-type-complex-alias-test
-  (let [reg default-registry
+  (let [reg @default-registry
         identical-shape [:map {:closed true}
                          [:id :int]
                          [:name :string]
@@ -140,7 +141,7 @@
         (swap! (:registry reg) dissoc 'SchemaStudent 'SchemaCollegeStudent 'SchemaEmployee)))))
 
 (deftest check-mismatch-type-fn-bearing-skip-test
-  (let [reg default-registry
+  (let [reg @default-registry
         fn-schema 'CustomFn]
     (store reg fn-schema [:fn pos?])
     (try
@@ -169,7 +170,7 @@
 
 (deftest resolve-schema-form-test
   (testing "symbols stored in the registry resolve directly"
-    (let [reg default-registry
+    (let [reg @default-registry
           sym 'CustomResolved]
       (store reg sym [:vector :int])
       (try
@@ -178,15 +179,15 @@
           (swap! (:registry reg) dissoc sym)))))
 
   (testing "symbols resolving to schema.core vars canonicalize to malli"
-    (is (= [:int] (resolve-schema-form 's/Int default-registry)))
-    (is (= [:string] (resolve-schema-form 's/Str default-registry)))
-    (is (= [:int] (resolve-schema-form 'schema.core/Int default-registry))))
+    (is (= [:int] (resolve-schema-form 's/Int @default-registry)))
+    (is (= [:string] (resolve-schema-form 's/Str @default-registry)))
+    (is (= [:int] (resolve-schema-form 'schema.core/Int @default-registry))))
 
   (testing "schema objects convert directly"
-    (is (= [:int] (resolve-schema-form s/Int default-registry))))
+    (is (= [:int] (resolve-schema-form s/Int @default-registry))))
 
   (testing "unresolvable symbols return nil"
-    (is (nil? (resolve-schema-form 'NoSuchSchema default-registry)))))
+    (is (nil? (resolve-schema-form 'NoSuchSchema @default-registry)))))
 
 (deftest check-return-type-test
   (testing "valid literals"

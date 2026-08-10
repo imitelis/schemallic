@@ -13,7 +13,7 @@
    for testing; the no-arg arity seeds a fresh Random."
   ([]
    (random-key (Random.)))
-  ([rng :- s/Any]
+  ([^Random rng :- s/Any]
    (let [len (+ 4 (.nextInt rng 4))
          lead-chars (mapv char (range (int \a) (inc (int \z))))
          other-chars (into lead-chars
@@ -47,7 +47,7 @@
   ([sch-key :- (s/maybe s/Keyword)]
    (maybe-optional-key sch-key (Random.)))
   ([sch-key :- (s/maybe s/Keyword)
-    rng :- s/Any]
+    ^Random rng :- s/Any]
    (when-not (nil? sch-key)
      (if (< (.nextDouble rng) 0.3)
        (s/optional-key sch-key)

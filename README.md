@@ -466,7 +466,7 @@ Schemallic uses two protocols to decouple interface from implementation:
 | Protocol | Namespace | Purpose |
 |----------|-----------|---------|
 | `SchemallicConverter` | `schemallic.converter.protocol` | Schema.core → Malli conversion |
-| `SchemallicRegistry` | `internals.def-macro.registry` | Macro-time schema storage |
+| `SchemallicRegistry` | `internals.def-macro.protocol` | Macro-time schema storage |
 
 **Why protocols?**
 

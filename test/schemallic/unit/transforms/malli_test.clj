@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli entries->map entry->malli literal->malli primitives->malli]])
+   [schemallic.transforms.malli :refer [branches->malli entries->map entry->malli literal->malli primitives->malli sym->key]])
   (:import [java.io File]))
 
 (deftest branches->malli-test
@@ -12,6 +12,22 @@
     (is (= (branches->malli [:int]) :int))
     (is (= (branches->malli [:int :string :boolean])
            [:or :int :string :boolean]))))
+
+(deftest sym->key-test
+  (testing "qualifies unqualified symbols with the current namespace"
+    (binding [*ns* (create-ns 'foo.ns)]
+      (is (= 'foo.ns/User (sym->key 'User)))))
+
+  (testing "leaves already-qualified symbols unchanged"
+    (is (= 'other.ns/User (sym->key 'other.ns/User))))
+
+  (testing "leaves non-symbols unchanged"
+    (is (= :user (sym->key :user)))
+    (is (nil? (sym->key nil))))
+
+  (testing "returns the bare symbol when *ns* is unavailable"
+    (binding [*ns* nil]
+      (is (= 'User (sym->key 'User))))))
 
 (deftest entries->map-test
   (testing "converts [[k v] ...] pairs to a map"

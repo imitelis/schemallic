@@ -13,9 +13,9 @@
   "Classify and normalize the raw arg list of the schemallic def macro.
 
    Handles all supported shapes:
-   - (def name schema)                       ; schema definition
-   - (def name \"docstring\" schema)           ; schema definition with docstring
-   - (def name :- schema value)              ; validated variable
+   - (def name schema)                        ; schema definition
+   - (def name \"docstring\" schema)          ; schema definition with docstring
+   - (def name :- schema value)               ; validated variable
    - (def name \"docstring\" :- schema value) ; validated variable with docstring
    - (def name \"docstring\" value)           ; regular variable with docstring
 
@@ -83,9 +83,9 @@
     (let [arg-count (count args)
           msg (str "Invalid def syntax: got " arg-count " arguments.\n"
                    "Supported forms:\n"
-                   "  (def name schema)                    ; Schema definition\n"
-                   "  (def name \"docstring\" value)         ; Regular variable with docstring\n"
-                   "  (def name :- schema value)           ; Validated variable\n"
+                   "  (def name schema)                         ; Schema definition\n"
+                   "  (def name \"docstring\" value)            ; Regular variable with docstring\n"
+                   "  (def name :- schema value)                ; Validated variable\n"
                    "  (def name \"docstring\" :- schema value)  ; Validated variable with docstring\n"
                    "Schema definitions with docstrings should use with-meta:\n"
                    "  (def UserSchema (with-meta {:id s/Int} {:doc \"A user schema\"}))\n"

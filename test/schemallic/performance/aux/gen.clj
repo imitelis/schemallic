@@ -1,6 +1,6 @@
-(ns schemallic.performance.aux.gen 
+(ns schemallic.performance.aux.gen
   (:require
-    [schemallic.converter.core :refer [schema->malli]]))
+   [schemallic.converter.core :refer [schema->malli]]))
 
 (defn recursive-schema?
   [schema]

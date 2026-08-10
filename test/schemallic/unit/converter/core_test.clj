@@ -10,7 +10,7 @@
                                           handle-pred* handle-re* handle-set*
                                           handle-vector*]]
    [schemallic.core :as s]
-   [schemallic.internals.def-macro.registry :refer [lookup-schema]]
+   [schemallic.internals.def-macro.protocol :refer [lookup-schema]]
    [schemallic.transforms.malli :refer [data->malli literal->malli]]
    [schemallic.unit.converter.aux.handlers :refer [RecursiveTree]])
   (:import

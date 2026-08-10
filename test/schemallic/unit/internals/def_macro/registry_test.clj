@@ -3,26 +3,29 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.converter.core]
-   [schemallic.internals.def-macro.registry :refer [->SchemallicAtomRegistry get-schema
-                                                    lookup-schema registry-key resolve-schema
+   [schemallic.internals.def-macro.protocol :refer [default-registry get-schema lookup-schema
+                                                    reset-default-registry resolve-schema
                                                     resolve-symbols store store-schema]]
-   [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry with-ns]]))
+   [schemallic.internals.def-macro.registry :refer [->SchemallicAtomRegistry]]
+   [schemallic.unit.internals.aux.def-macro.registry :refer [reset-registry with-ns]])
+  (:import
+   [schemallic.internals.def_macro.registry SchemallicAtomRegistry]))
 
-(deftest registry-key-test
-  (testing "qualifies unqualified symbols with the current namespace"
-    (with-ns 'foo.ns
-      #(is (= 'foo.ns/User (registry-key 'User)))))
+(deftest default-registry-wiring-test
+  (testing "default-registry is wired to the SchemallicAtomRegistry"
+    (is (some? @default-registry))
+    (is (instance? SchemallicAtomRegistry @default-registry))))
 
-  (testing "leaves already-qualified symbols unchanged"
-    (is (= 'other.ns/User (registry-key 'other.ns/User))))
-
-  (testing "leaves non-symbols unchanged"
-    (is (= :user (registry-key :user)))
-    (is (nil? (registry-key nil))))
-
-  (testing "returns the bare symbol when *ns* is unavailable"
-    (binding [*ns* nil]
-      (is (= 'User (registry-key 'User))))))
+(deftest reset-default-registry-test
+  (let [reg @default-registry
+        snapshot @(:registry reg)]
+    (try
+      (store-schema 'ResetSym {:a int?})
+      (is (some? (lookup-schema 'ResetSym)))
+      (reset-default-registry)
+      (is (nil? (lookup-schema 'ResetSym)))
+      (finally
+        (reset! (:registry reg) snapshot)))))
 
 (deftest resolve-schema-test
   (testing "resolves direct schema references"

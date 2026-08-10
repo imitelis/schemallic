@@ -6,7 +6,7 @@
    [schemallic.error :refer [raise]]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
-   [schemallic.internals.def-macro.registry :refer [store-schema]]
+   [schemallic.internals.def-macro.protocol :refer [store-schema]]
    [schemallic.types.schema :refer [SObject]])
   (:import
    [clojure.lang ISeq]))

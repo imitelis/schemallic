@@ -31,6 +31,18 @@
   [v :- clojure.lang.Var]
   (keyword (str (ns-name (:ns (meta v))) "/" (:name (meta v)))))
 
+(s/defn sym->key :- s/Symbol
+  "Namespace-qualify a symbol for registry storage, when possible.
+   Returns the symbol unchanged when it is already qualified or *ns* is
+   unavailable. Qualifying keys prevents silent collisions when two namespaces
+   define the same schema name (e.g. User) with different shapes."
+  [sym :- s/Symbol]
+  (if (and (symbol? sym)
+           (nil? (namespace sym))
+           *ns*)
+    (symbol (str *ns*) (name sym))
+    sym))
+
 (s/defn literal->malli :- MLiteralMap
   "Convert EDN scalar literals to Malli literal-equality schemas.
        

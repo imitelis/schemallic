@@ -4,7 +4,7 @@
    [schemallic.checks.malli :refer [comparable-form?]]
    [schemallic.converter.core]
    [schemallic.converter.protocol :as p]
-   [schemallic.internals.def-macro.registry :as registry]
+   [schemallic.internals.def-macro.protocol :refer [default-registry get-schema SchemallicRegistry]]
    [schemallic.internals.defn-macro.error :refer [compile-validation-error]]
    [schemallic.types.schema :refer [SArgMeta SLiteralMap SObject]])
   (:import
@@ -40,9 +40,9 @@
   [fn-name     :- s/Symbol
    last-expr   :- SLiteralMap
    return-type :- (s/cond-pre s/Symbol SObject)
-   reg         :- registry/SchemallicRegistry]
-  (when (and (symbol? return-type) (some? (registry/get-schema reg return-type)))
-    (let [schema-val (registry/get-schema reg return-type)]
+   reg         :- SchemallicRegistry]
+  (when (and (symbol? return-type) (some? (get-schema reg return-type)))
+    (let [schema-val (get-schema reg return-type)]
       (cond
         ;; Map schema
         (and (vector? schema-val) (= (first schema-val) :map))
@@ -87,11 +87,11 @@
    converted directly. Returns nil when the form cannot be canonicalized
    (unresolvable symbol or conversion error)."
   [schema-form :- (s/cond-pre s/Symbol SObject)
-   reg :- registry/SchemallicRegistry]
+   reg :- SchemallicRegistry]
   (try
     (cond
       (symbol? schema-form)
-      (or (registry/get-schema reg schema-form)
+      (or (get-schema reg schema-form)
           (when-let [resolved (resolve-symbol-var schema-form)]
             (when (var? resolved)
               (p/convert @resolved))))
@@ -113,8 +113,8 @@
   (when (symbol? last-expr)
     (when-let [match (first (filter #(= (or (:sym %) (:name %)) last-expr) arg-specs))]
       (let [param-type     (or (:type match) (:schema match))
-            return-resolved (resolve-schema-form return-type registry/default-registry)
-            param-resolved  (resolve-schema-form param-type registry/default-registry)]
+            return-resolved (resolve-schema-form return-type @default-registry)
+            param-resolved  (resolve-schema-form param-type @default-registry)]
         (when (and return-resolved param-resolved
                    (comparable-form? return-resolved)
                    (comparable-form? param-resolved))
@@ -135,7 +135,7 @@
         (and (not (list? last-expr)) (not (symbol? last-expr)))
         (do
           (check-primitive-type fn-name last-expr return-type)
-          (check-collection-type fn-name last-expr return-type registry/default-registry))
+          (check-collection-type fn-name last-expr return-type @default-registry))
 
         ;; Parameter mismatches
         (symbol? last-expr)

@@ -2,9 +2,11 @@
   (:require [clojure.test :refer [deftest is testing]]
             [malli.core :as m]
             [malli.error :as me]
+            [schemallic.converter.core]
             [schemallic.internals.def-macro.error :refer [format-conditional-error
                                                           format-validation-error
                                                           malli-schema-message]]
+            [schemallic.malli]
             [schemallic.transforms.props :refer [wrap-props]]))
 
 (deftest malli-schema-message-test

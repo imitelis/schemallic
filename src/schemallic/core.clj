@@ -94,6 +94,7 @@
                                                   schema-def-expansion
                                                   validated-var-expansion]]
    [schemallic.internals.def-macro.parse :refer [parse-def-args]]
+   [schemallic.internals.def-macro.registry]
    [schemallic.internals.defn-macro.check :refer [check-return-type]]
    [schemallic.internals.defn-macro.form :refer [arg-validation-form
                                                  destructure-let-form
