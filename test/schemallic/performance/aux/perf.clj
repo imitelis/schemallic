@@ -1,6 +1,9 @@
 (ns schemallic.performance.aux.perf)
 
 (def bench
+  "Runs f `warmup` times to warm the JIT, then `n` timed runs and returns
+   {:mean :p50 :p95 :p99} in milliseconds. Timings are sorted and percentiles
+   are taken from the sorted samples, so outliers do not skew the mean check."
   (fn bench
     ([f n]
      (bench f n 5))
