@@ -2,7 +2,7 @@
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]
-   [schemallic.generator.key :refer [maybe-optional-key random-key]]
+   [schemallic.generator.key :refer [distinct-random-keys maybe-optional-key]]
    [schemallic.generator.primitive :refer [alpha-num-chars random-atomic-value
                                            random-bool random-float random-fn
                                            random-inst random-integer
@@ -193,7 +193,7 @@
   [num-keys :- s/Int
    depth    :- s/Int
    rand-sch :- s/Schema]
-  (let [schema-keys (repeatedly num-keys random-key)
+  (let [schema-keys (distinct-random-keys num-keys)
         ;; At least one key gets the full depth; the rest are weighted toward
         ;; shallow (mostly 0-1, occasionally 2, rarely 3).
         depths (if (pos? depth)

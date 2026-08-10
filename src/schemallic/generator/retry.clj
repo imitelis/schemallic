@@ -21,15 +21,25 @@
    retries (effectively 10,000 total generation attempts since Malli's
    such-that retries 100 times internally per batch).
 
-   Use `(retry-generate gen)` for the default limit, or
-   `(retry-generate gen 200)` for a custom limit."
+   If `rand-seed` is provided, each attempt draws from a deterministic
+   seed (`rand-seed` + attempt), making success/failure reproducible
+   across runs for a given schema and seed.
+
+   Use `(retry-generate gen)` for the default limit, `(retry-generate gen 200)`
+   for a custom limit, or `(retry-generate gen 200 42)` for a seeded run."
   ([gen :- s/Any]
    (retry-generate gen 100))
   ([gen :- s/Any
     max-retries :- s/Int]
+   (retry-generate gen max-retries nil))
+  ([gen :- s/Any
+    max-retries :- s/Int
+    rand-seed :- (s/maybe s/Int)]
    (loop [attempts 0]
      (let [result (try
-                    (generate gen)
+                    (if rand-seed
+                      (generate gen 30 (+ rand-seed attempts))
+                      (generate gen))
                     (catch Exception e
                       (if (= :malli.generator/such-that-failure
                              (:type (ex-data e)))

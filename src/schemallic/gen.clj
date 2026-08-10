@@ -144,16 +144,31 @@
    ;; Generate data with seed values
    (g/gen-data User {:id 99})
    ;; => {:id 99, :email \"voT3Lv5E7UrBf3A5HS9\", :name \"QYeD6y96j0\"}
-   
+
+   ;; Generate data deterministically (same value every run)
+   (g/gen-data User 42)
+
    Args: 
    - schema: The base Schemallic schema (or direct map) to generate data for.
-   - seed: An optional map of seed data to include in the generated data.
+   - seed: An optional map of seed data to include in the generated data,
+     or a numeric seed that makes generation deterministic.
+   - rand-seed: An optional numeric seed for deterministic generation.
 
    Returns: Random data conforming to the schema, with the seed data included."
   ([]
    (gen-data any?))
   ([schema :- SObject]
-   (random-data (p/convert schema)))
+   (gen-data schema nil))
   ([schema :- SObject
-    seed :- (s/maybe {s/Keyword s/Any})]
-   (random-data (p/convert schema) seed)))
+    x :- (s/cond-pre (s/maybe {s/Keyword s/Any})
+                     (s/maybe s/Int))]
+   (if (number? x)
+     (random-data (p/convert schema) nil x)
+     (random-data (p/convert schema) x)))
+  ([schema :- SObject
+    x :- (s/cond-pre (s/maybe {s/Keyword s/Any})
+                     (s/maybe s/Int))
+    rand-seed :- (s/maybe s/Int)]
+   (random-data (p/convert schema)
+                (when-not (number? x) x)
+                rand-seed)))

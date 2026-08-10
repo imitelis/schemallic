@@ -2,7 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.generator.key :refer [maybe-optional-key
+   [schemallic.generator.key :refer [distinct-random-keys
+                                     maybe-optional-key
                                      random-key]]))
 
 (deftest random-key-test
@@ -16,6 +17,19 @@
         (is (not (nil? map-key)) "random-key should never return nil")
         (is (not (empty? name-str)) "random-key should never return an empty name")
         (is (not (re-matches #".*\s.*" name-str)) "random-key should not contain spaces")))))
+
+(deftest distinct-random-keys-test
+  (testing "returns n distinct keywords"
+    (doseq [n [0 1 5 10]]
+      (let [map-keys (distinct-random-keys n)]
+        (is (= n (count map-keys)) (str "expected " n " keys, got " (count map-keys)))
+        (is (every? keyword? map-keys))
+        (is (= n (count (set map-keys))) (str "keys should be unique: " map-keys)))))
+
+  (testing "scales to batches large enough to collide"
+    (let [map-keys (distinct-random-keys 50)]
+      (is (= 50 (count map-keys)))
+      (is (= 50 (count (set map-keys)))))))
 
 (deftest maybe-optional-key-test
   (testing "returns either the original key"

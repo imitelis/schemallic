@@ -1,7 +1,7 @@
 (ns ^:no-doc schemallic.generator.edn
   (:require
    [schema.core :as s]
-   [schemallic.generator.key :refer [random-key]]
+   [schemallic.generator.key :refer [distinct-random-keys random-key]]
    [schemallic.generator.primitive :refer [random-atomic-value]]))
 
 (s/defn random-edn-value :- s/Any
@@ -37,5 +37,6 @@
   ([num-keys :- s/Int
     depth :- s/Int]
    (into {}
-         (repeatedly num-keys
-                     #(vector (random-key) (random-edn-value depth))))))
+         (map (fn [k]
+                [k (random-edn-value depth)])
+              (distinct-random-keys num-keys)))))

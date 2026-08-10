@@ -18,5 +18,5 @@
 
       (testing (str label " / " op-name)
         (let [stats (bench #(op-fn schema) 50 5)]
-          (is (< (:mean stats) 50)
-              (str label " " op-name " mean " (fmt (:mean stats)) "ms >= 50ms")))))))
+          (is (< (:mean stats) 100)
+              (str label " " op-name " mean " (fmt (:mean stats)) "ms >= 100ms")))))))

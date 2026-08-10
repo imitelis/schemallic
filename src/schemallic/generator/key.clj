@@ -15,6 +15,16 @@
                     (repeatedly (dec len) #(rand-nth other-chars)))]
     (keyword (join parts))))
 
+(s/defn distinct-random-keys :- [s/Keyword]
+  "Generates n distinct random keywords. random-key draws from a large but
+   finite space, so raw batches can collide and collapse the map below the
+   requested key count; this guarantees n unique keys."
+  [n :- s/Int]
+  (loop [acc #{}]
+    (if (>= (count acc) n)
+      (vec acc)
+      (recur (conj acc (random-key))))))
+
 (s/defn maybe-optional-key :- (s/cond-pre s/Keyword s/optional-key)
   "Wraps a key as optional 30% of the time. Returns nil if the input is nil."
   [sch-key :- (s/maybe s/Keyword)]

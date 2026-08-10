@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.generator.edn :refer [random-edn-value]]
-   [schemallic.generator.key :refer [random-key]]))
+   [schemallic.generator.key :refer [distinct-random-keys]]))
 
 (s/defn key->depth :- s/Int
   "Determines the depth for a given key, ensuring one key
@@ -36,8 +36,8 @@
   [num-keys :- s/Int
    depth    :- s/Int
    rand-edn :- (s/=> s/Any s/Int s/Int)]
-  (let [map-keys (repeatedly num-keys random-key)
-        forced-key (rand-nth (vec map-keys))
+  (let [map-keys (distinct-random-keys num-keys)
+        forced-key (rand-nth map-keys)
         depth-map (map (partial key->depth forced-key depth) map-keys)]
     (into {}
           (map #(depth->random-value rand-edn num-keys %)

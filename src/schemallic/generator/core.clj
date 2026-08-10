@@ -52,14 +52,27 @@
    Retries on :malli.generator/such-that-failure so schemas with demanding
    such-that constraints (e.g. strictly increasing vectors) reliably produce
    data.
-   
-   If a seed is provided, it patches the schema with the seed constraints
-   to ensure specific fields have fixed values. If the schema is nil, returns nil."
+
+   If a data-seed is provided, it patches the schema with the seed constraints
+   to ensure specific fields have fixed values. If a rand-seed is provided,
+   generation is seeded (see retry-generate), making it reproducible. If the
+   schema is nil, returns nil.
+
+   The second arity accepts either a data-seed map or a numeric rand-seed."
   ([s :- (s/maybe s/Schema)]
-   (random-data s nil))
+   (random-data s nil nil))
   ([s :- (s/maybe s/Schema)
-    seed :- (s/maybe {s/Keyword s/Any})]
+    x :- (s/cond-pre (s/maybe {s/Keyword s/Any})
+                     (s/maybe s/Int))]
+   (if (number? x)
+     (random-data s nil x)
+     (random-data s x nil)))
+  ([s :- (s/maybe s/Schema)
+    x :- (s/cond-pre (s/maybe {s/Keyword s/Any})
+                     (s/maybe s/Int))
+    rand-seed :- (s/maybe s/Int)]
    (when-not (nil? s)
-     (let [seed-schema    (when seed (data->malli seed))
+     (let [data-seed      (when-not (number? x) x)
+           seed-schema    (when data-seed (data->malli data-seed))
            patched-schema (if seed-schema (malli-patch s seed-schema) s)]
-       (retry-generate (generator patched-schema))))))
+       (retry-generate (generator patched-schema) 100 rand-seed)))))
