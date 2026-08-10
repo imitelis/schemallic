@@ -38,10 +38,6 @@ Schema typed models, functions, data generation and operations for Clojure. Sche
 
 - Define schemas with Schema.core syntax and reader metadata constraints, validate data against Malli, compose schemas with structural operations, and generate conforming test data.
 
-## Missing
-### Hard:
-  *  Soft / precise funcs validation, warnings when removing the `(str v)` like from some funcs
-
 ## Features
 
 ### Closed Maps by Default

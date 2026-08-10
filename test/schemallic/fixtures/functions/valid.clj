@@ -535,15 +535,15 @@
 ;; Custom primitives
 (s/defn create-primitive-string :- m/PrimStr
   [input :- s/Str]
-  (str input))
+  input)
 
 (s/defn create-primitive-int :- m/PrimInt
   [input :- s/Int]
-  (int input))
+  input)
 
 (s/defn create-primitive-bool :- m/PrimBool
   [input :- s/Bool]
-  (= input input))
+  input)
 
 ;; Nested schemas
 (s/defn create-product :- m/Product

@@ -56,6 +56,22 @@
      :else
      false)))
 
+(s/defn fn-bearing-form? :- s/Bool
+  "True when a Malli form embeds :fn/:schema node keywords anywhere.
+   Function identity (:fn) and registry-reference (:schema) nodes make such
+   forms uncomparable at macro time, so equality checks must skip them.
+   Complements malli-has-fn?, which only catches raw function objects."
+  [m :- s/Any]
+  (boolean
+   (some #(and (keyword? %) (contains? #{:fn :schema} %))
+         (tree-seq coll? seq m))))
+
+(s/defn comparable-form? :- s/Bool
+  "True when a Malli form is comparable at macro time: it embeds neither
+   :fn/:schema node keywords nor raw function objects."
+  [m :- s/Any]
+  (not (or (fn-bearing-form? m) (malli-has-fn? m))))
+
 (s/defn string-base? :- s/Bool
   "Returns true if the Malli base schema represents a string type.
    Checks for bare :string keyword or [:string ...] vector form."

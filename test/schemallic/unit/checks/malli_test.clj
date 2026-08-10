@@ -1,9 +1,9 @@
 (ns schemallic.unit.checks.malli-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn?
-                                    malli-schema? malli-symbol? malli-valid?
-                                    string-base?]]))
+   [schemallic.checks.malli :refer [both-maps? comparable-form? fn-bearing-form?
+                                    malli-closed? malli-has-fn? malli-schema?
+                                    malli-symbol? malli-valid? string-base?]]))
 
 (deftest malli-schema?-test
   (testing "valid malli schemas (vector with keyword first)"
@@ -83,6 +83,41 @@
 
   (testing "functions in maps"
     (is (malli-has-fn? {:validator string?}))))
+
+(deftest fn-bearing-form?-test
+  (testing "no :fn/:schema nodes"
+    (is (not (fn-bearing-form? :string)))
+    (is (not (fn-bearing-form? [:int])))
+    (is (not (fn-bearing-form? [:map [:name :string]]))))
+
+  (testing "bare :fn/:schema keywords"
+    (is (fn-bearing-form? :fn))
+    (is (fn-bearing-form? :schema)))
+
+  (testing ":fn/:schema nodes in vectors"
+    (is (fn-bearing-form? [:fn pos?]))
+    (is (fn-bearing-form? [:and :string [:fn pos?]]))
+    (is (fn-bearing-form? [:schema {:registry {:x :string}} :x])))
+
+  (testing ":fn/:schema nodes in maps and nested structures"
+    (is (fn-bearing-form? {:validator [:fn pos?]}))
+    (is (fn-bearing-form? [:map [:pred [:fn pos?]]]))))
+
+(deftest comparable-form?-test
+  (testing "plain schemas without functions are comparable"
+    (is (comparable-form? :string))
+    (is (comparable-form? [:int]))
+    (is (comparable-form? [:map [:name :string]]))
+    (is (comparable-form? [:or :int :string])))
+
+  (testing ":fn/:schema node keywords make forms uncomparable"
+    (is (not (comparable-form? [:fn pos?])))
+    (is (not (comparable-form? [:and :string [:fn pos?]])))
+    (is (not (comparable-form? [:schema {:registry {:x :string}} :x]))))
+
+  (testing "raw function objects make forms uncomparable"
+    (is (not (comparable-form? string?)))
+    (is (not (comparable-form? {:validator pos?})))))
 
 (deftest string-base?-test
   (testing "bare :string keyword"

@@ -1,9 +1,14 @@
 (ns ^:no-doc schemallic.internals.defn-macro.check
   (:require
    [schema.core :as s]
+   [schemallic.checks.malli :refer [comparable-form?]]
+   [schemallic.converter.core]
+   [schemallic.converter.protocol :as p]
    [schemallic.internals.def-macro.registry :as registry]
    [schemallic.internals.defn-macro.error :refer [compile-validation-error]]
-   [schemallic.types.schema :refer [SArgMeta SLiteralMap SObject]]))
+   [schemallic.types.schema :refer [SArgMeta SLiteralMap SObject]])
+  (:import
+   [clojure.lang Var]))
 
 (s/defn check-primitive-type :- (s/eq nil)
   "Validate primitive types at compile time. Returns nil or throws."
@@ -65,17 +70,56 @@
         (when-not (map? last-expr)
           (compile-validation-error fn-name last-expr return-type {}))))))
 
+(s/defn resolve-symbol-var :- (s/maybe Var)
+  "Resolve a schema symbol to its var. Falls back to schema.core for symbols
+   namespaced as `s` when the ambient namespace has no such alias (e.g. unit
+   tests running with *ns* not bound to the defining namespace)."
+  [sym :- s/Symbol]
+  (or (resolve sym)
+      (when (= "s" (namespace sym))
+        (resolve (symbol "schema.core" (name sym))))))
+
+(s/defn resolve-schema-form :- (s/maybe s/Any)
+  "Canonicalize a schema form to a comparable Malli form for compile-time
+   equality checks. Symbols resolve through the registry first, then by
+   dereferencing their var (handles schema.core aliases like m/PrimInt which
+   resolve to the primitive schema they alias). Non-symbol schema objects are
+   converted directly. Returns nil when the form cannot be canonicalized
+   (unresolvable symbol or conversion error)."
+  [schema-form :- (s/cond-pre s/Symbol SObject)
+   reg :- registry/SchemallicRegistry]
+  (try
+    (cond
+      (symbol? schema-form)
+      (or (registry/get-schema reg schema-form)
+          (when-let [resolved (resolve-symbol-var schema-form)]
+            (when (var? resolved)
+              (p/convert @resolved))))
+
+      :else
+      (p/convert schema-form))
+    (catch Exception _ nil)))
+
 (s/defn check-mismatch-type :- (s/eq nil)
-  "Check for parameter type mismatches. Returns nil or throws."
+  "Check for parameter type mismatches against the declared return type.
+   Both sides are canonicalized (registry / var resolution / conversion)
+   before comparison so aliases like m/PrimInt unify with the s/* primitive
+   they alias. The check is skipped when either side cannot be canonicalized
+   or embeds runtime functions, avoiding false positives. Returns nil or throws."
   [fn-name     :- s/Symbol
    last-expr   :- SLiteralMap
    return-type :- (s/cond-pre s/Symbol SObject)
    arg-specs   :- [SArgMeta]]
   (when (symbol? last-expr)
     (when-let [match (first (filter #(= (or (:sym %) (:name %)) last-expr) arg-specs))]
-      (let [param-type (or (:type match) (:schema match))]
-        (when-not (= param-type return-type)
-          (compile-validation-error fn-name last-expr return-type {:parameter-type param-type}))))))
+      (let [param-type     (or (:type match) (:schema match))
+            return-resolved (resolve-schema-form return-type registry/default-registry)
+            param-resolved  (resolve-schema-form param-type registry/default-registry)]
+        (when (and return-resolved param-resolved
+                   (comparable-form? return-resolved)
+                   (comparable-form? param-resolved))
+          (when-not (= return-resolved param-resolved)
+            (compile-validation-error fn-name last-expr return-type {:parameter-type param-type})))))))
 
 (s/defn check-return-type :- (s/eq nil)
   "Perform compile-time validation of return type using a plain map registry.
