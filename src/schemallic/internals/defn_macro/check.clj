@@ -1,10 +1,12 @@
 (ns ^:no-doc schemallic.internals.defn-macro.check
   (:require
    [schema.core :as s]
-   [schemallic.checks.malli :refer [comparable-form?]]
+   [schemallic.checks.malli :refer [comparable-form? malli-subtype?]]
    [schemallic.converter.core]
    [schemallic.converter.protocol :as p]
-   [schemallic.internals.def-macro.protocol :refer [default-registry get-schema SchemallicRegistry]]
+   [schemallic.internals.def-macro.protocol :refer [default-registry
+                                                    get-schema
+                                                    SchemallicRegistry]]
    [schemallic.internals.defn-macro.error :refer [compile-validation-error]]
    [schemallic.types.schema :refer [SArgMeta SLiteralMap SObject]])
   (:import
@@ -118,7 +120,7 @@
         (when (and return-resolved param-resolved
                    (comparable-form? return-resolved)
                    (comparable-form? param-resolved))
-          (when-not (= return-resolved param-resolved)
+          (when-not (malli-subtype? param-resolved return-resolved)
             (compile-validation-error fn-name last-expr return-type {:parameter-type param-type})))))))
 
 (s/defn check-return-type :- (s/eq nil)

@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli entries->map entry->malli literal->malli primitives->malli sym->key]])
+   [schemallic.transforms.malli :refer [branches->malli entries->map entry->malli literal->malli malli-form->primitive primitives->malli sym->key]])
   (:import [java.io File]))
 
 (deftest branches->malli-test
@@ -184,3 +184,17 @@
                       [:privacy {:optional true} [:map-of :keyword :boolean]]]]
                     [:social {:optional true} [:vector [:maybe :string]]]]]
       (is (= (primitives->malli input) expected)))))
+
+(deftest malli-form->primitive-test
+  (testing "unwraps single-element primitive vectors"
+    (is (= :int (malli-form->primitive [:int])))
+    (is (= :number (malli-form->primitive [:number])))
+    (is (= :string (malli-form->primitive [:string])))
+    (is (= :any (malli-form->primitive [:any]))))
+
+  (testing "leaves non-primitive forms unchanged"
+    (is (= [:maybe :number] (malli-form->primitive [:maybe :number])))
+    (is (= [:map [:id :int]] (malli-form->primitive [:map [:id :int]])))
+    (is (= :int (malli-form->primitive :int)))
+    (is (= [:int :string] (malli-form->primitive [:int :string])))
+    (is (= [] (malli-form->primitive [])))))

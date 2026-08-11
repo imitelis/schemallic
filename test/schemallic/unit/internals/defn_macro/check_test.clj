@@ -110,6 +110,29 @@
     (fail? #(check-mismatch-type 'test-fn 'x 's/Str
                                  [{:sym 'x :schema 's/Int}]))))
 
+(deftest check-mismatch-type-widening-test
+  (testing "primitive widening: s/Int is-a s/Num"
+    (ok? #(check-mismatch-type 'test-fn 'x 's/Num
+                               [{:sym 'x :schema 's/Int}]))
+    (ok? #(check-mismatch-type 'test-fn 'x 'schema.core/Num
+                               [{:sym 'x :schema 's/Int}])))
+
+  (testing "widening is one-directional: s/Num is not s/Int"
+    (fail? #(check-mismatch-type 'test-fn 'x 's/Int
+                                 [{:sym 'x :schema 's/Num}])))
+
+  (testing "everything is-a s/Any"
+    (ok? #(check-mismatch-type 'test-fn 'x 's/Any
+                               [{:sym 'x :schema 's/Int}]))
+    (ok? #(check-mismatch-type 'test-fn 'x 's/Any
+                               [{:sym 'x :schema 's/Str}])))
+
+  (testing "exact matches still pass, unrelated primitives still fail"
+    (ok? #(check-mismatch-type 'test-fn 'x 's/Str
+                               [{:sym 'x :schema 's/Str}]))
+    (fail? #(check-mismatch-type 'test-fn 'x 's/Keyword
+                                 [{:sym 'x :schema 's/Int}]))))
+
 (deftest check-mismatch-type-complex-alias-test
   (let [reg @default-registry
         identical-shape [:map {:closed true}

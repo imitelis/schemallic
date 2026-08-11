@@ -25,6 +25,14 @@
   [entries :- s/Any]
   (into {} (map (fn [e] [(first e) (last e)]) entries)))
 
+(s/defn malli-form->primitive :- s/Any
+  "Unwrap a single-element Malli primitive vector like [:int] to its bare
+   keyword :int. Leaves any other form unchanged."
+  [m :- MObject]
+  (if (and (vector? m) (= 1 (count m)) (keyword? (first m)))
+    (first m)
+    m))
+
 (s/defn var->key :- s/Keyword
   "Derives a namespace-qualified Malli registry keyword from a var,
    e.g. (var->key #'Tree) -> :my.ns/Tree."

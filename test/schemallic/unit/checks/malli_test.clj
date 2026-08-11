@@ -3,7 +3,8 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.checks.malli :refer [both-maps? comparable-form? fn-bearing-form?
                                     malli-closed? malli-has-fn? malli-schema?
-                                    malli-symbol? malli-valid? string-base?]]))
+                                    malli-subtype? malli-symbol? malli-valid?
+                                    string-base?]]))
 
 (deftest malli-schema?-test
   (testing "valid malli schemas (vector with keyword first)"
@@ -118,6 +119,40 @@
   (testing "raw function objects make forms uncomparable"
     (is (not (comparable-form? string?)))
     (is (not (comparable-form? {:validator pos?})))))
+
+(deftest malli-subtype?-test
+  (testing "exact matches are subtypes of themselves"
+    (doseq [m [[:int] [:number] [:string] [:maybe :number] :int :any]]
+      (is (malli-subtype? m m))))
+
+  (testing "primitive widening: s/Int is-a s/Num"
+    (is (malli-subtype? [:int] [:number]))
+    (is (malli-subtype? :int :number))
+    (is (malli-subtype? [:int] :number))
+    (is (malli-subtype? :int [:number])))
+
+  (testing "widening is one-directional"
+    (is (not (malli-subtype? [:number] [:int])))
+    (is (not (malli-subtype? :number :int))))
+
+  (testing "everything is-a s/Any"
+    (doseq [sub [[:int] [:number] [:string] [:boolean] [:maybe :number]]]
+      (is (malli-subtype? sub [:any]))
+      (is (malli-subtype? sub :any))))
+
+  (testing "s/Any is not a subtype of anything else"
+    (is (not (malli-subtype? [:any] [:int])))
+    (is (not (malli-subtype? [:any] [:number]))))
+
+  (testing "unrelated primitives are not subtypes"
+    (is (not (malli-subtype? [:int] [:string])))
+    (is (not (malli-subtype? [:string] [:boolean])))
+    (is (not (malli-subtype? :int :keyword))))
+
+  (testing "non-primitive forms fall back to exact equality"
+    (is (malli-subtype? [:maybe :number] [:maybe :number]))
+    (is (not (malli-subtype? [:maybe :int] [:maybe :number])))
+    (is (not (malli-subtype? [:map [:id :int]] [:map [:id :string]])))))
 
 (deftest string-base?-test
   (testing "bare :string keyword"
