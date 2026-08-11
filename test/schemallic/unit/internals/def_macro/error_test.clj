@@ -36,6 +36,7 @@
 
   (doseq [[schema expected] [[:float "a float"]
                              [:double "a double"]
+                             [:number "a number"]
                              [:keyword "a keyword"]
                              [:symbol "a symbol"]
                              [:inst "an instant"]]]

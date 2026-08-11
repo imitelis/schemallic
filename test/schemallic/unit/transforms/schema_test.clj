@@ -43,7 +43,7 @@
   (testing "primitive schemas"
     (doseq [[schema expected] [[s/Str [:string]]
                                [s/Int [:int]]
-                               [s/Num [:float]]
+                               [s/Num [:number]]
                                [s/Bool [:boolean]]
                                [s/Keyword [:keyword]]
                                [s/Symbol [:symbol]]
@@ -66,7 +66,7 @@
   (testing "converts Prismatic primitives to Malli keywords"
     (is (= :int (schema->malli-key s/Int)))
     (is (= :string (schema->malli-key s/Str)))
-    (is (= :float (schema->malli-key s/Num)))
+    (is (= :number (schema->malli-key s/Num)))
     (is (= :boolean (schema->malli-key s/Bool)))
     (is (= :keyword (schema->malli-key s/Keyword)))
     (is (= :symbol (schema->malli-key s/Symbol)))

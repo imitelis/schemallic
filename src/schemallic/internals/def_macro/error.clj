@@ -53,6 +53,7 @@
     ;; Basic Malli types / keywords
     (= s :string)  "a string"
     (= s :int)     "an integer"
+    (= s :number)  "a number"
     (= s :float)   "a float"
     (= s :double)  "a double"
     (= s :boolean) "a boolean"

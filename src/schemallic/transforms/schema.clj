@@ -43,13 +43,17 @@
    Returns nil for unrecognized schema types.
    
    Notes: 
+    - s/Num maps to [:number], a custom Malli type registered in the mutable
+      registry. It accepts any Clojure number (int, ratio, BigDecimal, etc.),
+      matching schema.core's `number?` semantics -- Malli's built-in :float
+      and :double both reject non-float values.
     - s/Inst maps to [:inst], a custom Malli type registered in the mutable registry.
     - s/eq is a marker keyword in schema.core, so we return :eq to indicate equality checks."
   [s :- SPrimEnum]
   (cond
     (= s s/Str)     [:string]
     (= s s/Int)     [:int]
-    (= s s/Num)     [:float]
+    (= s s/Num)     [:number]
     (= s s/Bool)    [:boolean]
     (= s s/Keyword) [:keyword]
     (= s s/Symbol)  [:symbol]

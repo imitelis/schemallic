@@ -6,7 +6,7 @@
 ;; Primitive types
 (def PrimStr [:string])
 (def PrimInt [:int])
-(def PrimNum [:float])
+(def PrimNum [:number])
 (def PrimBool [:boolean])
 (def PrimSymbol [:symbol])
 (def PrimKeyword [:keyword])
@@ -207,7 +207,7 @@
    [:id [:int]]
    [:name [:string]]
    [:description {:optional true} [:string]]
-   [:price {:optional true} [:float]]
+   [:price {:optional true} [:number]]
    [:tags {:optional true} [:set [:keyword]]]])
 
 ;; Nested optional-key
@@ -236,8 +236,8 @@
   [:map {:closed true}
    [:product [:string]]
    [:quantity [:int]]
-   [:price [:float]]
-   [:discount {:optional true} [:float]]
+   [:price [:number]]
+   [:discount {:optional true} [:number]]
    [:tags {:optional true} [:vector [:fn string?]]]
    [:metadata
     {:optional true}
@@ -311,7 +311,7 @@
      [:stamina {:optional true} [:int]]
      [:buffs {:optional true} [:vector [:symbol]]]]]
    [:inventory {:optional true} [:map-of [:keyword] [:fn map?]]]
-   [:skills {:optional true} [:map-of [:keyword] [:map {:closed true} [:level [:int]] [:cooldown [:float]]]]]
+   [:skills {:optional true} [:map-of [:keyword] [:map {:closed true} [:level [:int]] [:cooldown [:number]]]]]
    [:status-effects {:optional true} [:vector [:keyword]]]
    [:party {:optional true} [:vector [:enum :ally :neutral :enemy]]]
    [:alignment {:optional true} [:enum :neutral :good :evil]]
@@ -325,11 +325,11 @@
    [:product
     [:map {:closed true}
      [:id [:string]]
-     [:price [:float]]
+     [:price [:number]]
      [:quantity [:int]]
      [:variant {:optional true} [:string]]
      [:total-units {:optional true} [:int]]]]
-   [:discount {:optional true} [:float]]
+   [:discount {:optional true} [:number]]
    [:tags {:optional true} [:vector [:fn string?]]]
    [:promotion
     {:optional true}
@@ -637,20 +637,20 @@
                           [:zipcode [:re #"\d{5}"]]]]]]
    [:role [:enum :manager :developer :designer]]
    [:skills [:set [:keyword]]]
-   [:salary [:and [:fn pos?] [:float]]]])
+   [:salary [:and [:fn pos?] [:number]]]])
 
 (def OrderItem
-  [:tuple [:string] [:int] [:float]])
+  [:tuple [:string] [:int] [:number]])
 
 (def Order
   [:map {:closed true}
    [:id [:string]]
    [:customer [:map {:closed true} [:name [:string]] [:tier [:enum :bronze :silver :gold]]]]
-   [:items [:vector [:tuple [:string] [:int] [:float]]]]
+   [:items [:vector [:tuple [:string] [:int] [:number]]]]
    [:shipping [:maybe [:map {:closed true}
                        [:method [:enum :standard :express]]
                        [:address [:string]]]]]
-   [:total [:float]]])
+   [:total [:number]]])
 
 (def Project
   [:map {:closed true}
@@ -666,7 +666,7 @@
    [:deadline [:maybe [:inst]]]])
 
 (def Grade
-  [:or [:and [:fn number?] [:and [:fn #(and (>= % 0) (<= % 100))] [:float]]]
+  [:or [:and [:fn number?] [:and [:fn #(and (>= % 0) (<= % 100))] [:number]]]
    [:and [:fn string?] [:enum "A" "B" "C" "D" "F"]]])
 
 (def Course
@@ -690,7 +690,7 @@
                [:credits [:int]]
                [:instructor [:maybe [:string]]]]]]
    [:grades [:map-of [:string] Grade]]
-   [:gpa [:maybe [:float]]]])
+   [:gpa [:maybe [:number]]]])
 
 ;; Function complex
 (def ConfigValidator
@@ -767,7 +767,7 @@
    [:sku [:= "PROD-001"]]
    [:name [:string]]
    [:category [:enum :electronics :clothing :books :home]]
-   [:price [:float]]
+   [:price [:number]]
    [:availability [:or
                    [:and [:fn #(contains? % :in_stock)]
                     [:map {:closed true} [:in_stock [:int]]
@@ -824,7 +824,7 @@
                                   [:dimensions [:map {:closed true} [:width [:int]] [:height [:int]]]]]]
                                 [:and [:fn #(contains? % :duration)]
                                  [:map {:closed true} [:url [:re #"^https://.*\.(mp4|webm)$"]]
-                                  [:duration [:float]]
+                                  [:duration [:number]]
                                   [:thumbnail [:re #"^https://.*\.jpg$"]]]]]]]]]]
    [:engagement [:map {:closed true}
                  [:likes [:int]]
@@ -853,7 +853,7 @@
                [:rating [:or
                          [:and [:fn map?]
                           [:map {:closed true} [:value [:int]]
-                           [:confidence [:float]]
+                           [:confidence [:number]]
                            [:tier [:= :master]]]]
                          [:and [:fn integer?] [:int]]]]
                [:last_active [:inst]]]]]
@@ -871,14 +871,14 @@
    [:location [:map {:closed true}
                [:building [:string]]
                [:floor [:int]]
-               [:coordinates [:map {:closed true} [:lat [:float]] [:lng [:float]]]]
+               [:coordinates [:map {:closed true} [:lat [:number]] [:lng [:number]]]]
                [:zone [:enum :office :warehouse :lobby :parking]]]]
    [:sensors [:map-of [:keyword]
               [:or
                [:and [:fn #(contains? % :precision)]
                 [:map {:closed true} [:unit [:= :celsius]]
                  [:range [:map {:closed true} [:min [:= -40]] [:max [:= 85]]]]
-                 [:precision [:float]]]]
+                 [:precision [:number]]]]
                [:and [:fn #(contains? % :calibration_date)]
                 [:map {:closed true} [:unit [:= :percent]]
                  [:calibration_date [:inst]]]]
@@ -985,19 +985,19 @@
                             [:clients [:map-of [:string]
                                        [:maybe [:map {:closed true}
                                                 [:industry [:string]]
-                                                [:revenue [:float]]]]]]]]]]
+                                                [:revenue [:number]]]]]]]]]]
                   [:compensation [:or
-                                  [:and [:fn number?] [:float]]
+                                  [:and [:fn number?] [:number]]
                                   [:and [:fn map?]
-                                   [:map {:closed true} [:base [:float]]
-                                    [:bonus [:maybe [:float]]]
+                                   [:map {:closed true} [:base [:number]]
+                                    [:bonus [:maybe [:number]]]
                                     [:equity [:set [:keyword]]]]]]]]]]]])
 (def CompanyFinancials
   [:map {:closed true}
    [:quarters [:map-of [:int]
                [:map {:closed true}
-                [:revenue [:float]]
-                [:expenses [:map-of [:keyword] [:float]]]
+                [:revenue [:number]]
+                [:expenses [:map-of [:keyword] [:number]]]
                 [:investments [:vector
                                [:or
                                 [:and [:fn #(contains? % :shares)]
@@ -1028,14 +1028,14 @@
                    [:credentials [:set [:enum :phd :masters :postdoc]]]]]]
    [:funding [:maybe [:map {:closed true}
                       [:source [:enum :government :private :university]]
-                      [:amount [:float]]]]]])
+                      [:amount [:number]]]]]])
 
 (def EquipmentSpec
   [:or
    [:and [:fn #(= (:category %) :measurement)]
     [:map {:closed true}
      [:category [:keyword]]
-     [:precision [:float]]
+     [:precision [:number]]
      [:calibration [:inst]]]]
    [:and [:fn #(= (:category %) :computation)]
     [:map {:closed true}
@@ -1052,9 +1052,9 @@
     [:map {:closed true}
      [:steps [:vector [:string]]]
      [:parameters [:map-of [:keyword]
-                   [:or [:and [:fn number?] [:float]]
+                   [:or [:and [:fn number?] [:number]]
                     [:and [:fn string?] [:string]]
-                    [:and [:fn coll?] [:vector [:float]]]]]]]]])
+                    [:and [:fn coll?] [:vector [:number]]]]]]]]])
 
 (def PhaseSpec
   [:map {:closed true}
@@ -1076,8 +1076,8 @@
    [:size [:int]]
    [:analysis [:maybe [:map {:closed true}
                        [:method [:string]]
-                       [:confidence [:float]]
-                       [:p_value [:maybe [:float]]]]]]])
+                       [:confidence [:number]]
+                       [:p_value [:maybe [:number]]]]]]])
 
 (def ResultsSpec
   [:map-of [:string]
@@ -1129,7 +1129,7 @@
   [:map {:closed false}
    [:order_id [:string]]
    [:customer [:map {:closed true} [:name [:string]]]]
-   [:items [:vector [:map {:closed true} [:product [:string]] [:price [:float]]]]]])
+   [:items [:vector [:map {:closed true} [:product [:string]] [:price [:number]]]]]])
 
 ;; Metadata schema schemas
 (def MetaSchemaProfile
@@ -1143,8 +1143,8 @@
          :author "product-team" :closed true}
    [:name [:string]]
    [:category [:enum :books :clothing :electronics]]
-   [:price [:float]]
-   [:discount [:maybe [:float]]]])
+   [:price [:number]]
+   [:discount [:maybe [:number]]]])
 
 (def MetaSchemaApiResponse
   [:map {:examples [{:status 200 :success true :data {:users []}}]
@@ -1153,7 +1153,7 @@
    [:success [:boolean]]
    [:data [:any]]
    [:errors [:maybe [:vector [:string]]]]
-   [:meta [:map {:closed true} [:request_id [:string]] [:duration [:float]]]]])
+   [:meta [:map {:closed true} [:request_id [:string]] [:duration [:number]]]]])
 
 ;; Metadata vars schemas
 (def MetaVarProfile
@@ -1172,7 +1172,7 @@
 (def MetaVarTransaction
   [:map {:closed true}
    [:id [:string]]
-   [:amount [:float]]
+   [:amount [:number]]
    [:currency [:enum "EUR" "GBP" "USD"]]
    [:timestamp [:inst]]
    [:parties [:map {:closed true} [:sender [:string]] [:receiver [:string]]]]])
@@ -1189,9 +1189,9 @@
          :validation-notes "Ensure total matches sum of item prices" :closed true}
    [:order_id [:string]]
    [:customer [:map {:closed true} [:name [:string]] [:email [:string]]]]
-   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:float]]]]]
+   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:number]]]]]
    [:status [:enum :processing :pending :delivered :shipped]]
-   [:total [:float]]])
+   [:total [:number]]])
 
 (def WithMetaNotification
   [:map {:schema-version "3.2"
@@ -1216,14 +1216,14 @@
   [:map {:closed true}
    [:name [:string]]
    [:category [:enum :books :clothing :electronics]]
-   [:price [:float]] [:discount [:maybe [:float]]]])
+   [:price [:number]] [:discount [:maybe [:number]]]])
 
 (def DocEvent
   [:map {:closed true}
    [:id [:uuid]]
    [:type [:enum :logout :purchase :login :error]]
    [:timestamp [:inst]]
-   [:data [:or [:and [:fn #(contains? % :amount)] [:map {:closed true} [:amount [:float]] [:item [:string]]]]
+   [:data [:or [:and [:fn #(contains? % :amount)] [:map {:closed true} [:amount [:number]] [:item [:string]]]]
            [:and [:fn #(contains? % :message)] [:map {:closed true} [:message [:string]] [:code [:int]]]]]]])
 
 (def DocTask
@@ -1239,7 +1239,7 @@
    [:success [:boolean]]
    [:data [:any]]
    [:errors [:maybe [:vector [:string]]]]
-   [:meta [:map {:closed true} [:request_id [:string]] [:duration [:float]]]]])
+   [:meta [:map {:closed true} [:request_id [:string]] [:duration [:number]]]]])
 
 ;; Docstring + metadata schemas
 (def DocMetaProfile
@@ -1252,9 +1252,9 @@
   [:map {:team "orders" :priority "high" :closed true}
    [:order_id [:string]]
    [:customer [:map {:closed true} [:name [:string]] [:email [:string]]]]
-   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:float]]]]]
+   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:number]]]]]
    [:status [:enum :processing :pending :delivered :shipped]]
-   [:total [:float]]])
+   [:total [:number]]])
 
 (def DocMetaNotification
   [:map {:service "notifications" :env "prod" :closed true}
@@ -1277,9 +1277,9 @@
   [:map {:team "orders" :priority "high" :closed true}
    [:order_id [:string]]
    [:customer [:map {:closed true} [:name [:string]] [:email [:string]]]]
-   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:float]]]]]
+   [:items [:vector [:map {:closed true} [:product [:string]] [:quantity [:int]] [:price [:number]]]]]
    [:status [:enum :processing :pending :delivered :shipped]]
-   [:total [:float]]])
+   [:total [:number]]])
 
 (def DocWithMetaNotification
   [:map {:service "notifications" :env "prod" :closed true}

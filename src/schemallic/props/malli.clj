@@ -2,7 +2,7 @@
 
 (def numeric-types
   "Set of numeric type keywords."
-  #{:int :double :float :num :integer :long})
+  #{:int :double :float :num :integer :long :number})
 
 (def collection-types
   "Set of collection type keywords."

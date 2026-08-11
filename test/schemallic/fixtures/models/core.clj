@@ -8,7 +8,7 @@
     [;; Primitive types
      ["PrimStr" s/PrimStr m/PrimStr :string]
      ["PrimInt" s/PrimInt m/PrimInt :int]
-     ["PrimNum" s/PrimNum m/PrimNum :float]
+     ["PrimNum" s/PrimNum m/PrimNum :number]
      ["PrimBool" s/PrimBool m/PrimBool :boolean]
      ["PrimSymbol" s/PrimSymbol m/PrimSymbol :symbol]
      ["PrimKeyword" s/PrimKeyword m/PrimKeyword :keyword]
