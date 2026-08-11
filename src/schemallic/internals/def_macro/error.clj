@@ -44,6 +44,10 @@
                        " to " (malli-schema-message v)))
         :map    "a map with the required structure"
         :enum   (str "one of " (pr-str args))
+        :re     (let [opts (when (map? (first args)) (first args))
+                      pattern (if opts (second args) (first args))]
+                  (or (:schemallic/message opts)
+                      (str "match " (pr-str pattern))))
         :and    (str "must satisfy all of: "
                      (join ", " (map malli-schema-message args)))
 

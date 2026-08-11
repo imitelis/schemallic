@@ -47,6 +47,13 @@
     (is (= "one of (:red :green :blue)"
            (malli-schema-message [:enum :red :green :blue]))))
 
+  (testing ":re schemas with :schemallic/message"
+    (is (= "must contain \"admin\""
+           (malli-schema-message [:re {:schemallic/message "must contain \"admin\""}
+                                  #".*admin.*"])))
+    (is (= "match #\".*admin.*\""
+           (malli-schema-message [:re #".*admin.*"]))))
+
   (testing "unknown schemas fallback"
     (is (= "[:custom-type \"param\"]"
            (malli-schema-message [:custom-type "param"])))

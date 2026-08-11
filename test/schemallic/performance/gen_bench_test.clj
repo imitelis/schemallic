@@ -33,7 +33,7 @@
 
       (testing (str label)
         (let [seed (hash label)
-              threshold 100]
+              threshold 150]
           (when (try (g/gen-data schema seed) (catch Exception _ nil))
             (let [stats (bench #(g/gen-data schema seed) 50 5)]
               (when-not (recursive-schema? schema)

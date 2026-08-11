@@ -1,8 +1,10 @@
 (ns ^:no-doc schemallic.props.malli)
 
 (def numeric-types
-  "Set of numeric type keywords."
-  #{:int :double :float :num :integer :long :number})
+  "Set of numeric type keywords.
+   :num/:integer are not registered Malli types and are intentionally absent;
+   s/Num converts to [:number]."
+  #{:int :double :float :long :number})
 
 (def collection-types
   "Set of collection type keywords."

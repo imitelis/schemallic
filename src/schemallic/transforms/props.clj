@@ -62,12 +62,14 @@
    Notes:
    - :min-length/:max-length use count(), not type-native :min/:max
    - :re uses Malli's native [:re] schema for validation and generation
+   - :starts-with/:ends-with/:contains use [:re] on string bases; the [:fn]
+     is only emitted for non-string bases (e.g. collection :contains)
    - :pred passes through a raw predicate fn (not wrapped)
    - Returns base unchanged when no matching props are present"
   [base :- MObject
    props :- {s/Keyword s/Any}]
   (validate-props base props)
-  (let [base (string-constraint->re base props)
+  (let [[base re-props] (string-constraint->re base props)
         prop-entries
         (cond-> []
           (:gt props)          (conj [:gt          (fn [x] (> x (:gt props)))])
@@ -79,11 +81,14 @@
           (:odd props)         (conj [:odd         odd?])
           (:min-length props)  (conj [:min-length  (fn [x] (>= (count x) (:min-length props)))])
           (:max-length props)  (conj [:max-length  (fn [x] (<= (count x) (:max-length props)))])
-          (:starts-with props) (conj [:starts-with (fn [x] (str/starts-with? x (:starts-with props)))])
-          (:ends-with props)   (conj [:ends-with   (fn [x] (str/ends-with? x (:ends-with props)))])
-          (:contains props)    (conj [:contains    (fn [x] (if (string? x)
-                                                             (str/includes? x (:contains props))
-                                                             (some #(= % (:contains props)) x)))])
+          (and (:starts-with props) (not (re-props :starts-with)))
+          (conj [:starts-with (fn [x] (str/starts-with? x (:starts-with props)))])
+          (and (:ends-with props) (not (re-props :ends-with)))
+          (conj [:ends-with   (fn [x] (str/ends-with? x (:ends-with props)))])
+          (and (:contains props) (not (re-props :contains)))
+          (conj [:contains    (fn [x] (if (string? x)
+                                        (str/includes? x (:contains props))
+                                        (some #(= % (:contains props)) x)))])
           (:lower-case props)  (conj [:lower-case  (fn [x] (= x (str/lower-case x)))])
           (:upper-case props)  (conj [:upper-case  (fn [x] (= x (str/upper-case x)))])
           (:non-blank props)   (conj [:non-blank   (fn [x] (not (str/blank? x)))])

@@ -2,7 +2,8 @@
   (:require
    [clojure.string :as str]
    [schema.core :as s]
-   [schemallic.checks.malli :refer [string-base?]]))
+   [schemallic.checks.malli :refer [string-base?]]
+   [schemallic.props.error :refer [error-message]]))
 
 (def re-escape-map
   "Map of regex metacharacters to their escaped forms.
@@ -19,17 +20,27 @@
       (str/replace #"\." "[.]")))
 
 (s/defn string-constraint->re :- s/Any
-  "Convert a string constraint prop to a Malli [:re] schema.
-   Returns the base unchanged when no string constraint props are present.
-   Used to provide generation via Malli's native :re schema."
+  "Convert string constraint props to a Malli [:re] schema.
+   Returns [base consumed] where consumed is the set of props converted to
+   [:re], and base is either the [:re] schema or the base unchanged when no
+   string constraint props apply.
+   The [:re] schema carries the prop's friendly error message so callers don't
+   need a redundant [:fn] wrapper to validate or describe the same constraint."
   [base :- s/Any
    props :- {s/Keyword s/Any}]
-  (cond
-    (:re props)         [:re (:re props)]
-    (and (:starts-with props) (string-base? base))
-    [:re (re-pattern (str "^" (escape-re (:starts-with props)) ".*"))]
-    (and (:ends-with props) (string-base? base))
-    [:re (re-pattern (str ".*" (escape-re (:ends-with props)) "$"))]
-    (and (:contains props) (string-base? base))
-    [:re (re-pattern (str ".*" (escape-re (:contains props)) ".*"))]
-    :else               base))
+  (letfn [(re-with-msg [prop-key pattern]
+            (let [msg (when-let [msg-fn (get error-message prop-key)]
+                        (msg-fn (get props prop-key)))]
+              [[:re {:error/fn (fn [_ _] (or msg "must match the pattern"))
+                     :schemallic/message msg}
+                pattern]
+               #{prop-key}]))]
+    (cond
+      (:re props)         [[:re (:re props)] #{}]
+      (and (:starts-with props) (string-base? base))
+      (re-with-msg :starts-with (re-pattern (str "^" (escape-re (:starts-with props)) ".*")))
+      (and (:ends-with props) (string-base? base))
+      (re-with-msg :ends-with (re-pattern (str ".*" (escape-re (:ends-with props)) "$")))
+      (and (:contains props) (string-base? base))
+      (re-with-msg :contains (re-pattern (str ".*" (escape-re (:contains props)) ".*")))
+      :else [base #{}])))

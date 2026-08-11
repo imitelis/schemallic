@@ -109,7 +109,7 @@ Reader metadata on schema entry values becomes inline validation, similar to Pyt
 | `:contains` | String, Collection | Substring (string) or element (collection) | `^{:contains "admin"} s/Str` |
 | `:pred` | Any | Custom predicate | `^{:pred odd?} s/Int` |
 
-**Note:** `:min`/`:max` are Malli native props applied directly to the type node. All other props become `[:fn]` constraints with custom error messages.
+**Note:** `:min`/`:max` are Malli native props applied directly to the type node. String constraints (`:starts-with`, `:ends-with`, `:contains`) on string types become Malli `[:re]` schemas (single validation, generation-friendly, with a custom error message). All other props become `[:fn]` constraints with custom error messages.
 
 ### Bare Predicates
 
@@ -411,6 +411,30 @@ If you need value-based branching inside a schema field, use `s/constrained` ins
 ```
 
 The registry key is derived from the referenced var's namespace and name, so recursive references resolve locally without a global registry. `s/recursive` must reference a var (e.g. `#'Tree`); passing a non-var derefable throws.
+
+### Custom Malli Types
+
+Schema.core's `s/Inst` and `s/Num` have no built-in Malli equivalent, so Schemallic registers `:inst` and `:number` as custom types on top of Malli's default registry:
+
+| Schema.core | Malli | Registered? |
+|---|---|---|
+| `s/Inst` | `:inst` | yes (custom) |
+| `s/Num` | `:number` | yes (custom) |
+
+The registration lives in `schemallic.types.registry` and runs once at require time via `malli.registry/set-default-registry!`. That is a deliberate process-global side effect — every converted schema needs these types available. If you set Malli's global registry yourself, load order decides who wins, so require Schemallic's registry last (or first) to control it. To avoid the global side effect entirely, register just those two types in your own registry:
+
+```clojure
+(require '[malli.core :as m]
+         '[malli.registry :as mr])
+
+(def my-registry
+  (mr/composite-registry
+   {:inst   (m/-simple-schema {:type :inst   :pred inst?})
+    :number (m/-simple-schema {:type :number :pred number?})}
+   (mr/schemas m/default-registry)))
+
+(m/validate [:map [:x :number]] {:x 1} {:registry my-registry})
+```
 
 ### What We Ignore
 

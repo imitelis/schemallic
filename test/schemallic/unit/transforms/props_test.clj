@@ -165,6 +165,32 @@
   (testing "validates prop/type compatibility — string on string"
     (is (string? (:schemallic/message (second (nth (wrap-props :string {:min-length 3}) 2))))))
 
+  (testing "string constraints on string bases use [:re] without redundant [:fn]"
+    (doseq [props [{:contains "admin"}
+                   {:starts-with "AB-"}
+                   {:ends-with ".clj"}]]
+      (let [result (wrap-props :string props)]
+        (is (= :re (first result)) (pr-str props))
+        (is (fn? (:error/fn (second result))) (pr-str props)))))
+
+  (testing "string :contains validates once and carries the friendly message"
+    (let [result (wrap-props :string {:contains "admin"})
+          explanation (m/explain result "root-user")]
+      (is (m/validate result "admin-user"))
+      (is (not (m/validate result "root-user")))
+      (is (= 1 (count (:errors explanation))))))
+
+  (testing "collection :contains still uses [:fn]"
+    (let [result (wrap-props [:vector :int] {:contains 42})]
+      (is (= :and (first result)))
+      (is (= :contains (:schemallic/prop (second (nth result 2)))))))
+
+  (testing "string constraint combined with another prop keeps the [:fn] for the other prop"
+    (let [result (wrap-props :string {:contains "admin" :lower-case true})]
+      (is (= :and (first result)))
+      (is (= :re (first (second result))))
+      (is (= :lower-case (:schemallic/prop (second (nth result 2)))))))
+
   (testing "validates prop/type compatibility — collection on collection"
     (is (= :and (first (wrap-props :vector {:sorted true})))))
 

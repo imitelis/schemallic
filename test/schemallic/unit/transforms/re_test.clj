@@ -2,6 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
+   [malli.generator :refer [generate]]
    [schemallic.transforms.re :refer [escape-re string-constraint->re]]))
 
 (deftest escape-re-test
@@ -29,43 +30,61 @@
     (is (= "file[.]txt[+]" (escape-re "file.txt+")))))
 
 (deftest string-constraint->re-test
-  (testing "returns base unchanged when no string constraints"
-    (is (= :string (string-constraint->re :string {})))
-    (is (= :string (string-constraint->re :string {:positive true}))))
+  (testing "returns base unchanged and consumes nothing when no string constraints"
+    (is (= [:string #{}] (string-constraint->re :string {})))
+    (is (= [:string #{}] (string-constraint->re :string {:positive true}))))
 
-  (testing ":re uses the provided regex directly"
-    (let [result (string-constraint->re :string {:re #"^[a-z]+$"})]
-      (is (= :re (first result)))
-      (is (= (str #"^[a-z]+$") (str (second result))))))
+  (testing ":re uses the provided regex directly, consuming nothing"
+    (let [[base consumed] (string-constraint->re :string {:re #"^[a-z]+$"})]
+      (is (= :re (first base)))
+      (is (= (str #"^[a-z]+$") (str (second base))))
+      (is (= #{} consumed))))
 
-  (testing ":starts-with produces ^prefix.* pattern"
-    (let [[tag re] (string-constraint->re :string {:starts-with "AB-"})]
-      (is (= :re tag))
-      (is (m/validate [tag re] "AB-123"))
-      (is (m/validate [tag re] "AB-"))
-      (is (not (m/validate [tag re] "CD-123")))))
+  (testing ":starts-with produces ^prefix.* pattern and consumes :starts-with"
+    (let [[base consumed] (string-constraint->re :string {:starts-with "AB-"})]
+      (is (= :re (first base)))
+      (is (= #{:starts-with} consumed))
+      (is (m/validate base "AB-123"))
+      (is (m/validate base "AB-"))
+      (is (not (m/validate base "CD-123")))))
 
-  (testing ":ends-with produces .*suffix$ pattern"
-    (let [[tag re] (string-constraint->re :string {:ends-with ".clj"})]
-      (is (= :re tag))
-      (is (m/validate [tag re] "foo.clj"))
-      (is (m/validate [tag re] ".clj"))
-      (is (not (m/validate [tag re] "foo.cljs")))))
+  (testing ":ends-with produces .*suffix$ pattern and consumes :ends-with"
+    (let [[base consumed] (string-constraint->re :string {:ends-with ".clj"})]
+      (is (= :re (first base)))
+      (is (= #{:ends-with} consumed))
+      (is (m/validate base "foo.clj"))
+      (is (m/validate base ".clj"))
+      (is (not (m/validate base "foo.cljs")))))
 
   (testing ":contains produces .*substring.* pattern for string base"
-    (let [[tag re] (string-constraint->re :string {:contains "admin"})]
-      (is (= :re tag))
-      (is (m/validate [tag re] "admin-user"))
-      (is (m/validate [tag re] "the admin panel"))
-      (is (not (m/validate [tag re] "root-user")))))
+    (let [[base consumed] (string-constraint->re :string {:contains "admin"})]
+      (is (= :re (first base)))
+      (is (= #{:contains} consumed))
+      (is (m/validate base "admin-user"))
+      (is (m/validate base "the admin panel"))
+      (is (not (m/validate base "root-user")))))
+
+  (testing "string constraints attach friendly error messages to [:re]"
+    (doseq [[props expected] [[{:contains "admin"}    "must contain \"admin\""]
+                              [{:starts-with "AB-"}   "must start with \"AB-\""]
+                              [{:ends-with ".clj"}    "must end with \".clj\""]]]
+      (let [[base _] (string-constraint->re :string props)]
+        (is (= expected (:schemallic/message (second base))))
+        (is (= expected ((:error/fn (second base)) {:value "wrong"} nil))))))
+
+  (testing "[:re] still generates valid values"
+    (doseq [props [{:contains "admin"} {:starts-with "AB-"} {:ends-with ".clj"}]]
+      (let [[base _] (string-constraint->re :string props)]
+        (is (m/validate base (generate base {:seed 42}))))))
 
   (testing ":contains leaves collection base unchanged"
-    (is (= [:vector :int] (string-constraint->re [:vector :int] {:contains 42}))))
+    (is (= [[:vector :int] #{}] (string-constraint->re [:vector :int] {:contains 42}))))
 
   (testing ":starts-with leaves non-string base unchanged"
-    (is (= [:vector :int] (string-constraint->re [:vector :int] {:starts-with "AB-"}))))
+    (is (= [[:vector :int] #{}] (string-constraint->re [:vector :int] {:starts-with "AB-"}))))
 
   (testing "priority: :re takes precedence over :starts-with"
-    (let [result (string-constraint->re :string {:re #"^x$" :starts-with "AB-"})]
-      (is (= :re (first result)))
-      (is (= (str #"^x$") (str (second result)))))))
+    (let [[base consumed] (string-constraint->re :string {:re #"^x$" :starts-with "AB-"})]
+      (is (= :re (first base)))
+      (is (= (str #"^x$") (str (second base))))
+      (is (= #{} consumed)))))

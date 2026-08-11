@@ -593,7 +593,7 @@
     Attaches :malli/schema to the var (same as malli.dev/start! expects):
 
     (:malli/schema (meta #'add-numbers))
-    ; => [:-> :num :num :num]
+    ; => [:-> :number :number :number]
 
     ## Limitations
 
