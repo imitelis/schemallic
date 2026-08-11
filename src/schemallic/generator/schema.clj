@@ -118,11 +118,11 @@
     {key-sch val-sch}))
 
 (s/defn random-map :- s/Schema
-  "Generates a random map schema; falls back to s/Str when depth is 0"
+  "Generates a random map schema with 1–4 keys; falls back to s/Str when depth is 0"
   [depth    :- s/Int
    rand-sch :- RandSchGenFn]
   (if (pos? depth)
-    (rand-sch (dec depth))
+    (rand-sch (inc (rand-int 4)) (dec depth))
     s/Str))
 
 (s/defn random-with-depth :- s/Schema

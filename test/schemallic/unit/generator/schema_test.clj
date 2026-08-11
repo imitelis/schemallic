@@ -80,7 +80,17 @@
     (let [s1 (random-map 2 stub-gen)
           s2 (random-map 0 stub-gen)]
       (is (or (= s1 :stub) (= s1 s/Str)))
-      (is (= s2 s/Str)))))
+      (is (= s2 s/Str))))
+
+  (testing "calls rand-sch with a key count and decremented depth"
+    (let [called (atom nil)
+          spy    (fn [num-keys depth]
+                   (reset! called [num-keys depth])
+                   :spy-result)]
+      (is (= :spy-result (random-map 3 spy)))
+      (is (= 2 (second @called)) "depth should be decremented")
+      (is (and (integer? (first @called)) (pos? (first @called)))
+          "key count should be a positive integer"))))
 
 (deftest random-with-depth-test
   (testing "calls recursive generator when depth > 1"
