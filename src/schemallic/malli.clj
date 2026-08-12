@@ -62,6 +62,7 @@
    [malli.error :as me]
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
+   [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SObject]]))
 
 (s/defn form :- [s/Any]
@@ -73,10 +74,13 @@
    (m/form User)
    ;; => [:map [:id :int] [:name :string]]
    
-   Args: schema
+   Args: schema, (optional) registry
    Returns: Malli form vector"
-  [schema :- SObject]
-  (m/form (p/convert schema)))
+  ([schema :- SObject]
+   (form schema registry/default-registry))
+  ([schema :- SObject
+    reg :- (s/maybe s/Any)]
+   (m/form (p/convert schema) {:registry (or reg registry/default-registry)})))
 
 (s/defn type :- s/Keyword
   "Returns the Malli type of a schema.
@@ -87,10 +91,13 @@
    (m/type User)   ; => :map
    (m/type s/Int)  ; => :int
    
-   Args: schema
+   Args: schema, (optional) registry
    Returns: Malli type keyword"
-  [schema :- SObject]
-  (m/type (p/convert schema)))
+  ([schema :- SObject]
+   (type schema registry/default-registry))
+  ([schema :- SObject
+    reg :- (s/maybe s/Any)]
+   (m/type (p/convert schema) {:registry (or reg registry/default-registry)})))
 
 (s/defn validate :- s/Bool
   "Validates a value against a schema. Returns true if valid, false otherwise.
@@ -101,11 +108,15 @@
    (m/validate User {:id 1 :name \"John\"})   ; => true
    (m/validate User {:id \"x\" :name \"John\"}) ; => false
     
-   Args: schema, value
+   Args: schema, value, (optional) registry
    Returns: Boolean"
-  [schema :- SObject
-   value :- s/Any]
-  (m/validate (p/convert schema) value))
+  ([schema :- SObject
+    value :- s/Any]
+   (validate schema value registry/default-registry))
+  ([schema :- SObject
+    value :- s/Any
+    reg :- (s/maybe s/Any)]
+   (m/validate (p/convert schema) value {:registry (or reg registry/default-registry)})))
 
 (s/defn explain :- (s/maybe {s/Keyword s/Any})
   "Returns nil if value is valid, or a detailed error map if not.
@@ -117,11 +128,15 @@
    (m/explain User {:id \"x\" :name \"John\"})
    ;; => {:schema [...], :value {...}, :errors [...]}
     
-   Args: schema, value
+   Args: schema, value, (optional) registry
    Returns: nil if valid, error map if invalid"
-  [schema :- SObject
-   value :- s/Any]
-  (m/explain (p/convert schema) value))
+  ([schema :- SObject
+    value :- s/Any]
+   (explain schema value registry/default-registry))
+  ([schema :- SObject
+    value :- s/Any
+    reg :- (s/maybe s/Any)]
+   (m/explain (p/convert schema) value {:registry (or reg registry/default-registry)})))
 
 (s/defn humanize :- (s/maybe {s/Any [s/Str]})
   "Returns human-readable error messages grouped by path.
@@ -138,8 +153,12 @@
    (m/humanize PositiveInt -5)
    ;; => [\"must be positive\"]
     
-   Args: schema, value
+   Args: schema, value, (optional) registry
    Returns: nil if valid, map of path -> [message] if invalid"
-  [schema :- SObject
-   value :- s/Any]
-  (me/humanize (m/explain (p/convert schema) value)))
+  ([schema :- SObject
+    value :- s/Any]
+   (humanize schema value registry/default-registry))
+  ([schema :- SObject
+    value :- s/Any
+    reg :- (s/maybe s/Any)]
+   (me/humanize (m/explain (p/convert schema) value {:registry (or reg registry/default-registry)}))))

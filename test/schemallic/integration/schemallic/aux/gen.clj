@@ -2,7 +2,8 @@
   (:require
    [malli.generator :refer [generator]]
    [schemallic.core :as s]
-   [schemallic.types.malli :refer [MNonGeneratable]])
+   [schemallic.types.malli :refer [MNonGeneratable]]
+   [schemallic.types.registry :as registry])
   (:import
    [clojure.lang ExceptionInfo]))
 
@@ -12,7 +13,7 @@
    never trigger — purely structural, fully deterministic."
   [schema]
   (try
-    (generator schema)
+    (generator schema {:registry registry/default-registry})
     true
     (catch ExceptionInfo e
       (let [t (:type (ex-data e))]

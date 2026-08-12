@@ -153,6 +153,7 @@
    - seed: An optional map of seed data to include in the generated data,
      or a numeric seed that makes generation deterministic.
    - rand-seed: An optional numeric seed for deterministic generation.
+   - registry: An optional registry for resolving custom types.
 
    Returns: Random data conforming to the schema, with the seed data included."
   ([]
@@ -171,4 +172,13 @@
     rand-seed :- (s/maybe s/Int)]
    (random-data (p/convert schema)
                 (when-not (number? x) x)
-                rand-seed)))
+                rand-seed))
+  ([schema :- SObject
+    x :- (s/cond-pre (s/maybe {s/Keyword s/Any})
+                     (s/maybe s/Int))
+    rand-seed :- (s/maybe s/Int)
+    reg :- (s/maybe s/Any)]
+   (random-data (p/convert schema)
+                (when-not (number? x) x)
+                rand-seed
+                reg)))

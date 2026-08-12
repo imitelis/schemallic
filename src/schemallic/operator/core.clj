@@ -14,6 +14,7 @@
    [schemallic.operator.guard :refer [check-not-nil]]
    [schemallic.operator.parsers :refer [entry-by-key parse-map-entries]]
    [schemallic.types.malli :refer [MObject]]
+   [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SInfoMap]]))
 
 (s/defn malli-extend :- MObject
@@ -58,20 +59,25 @@
    when both schemas define the same field. For nested maps, merges
    recursively with the same second-wins semantics.
    For non-map inputs, returns m1 unchanged (merging a non-map
-   into a map would discard the map structure)."
-  [m1 :- MObject
-   m2 :- MObject]
-  (check-not-nil m1 :m1)
-  (check-not-nil m2 :m2)
-  (if (both-maps? m1 m2)
-    (try
-      (mu/merge m1 m2)
-      (catch Exception e
-        (raise :operator/merge-failed
-               "Schema merge failed"
-               {:m1 m1 :m2 m2}
-               e)))
-    m1))
+   into a map would discard the map structure).
+   Accepts an optional registry for resolving custom types during merge."
+  ([m1 :- MObject
+    m2 :- MObject]
+   (malli-merge m1 m2 registry/default-registry))
+  ([m1 :- MObject
+    m2 :- MObject
+    reg :- (s/maybe s/Any)]
+   (check-not-nil m1 :m1)
+   (check-not-nil m2 :m2)
+   (if (both-maps? m1 m2)
+     (try
+       (mu/merge m1 m2 {:registry (or reg registry/default-registry)})
+       (catch Exception e
+         (raise :operator/merge-failed
+                "Schema merge failed"
+                {:m1 m1 :m2 m2}
+                e)))
+     m1)))
 
 (s/defn malli-intersect :- MObject
   "Intersects two Malli schemas by creating a new schema that represents 

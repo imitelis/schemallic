@@ -11,6 +11,7 @@
    [schemallic.operator.core :refer [malli-extend malli-info
                                      malli-intersect malli-merge
                                      malli-patch]]
+   [schemallic.types.registry :as registry]
    [schemallic.unit.aux.property :refer [silent-fixture]]))
 
 (use-fixtures :once silent-fixture)
@@ -35,7 +36,7 @@
 (defspec t-merge-preserves-all-keys 50
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
-                (let [merged (try (m/form (malli-merge m1 m2))
+                (let [merged (try (m/form (malli-merge m1 m2) {:registry registry/default-registry})
                                   (catch Exception _exc ::invalid))]
                   (if (= ::invalid merged)
                     true
@@ -96,7 +97,7 @@
                  m2 map-schema-gen]
                 (let [extended (malli-extend m1 m2)
                       merged   (malli-merge extended m2)
-                      m-form   (m/form merged)
+                      m-form   (m/form merged {:registry registry/default-registry})
                       r-keys   (set (map first (filter vector? (rest m-form))))
                       m1-keys  (set (map first (filter vector? (rest m1))))]
                   (every? #(contains? r-keys %) m1-keys))))
@@ -106,15 +107,15 @@
                  ext  map-schema-gen]
                 (let [extended (malli-extend base ext)
                       patched  (malli-patch extended ext)
-                      e-keys   (set (map first (filter vector? (rest (m/form extended)))))]
-                  (every? #(contains? (set (map first (filter vector? (rest (m/form patched))))) %) e-keys))))
+                      e-keys   (set (map first (filter vector? (rest (m/form extended {:registry registry/default-registry})))))]
+                  (every? #(contains? (set (map first (filter vector? (rest (m/form patched {:registry registry/default-registry}))))) %) e-keys))))
 
 (defspec t-pipeline-merge-then-patch 50
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
                 (let [merged  (malli-merge m1 m2)
                       patched (malli-patch merged m2)
-                      p-form  (m/form patched)]
+                      p-form  (m/form patched {:registry registry/default-registry})]
                   (and (vector? p-form)
                        (= :map (first p-form))))))
 
@@ -126,5 +127,5 @@
                                  (malli-extend m2)
                                  (malli-merge m3)
                                  (malli-patch m2))]
-                  (and (vector? (m/form result))
-                       (= :map (first (m/form result)))))))
+                  (and (vector? (m/form result {:registry registry/default-registry}))
+                       (= :map (first (m/form result {:registry registry/default-registry})))))))

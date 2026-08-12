@@ -5,7 +5,8 @@
    [schemallic.fixtures.functions-data.core :refer [functions-data-sample]]
    [schemallic.integration.schemallic.aux.core :refer [apply-input
                                                        build-malli-schema
-                                                       rejects-input?]]))
+                                                       rejects-input?]]
+   [schemallic.types.registry :as registry]))
 
 (deftest =>-validates-fixture-functions-test
   (testing "s/=> schemas from s/defn validate fixture functions and their data"
@@ -14,7 +15,7 @@
             malli-schema (when schema-core (build-malli-schema schema-core))]
         (when malli-schema
           (testing (str label " function passes its s/=> schema")
-            (is (m/validate malli-schema valid-fn)
+            (is (m/validate malli-schema valid-fn {:registry registry/default-registry})
                 (str label " should pass validation against its s/=> schema")))))
       (testing (str label " valid input produces expected output")
         (is (= expected-output (apply-input valid-fn valid-input))

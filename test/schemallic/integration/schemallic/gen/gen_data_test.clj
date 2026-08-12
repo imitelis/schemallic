@@ -6,7 +6,8 @@
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.gen :as g]
    [schemallic.integration.schemallic.aux.gen :refer [generatable?
-                                                      seed-preserved?]]))
+                                                      seed-preserved?]]
+   [schemallic.types.registry :as registry]))
 
 (deftest gen-data-test
   (testing "generated data conforms to converted schemas"
@@ -25,7 +26,7 @@
                 (is (not= generated ::error)
                     (str "gen-data returned an error for " label))
                 (when (not= generated ::error)
-                  (is (m/validate malli-schema generated)
+                  (is (m/validate malli-schema generated {:registry registry/default-registry})
                       (str "Generated data doesn't conform to schema for " label
                            "\nSchema:     " (pr-str malli-schema)
                            "\nGenerated:  " (pr-str generated)))))))
@@ -41,7 +42,7 @@
                       (str "Seed values should be preserved in generated data for " label
                            "\nSeed:      " (pr-str valid)
                            "\nGenerated: " (pr-str generated)))
-                  (is (m/validate malli-schema generated)
+                  (is (m/validate malli-schema generated {:registry registry/default-registry})
                       (str "Seeded generated data doesn't conform to schema for " label
                            "\nSchema:     " (pr-str malli-schema)
                            "\nSeed:       " (pr-str valid)

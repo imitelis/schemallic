@@ -17,7 +17,6 @@
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]
-   [schemallic.types.registry]
    [schemallic.types.schema :refer [SObject]]))
 
 (defmulti s->m

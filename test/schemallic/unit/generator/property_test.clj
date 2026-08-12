@@ -9,6 +9,7 @@
    [schemallic.core :as s]
    [schemallic.gen :as g]
    [schemallic.integration.schemallic.aux.gen :refer [generatable?]]
+   [schemallic.types.registry :as registry]
    [schemallic.unit.aux.property :refer [silent-fixture]]))
 
 (use-fixtures :once silent-fixture)
@@ -23,7 +24,7 @@
                     (let [data (try (g/gen-data schema) (catch Exception _exc ::fail))]
                       (if (= data ::fail)
                         true
-                        (m/validate malli-sch data)))
+                        (m/validate malli-sch data {:registry registry/default-registry})))
                     true))))
 
 (defspec t-gen-schema-returns-map 50
@@ -51,4 +52,4 @@
                                      s/Num s/Uuid s/Inst])]
                 (let [malli-sch (schema->malli prim)
                       data      (g/gen-data prim)]
-                  (m/validate malli-sch data))))
+                  (m/validate malli-sch data {:registry registry/default-registry}))))

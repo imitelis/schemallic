@@ -7,6 +7,7 @@
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.internals.def-macro.protocol :refer [store-schema]]
+   [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SObject]])
   (:import
    [clojure.lang ISeq]))
@@ -27,8 +28,8 @@
           malli-schema# (schemallic.converter.protocol/convert schema#)]
 
       ;; Validate the value against the schema
-      (when-not (m/validate malli-schema# value#)
-        (let [explanation# (m/explain malli-schema# value#)
+      (when-not (m/validate malli-schema# value# {:registry registry/default-registry})
+        (let [explanation# (m/explain malli-schema# value# {:registry registry/default-registry})
               err-msg# (format-validation-error '~sym schema# value# explanation#)]
           (raise :def-macro/value-validation
                  err-msg#

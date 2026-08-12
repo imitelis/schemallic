@@ -9,7 +9,8 @@
    [schemallic.generator.retry :refer [retry-generate]]
    [schemallic.generator.schema :refer [random-schema-map]]
    [schemallic.operator.core :refer [malli-patch]]
-   [schemallic.transforms.malli :refer [data->malli]]))
+   [schemallic.transforms.malli :refer [data->malli]]
+   [schemallic.types.registry :as registry]))
 
 (s/defn random-schema :- s/Schema
   "Generates a random schema map with the given number of keys and depth.
@@ -71,8 +72,14 @@
     x :- (s/cond-pre (s/maybe {s/Keyword s/Any})
                      (s/maybe s/Int))
     rand-seed :- (s/maybe s/Int)]
+   (random-data s x rand-seed nil))
+  ([s :- (s/maybe s/Schema)
+    x :- (s/cond-pre (s/maybe {s/Keyword s/Any})
+                     (s/maybe s/Int))
+    rand-seed :- (s/maybe s/Int)
+    reg :- (s/maybe s/Any)]
    (when-not (nil? s)
      (let [data-seed      (when-not (number? x) x)
            seed-schema    (when data-seed (data->malli data-seed))
            patched-schema (if seed-schema (malli-patch s seed-schema) s)]
-       (retry-generate (generator patched-schema) 100 rand-seed)))))
+       (retry-generate (generator patched-schema {:registry (or reg registry/default-registry)}) 100 rand-seed)))))

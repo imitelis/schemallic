@@ -5,6 +5,7 @@
    [schemallic.converter.protocol :as p]
    [schemallic.error :refer [raise]]
    [schemallic.transforms.schema :refer [binding->schema-key sym->keyword]]
+   [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
    [clojure.lang ISeq]))
@@ -158,23 +159,23 @@
                              :else
                              `(vec ~sym))]
           `(when ~sym
-             (when-not (m/validate ~malli-schema ~validate-sym)
+             (when-not (m/validate ~malli-schema ~validate-sym {:registry registry/default-registry})
                (raise :defn-macro/argument-validation
                       (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
                       {:argument '~sym
                        :value ~validate-sym
                        :expected-type '~effective-schema
                        :malli-schema ~malli-schema
-                       :explanation (m/explain ~malli-schema ~validate-sym)}))))
+                       :explanation (m/explain ~malli-schema ~validate-sym {:registry registry/default-registry})}))))
         ;; Regular args: validate directly
-        `(when-not (m/validate ~malli-schema ~sym)
+        `(when-not (m/validate ~malli-schema ~sym {:registry registry/default-registry})
            (raise :defn-macro/argument-validation
                   (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
                   {:argument '~sym
                    :value ~sym
                    :expected-type '~effective-schema
                    :malli-schema ~malli-schema
-                   :explanation (m/explain ~malli-schema ~sym)}))))))
+                   :explanation (m/explain ~malli-schema ~sym {:registry registry/default-registry})}))))))
 
 (s/defn return-validation-form :- ISeq
   "Generates a runtime Malli validation form for a function's return value."
@@ -185,7 +186,7 @@
   (let [malli-schema (schema->malli-form return-type)]
     ;; Wrap the function body so we can validate the produced value.
     `(let [result# (do ~@body)]
-       (if (m/validate ~malli-schema result#)
+       (if (m/validate ~malli-schema result# {:registry registry/default-registry})
          result#
          (raise :defn-macro/return-validation
                 (str "Return value validation failed: function " '~fn-name
@@ -194,7 +195,7 @@
                  :value result#
                  :expected-type '~return-type
                  :malli-schema ~malli-schema
-                 :explanation (m/explain ~malli-schema result#)})))))
+                 :explanation (m/explain ~malli-schema result# {:registry registry/default-registry})})))))
 
 (s/defn destructure-let-form :- ISeq
   "Wraps body forms in a let that destructures temp-syms into their binding forms.
