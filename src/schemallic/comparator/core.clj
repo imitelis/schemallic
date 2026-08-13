@@ -2,6 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [make-debug-printer]]
+   [schemallic.comparator.fn :refer [functions-equal?]]
    [schemallic.comparator.loose :refer [enum-schema-equiv? map-schema-equiv?]]
    [schemallic.comparator.recursive :refer [collection-values-equal? map-schema-equal?
                                             regex-schema-equal?]]
@@ -21,11 +22,12 @@
     - Collections: Recursive element-wise comparison with depth tracking
     - Primitive values: Simple equality check
     
-   Note: When both values are functions (fn?), returns true unconditionally.
-   Functions cannot be structurally compared in Clojure — two different predicates
-   (e.g., pos? vs neg?) are treated as equal. This is intentional: the comparator
-   focuses on schema structure, not runtime behavior.
-    
+   Note: Functions are compared by name (see functions-equal?): identical
+   predicates always match, same-named predicates from any namespace match,
+   and different-named predicates (e.g. pos? vs neg?) do not. Anonymous
+   functions have no name and are treated as equal. This is a heuristic --
+   the comparator focuses on schema structure, not runtime behavior.
+   
    Uses depth parameter for debugging indentation and infinite recursion prevention."
   ([m1 :- MObject
     m2 :- MObject]
@@ -37,7 +39,7 @@
      (cond
         ;; Simple/Atomic comparisons
        (and (fn? m1) (fn? m2))
-       true
+       (functions-equal? m1 m2 print-debug)
 
         ;; regex Pattern objects
        (and (instance? Pattern m1) (instance? Pattern m2))

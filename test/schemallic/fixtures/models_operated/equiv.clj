@@ -38,4 +38,14 @@
      ["empty source is equiv to anything"
       {}
       {:id s/Int :name s/Str}
-      true]]))
+      true]
+
+     ["same predicate - equiv"
+      {:n (s/pred pos?)}
+      {:n (s/pred pos?)}
+      true]
+
+     ["different predicate on shared key - not equiv"
+      {:n (s/pred pos?)}
+      {:n (s/pred neg?)}
+      false]]))

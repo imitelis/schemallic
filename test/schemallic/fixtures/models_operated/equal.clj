@@ -90,4 +90,29 @@
 
      ["one empty one not"
       {} {:id s/Int}
+      false]
+
+     ["same predicate both sides"
+      {:n (s/pred pos?)}
+      {:n (s/pred pos?)}
+      true]
+
+     ["different predicates"
+      {:n (s/pred pos?)}
+      {:n (s/pred neg?)}
+      false]
+
+     ["even vs odd predicates"
+      {:n (s/pred even?)}
+      {:n (s/pred odd?)}
+      false]
+
+     ["same constrained predicate"
+      {:n (s/constrained s/Int pos?)}
+      {:n (s/constrained s/Int pos?)}
+      true]
+
+     ["different constrained predicates"
+      {:n (s/constrained s/Int pos?)}
+      {:n (s/constrained s/Int neg?)}
       false]]))
