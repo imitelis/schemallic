@@ -97,8 +97,8 @@
           (:non-empty props)   (conj [:non-empty   (fn [x] (pos? (count x)))])
           (:empty props)       (conj [:empty       empty?])
           (:distinct props)    (conj [:distinct    (fn [x] (= (count x) (count (set x))))])
-          (:sorted props)      (conj [:sorted      (fn [x] (or (empty? x) (apply <= x)))])
-          (:sorted-desc props) (conj [:sorted-desc (fn [x] (or (empty? x) (apply >= x)))])
+          (:sorted props)      (conj [:sorted      (fn [x] (or (empty? x) (every? (fn [[a b]] (<= (compare a b) 0)) (partition 2 1 x))))])
+          (:sorted-desc props) (conj [:sorted-desc (fn [x] (or (empty? x) (every? (fn [[a b]] (>= (compare a b) 0)) (partition 2 1 x))))])
           (:pred props)        (conj [:pred        (:pred props)]))]
     (if (seq prop-entries)
       (into [:and base]
@@ -154,15 +154,17 @@
    Priority: (meta v) > entry-meta[key] > entry-meta[unwrapped-key].
    The third case handles s/optional-key where the key is an OptionalKey record,
    not a plain keyword — entry-meta stores plain keywords as keys.
-   Source location metadata (:line, :column, etc.) is stripped since it's not a prop."
+   Source location metadata (:line, :column, etc.) and the internal
+   :schemallic/entry-meta bookkeeping key are stripped since they're not props."
   [v :- s/Any
    k :- s/Any
    entry-meta :- (s/maybe {s/Keyword s/Any})]
-  (let [raw (or (not-empty (apply dissoc (meta v) source-location-keys))
+  (let [noise (conj source-location-keys :schemallic/entry-meta)
+        raw (or (not-empty (apply dissoc (meta v) noise))
                 (get entry-meta k)
                 (when-let [k2 (:k k)]
                   (get entry-meta k2)))]
-    (not-empty (apply dissoc raw source-location-keys))))
+    (not-empty (apply dissoc raw noise))))
 
 (s/defn extract-all-props
   :- {:type-props   (s/maybe {s/Keyword s/Any})

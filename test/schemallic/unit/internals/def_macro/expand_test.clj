@@ -11,12 +11,13 @@
       (is (= (meta (get result :nested)) {:closed true}))
       (is (= (get result :nested) nested))))
 
-  (testing "set values with metadata keep their own meta"
+  (testing "set values with metadata are consumed as entry-meta like vectors"
     (let [nested (with-meta #{'keyword} {:description "tags"})
           form (with-meta {:tags nested} {})
           result (extract-entry-metadata form)]
-      (is (= (meta (get result :tags)) {:description "tags"}))
-      (is (= (get result :tags) nested)))))
+      (is (= {:tags {:description "tags"}} (:schemallic/entry-meta (meta result))))
+      (is (nil? (meta (get result :tags))))
+      (is (= #{'keyword} (get result :tags))))))
 
 (deftest extract-entry-metadata-extracts-non-containers
   (testing "extracts ^{} from symbol entry and stores in :schemallic/entry-meta"

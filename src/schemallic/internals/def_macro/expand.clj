@@ -61,23 +61,32 @@
    metadata and passes it to entry->malli, which uses it as a fallback when
    (meta v) returns nil for non-IObj values.
 
-   Container values (maps, sets) are left alone -- their metadata survives eval
-   since they implement IObj, and handle-map*/entry->malli reads (meta v)
-   directly for those."
+   Recursion: nested maps, vectors, and sets are processed recursively so ^{}
+   on their leaf values is captured too. A nested map's own container metadata
+   (e.g. ^{:closed true}) is preserved -- apply-meta reads it at conversion --
+   but vector/set container metadata (e.g. ^{:min-count 1}) is consumed as
+   entry-meta by the enclosing key. Vector/set element maps keep their own
+   metadata, so handle-map* can read their entry-meta.
+
+   TODO (unimplemented gap): element-level ^{} on non-map leaf schemas inside
+   bare vectors/sets (e.g. [^{:gt 0} s/Int]) is silently dropped -- there is no
+   key to stash it against in :schemallic/entry-meta, and the symbol's meta is
+   lost at eval when it resolves to a Class. Not covered by fixtures."
   [form :- s/Any]
-  (if (map? form)
+  (cond
+    (map? form)
     (let [form-meta (meta form)
           [clean-map entry-meta]
           (reduce-kv
            (fn [[acc-map acc-meta] k v]
-             (if (or (map? v) (set? v))
-               ;; containers keep their own metadata -- survives eval as IObj
-               [(assoc acc-map k v) acc-meta]
+             (if (map? v)
+               ;; nested map keeps its own metadata; recurse into its entries
+               [(assoc acc-map k (extract-entry-metadata v)) acc-meta]
                (if-let [m (not-empty (meta v))]
-                 ;; non-IObj values: strip ^{} from the form and stash in entry-meta
-                 [(assoc acc-map k (with-meta v nil))
+                 ;; non-map container or leaf: strip ^{} and stash in entry-meta
+                 [(assoc acc-map k (extract-entry-metadata (with-meta v nil)))
                   (assoc acc-meta k m)]
-                 [(assoc acc-map k v) acc-meta])))
+                 [(assoc acc-map k (extract-entry-metadata v)) acc-meta])))
            [{} {}]
            form)
           merged-meta (cond-> form-meta
@@ -85,6 +94,12 @@
       (if (seq merged-meta)
         (with-meta clean-map merged-meta)
         clean-map))
+
+    ;; vector/set: recurse into elements (element maps may carry entry metadata)
+    (or (vector? form) (set? form))
+    (into (empty form) (map extract-entry-metadata form))
+
+    :else
     form))
 
 (s/defn schema-def-expansion :- ISeq
