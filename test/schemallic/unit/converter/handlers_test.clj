@@ -342,7 +342,16 @@
     (is (= (handle-set* [[:enum 1 2]] identity) [:set [:enum 1 2]])))
 
   (testing "set with multiple element types"
-    (is (= (handle-set* [:int :str] identity) [:set :int :str]))))
+    (is (= (handle-set* [:int :str] identity) [:set :int :str])))
+
+  (testing "applies element-level ^{} props to each element"
+    (let [s (with-meta [:int] {:schemallic/element-meta [{:min 1}]})]
+      (is (= [:set [:int {:min 1}]] (handle-set* s identity))))
+    (let [s (with-meta [:int] {:schemallic/element-meta [{:positive true}]})
+          result (handle-set* s identity)]
+      (is (= :set (first result)))
+      (is (= :and (first (second result))))
+      (is (= :int (second (second result)))))))
 
 (deftest handle-vector*-test
   (let [func identity]
@@ -356,7 +365,17 @@
       (is (= (handle-vector* [] func) [:vector])))
 
     (testing "nested vector"
-      (is (= (handle-vector* [[:enum 1 2]] func) [:vector [:enum 1 2]])))))
+      (is (= (handle-vector* [[:enum 1 2]] func) [:vector [:enum 1 2]])))
+
+    (testing "applies element-level ^{} props positionally"
+      (let [s (with-meta [:int] {:schemallic/element-meta [{:min 1}]})]
+        (is (= [:vector [:int {:min 1}]] (handle-vector* s func))))
+      (let [s (with-meta [:int :int] {:schemallic/element-meta [{:positive true} nil]})
+            result (handle-vector* s func)]
+        (is (= :tuple (first result)))
+        (is (= :and (first (second result))))
+        (is (= :int (second (second result))))
+        (is (= :int (nth result 2)))))))
 
 (deftest handle-map-of*-test
   (let [func identity]

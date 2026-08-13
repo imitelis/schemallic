@@ -59,6 +59,45 @@
     (is (= 's/Int (extract-entry-metadata 's/Int)))
     (is (= "hello" (extract-entry-metadata "hello")))))
 
+(deftest extract-entry-metadata-element-meta
+  (testing "leaf elements with ^{} are captured positionally on the container"
+    (let [v (with-meta 's/Int {:gt 0})
+          form (with-meta {:lines [v]} {})
+          result (extract-entry-metadata form)
+          em (:schemallic/element-meta (meta (get result :lines)))]
+      (is (= [{:gt 0}] em))
+      (is (= ['s/Int] (vec (get result :lines))))
+      (is (nil? (meta (first (get result :lines)))))))
+
+  (testing "map elements keep their own metadata and no element-meta carrier"
+    (let [sku (with-meta 's/Str {:upper-case true})
+          element (with-meta {:sku sku} {})
+          form (with-meta {:items [element]} {})
+          result (extract-entry-metadata form)]
+      (is (nil? (:schemallic/element-meta (meta (get result :items)))))
+      (is (some? (:schemallic/entry-meta (meta (first (get result :items))))))))
+
+  (testing "mixed elements keep index alignment"
+    (let [a (with-meta {:x 's/Int} {})
+          b (with-meta 's/Int {:gt 5})
+          form (with-meta {:xs [a b]} {})
+          result (extract-entry-metadata form)
+          em (:schemallic/element-meta (meta (get result :xs)))]
+      (is (= [nil {:gt 5}] em))))
+
+  (testing "sets capture element metadata"
+    (let [v (with-meta 's/Int {:min 1})
+          form (with-meta {:vals #{v}} {})
+          result (extract-entry-metadata form)
+          em (:schemallic/element-meta (meta (get result :vals)))]
+      (is (= [{:min 1}] em))))
+
+  (testing "no metadata leaves no :schemallic/element-meta"
+    (let [form (with-meta {:nums ['s/Int]} {})
+          result (extract-entry-metadata form)]
+      (is (nil? (:schemallic/element-meta (meta (get result :nums)))))
+      (is (nil? (meta (get result :nums)))))))
+
 (deftest extract-entry-metadata-mixed
   (testing "containers preserved, symbols extracted in same map"
     (let [nested (with-meta {:bio 'string} {:closed true})

@@ -153,6 +153,16 @@ Var metadata (on the symbol) → Clojure tooling (`meta`, `doc`):
 (they belong on the var, not in the schema). Use a schema definition with metadata on
 the schema value, then reference it in a validated variable to get both.
 
+Element-level metadata also works on values inside vectors and sets:
+```clojure
+(s/def Order {:lines ^{:min-count 1} [^{:gt 0} s/Int]})
+;; => [:map [:lines [:and [:vector [:and :int [:fn #(> % 0)]]] [:fn #(>= (count %) 1)]]]]
+```
+
+Each element's `^{}` is applied to that element's type at conversion time — including
+nested containers (`[[^{:gt 0} s/Int]]`), set elements (`#{^{:min 1} s/Int}`), and
+tuples (`[^{:gt 0} s/Int s/Str]`).
+
 ### Data Generation
 
 All metadata props work with `gen-data` — constraints are enforced during generation. Use the `^{:prop value}` reader macro to attach metadata to schema entries:

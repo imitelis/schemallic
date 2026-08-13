@@ -7,10 +7,11 @@
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.internals.def-macro.protocol :refer [store-schema]]
+   [schemallic.props.meta :refer [meta-noise-keys]]
    [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SObject]])
   (:import
-   [clojure.lang ISeq]))
+   [clojure.lang IObj ISeq]))
 
 (s/defn validated-var-expansion :- ISeq
   "Generate expansion for validated variable case: 
@@ -68,10 +69,10 @@
    entry-meta by the enclosing key. Vector/set element maps keep their own
    metadata, so handle-map* can read their entry-meta.
 
-   TODO (unimplemented gap): element-level ^{} on non-map leaf schemas inside
-   bare vectors/sets (e.g. [^{:gt 0} s/Int]) is silently dropped -- there is no
-   key to stash it against in :schemallic/entry-meta, and the symbol's meta is
-   lost at eval when it resolves to a Class. Not covered by fixtures."
+   Element-level ^{} on non-map values inside vectors/sets (e.g.
+   [^{:gt 0} s/Int]) is stripped from each element and stored positionally on
+   the container under :schemallic/element-meta. This survives eval (containers
+   are IObj) and handle-vector*/handle-set* apply it per element at conversion."
   [form :- s/Any]
   (cond
     (map? form)
@@ -82,7 +83,7 @@
              (if (map? v)
                ;; nested map keeps its own metadata; recurse into its entries
                [(assoc acc-map k (extract-entry-metadata v)) acc-meta]
-               (if-let [m (not-empty (meta v))]
+               (if-let [m (not-empty (apply dissoc (meta v) meta-noise-keys))]
                  ;; non-map container or leaf: strip ^{} and stash in entry-meta
                  [(assoc acc-map k (extract-entry-metadata (with-meta v nil)))
                   (assoc acc-meta k m)]
@@ -95,9 +96,27 @@
         (with-meta clean-map merged-meta)
         clean-map))
 
-    ;; vector/set: recurse into elements (element maps may carry entry metadata)
+    ;; vector/set: recurse into elements. Element maps keep their own metadata;
+    ;; non-map elements are stripped of ^{} and collected positionally as
+    ;; :schemallic/element-meta on the container (nil keeps index alignment).
     (or (vector? form) (set? form))
-    (into (empty form) (map extract-entry-metadata form))
+    (let [[clean-coll element-meta]
+          (reduce
+           (fn [[acc em] element]
+             (if (map? element)
+               [(conj acc (extract-entry-metadata element)) (conj em nil)]
+               (let [m (not-empty (apply dissoc (meta element) meta-noise-keys))
+                     cleaned (extract-entry-metadata
+                              (if (instance? IObj element)
+                                (with-meta element nil)
+                                element))]
+                 [(conj acc cleaned) (conj em m)])))
+           [[] []]
+           form)
+          result (into (empty form) clean-coll)]
+      (if (some some? element-meta)
+        (with-meta result {:schemallic/element-meta element-meta})
+        result))
 
     :else
     form))

@@ -4,6 +4,7 @@
    [schemallic.error :refer [raise]]
    [schemallic.transforms.malli :refer [branches->malli entry->malli
                                         primitives->malli var->key]]
+   [schemallic.transforms.props :refer [merge-type-props]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [ConverterFn SObject]])
   (:import
@@ -169,23 +170,37 @@
 
 (s/defn handle-set* :- MObject
   "Converts Schema set to Malli set schema.
-   Returns [:set element-types...] for one or more elements."
+   Returns [:set element-types...] for one or more elements.
+   Element-level ^{} captured as :schemallic/element-meta is applied to each
+   element via merge-type-props."
   [s  :- SObject
    f :- ConverterFn]
-  (if (empty? s)
-    [:set]
-    (into [:set] (map f s))))
+  (let [element-meta (:schemallic/element-meta (meta s))
+        convert (fn [element em]
+                  (if (seq em)
+                    (merge-type-props (f element) em)
+                    (f element)))]
+    (if (empty? s)
+      [:set]
+      (into [:set] (map-indexed (fn [i element] (convert element (get element-meta i))) s)))))
 
 (s/defn handle-vector* :- MObject
   "Converts Schema vector to Malli vector or tuple schema.
    Single element becomes [:vector element-type].
-   Multiple elements become [:tuple type1 type2 ...]."
+   Multiple elements become [:tuple type1 type2 ...].
+   Element-level ^{} captured as :schemallic/element-meta is applied to each
+   element via merge-type-props."
   [s  :- SObject
    f :- ConverterFn]
-  (cond
-    (empty? s)         [:vector]
-    (= 1 (count s))    [:vector (f (first s))]
-    :else (into [:tuple] (map f s))))
+  (let [element-meta (:schemallic/element-meta (meta s))
+        convert (fn [element em]
+                  (if (seq em)
+                    (merge-type-props (f element) em)
+                    (f element)))]
+    (cond
+      (empty? s)         [:vector]
+      (= 1 (count s))    [:vector (convert (first s) (get element-meta 0))]
+      :else (into [:tuple] (map-indexed (fn [i element] (convert element (get element-meta i))) s)))))
 
 (s/defn handle-map-of* :- MObject
   "Converts Schema map-of to Malli map-of schema.

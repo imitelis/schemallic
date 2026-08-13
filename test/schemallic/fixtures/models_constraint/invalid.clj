@@ -22,6 +22,10 @@
 (def medium-order
   {:order-id "ORD-12" :lines [5 5 0]})
 
+(def simple-scores
+  {:levels #{0 5}
+   :names  #{"a"}})
+
 ;; Complex
 (def complex-user-profile
   {:profile {:username "Al"

@@ -39,7 +39,11 @@
 
 (s/def MediumOrder
   {:order-id ^{:re #"ORD-[0-9]{4}"} s/Str
-   :lines    ^{:min-count 1 :distinct true :pred #(every? pos? %)} [s/Int]})
+   :lines    ^{:min-count 1 :distinct true} [^{:gt 0} s/Int]})
+
+(s/def SimpleScores
+  {:levels #{^{:min 1 :max 10} s/Int}
+   :names  #{^{:min-length 3} s/Str}})
 
 ;; Complex
 (s/def ComplexUserProfile

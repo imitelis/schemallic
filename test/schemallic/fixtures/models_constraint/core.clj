@@ -15,6 +15,7 @@
      ["MediumProduct" s/MediumProduct v/medium-product i/medium-product]
      ["MediumUser" s/MediumUser v/medium-user i/medium-user]
      ["MediumOrder" s/MediumOrder v/medium-order i/medium-order]
+     ["SimpleScores" s/SimpleScores v/simple-scores i/simple-scores]
 
      ;; Complex
      ["ComplexUserProfile" s/ComplexUserProfile v/complex-user-profile i/complex-user-profile]

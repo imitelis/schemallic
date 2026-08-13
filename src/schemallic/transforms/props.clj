@@ -9,7 +9,7 @@
                                   type-level-props]]
    [schemallic.props.error :refer [error-message]]
    [schemallic.props.malli :refer [collection-types numeric-types]]
-   [schemallic.props.meta :refer [source-location-keys]]
+   [schemallic.props.meta :refer [meta-noise-keys]]
    [schemallic.transforms.re :refer [string-constraint->re]]
    [schemallic.types.malli :refer [MObject]])
   (:import
@@ -154,17 +154,15 @@
    Priority: (meta v) > entry-meta[key] > entry-meta[unwrapped-key].
    The third case handles s/optional-key where the key is an OptionalKey record,
    not a plain keyword — entry-meta stores plain keywords as keys.
-   Source location metadata (:line, :column, etc.) and the internal
-   :schemallic/entry-meta bookkeeping key are stripped since they're not props."
+   Bookkeeping metadata (meta-noise-keys) is stripped since it's not props."
   [v :- s/Any
    k :- s/Any
    entry-meta :- (s/maybe {s/Keyword s/Any})]
-  (let [noise (conj source-location-keys :schemallic/entry-meta)
-        raw (or (not-empty (apply dissoc (meta v) noise))
+  (let [raw (or (not-empty (apply dissoc (meta v) meta-noise-keys))
                 (get entry-meta k)
                 (when-let [k2 (:k k)]
                   (get entry-meta k2)))]
-    (not-empty (apply dissoc raw noise))))
+    (not-empty (apply dissoc raw meta-noise-keys))))
 
 (s/defn extract-all-props
   :- {:type-props   (s/maybe {s/Keyword s/Any})
@@ -180,7 +178,11 @@
         nested? (and (some? (meta v)) (or (map? v) (set? v)))
         clean-v (if nested?
                   v
-                  (cond-> v (instance? IObj v) (with-meta nil)))
+                  (if (instance? IObj v)
+                    ;; drop prop-bearing metadata but keep the element-meta
+                    ;; carrier so handle-vector*/handle-set* can apply it
+                    (with-meta v (not-empty (select-keys (meta v) [:schemallic/element-meta])))
+                    v))
         [type-props entry-props] (split-props props)]
     {:type-props  type-props
      :entry-props entry-props
