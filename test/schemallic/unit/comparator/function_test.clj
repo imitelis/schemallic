@@ -11,11 +11,11 @@
       (is (string? (fn-name-token f))
           (str f " should be nameable")))
     (is (= (fn-name-token even?) (fn-name-token even?))))
-  
+
   (testing "returns nil for anonymous functions"
     (is (nil? (fn-name-token #(> % 0))))
     (is (nil? (fn-name-token (fn [x] (even? x))))))
-  
+
   (testing "ignores namespace"
     (is (= (fn-name-token even?) (fn-name-token even?)))))
 
@@ -23,24 +23,24 @@
   (testing "identical predicates are equal"
     (ok? (fns-equal? even? even? noop))
     (ok? (fns-equal? pos? pos? noop)))
-  
+
   (testing "different-named predicates are not equal"
     (not-ok? (fns-equal? pos? neg? noop))
     (not-ok? (fns-equal? even? odd? noop))
     (not-ok? (fns-equal? int? string? noop)))
-  
+
   (testing "anonymous functions fall back to permissive equality"
     (ok? (fns-equal? #(> % 0) #(> % 0) noop))
     (ok? (fns-equal? #(> % 0) #(< % 0) noop))
     (ok? (fns-equal? even? #(> % 0) noop))
     (ok? (fns-equal? #(> % 0) even? noop)))
-  
+
   (testing "is symmetric"
     (doseq [[a b] [[pos? neg?] [neg? pos?]
                    [even? odd?] [odd? even?]
                    [int? string?] [string? int?]]]
       (is (= (fns-equal? a b noop) (fns-equal? b a noop)))))
-  
+
   (testing "reports a mismatch through the debug fn"
     (let [calls (atom [])
           debug (fn [& args] (swap! calls conj args))]

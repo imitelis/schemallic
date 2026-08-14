@@ -24,21 +24,34 @@
   (testing "generates a random value at depth 0 (nil is valid)"
     (let [rand-edn (fn [_num-keys _depth] :should-not-be-called)
           num-keys 3
+          max-depth 2
           key-depth [:key 0]
-          [map-key value] (depth->random-value rand-edn num-keys key-depth)]
+          [map-key value] (depth->random-value rand-edn num-keys max-depth key-depth)]
       (is (= map-key :key))
       (is (not= :should-not-be-called value) "rand-edn should not be called at depth 0")))
 
   (testing "generates value via rand-edn or random-edn-value at depth > 0"
     (let [rand-edn-stub (fn [num-keys depth] {:num-keys num-keys :depth depth})
           num-keys 3
+          max-depth 3
           key-depth [:key 2]
-          result (depth->random-value rand-edn-stub num-keys key-depth)]
+          result (depth->random-value rand-edn-stub num-keys max-depth key-depth)]
       (is (= 2 (count result)))
       (is (= :key (first result)))
       (let [value (second result)]
         (is (some? value)
-            "Expected a non-nil value, got: nil")))))
+            "Expected a non-nil value, got: nil"))))
+
+  (testing "forces the max-depth key to recurse via rand-edn"
+    (let [rand-edn-stub (fn [num-keys depth] {:num-keys num-keys :depth depth})
+          num-keys 3
+          max-depth 2
+          key-depth [:key 2]]
+      (dotimes [_ 20]
+        (let [[map-key value] (depth->random-value rand-edn-stub num-keys max-depth key-depth)]
+          (is (= :key map-key))
+          (is (= {:num-keys 3 :depth 1} value)
+              "Max-depth key should always recurse through rand-edn"))))))
 
 (deftest random-depth-map-test
   (testing "generates a map with a valid number of keys"

@@ -4,7 +4,8 @@
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
    [schemallic.error :refer [raise]]
-   [schemallic.transforms.schema :refer [binding->schema-key sym->keyword]]
+   [schemallic.transforms.schema :refer [binding->schema-key
+                                         schema->malli-form sym->keyword]]
    [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
@@ -120,18 +121,6 @@
     ;; Default case
     :else
     [forms]))
-
-(s/defn schema->malli-form :- (s/cond-pre s/Symbol s/Keyword ISeq)
-  "Converts a schema type to a Malli schema if it isn't already one.
-   If schema is a Malli vector form (starts with :map, :vector, etc.), returns it unchanged.
-   Otherwise wraps in schemallic.converter.protocol/convert since it handles both
-   Schema.core objects and Malli forms correctly."
-  [schema-type :- SLiteralMap]
-  (if (and (vector? schema-type)
-           (keyword? (first schema-type)))
-    ;; Already a Malli form (possibly with embedded convert calls)
-    schema-type
-    `(schemallic.converter.protocol/convert ~schema-type)))
 
 (s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument.

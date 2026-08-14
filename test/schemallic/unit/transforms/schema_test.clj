@@ -2,7 +2,8 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
-   [schemallic.transforms.schema :refer [binding->schema-key primitive->type schema->malli-key
+   [schemallic.transforms.schema :refer [binding->schema-key primitive->type
+                                         schema->malli-form schema->malli-key
                                          sym->keyword]]))
 
 (deftest sym->keyword-test
@@ -77,3 +78,18 @@
     (is (nil? (schema->malli-key {:id s/Int})))
     (is (nil? (schema->malli-key [s/Str])))
     (is (nil? (schema->malli-key (s/pred pos?))))))
+
+(deftest schema->malli-form-test
+  (testing "non-Malli schemas are wrapped in a convert call"
+    (doseq [schema [s/Int :string {:map "schema"} '[vector-schema] 'CustomType nil {} []]]
+      (testing (str "schema: " schema)
+        (let [result (schema->malli-form schema)]
+          (is (seq? result))
+          (is (= (list 'schemallic.converter.protocol/convert schema) result))))))
+
+  (testing "complex schema expressions preserved"
+    (doseq [schema ['(s/maybe {:a s/Int})
+                    '(s/maybe (s/enum :a :b))
+                    'my.custom.schemas/UserProfile]]
+      (is (= (list 'schemallic.converter.protocol/convert schema)
+             (schema->malli-form schema))))))

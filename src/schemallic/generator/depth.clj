@@ -17,17 +17,20 @@
 
 (s/defn depth->random-value :- s/Any
   "Generates a random value based on the depth for a given key.
-   At depth 0, produces an atomic value.
-   At depth > 0, randomly mixes between sub-maps via recursive rand-edn
-   and collection/atomic values via random-edn-value."
+   The key forced to max-depth always recurses via rand-edn, so the
+   requested depth is actually reached. At depth 0, produces an atomic
+   value. Other depth > 0 keys randomly mix between sub-maps via
+   recursive rand-edn and collection/atomic values via random-edn-value."
   [rand-edn :- (s/=> s/Any s/Int s/Int)
    num-keys   :- s/Int
+   max-depth  :- s/Int
    [map-key depth]      :- [s/Keyword s/Int]]
-  [map-key (if (zero? depth)
-             (random-edn-value 0)
-             (if (< (rand) 0.5)
-               (rand-edn num-keys (dec depth))
-               (random-edn-value depth)))])
+  [map-key (cond
+             (zero? depth)      (random-edn-value 0)
+             (= depth max-depth) (rand-edn num-keys (dec depth))
+             :else              (if (< (rand) 0.5)
+                                  (rand-edn num-keys (dec depth))
+                                  (random-edn-value depth)))])
 
 (s/defn random-depth-map :- {s/Keyword s/Any}
   "Generates a map with num-keys entries. One key gets full depth,
@@ -40,5 +43,5 @@
         forced-key (rand-nth map-keys)
         depth-map (map (partial key->depth forced-key depth) map-keys)]
     (into {}
-          (map #(depth->random-value rand-edn num-keys %)
+          (map #(depth->random-value rand-edn num-keys depth %)
                depth-map))))
