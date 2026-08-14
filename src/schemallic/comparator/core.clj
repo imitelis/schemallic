@@ -2,7 +2,7 @@
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [make-debug-printer]]
-   [schemallic.comparator.fn :refer [functions-equal?]]
+   [schemallic.comparator.function :refer [fns-equal?]]
    [schemallic.comparator.loose :refer [enum-schema-equiv? map-schema-equiv?]]
    [schemallic.comparator.recursive :refer [collection-values-equal? map-schema-equal?
                                             regex-schema-equal?]]
@@ -22,7 +22,7 @@
     - Collections: Recursive element-wise comparison with depth tracking
     - Primitive values: Simple equality check
     
-   Note: Functions are compared by name (see functions-equal?): identical
+   Note: Functions are compared by name (see fns-equal?): identical
    predicates always match, same-named predicates from any namespace match,
    and different-named predicates (e.g. pos? vs neg?) do not. Anonymous
    functions have no name and are treated as equal. This is a heuristic --
@@ -39,7 +39,7 @@
      (cond
         ;; Simple/Atomic comparisons
        (and (fn? m1) (fn? m2))
-       (functions-equal? m1 m2 print-debug)
+       (fns-equal? m1 m2 print-debug)
 
         ;; regex Pattern objects
        (and (instance? Pattern m1) (instance? Pattern m2))
@@ -84,17 +84,17 @@
     depth :- s/Int]
    (let [print-debug (make-debug-printer depth)]
      (cond
-        ;; Same logic as malli-equal?, but maps and enums use loose comparison
-        ;; (allows extra keys/values in either schema).
+       ;; Same logic as malli-equal?, but maps and enums use loose comparison
+       ;; (allows extra keys/values in either schema).
 
-        ;; Maps -- loose comparison (allows extra keys in either)
+       ;; Maps -- loose comparison (allows extra keys in either)
        (and (map-schema? m1) (map-schema? m2))
        (map-schema-equiv? m1 m2 depth print-debug malli-equiv?)
 
-        ;; Enums -- loose comparison (allows extra values in either)
+       ;; Enums -- loose comparison (allows extra values in either)
        (and (enum-schema? m1) (enum-schema? m2))
        (enum-schema-equiv? m1 m2 print-debug)
 
-        ;; Everything else -- strict equality
+       ;; Everything else -- strict equality
        :else
        (malli-equal? m1 m2 depth)))))

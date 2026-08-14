@@ -1,4 +1,4 @@
-(ns ^:no-doc schemallic.comparator.fn
+(ns ^:no-doc schemallic.comparator.function
   (:require
    [clojure.string :as str]
    [schema.core :as s]
@@ -24,7 +24,7 @@
                     (= base "fn"))
         base))))
 
-(s/defn functions-equal? :- s/Bool
+(s/defn fns-equal? :- s/Bool
   "Compares two functions by name.
 
    Precedence:

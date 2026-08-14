@@ -1,7 +1,7 @@
-(ns schemallic.unit.comparator.fn-test
+(ns schemallic.unit.comparator.function-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.comparator.fn :refer [fn-name-token functions-equal?]]
+   [schemallic.comparator.function :refer [fn-name-token fns-equal?]]
    [schemallic.unit.comparator.aux.core :refer [not-ok? ok?]]
    [schemallic.unit.comparator.aux.simple :refer [noop]]))
 
@@ -11,35 +11,39 @@
       (is (string? (fn-name-token f))
           (str f " should be nameable")))
     (is (= (fn-name-token even?) (fn-name-token even?))))
+  
   (testing "returns nil for anonymous functions"
     (is (nil? (fn-name-token #(> % 0))))
     (is (nil? (fn-name-token (fn [x] (even? x))))))
+  
   (testing "ignores namespace"
     (is (= (fn-name-token even?) (fn-name-token even?)))))
 
-(deftest functions-equal?-test
+(deftest fns-equal?-test
   (testing "identical predicates are equal"
-    (ok? (functions-equal? even? even? noop))
-    (ok? (functions-equal? pos? pos? noop)))
+    (ok? (fns-equal? even? even? noop))
+    (ok? (fns-equal? pos? pos? noop)))
+  
   (testing "different-named predicates are not equal"
-    (not-ok? (functions-equal? pos? neg? noop))
-    (not-ok? (functions-equal? even? odd? noop))
-    (not-ok? (functions-equal? int? string? noop)))
+    (not-ok? (fns-equal? pos? neg? noop))
+    (not-ok? (fns-equal? even? odd? noop))
+    (not-ok? (fns-equal? int? string? noop)))
+  
   (testing "anonymous functions fall back to permissive equality"
-    (ok? (functions-equal? #(> % 0) #(> % 0) noop))
-    (ok? (functions-equal? #(> % 0) #(< % 0) noop))
-    (ok? (functions-equal? even? #(> % 0) noop))
-    (ok? (functions-equal? #(> % 0) even? noop)))
+    (ok? (fns-equal? #(> % 0) #(> % 0) noop))
+    (ok? (fns-equal? #(> % 0) #(< % 0) noop))
+    (ok? (fns-equal? even? #(> % 0) noop))
+    (ok? (fns-equal? #(> % 0) even? noop)))
+  
   (testing "is symmetric"
     (doseq [[a b] [[pos? neg?] [neg? pos?]
                    [even? odd?] [odd? even?]
                    [int? string?] [string? int?]]]
-      (is (= (functions-equal? a b noop) (functions-equal? b a noop))))))
-
-(deftest functions-equal?-debug-test
+      (is (= (fns-equal? a b noop) (fns-equal? b a noop)))))
+  
   (testing "reports a mismatch through the debug fn"
     (let [calls (atom [])
           debug (fn [& args] (swap! calls conj args))]
-      (not-ok? (functions-equal? pos? neg? debug))
+      (not-ok? (fns-equal? pos? neg? debug))
       (is (= "Function mismatch:" (ffirst @calls)))
       (is (= 3 (count (first @calls)))))))
