@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.transforms.props
+  "Metadata-prop resolution and application for schema entries.
+
+   Splits ^:prop metadata into entry-level vs type-level props, validates them
+   against the base type, and wraps the base with [:fn] constraints or
+   gen-only hints (via generator.collection) so props affect both validation
+   and generation."
   (:require
    [clojure.string :as str]
    [schema.core :as s]

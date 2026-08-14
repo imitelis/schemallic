@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.converter.handlers
+  "Per-shape conversion handlers for the s->m multimethod.
+
+   One handle-* fn per schema.core shape (predicate, eq, enum, either, both,
+   maybe, cond-pre, conditional, constrained, fn, recursive, re, set, vector,
+   map-of, map). *recursive-schemas* tracks in-progress registry keys so
+   s/recursive self-references emit [:ref key] instead of recursing forever."
   (:require
    [schema.core :as s]
    [schemallic.error :refer [raise]]

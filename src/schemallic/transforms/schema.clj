@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.transforms.schema
+  "schema.core type and destructuring conversion helpers.
+
+   Maps primitive schema.core types to Malli (primitive->type,
+   schema->malli-key), resolves schema types to Malli forms
+   (schema->malli-form), and extracts binding-name to schema-key mappings
+   (binding->schema-key, sym->keyword) for typed defn arguments."
   (:require
    [schema.core :as s]
    [schemallic.checks.schema :refer [schema-primitive?]]

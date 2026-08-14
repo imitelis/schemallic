@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.transforms.re
+  "String constraint props to Malli [:re] schemas.
+
+   Converts :re/:starts-with/:ends-with/:contains (on string bases) into a
+   [:re] schema carrying a friendly error message, so callers don't need a
+   redundant [:fn] wrapper for the same constraint."
   (:require
    [clojure.string :as str]
    [schema.core :as s]

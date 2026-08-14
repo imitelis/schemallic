@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.checks.malli
+  "Predicates over Malli schema forms.
+
+   Answers whether something is a Malli schema/symbol, valid, closed, or a
+   string base, and whether it embeds functions or :fn/:schema nodes (making
+   it uncomparable at macro time). malli-subtype? reaches into transforms/malli
+   lazily via requiring-resolve to avoid a compile-time require cycle."
   (:require
    [clojure.string :as str]
    [malli.core :as m]

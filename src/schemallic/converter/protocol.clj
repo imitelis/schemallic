@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.converter.protocol
+  "Conversion protocol and indirection point.
+
+   Defines SchemallicConverter so internals depend on this protocol rather
+   than the concrete converter; default-converter (an atom set by
+   converter.core) plus the convert/wrap conveniences route through it."
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]

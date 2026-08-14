@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.checks.schema
+  "Predicates over schema.core objects and forms.
+
+   Recognizes schema.core primitives, map-of patterns, plain functions,
+   single-element sets, valid schema vectors, and FnSchema vectors -- the
+   shape checks the converter dispatcher relies on for resolve-type."
   (:require
    [schema.core :as s]
    [schemallic.types.schema :refer [SObject]])

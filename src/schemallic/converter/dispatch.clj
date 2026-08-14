@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.converter.dispatch
+  "Schema type dispatch for the converter.
+
+   resolve-type tags a schema.core object with the keyword that s->m
+   dispatches on. Ordering is critical: specific checks (fn-schema-vector?,
+   map-of-schema?) must stay ahead of their generic fallbacks (vector?, map?)."
   (:require
    [schema.core :as s]
    [schemallic.checks.malli :refer [malli-schema?]]

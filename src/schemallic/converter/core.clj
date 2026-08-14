@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.converter.core
+  "Schema-to-Malli conversion pipeline.
+
+   The s->m multimethod dispatches on resolve-type to the per-shape handlers
+   in converter.handlers; schema->malli wraps it with error reporting, and
+   default-converter installs the reusable implementation. The shape catalog
+   and its ordering live in converter.dispatch/handlers."
   (:require
    [schema.core :as s]
    [schemallic.converter.dispatch :refer [resolve-type]]

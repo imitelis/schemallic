@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.checks.base
+  "Predicates over raw values and forms.
+
+   Decides what counts as a literal EDN value or collection (atomic-value?,
+   literal-value?, literal-collection?) and what counts as a destructuring
+   form, guiding how transforms convert schema entries and literals."
   (:require
    [schema.core :as s]
    [schemallic.checks.schema :refer [raw-function?]]))

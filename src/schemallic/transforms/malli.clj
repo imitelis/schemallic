@@ -1,4 +1,11 @@
 (ns ^:no-doc schemallic.transforms.malli
+  "Schema.core to Malli form conversion helpers.
+
+   The low-level shape utilities used by the converter: entry/collection
+   conversion (branches->malli, entries->map, entry->malli,
+   primitives->malli), registry key derivation (var->key, sym->key), literal
+   schemas (literal->malli), and seed-data constraints (data->malli).
+   coll->kind classifies collection bases for generator hinting."
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
