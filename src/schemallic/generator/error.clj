@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.generator.error
+  "Argument validation for the random-generation API.
+
+   Small shared helper that checks num-keys/depth are non-negative and returns
+   the error map raised as :generator/invalid-args by generator.core."
   (:require
    [schema.core :as s]))
 

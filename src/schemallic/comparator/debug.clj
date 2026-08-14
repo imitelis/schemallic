@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.comparator.debug
+  "Debug-printing helpers for the comparator.
+
+   Provides indented printing (make-debug-printer) and the shared
+   mismatch-reporting convention (debug-mismatch) that every comparator
+   namespace uses to log the first difference before returning false."
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]

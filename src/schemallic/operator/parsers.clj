@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.operator.parsers
+  "Parsers for Malli [:map ...] schemas, shared by the operator internals.
+
+   parse-map-entries splits a map schema into props/entries/required/optional
+   (handling both the [:map opts ...] and [:map entry ...] forms) and
+   entry-by-key indexes entries for fast lookup."
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))

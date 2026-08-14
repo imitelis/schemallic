@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.comparator.schema
+  "Predicates that recognize Malli schema shapes.
+
+   Well-formedness checks for [:re ...], [:enum ...], and [:map ...] vector
+   forms, used by the comparator dispatchers to pick the right comparison."
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))

@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.comparator.simple
+  "Simple leaf-level comparisons used by malli-equal?.
+
+   Equality for Pattern objects, enum value sets, and raw values, each
+   reporting mismatches through the debug convention."
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [debug-mismatch]]

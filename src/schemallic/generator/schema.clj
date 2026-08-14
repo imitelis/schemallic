@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.generator.schema
+  "Random schema.core schema generation.
+
+   Builds random schemas (map, vector, map-of, enum, conditional, constrained,
+   ...) with controlled depth for generator.core/random-schema. The heavy
+   recursive schema constructors live here rather than in generator.core."
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s]

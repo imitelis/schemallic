@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.generator.core
+  "Public entry point for the random-generation API.
+
+   Orchestrates the lower-level generator namespaces into three top-level
+   generators: random-schema (schema.core schemas), random-edn (EDN values),
+   and random-data (data conforming to a given Malli schema, retried and
+   optionally patched with a data-seed or seeded with a rand-seed)."
   (:require
    [malli.generator :refer [generator]]
    [schema.core :as s]

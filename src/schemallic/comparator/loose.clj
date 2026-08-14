@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.comparator.loose
+  "Permissive (equiv) comparisons used by malli-equiv?.
+
+   Compares enums as subset/superset and map fields over common keys only,
+   allowing extra keys and values in either schema."
   (:require
    [clojure.set :refer [intersection subset?]]
    [schema.core :as s]

@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.comparator.core
+  "Schema comparator: malli-equal? and malli-equiv?.
+
+   Public entry point for comparing Malli schema forms. malli-equal? checks
+   strict structural equality, dispatching to the specialized comparator
+   namespaces (simple, recursive, loose, function); malli-equiv? is the
+   permissive variant allowing extra map keys and enum values."
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [make-debug-printer]]

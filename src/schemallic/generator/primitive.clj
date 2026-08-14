@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.generator.primitive
+  "Random primitive values and Schema predicates.
+
+   Generates atomic values (strings, ints, floats, keywords, insts, uuids,
+   ...) feeding random-edn, plus schema.core predicates (s/Int, s/Str, ...)
+   and (s/pred f) wrappers for random-schema generation."
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s])

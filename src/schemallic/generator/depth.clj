@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.generator.depth
+  "Nested-depth map generation for random-edn.
+
+   Builds maps where exactly one key is forced to the requested depth (so the
+   max nesting is actually reached) and the rest are weighted shallow.
+   Consumed by generator.core/random-edn."
   (:require
    [schema.core :as s]
    [schemallic.generator.edn :refer [random-edn-value]]

@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.operator.collect
+  "Recursive collectors over Malli schemas for operator.core/malli-info.
+
+   Walks a Malli form to gather required/optional keys, type keywords (all,
+   leaf, and per-type counts), and custom function nodes. The * suffix marks
+   the fns as internal walkers."
   (:require
    [clojure.set :refer [union]]
    [schema.core :as s]

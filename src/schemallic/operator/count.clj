@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.operator.count
+  "Structural counters over Malli schemas for operator.core/malli-info.
+
+   Recursively walks a Malli form to compute total nodes, max depth, and
+   nested-map count. The * suffix marks the fns as internal walkers."
   (:require
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))

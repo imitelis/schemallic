@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.operator.guard
+  "Argument guards for the operator functions.
+
+   check-not-nil raises :operator/nil-schema when a schema argument is nil,
+   before any operator core function dereferences it."
   (:require
    [schema.core :as s]
    [schemallic.error :refer [raise]]))

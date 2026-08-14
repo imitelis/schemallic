@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.generator.edn
+  "Random EDN value and map generation with depth-safety.
+
+   Depth <= 0 yields only atomic values, depth 1 collections of atomics, and
+   deeper values can nest further. Builds on generator.primitive values and
+   generator.key's distinct-random-keys."
   (:require
    [schema.core :as s]
    [schemallic.generator.key :refer [distinct-random-keys random-key]]

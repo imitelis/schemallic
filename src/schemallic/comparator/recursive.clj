@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.comparator.recursive
+  "Recursive schema comparisons used by malli-equal?.
+
+   Element-wise comparison of collections, map fields, map schemas, and regex
+   schemas, threading equal-fn and depth through for debug indentation and
+   recursion termination."
   (:require
    [schema.core :as s]
    [schemallic.comparator.debug :refer [debug-mismatch]]

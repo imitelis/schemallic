@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.comparator.function
+  "Function comparison by name token.
+
+   Compares predicates heuristically via their compiled class name
+   (fn-name-token), so same-named predicates match across namespaces while
+   anonymous functions stay permissive. See fns-equal? for the precedence."
   (:require
    [clojure.string :as str]
    [schema.core :as s]

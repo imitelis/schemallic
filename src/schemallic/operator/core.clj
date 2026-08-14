@@ -1,4 +1,12 @@
 (ns ^:no-doc schemallic.operator.core
+  "Schema operator API: extend, merge, intersect, patch, and info.
+
+   The public surface of the operator module, implementing schema algebra over
+   Malli forms -- malli-extend adds keys, malli-merge overwrites (second wins),
+   malli-intersect keeps shared keys, malli-patch layers m2's structure onto
+   m1, and malli-info aggregates the collectors. Delegates analysis to
+   operator.collect/count, parsing to operator.parsers, and nil-guards to
+   operator.guard."
   (:require
    [malli.util :as mu]
    [schema.core :as s]

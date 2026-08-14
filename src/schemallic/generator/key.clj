@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.generator.key
+  "Random keyword generation for schemas and EDN values.
+
+   Produces random-key and distinct-random-keys (guaranteeing n unique keys
+   despite the finite key space) plus maybe-optional-key for optional schema
+   entries. Every fn accepts an optional java.util.Random so generation is
+   seedable and deterministic for tests."
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s])
