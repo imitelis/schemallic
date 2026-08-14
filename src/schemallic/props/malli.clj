@@ -1,4 +1,9 @@
-(ns ^:no-doc schemallic.props.malli)
+(ns ^:no-doc schemallic.props.malli
+  "Malli-aligned prop sets and type keywords.
+
+   Which type keywords are numeric/collection (and therefore accept the
+   numeric/collection props) and which keys Malli recognizes as :map schema
+   properties.")
 
 (def numeric-types
   "Set of numeric type keywords.

@@ -1,4 +1,8 @@
-(ns ^:no-doc schemallic.props.meta)
+(ns ^:no-doc schemallic.props.meta
+  "Metadata bookkeeping keys.
+
+   Reader location keys and the internal :schemallic/... carriers that are
+   stripped from ^:prop metadata when resolving user constraints.")
 
 (def source-location-keys
   "Metadata keys added by the Clojure reader that are NOT schemallic props."

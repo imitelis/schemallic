@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.types.malli
+  "Malli-side schema type definitions.
+
+   Shared schemas and type sets for Malli objects (MObject, MValError, MPath),
+   primitive/collection keyword sets (MPrimSet, MCollSet), generator failure
+   categories, and the debug/equality fn contracts used across the library."
   (:require
    [malli.core :as m]
    [schema.core :as s]))

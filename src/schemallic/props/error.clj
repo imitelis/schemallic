@@ -1,4 +1,8 @@
-(ns ^:no-doc schemallic.props.error)
+(ns ^:no-doc schemallic.props.error
+  "Human-readable messages for prop violations.
+
+   Maps each prop key to a message template (a fn of the prop value) used by
+   [:fn] wrappers and schema explain output.")
 
 (def error-message
   "Maps prop keys to human-readable message templates.

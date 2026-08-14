@@ -5,29 +5,8 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.props.error :refer [error-message]]
-   [schemallic.props.malli :refer [collection-types numeric-types]]
    [schemallic.types.malli :refer [MObject MValErrors]]
    [schemallic.types.schema :refer [SObject]]))
-
-(defn- native-constraint-message :- (s/maybe s/Str)
-  "Render a custom message for native :min/:max constraints that Malli
-   validates on the base node itself (e.g. [:int {:min 18}]).
-   These bypass wrap-props' [:fn] machinery, so without this users would see
-   the raw schema form instead of a friendly message. Mirrors the wording of
-   the equivalent custom props (:min-length, :min-count, :gt)."
-  [tag :- (s/maybe s/Keyword)
-   opts :- (s/maybe {s/Keyword s/Any})]
-  (let [bound-msg (fn [bound word]
-                    (when-let [v (get opts bound)]
-                      (cond
-                        (numeric-types tag)    (str "must be " word " " v)
-                        (= tag :string)        (str "must have " word " " v " characters")
-                        (collection-types tag) (str "must have " word " " v " elements")
-                        :else                  (str "must be " word " " v))))]
-    (let [min-msg (bound-msg :min "at least")
-          max-msg (bound-msg :max "at most")]
-      (when (or min-msg max-msg)
-        (join ", " (remove nil? [min-msg max-msg]))))))
 
 (s/defn malli-schema-message :- s/Str
   "Convert Malli schema or raw schema vector to human-readable message.

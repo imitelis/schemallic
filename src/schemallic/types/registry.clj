@@ -1,4 +1,9 @@
 (ns ^:no-doc schemallic.types.registry
+  "Malli registry extension.
+
+   Registers the custom :inst and :number types (schema.core primitives with
+   no built-in Malli equivalent) and exposes default-registry, a live
+   composite over Malli's registry that callers pass as {:registry ...}."
   (:require
    [malli.core :as m]
    [malli.registry :as mr]))

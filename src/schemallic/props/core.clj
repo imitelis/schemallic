@@ -1,4 +1,9 @@
-(ns ^:no-doc schemallic.props.core)
+(ns ^:no-doc schemallic.props.core
+  "Prop-key catalogs for schema metadata.
+
+   The single source of truth for which ^:prop metadata keys exist and how
+   they classify: type-level vs entry-level, natively-Malli vs wrapper-only,
+   and which constraints apply to numeric, string, or collection bases.")
 
 (def type-level-props
   "Property keys that are recognized at the type-node level by Malli or our wrappers.

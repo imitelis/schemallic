@@ -1,4 +1,10 @@
 (ns ^:no-doc schemallic.types.schema
+  "schema.core-side type definitions.
+
+   Shared schemas for Schema objects (SObject, SPrimEnum, SLiteralMap),
+   validated map shapes for the def/defn/=> macro parse results (DefArgs,
+   DefnArgs, FnSchemaArgs), and the fn contracts (ConverterFn, RandValGenFn,
+   RandSchGenFn, RandGenFn)."
   (:require
    [schema.core :as s])
   (:import
