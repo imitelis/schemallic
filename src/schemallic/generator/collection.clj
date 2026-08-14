@@ -1,0 +1,81 @@
+(ns ^:no-doc schemallic.generator.collection
+  "Generation strategies for collection props, attached to the base schema as
+   gen-only properties (:gen/fmap, :gen/schema) so malli.generator produces
+   good data instead of relying on such-that. The properties never affect
+   validation or error messages."
+  (:require
+   [schema.core :as s]
+   [schemallic.types.malli :refer [MObject]]))
+
+(s/defn sort-fmap :- (s/pred fn?)
+  "Returns a transformation fn for :gen/fmap that reorders generated data
+   according to the collection kind:
+   - :set  -> a sorted-set, or a descending sorted-set-by when desc?
+   - :map  -> a sorted-map, or a descending sorted-map-by when desc?
+   - :vec/:tuple -> a sorted vector
+   Sorting makes the :sorted/:sorted-desc [:fn] constraint pass on first
+   generation instead of relying on such-that retries."
+  [desc? :- s/Bool
+   kind :- (s/enum :vec :set :map :tuple)]
+  (case kind
+    :set
+    (fn [coll]
+      (if desc?
+        (into (sorted-set-by #(compare %2 %1)) coll)
+        (into (sorted-set) coll)))
+    :map
+    (fn [m]
+      (if desc?
+        (into (sorted-map-by #(compare %2 %1)) m)
+        (into (sorted-map) m)))
+    (fn [coll]
+      (vec (if desc?
+             (sort #(compare %2 %1) coll)
+             (sort compare coll))))))
+
+(s/defn contains-fmap :- (s/pred fn?)
+  "Returns a transformation fn for :gen/fmap that guarantees the value x is
+   present in the generated collection: appends x when missing and is a no-op
+   when already present. Idempotent for sets (conj of an existing member)."
+  [x :- s/Any]
+  (fn [coll]
+    (if (some #(= % x) coll)
+      coll
+      (conj coll x))))
+
+(s/defn gen-hints :- MObject
+  "Attach gen-only properties to a collection base schema for the given props.
+   Returns base unchanged when no strategy applies. See ns docstring."
+  [base :- MObject
+   props :- {s/Keyword s/Any}]
+  (let [coll-kind-fn (requiring-resolve 'schemallic.transforms.malli/coll->kind)
+        with-props-fn (requiring-resolve 'schemallic.transforms.props/with-props)
+        kind (and (vector? base) (coll-kind-fn base))]
+    (if-not kind
+      base
+      (let [fmap-fns
+            (cond-> []
+              (and (:sorted props) (contains? #{:vec :set :map :tuple} kind))
+              (conj (sort-fmap false kind))
+
+              (and (:sorted-desc props) (contains? #{:vec :set :map :tuple} kind))
+              (conj (sort-fmap true kind))
+
+              (and (:contains props) (contains? #{:vec :set} kind))
+              (conj (contains-fmap (:contains props))))
+
+            fmap (when (seq fmap-fns) (apply comp fmap-fns))
+            min-val (or (:min-count props) (when (:non-empty props) 1))
+            max-val (or (:max-count props) (when (:empty props) 0))
+            gen-props (cond-> {}
+                        (and (= :vec kind) (or min-val max-val))
+                        (assoc :gen/schema
+                               (with-props-fn base
+                                 (cond-> {}
+                                   min-val (assoc :min min-val)
+                                   max-val (assoc :max max-val))))
+
+                        fmap (assoc :gen/fmap fmap))]
+        (if (seq gen-props)
+          (with-props-fn base gen-props)
+          base)))))

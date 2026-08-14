@@ -16,6 +16,7 @@
      ["MediumUser" s/MediumUser v/medium-user i/medium-user]
      ["MediumOrder" s/MediumOrder v/medium-order i/medium-order]
      ["SimpleScores" s/SimpleScores v/simple-scores i/simple-scores]
+     ["CollectionMaps" s/CollectionMaps v/collection-maps i/collection-maps-invalid]
 
      ;; Complex
      ["ComplexUserProfile" s/ComplexUserProfile v/complex-user-profile i/complex-user-profile]

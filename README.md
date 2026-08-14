@@ -165,7 +165,13 @@ tuples (`[^{:gt 0} s/Int s/Str]`).
 
 ### Data Generation
 
-All metadata props work with `gen-data` — constraints are enforced during generation. Use the `^{:prop value}` reader macro to attach metadata to schema entries:
+All metadata props work with `gen-data` — constraints are enforced during generation. Collection props get gen-only hints attached to the base schema so generation produces good data directly instead of retry-based such-that:
+
+- `:min-count`/`:max-count`/`:non-empty`/`:empty` on vector-like types use a native `:min`/`:max` gen schema
+- `:sorted`/`:sorted-desc` sort generated data (vectors, and sorted-sets/sorted-maps for sets and maps)
+- `:contains` appends the value when the generated collection misses it
+
+Use the `^{:prop value}` reader macro to attach metadata to schema entries:
 
 ```clojure
 (s/def User {:id   ^{:gt 0 :max 999999} s/Int

@@ -7,8 +7,10 @@
   #{:int :double :float :long :number})
 
 (def collection-types
-  "Set of collection type keywords."
-  #{:vector :set :list :sequential})
+  "Set of collection type keywords, including map, map-of, and tuple so the
+   collection props (:min-count, :max-count, :distinct, :sorted,
+   :sorted-desc, :contains, :non-empty, :empty) are accepted on them."
+  #{:vector :set :list :sequential :map :map-of :tuple})
 
 (def map-props
   "Keys that Malli recognizes as :map schema properties.

@@ -4,6 +4,7 @@
    [schema.core :as s]
    [schemallic.checks.malli :refer [string-base?]]
    [schemallic.error :refer [raise]]
+   [schemallic.generator.collection :refer [gen-hints]]
    [schemallic.props.core :refer [collection-props native-type-props
                                   numeric-props string-only-props
                                   type-level-props]]
@@ -14,6 +15,17 @@
    [schemallic.types.malli :refer [MObject]])
   (:import
    [clojure.lang IObj]))
+
+(defn with-props
+  "Merge a props map into a Malli vector schema [type props? children...],
+   creating the props map when absent: [:vector {:min 2} :int].
+   Returns the base unchanged when it's not a vector schema."
+  [base props]
+  (if-not (vector? base)
+    base
+    (let [existing (when (map? (second base)) (second base))
+          children (subvec base (if existing 2 1))]
+      (into [(first base) (merge existing props)] children))))
 
 (s/defn base-type-kind :- (s/enum :numeric :string :collection :other)
   "Classify a Malli base schema as :numeric, :string, :collection, or :other.
@@ -65,11 +77,15 @@
    - :starts-with/:ends-with/:contains use [:re] on string bases; the [:fn]
      is only emitted for non-string bases (e.g. collection :contains)
    - :pred passes through a raw predicate fn (not wrapped)
+   - collection props get gen-only hints (:gen/fmap, :gen/schema) attached to
+     the base via gen-hints so generation produces good data instead of
+     relying on such-that
    - Returns base unchanged when no matching props are present"
   [base :- MObject
    props :- {s/Keyword s/Any}]
   (validate-props base props)
   (let [[base re-props] (string-constraint->re base props)
+        base (gen-hints base props)
         prop-entries
         (cond-> []
           (:gt props)          (conj [:gt          (fn [x] (> x (:gt props)))])
@@ -139,10 +155,7 @@
         extra (apply dissoc type-props native)
         base (if (seq native)
                (if (vector? converted)
-                 (let [tag (first converted)
-                       existing (when (map? (second converted)) (second converted))
-                       tail (if existing (drop 2 converted) (rest converted))]
-                   (into [tag (merge existing native)] tail))
+                 (with-props converted native)
                  [converted native])
                converted)]
     (if (seq extra)
@@ -151,9 +164,12 @@
 
 (s/defn resolve-props-source :- (s/maybe {s/Keyword s/Any})
   "Resolve where metadata lives for a schema entry.
-   Priority: (meta v) > entry-meta[key] > entry-meta[unwrapped-key].
-   The third case handles s/optional-key where the key is an OptionalKey record,
-   not a plain keyword — entry-meta stores plain keywords as keys.
+   Priority: (meta v) > entry-meta[k] > entry-meta[unwrapped-key].
+   entry-meta is keyed by the raw map-key form from macro time; for
+   s/optional-key that form is the (s/optional-key :k) expression, which
+   evaluates to the same OptionalKey record as the schema map's key, so the
+   direct lookup matches. The unwrapped-key fallback covers keys whose record
+   doesn't match (e.g. entry-meta re-keyed elsewhere).
    Bookkeeping metadata (meta-noise-keys) is stripped since it's not props."
   [v :- s/Any
    k :- s/Any

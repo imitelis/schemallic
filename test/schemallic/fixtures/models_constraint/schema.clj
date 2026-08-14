@@ -45,6 +45,13 @@
   {:levels #{^{:min 1 :max 10} s/Int}
    :names  #{^{:min-length 3} s/Str}})
 
+(s/def CollectionMaps
+  {:config   ^{:sorted true} {s/Keyword s/Int}
+   :counts   ^{:min-count 1 :distinct true} {s/Keyword s/Int}
+   :ranking  ^{:sorted-desc true} {s/Keyword s/Int}
+   :pairs    ^{:sorted true} [s/Int s/Int]
+   :tags     ^{:sorted-desc true} #{s/Keyword}})
+
 ;; Complex
 (s/def ComplexUserProfile
   {:profile      {:username ^{:min-length 3 :max-length 20 :re #"^[a-z0-9_]+$"} s/Str

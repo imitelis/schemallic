@@ -3,7 +3,10 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli entries->map entry->malli literal->malli malli-form->primitive primitives->malli sym->key]])
+   [schemallic.transforms.malli :refer [branches->malli coll->kind
+                                        data->malli entries->map entry->malli
+                                        literal->malli malli-form->primitive
+                                        primitives->malli sym->key var->key]])
   (:import [java.io File]))
 
 (deftest branches->malli-test
@@ -12,22 +15,6 @@
     (is (= (branches->malli [:int]) :int))
     (is (= (branches->malli [:int :string :boolean])
            [:or :int :string :boolean]))))
-
-(deftest sym->key-test
-  (testing "qualifies unqualified symbols with the current namespace"
-    (binding [*ns* (create-ns 'foo.ns)]
-      (is (= 'foo.ns/User (sym->key 'User)))))
-
-  (testing "leaves already-qualified symbols unchanged"
-    (is (= 'other.ns/User (sym->key 'other.ns/User))))
-
-  (testing "leaves non-symbols unchanged"
-    (is (= :user (sym->key :user)))
-    (is (nil? (sym->key nil))))
-
-  (testing "returns the bare symbol when *ns* is unavailable"
-    (binding [*ns* nil]
-      (is (= 'User (sym->key 'User))))))
 
 (deftest entries->map-test
   (testing "converts [[k v] ...] pairs to a map"
@@ -47,6 +34,73 @@
 
   (testing "works with keyword? keys and any value type"
     (is (= {:count 42, :name "hello"} (entries->map [[:count 42] [:name "hello"]])))))
+
+(deftest malli-form->primitive-test
+  (testing "unwraps single-element primitive vectors"
+    (is (= :int (malli-form->primitive [:int])))
+    (is (= :number (malli-form->primitive [:number])))
+    (is (= :string (malli-form->primitive [:string])))
+    (is (= :any (malli-form->primitive [:any]))))
+
+  (testing "leaves non-primitive forms unchanged"
+    (is (= [:maybe :number] (malli-form->primitive [:maybe :number])))
+    (is (= [:map [:id :int]] (malli-form->primitive [:map [:id :int]])))
+    (is (= :int (malli-form->primitive :int)))
+    (is (= [:int :string] (malli-form->primitive [:int :string])))
+    (is (= [] (malli-form->primitive [])))))
+
+(deftest coll->kind-test
+  (testing "classifies vector-like bases as :vec"
+    (is (= :vec (coll->kind :vector)))
+    (is (= :vec (coll->kind [:vector :int])))
+    (is (= :vec (coll->kind :list)))
+    (is (= :vec (coll->kind [:list :string])))
+    (is (= :vec (coll->kind :sequential))))
+
+  (testing "classifies sets as :set"
+    (is (= :set (coll->kind :set)))
+    (is (= :set (coll->kind [:set :int]))))
+
+  (testing "classifies maps as :map"
+    (is (= :map (coll->kind :map)))
+    (is (= :map (coll->kind [:map [:a :int]])))
+    (is (= :map (coll->kind :map-of)))
+    (is (= :map (coll->kind [:map-of :keyword :int]))))
+
+  (testing "classifies tuples as :tuple"
+    (is (= :tuple (coll->kind :tuple)))
+    (is (= :tuple (coll->kind [:tuple :int :string]))))
+
+  (testing "returns nil for non-collection bases"
+    (is (nil? (coll->kind :int)))
+    (is (nil? (coll->kind [:int])))
+    (is (nil? (coll->kind :string)))
+    (is (nil? (coll->kind nil)))))
+
+(deftest var->key-test
+  (testing "derives a namespace-qualified keyword from a var"
+    (let [v (intern (create-ns 'schemallic.test.var-key) 'Tree 42)]
+      (is (= :schemallic.test.var-key/Tree (var->key v)))))
+
+  (testing "includes the var's schema name"
+    (let [v (intern (create-ns 'schemallic.test.other) 'User {:name :string})]
+      (is (= :schemallic.test.other/User (var->key v))))))
+
+(deftest sym->key-test
+  (testing "qualifies unqualified symbols with the current namespace"
+    (binding [*ns* (create-ns 'foo.ns)]
+      (is (= 'foo.ns/User (sym->key 'User)))))
+
+  (testing "leaves already-qualified symbols unchanged"
+    (is (= 'other.ns/User (sym->key 'other.ns/User))))
+
+  (testing "leaves non-symbols unchanged"
+    (is (= :user (sym->key :user)))
+    (is (nil? (sym->key nil))))
+
+  (testing "returns the bare symbol when *ns* is unavailable"
+    (binding [*ns* nil]
+      (is (= 'User (sym->key 'User))))))
 
 (deftest literal->malli-test
   (testing "scalar literals"
@@ -185,16 +239,29 @@
                     [:social {:optional true} [:vector [:maybe :string]]]]]
       (is (= (primitives->malli input) expected)))))
 
-(deftest malli-form->primitive-test
-  (testing "unwraps single-element primitive vectors"
-    (is (= :int (malli-form->primitive [:int])))
-    (is (= :number (malli-form->primitive [:number])))
-    (is (= :string (malli-form->primitive [:string])))
-    (is (= :any (malli-form->primitive [:any]))))
+(deftest data->malli-test
+  (testing "scalar literals become [:= v]"
+    (is (= [:= 42] (data->malli 42)))
+    (is (= [:= "hello"] (data->malli "hello")))
+    (is (= [:= :foo] (data->malli :foo))))
 
-  (testing "leaves non-primitive forms unchanged"
-    (is (= [:maybe :number] (malli-form->primitive [:maybe :number])))
-    (is (= [:map [:id :int]] (malli-form->primitive [:map [:id :int]])))
-    (is (= :int (malli-form->primitive :int)))
-    (is (= [:int :string] (malli-form->primitive [:int :string])))
-    (is (= [] (malli-form->primitive [])))))
+  (testing "nil becomes [:nil]"
+    (is (= [:nil] (data->malli nil))))
+
+  (testing "maps become [:map {:closed true} entries]"
+    (is (= [:map {:closed true} [:a [:= 1]] [:b [:= "two"]]]
+           (data->malli {:a 1 :b "two"}))))
+
+  (testing "vectors and lists become [:tuple ...]"
+    (is (= [:tuple [:= 1] [:= 2] [:= 3]] (data->malli [1 2 3])))
+    (is (= [:tuple [:= 1] [:= 2] [:= 3]] (data->malli '(1 2 3)))))
+
+  (testing "sets become [:set {:min n :max n} ...]"
+    (is (= [:set {:min 1 :max 1} [:= 42]] (data->malli #{42})))
+    (let [result (data->malli #{:a :b :c})]
+      (is (= [:set {:min 3 :max 3}] (subvec result 0 2)))
+      (is (= :enum (first (nth result 2))))))
+
+  (testing "nested structures recurse"
+    (is (= [:map {:closed true} [:user [:map {:closed true} [:name [:= "Alice"]]]]]
+           (data->malli {:user {:name "Alice"}})))))

@@ -33,6 +33,20 @@
     (first m)
     m))
 
+(defn coll->kind
+  "Finer-grained classification of a collection base schema: :vec for
+   vector/list/sequential, :set, :map for map/map-of, or :tuple.
+   Returns nil for non-collection bases. Note: a bare keyword like :vector
+   classifies as :vec (no schema children to attach props to)."
+  [base]
+  (let [tag (if (vector? base) (first base) base)]
+    (cond
+      (contains? #{:vector :list :sequential} tag) :vec
+      (= :set tag)                                 :set
+      (contains? #{:map :map-of} tag)              :map
+      (= :tuple tag)                               :tuple
+      :else                                        nil)))
+
 (s/defn var->key :- s/Keyword
   "Derives a namespace-qualified Malli registry keyword from a var,
    e.g. (var->key #'Tree) -> :my.ns/Tree."

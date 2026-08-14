@@ -3,10 +3,12 @@
    [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
+   [malli.generator :as mg]
    [schemallic.core :as s]
    [schemallic.transforms.props :refer [base-type-kind extract-all-props
                                         merge-type-props resolve-props-source
-                                        split-props validate-props wrap-props]])
+                                        split-props validate-props with-props
+                                        wrap-props]])
   (:import
    [clojure.lang ExceptionInfo]))
 
@@ -37,7 +39,9 @@
   (testing "other types"
     (is (= :other (base-type-kind :boolean)))
     (is (= :other (base-type-kind :keyword)))
-    (is (= :other (base-type-kind :map)))
+    (is (= :collection (base-type-kind :map)))
+    (is (= :collection (base-type-kind :map-of)))
+    (is (= :collection (base-type-kind :tuple)))
     (is (= :other (base-type-kind nil)))
     (is (= :other (base-type-kind 42)))))
 
@@ -104,7 +108,12 @@
          (validate-props :boolean {:positive true})))
     (is (thrown-with-msg?
          ExceptionInfo #"Invalid props for other"
-         (validate-props :map {:sorted true}))))
+         (validate-props :keyword {:sorted true}))))
+
+  (testing "collection props valid on map/map-of/tuple"
+    (is (nil? (validate-props :map {:sorted true})))
+    (is (nil? (validate-props :map-of {:distinct true})))
+    (is (nil? (validate-props :tuple {:min-count 2}))))
 
   (testing "exception ex-data includes :props, :base, :kind"
     (try
@@ -272,6 +281,60 @@
     (is (some? (wrap-props :int {:min 1})))
     (is (some? (wrap-props :string {:max 50})))))
 
+(deftest wrap-props-gen-hints-test
+  (testing "wrap-props wires gen-hints into the generated schema"
+    (let [result (wrap-props [:vector :int] {:sorted true})]
+      (is (= :and (first result)))
+      (is (= :vector (first (second result))))
+      (is (fn? (get-in result [1 1 :gen/fmap]))))
+
+    (let [result (wrap-props [:vector :double] {:sorted-desc true})]
+      (is (= :and (first result)))
+      (is (fn? (get-in result [1 1 :gen/fmap]))))
+
+    (let [result (wrap-props [:vector :int] {:min-count 5})]
+      (is (= [:vector {:min 5} :int] (get-in result [1 1 :gen/schema])))))
+
+  (testing "malli generator produces sorted data"
+    (is (m/validate (wrap-props [:vector :int] {:sorted true})
+                    (mg/generate (wrap-props [:vector :int] {:sorted true}) {:size 100})))
+    (is (m/validate (wrap-props [:vector :double] {:sorted-desc true})
+                    (mg/generate (wrap-props [:vector :double] {:sorted-desc true}) {:size 100}))))
+
+  (testing "sorted :gen/fmap output remains valid against the wrapped :fn"
+    (let [result (wrap-props [:vector :double] {:sorted-desc true})]
+      (dotimes [i 5]
+        (let [value (mg/generate result {:size 100 :seed i})]
+          (is (m/validate result value))
+          (is (apply >= value))))))
+
+  (testing "sorted-desc output is actually non-degenerate (multiple elements)"
+    (let [result (wrap-props [:vector :double] {:sorted-desc true})
+          value (mg/generate result {:size 200 :seed 42})]
+      (is (> (count value) 1) (str "expected non-trivial sorted vector, got " value))))
+
+  (testing "malli generator honors min-count via :gen/schema"
+    (let [result (wrap-props [:vector :int] {:min-count 20})]
+      (dotimes [i 5]
+        (let [value (mg/generate result {:size 10 :seed i})]
+          (is (m/validate result value))
+          (is (>= (count value) 20))))))
+
+  (testing "malli generator produces sorted sets"
+    (let [result (wrap-props [:set :int] {:sorted true})]
+      (dotimes [i 5]
+        (let [value (mg/generate result {:size 30 :seed i})]
+          (is (m/validate result value))
+          (is (apply <= value))))))
+
+  (testing "malli generator produces sorted maps"
+    (let [result (wrap-props [:map-of :keyword :int] {:sorted true})]
+      (dotimes [i 5]
+        (let [value (mg/generate result {:size 20 :seed i})]
+          (is (m/validate result value))
+          (is (every? (fn [[a b]] (<= (compare a b) 0))
+                      (partition 2 1 (map key (seq value))))))))))
+
 (deftest split-props-test
   (testing "returns [nil nil] for nil input"
     (is (= [nil nil] (split-props nil))))
@@ -323,6 +386,28 @@
   (testing "non-vector base becomes [base native]"
     (let [result (merge-type-props :int {:min 1})]
       (is (= [:int {:min 1}] result)))))
+
+(deftest with-props-test
+  (testing "creates the props map when absent"
+    (is (= [:int {:min 1}] (with-props [:int] {:min 1}))))
+
+  (testing "merges props into an existing props map"
+    (is (= [:int {:min 1 :max 100}] (with-props [:int {:min 1}] {:max 100})))
+    (is (= [:map {:closed true :min 1} [:a :int]]
+           (with-props [:map {:closed true} [:a :int]] {:min 1}))))
+
+  (testing "preserves children"
+    (is (= [:vector {:max 3} :int :string] (with-props [:vector :int :string] {:max 3})))
+    (is (= [:set {:min 2} :keyword] (with-props [:set :keyword] {:min 2}))))
+
+  (testing "returns non-vector bases unchanged"
+    (is (= :int (with-props :int {:min 1})))
+    (is (= :string (with-props :string {:max 5}))))
+
+  (testing "does not mutate the original base"
+    (let [base [:int {:min 1}]]
+      (with-props base {:max 5})
+      (is (= [:int {:min 1}] base)))))
 
 (deftest resolve-props-source-test
   (testing "returns (meta v) when non-nil"

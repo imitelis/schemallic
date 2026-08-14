@@ -25,6 +25,13 @@
   {:levels #{1 5 10}
    :names  #{"alice" "bob"}})
 
+(def collection-maps
+  {:config  {:a 1 :b 2}
+   :counts  {:x 1 :y 2}
+   :ranking {:z 3 :y 2 :x 1}
+   :pairs   [1 2]
+   :tags    (sorted-set-by #(compare %2 %1) :z :y :x)})
+
 ;; Complex
 (def complex-user-profile
   {:profile {:username "alice_01"

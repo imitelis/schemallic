@@ -26,6 +26,13 @@
   {:levels #{0 5}
    :names  #{"a"}})
 
+(def collection-maps-invalid
+  {:config  {:b 2 :a 1}
+   :counts  {}
+   :ranking {:a 1 :b 2}
+   :pairs   [2 1]
+   :tags    (sorted-set :a :b :c)})
+
 ;; Complex
 (def complex-user-profile
   {:profile {:username "Al"
