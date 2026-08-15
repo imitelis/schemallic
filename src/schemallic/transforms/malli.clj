@@ -10,8 +10,9 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
+   [schemallic.checks.malli :refer [string-base?]]
    [schemallic.error :refer [raise]]
-   [schemallic.transforms.props :refer [extract-all-props merge-type-props]]
+   [schemallic.props.malli :refer [collection-types numeric-types]]
    [schemallic.types.malli :refer [MCollSet MLiteralMap MObject MPrimSet]]
    [schemallic.types.schema :refer [ConverterFn SLiteralMap SObject]])
   (:import
@@ -42,13 +43,24 @@
     (first m)
     m))
 
-(defn coll->kind
+(s/defn base->kind :- (s/enum :numeric :string :collection :other)
+  "Classify a Malli base schema as :numeric, :string, :collection, or :other.
+   Handles both bare keywords like :int and vector forms like [:int {:min 18}]."
+  [base :- MObject]
+  (let [tag (if (vector? base) (first base) base)]
+    (cond
+      (numeric-types tag)    :numeric
+      (string-base? base)    :string
+      (collection-types tag) :collection
+      :else                  :other)))
+
+(s/defn coll->kind :- (s/maybe s/Keyword)
   "Finer-grained classification of a collection base schema: :vec for
    vector/list/sequential, :set, :map for map/map-of, or :tuple.
    Returns nil for non-collection bases. Note: a bare keyword like :vector
    classifies as :vec (no schema children to attach props to)."
-  [base]
-  (let [tag (if (vector? base) (first base) base)]
+  [m :- MObject]
+  (let [tag (if (vector? m) (first m) m)]
     (cond
       (contains? #{:vector :list :sequential} tag) :vec
       (= :set tag)                                 :set
@@ -127,7 +139,9 @@
   ([[k v] :- [s/Any s/Any]
     f :- ConverterFn
     entry-meta :- (s/maybe {s/Keyword s/Any})]
-   (let [{:keys [type-props entry-props v-to-convert is-nested]}
+   (let [extract-all-props (requiring-resolve 'schemallic.transforms.props/extract-all-props)
+         merge-type-props (requiring-resolve 'schemallic.transforms.props/merge-type-props)
+         {:keys [type-props entry-props v-to-convert is-nested]}
          (extract-all-props k v entry-meta)
          converted (f v-to-convert)
          type-node (if (seq type-props)

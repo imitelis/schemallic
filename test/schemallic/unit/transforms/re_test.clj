@@ -40,6 +40,32 @@
       (is (= (str #"^[a-z]+$") (str (second base))))
       (is (= #{} consumed))))
 
+  (testing ":pattern uses the pattern directly and consumes :pattern"
+    (let [[base consumed] (string-constraint->re :string {:pattern "^[a-z]+$"})]
+      (is (= :re (first base)))
+      (is (= #{:pattern} consumed))
+      (is (m/validate base "abc"))
+      (is (not (m/validate base "abc1")))
+      (is (not (m/validate base "AbC")))))
+
+  (testing ":pattern attaches friendly message mentioning the pattern"
+    (let [[base _] (string-constraint->re :string {:pattern "^[0-9]{3}$"})]
+      (is (= "must match the pattern ^[0-9]{3}$" (:schemallic/message (second base))))
+      (is (= "must match the pattern ^[0-9]{3}$" ((:error/fn (second base)) {:value "abc"} nil)))))
+
+  (testing ":pattern leaves non-string base unchanged"
+    (is (= [[:int] #{}] (string-constraint->re [:int] {:pattern "^[a-z]+$"}))))
+
+  (testing "priority: :re takes precedence over :pattern"
+    (let [[base consumed] (string-constraint->re :string {:re #"^x$" :pattern "^[a-z]+$"})]
+      (is (= :re (first base)))
+      (is (= (str #"^x$") (str (second base))))
+      (is (= #{} consumed))))
+
+  (testing "[:re] from :pattern still generates matching values"
+    (let [[base _] (string-constraint->re :string {:pattern "^[a-z]{4}$"})]
+      (is (m/validate base (generate base {:seed 42})))))
+
   (testing ":starts-with produces ^prefix.* pattern and consumes :starts-with"
     (let [[base consumed] (string-constraint->re :string {:starts-with "AB-"})]
       (is (= :re (first base)))

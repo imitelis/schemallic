@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.core :as s]
-   [schemallic.transforms.malli :refer [branches->malli coll->kind
+   [schemallic.transforms.malli :refer [base->kind branches->malli coll->kind
                                         data->malli entries->map entry->malli
                                         literal->malli malli-form->primitive
                                         malli-type->name primitives->malli
@@ -49,6 +49,39 @@
     (is (= :int (malli-form->primitive :int)))
     (is (= [:int :string] (malli-form->primitive [:int :string])))
     (is (= [] (malli-form->primitive [])))))
+
+(deftest base->kind-test
+  (testing "bare numeric keywords"
+    (is (= :numeric (base->kind :int)))
+    (is (= :numeric (base->kind :double)))
+    (is (= :numeric (base->kind :long))))
+
+  (testing "vector numeric forms"
+    (is (= :numeric (base->kind [:int])))
+    (is (= :numeric (base->kind [:int {:min 1}]))))
+
+  (testing "string"
+    (is (= :string (base->kind :string)))
+    (is (= :string (base->kind [:string])))
+    (is (= :string (base->kind [:string {:min 1}]))))
+
+  (testing "bare collection keywords"
+    (is (= :collection (base->kind :vector)))
+    (is (= :collection (base->kind :set)))
+    (is (= :collection (base->kind :list))))
+
+  (testing "vector collection forms"
+    (is (= :collection (base->kind [:vector :int])))
+    (is (= :collection (base->kind [:set :string]))))
+
+  (testing "other types"
+    (is (= :other (base->kind :boolean)))
+    (is (= :other (base->kind :keyword)))
+    (is (= :collection (base->kind :map)))
+    (is (= :collection (base->kind :map-of)))
+    (is (= :collection (base->kind :tuple)))
+    (is (= :other (base->kind nil)))
+    (is (= :other (base->kind 42)))))
 
 (deftest coll->kind-test
   (testing "classifies vector-like bases as :vec"

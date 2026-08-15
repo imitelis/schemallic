@@ -5,45 +5,13 @@
    [malli.core :as m]
    [malli.generator :as mg]
    [schemallic.core :as s]
-   [schemallic.transforms.props :refer [base-type-kind extract-all-props
-                                        merge-type-props resolve-props-source
-                                        split-props validate-props with-props
-                                        wrap-props]])
+   [schemallic.transforms.props :refer [decimal-places-count
+                                        digit-count extract-all-props
+                                        merge-type-props normalize-alias-props
+                                        resolve-props-source split-props
+                                        validate-props with-props wrap-props]])
   (:import
    [clojure.lang ExceptionInfo]))
-
-(deftest base-type-kind-test
-  (testing "bare numeric keywords"
-    (is (= :numeric (base-type-kind :int)))
-    (is (= :numeric (base-type-kind :double)))
-    (is (= :numeric (base-type-kind :long))))
-
-  (testing "vector numeric forms"
-    (is (= :numeric (base-type-kind [:int])))
-    (is (= :numeric (base-type-kind [:int {:min 1}]))))
-
-  (testing "string"
-    (is (= :string (base-type-kind :string)))
-    (is (= :string (base-type-kind [:string])))
-    (is (= :string (base-type-kind [:string {:min 1}]))))
-
-  (testing "bare collection keywords"
-    (is (= :collection (base-type-kind :vector)))
-    (is (= :collection (base-type-kind :set)))
-    (is (= :collection (base-type-kind :list))))
-
-  (testing "vector collection forms"
-    (is (= :collection (base-type-kind [:vector :int])))
-    (is (= :collection (base-type-kind [:set :string]))))
-
-  (testing "other types"
-    (is (= :other (base-type-kind :boolean)))
-    (is (= :other (base-type-kind :keyword)))
-    (is (= :collection (base-type-kind :map)))
-    (is (= :collection (base-type-kind :map-of)))
-    (is (= :collection (base-type-kind :tuple)))
-    (is (= :other (base-type-kind nil)))
-    (is (= :other (base-type-kind 42)))))
 
 (deftest validate-props-test
   (testing "valid combos pass"
@@ -123,7 +91,74 @@
         (let [data (ex-data e)]
           (is (= #{:min-length} (:props data)))
           (is (= :int (:base data)))
-          (is (= :numeric (:kind data))))))))
+          (is (= :numeric (:kind data)))))))
+
+  (testing "pydantic props valid on their types"
+    (is (nil? (validate-props :int {:max-digits 3})))
+    (is (nil? (validate-props :double {:decimal-places 2})))
+    (is (nil? (validate-props :string {:pattern "^[a-z]+$"}))))
+
+  (testing "throws on numeric-only pydantic props on string"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for string"
+         (validate-props :string {:max-digits 3})))
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for string"
+         (validate-props :string {:decimal-places 2}))))
+
+  (testing "throws on string-only pydantic props on numeric"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for numeric"
+         (validate-props :int {:pattern "^[a-z]+$"}))))
+
+  (testing "throws on pydantic props on collection"
+    (is (thrown-with-msg?
+         ExceptionInfo #"Invalid props for collection"
+         (validate-props :vector {:max-digits 3})))))
+
+(deftest digit-count-test
+  (testing "counts significant digits ignoring sign and decimal point"
+    (is (= 1 (digit-count 0)))
+    (is (= 1 (digit-count 5)))
+    (is (= 2 (digit-count 15)))
+    (is (= 4 (digit-count -1234)))
+    (is (= 4 (digit-count -12.34))))
+
+  (testing "strips leading zeros in the integer part and zeros-only mantissa"
+    (is (= 1 (digit-count 100)))
+    (is (= 1 (digit-count 100.0)))
+    (is (= 3 (digit-count 105))))
+
+  (testing "strips trailing zeros in the fractional part"
+    (is (= 2 (digit-count 1.50)))
+    (is (= 2 (digit-count 1.5000)))
+    (is (= 6 (digit-count 123.456))))
+
+  (testing "fraction-only values count significant fraction digits"
+    (is (= 1 (digit-count 0.001)))
+    (is (= 1 (digit-count 0.0005)))
+    (is (= 3 (digit-count 0.105))))
+
+  (testing "handles scientific notation and BigDecimal suffix"
+    (is (= 1 (digit-count 1e10)))
+    (is (= 2 (digit-count 1.5M)))
+    (is (= 1 (digit-count 100M)))))
+
+(deftest decimal-places-count-test
+  (testing "counts digits after the decimal point"
+    (is (= 1 (decimal-places-count 1.5)))
+    (is (= 1 (decimal-places-count 1.50M)))
+    (is (= 3 (decimal-places-count -12.345)))
+    (is (= 4 (decimal-places-count 0.0005))))
+
+  (testing "returns 0 when there is no decimal point"
+    (is (= 0 (decimal-places-count 100)))
+    (is (= 0 (decimal-places-count 0)))
+    (is (= 0 (decimal-places-count -42))))
+
+  (testing "handles scientific notation and BigDecimal suffix"
+    (is (= 1 (decimal-places-count 1.5M)))
+    (is (= 0 (decimal-places-count 1.5E10)))))
 
 (deftest wrap-props-test
   (testing "returns base unchanged when props is empty"
@@ -279,7 +314,34 @@
 
   (testing "native props (:min :max) bypass validation"
     (is (some? (wrap-props :int {:min 1})))
-    (is (some? (wrap-props :string {:max 50})))))
+    (is (some? (wrap-props :string {:max 50}))))
+
+  (testing ":pattern on string bases uses [:re] with friendly message"
+    (let [result (wrap-props :string {:pattern "^[a-z]+$"})]
+      (is (= :re (first result)))
+      (is (= "must match the pattern ^[a-z]+$" (:schemallic/message (second result))))
+      (is (m/validate result "abc"))
+      (is (not (m/validate result "AbC")))
+      (is (m/validate result (mg/generate result {:seed 42})))))
+
+  (testing ":max-digits wraps numeric bases with [:fn] and validates"
+    (let [result (wrap-props :int {:max-digits 3})]
+      (is (= :and (first result)))
+      (is (= :max-digits (:schemallic/prop (second (nth result 2)))))
+      (is (= "must have at most 3 digits" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 123))
+      (is (m/validate result -12))
+      (is (m/validate result 100))
+      (is (not (m/validate result 1234)))))
+
+  (testing ":decimal-places wraps numeric bases with [:fn] and validates"
+    (let [result (wrap-props :double {:decimal-places 2})]
+      (is (= :and (first result)))
+      (is (= :decimal-places (:schemallic/prop (second (nth result 2)))))
+      (is (= "must have at most 2 decimal places" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 1.5))
+      (is (m/validate result 1.50))
+      (is (not (m/validate result 1.234))))))
 
 (deftest wrap-props-gen-hints-test
   (testing "wrap-props wires gen-hints into the generated schema"
@@ -333,7 +395,24 @@
         (let [value (mg/generate result {:size 20 :seed i})]
           (is (m/validate result value))
           (is (every? (fn [[a b]] (<= (compare a b) 0))
-                      (partition 2 1 (map key (seq value))))))))))
+                      (partition 2 1 (map key (seq value)))))))))
+
+  (testing "malli generator produces values within :max-digits"
+    (doseq [result [(wrap-props :int {:max-digits 3})
+                    (wrap-props [:int] {:max-digits 3})
+                    (wrap-props :double {:max-digits 3})]]
+      (dotimes [i 5]
+        (let [value (mg/generate result {:size 10 :seed i})]
+          (is (m/validate result value) (str "generated " (pr-str value)))
+          (is (<= (digit-count value) 3))))))
+
+  (testing "malli generator produces values within :decimal-places"
+    (doseq [result [(wrap-props :double {:decimal-places 2})
+                    (wrap-props [:double {:min 1}] {:decimal-places 2})]]
+      (dotimes [i 5]
+        (let [value (mg/generate result {:size 10 :seed i})]
+          (is (m/validate result value) (str "generated " (pr-str value)))
+          (is (<= (decimal-places-count value) 2)))))))
 
 (deftest wrap-props-error-test
   (testing ":error/fn is included in [:fn] opts"
@@ -371,6 +450,21 @@
       (is (= {} t-props))
       (is (= {} e-props)))))
 
+(deftest normalize-alias-props-test
+  (testing "maps pydantic aliases to canonical props"
+    (is (= {:min 5} (normalize-alias-props {:ge 5})))
+    (is (= {:max 10} (normalize-alias-props {:le 10})))
+    (is (= {:distinct true} (normalize-alias-props {:unique-items true}))))
+
+  (testing "leaves canonical and unrelated props unchanged"
+    (is (= {:min 5 :gt 3} (normalize-alias-props {:min 5 :gt 3})))
+    (is (= {:doc "age"} (normalize-alias-props {:doc "age"}))))
+
+  (testing "handles mixed aliases and empty input"
+    (is (= {:min 5 :max 10 :distinct true}
+           (normalize-alias-props {:ge 5 :le 10 :unique-items true})))
+    (is (= {} (normalize-alias-props {})))))
+
 (deftest merge-type-props-test
   (testing "returns converted unchanged when type-props is empty"
     (is (= :int (merge-type-props :int {})))
@@ -402,7 +496,20 @@
 
   (testing "non-vector base becomes [base native]"
     (let [result (merge-type-props :int {:min 1})]
-      (is (= [:int {:min 1}] result)))))
+      (is (= [:int {:min 1}] result))))
+
+  (testing "pydantic :ge/:le normalize to native :min/:max"
+    (is (= [:int {:min 5}] (merge-type-props :int {:ge 5})))
+    (is (= [:int {:min 1 :max 100}] (merge-type-props :int {:ge 1 :le 100})))
+    (is (= [:vector {:min 3} :int] (merge-type-props [:vector :int] {:ge 3}))))
+
+  (testing "pydantic :unique-items normalizes to :distinct and wraps via [:fn]"
+    (let [result (merge-type-props [:vector :int] {:unique-items true})]
+      (is (= :and (first result)))
+      (is (= :distinct (:schemallic/prop (second (nth result 2)))))
+      (is (= "must have distinct elements" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result [1 2 3]))
+      (is (not (m/validate result [1 2 1]))))))
 
 (deftest with-props-test
   (testing "creates the props map when absent"

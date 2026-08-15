@@ -3,26 +3,25 @@
 
    Splits ^:prop metadata into entry-level vs type-level props, validates them
    against the base type, and wraps the base with [:fn] constraints or
-   gen-only hints (via generator.collection) so props affect both validation
+   gen-only hints (via generator.hints) so props affect both validation
    and generation."
   (:require
    [clojure.string :as str]
    [schema.core :as s]
-   [schemallic.checks.malli :refer [string-base?]]
    [schemallic.error :refer [raise]]
-   [schemallic.generator.collection :refer [gen-hints]]
+   [schemallic.generator.hints :refer [gen-hints]]
    [schemallic.props.core :refer [collection-props native-type-props
-                                  numeric-props string-only-props
-                                  type-level-props]]
+                                  numeric-props pydantic-alias-props
+                                  string-only-props type-level-props]]
    [schemallic.props.error :refer [error-message]]
-   [schemallic.props.malli :refer [collection-types numeric-types]]
    [schemallic.props.meta :refer [meta-noise-keys]]
+   [schemallic.transforms.malli :refer [base->kind]]
    [schemallic.transforms.re :refer [string-constraint->re]]
    [schemallic.types.malli :refer [MObject]])
   (:import
    [clojure.lang IObj]))
 
-(defn with-props
+(s/defn with-props :- MObject
   "Merge a props map into a Malli vector schema [type props? children...],
    creating the props map when absent: [:vector {:min 2} :int].
    Returns the base unchanged when it's not a vector schema."
@@ -33,23 +32,12 @@
           children (subvec base (if existing 2 1))]
       (into [(first base) (merge existing props)] children))))
 
-(s/defn base-type-kind :- (s/enum :numeric :string :collection :other)
-  "Classify a Malli base schema as :numeric, :string, :collection, or :other.
-   Handles both bare keywords like :int and vector forms like [:int {:min 18}]."
-  [base :- MObject]
-  (let [tag (if (vector? base) (first base) base)]
-    (cond
-      (numeric-types tag)    :numeric
-      (string-base? base)    :string
-      (collection-types tag) :collection
-      :else                  :other)))
-
 (s/defn validate-props :- (s/eq nil)
   "Check prop/type compatibility and throw on invalid combinations.
    Returns nil when valid, throws ex-info with helpful message."
   [base :- MObject
    props :- {s/Keyword s/Any}]
-  (let [kind (base-type-kind base)
+  (let [kind (base->kind base)
         invalid (case kind
                   :numeric    (select-keys props (into string-only-props collection-props))
                   :string     (select-keys props (into numeric-props collection-props))
@@ -69,6 +57,32 @@
               :base  base
               :kind  kind}))))
 
+(s/defn digit-count :- s/Int
+  "Count significant digits in a number, ignoring sign, exponent, decimal
+   point, BigDecimal suffix, and leading/trailing zeros (pydantic max_digits
+   semantics): 100 -> 1, 0.001 -> 1, 1.50 -> 2, -12.34 -> 4."
+  [x :- s/Any]
+  (let [s (-> (str x)
+              (str/replace #"[eE].*$" "")
+              (str/replace #"[Mm]$" "")
+              (str/replace #"-" "")
+              (str/replace #"\." ""))
+        stripped (str/replace s #"^(0+)(?=[1-9])|0+$" "")]
+    (if (str/blank? stripped) 1 (count stripped))))
+
+(s/defn decimal-places-count :- s/Int
+  "Count significant digits after the decimal point in a number, ignoring
+   sign, exponent and trailing fractional zeros: 1.5 -> 1, 0.0005 -> 4,
+   100 -> 0, -12.345 -> 3, 1.5E10 -> 0."
+  [x :- s/Any]
+  (let [s (str/replace (str x) #"[Mm]$" "")
+        [mantissa exp] (if-let [[_ m e] (re-matches #"(.+)[eE]([+-]?\d+)" s)]
+                         [m (Integer/parseInt e)]
+                         [s 0])
+        frac (or (second (str/split mantissa #"\.")) "")
+        frac (str/replace frac #"0+$" "")]
+    (max 0 (- (count frac) exp))))
+
 (s/defn wrap-props :- MObject
   "Wrap a Malli schema with :fn constraints from non-native properties.
    Produces [:and base [:fn {:schemallic/prop :gt} pred] ...] -- one wrapper per
@@ -82,6 +96,9 @@
    - :re uses Malli's native [:re] schema for validation and generation
    - :starts-with/:ends-with/:contains use [:re] on string bases; the [:fn]
      is only emitted for non-string bases (e.g. collection :contains)
+   - :pattern uses [:re] on string bases (like :starts-with/:ends-with)
+   - :max-digits/:decimal-places validate significant digits / fractional
+     digits respectively (pydantic max_digits/decimal_places semantics)
    - :pred passes through a raw predicate fn (not wrapped)
    - collection props get gen-only hints (:gen/fmap, :gen/schema) attached to
      the base via gen-hints so generation produces good data instead of
@@ -101,6 +118,8 @@
           (:negative props)    (conj [:negative    neg?])
           (:even props)        (conj [:even        even?])
           (:odd props)         (conj [:odd         odd?])
+          (:max-digits props)  (conj [:max-digits  (fn [x] (<= (digit-count x) (:max-digits props)))])
+          (:decimal-places props) (conj [:decimal-places (fn [x] (<= (decimal-places-count x) (:decimal-places props)))])
           (:min-length props)  (conj [:min-length  (fn [x] (>= (count x) (:min-length props)))])
           (:max-length props)  (conj [:max-length  (fn [x] (<= (count x) (:max-length props)))])
           (and (:starts-with props) (not (re-props :starts-with)))
@@ -146,6 +165,13 @@
      (apply dissoc props type-level-props)]
     [nil nil]))
 
+(s/defn normalize-alias-props :- {s/Keyword s/Any}
+  "Map pydantic-style alias props (:ge, :le, :unique-items) to their
+   canonical schemallic props (:min, :max, :distinct)."
+  [props :- {s/Keyword s/Any}]
+  (reduce-kv (fn [acc k v] (assoc acc (get pydantic-alias-props k k) v))
+             {} props))
+
 (s/defn merge-type-props :- MObject
   "Merge type-level properties into a converted Malli type node.
    Native props (:min, :max) go directly on the type node.
@@ -154,10 +180,13 @@
    Notes:
    - Vectors like [:tag children...] get native props merged into an opts map,
      creating one if absent: [:tag {:min 18} children...]
-   - Bare keywords like :int get wrapped: [:int {:min 18}]"
+   - Bare keywords like :int get wrapped: [:int {:min 18}]
+   - Pydantic aliases are normalized first: :ge/:le -> :min/:max,
+     :unique-items -> :distinct"
   [converted :- MObject
    type-props :- {s/Keyword s/Any}]
-  (let [native (select-keys type-props native-type-props)
+  (let [type-props (normalize-alias-props type-props)
+        native (select-keys type-props native-type-props)
         extra (apply dissoc type-props native)
         base (if (seq native)
                (if (vector? converted)
