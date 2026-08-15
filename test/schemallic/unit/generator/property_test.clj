@@ -24,7 +24,7 @@
                     (let [data (try (g/gen-data schema) (catch Exception _exc ::fail))]
                       (if (= data ::fail)
                         true
-                        (m/validate malli-sch data {:registry registry/default-registry})))
+                        (m/validate malli-sch data {:registry registry/default-malli-registry})))
                     true))))
 
 (defspec t-gen-schema-returns-map 50
@@ -52,4 +52,4 @@
                                      s/Num s/Uuid s/Inst])]
                 (let [malli-sch (schema->malli prim)
                       data      (g/gen-data prim)]
-                  (m/validate malli-sch data {:registry registry/default-registry}))))
+                  (m/validate malli-sch data {:registry registry/default-malli-registry}))))

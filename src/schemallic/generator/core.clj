@@ -88,4 +88,4 @@
      (let [data-seed      (when-not (number? x) x)
            seed-schema    (when data-seed (data->malli data-seed))
            patched-schema (if seed-schema (malli-patch s seed-schema) s)]
-       (retry-generate (generator patched-schema {:registry (or reg registry/default-registry)}) 100 rand-seed)))))
+       (retry-generate (generator patched-schema {:registry (or reg registry/default-malli-registry)}) 100 rand-seed)))))

@@ -33,8 +33,8 @@
           malli-schema# (schemallic.converter.protocol/convert schema#)]
 
       ;; Validate the value against the schema
-      (when-not (m/validate malli-schema# value# {:registry registry/default-registry})
-        (let [explanation# (m/explain malli-schema# value# {:registry registry/default-registry})
+      (when-not (m/validate malli-schema# value# {:registry registry/default-malli-registry})
+        (let [explanation# (m/explain malli-schema# value# {:registry registry/default-malli-registry})
               err-msg# (format-validation-error '~sym schema# value# explanation#)]
           (raise :def-macro/value-validation
                  err-msg#

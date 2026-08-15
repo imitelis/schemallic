@@ -81,4 +81,5 @@
       (primitives->malli m))))
 
 ;; Register the default converter for use by internals
-(reset! p/default-converter default-converter)
+(when (nil? @p/default-converter)
+  (reset! p/default-converter default-converter))

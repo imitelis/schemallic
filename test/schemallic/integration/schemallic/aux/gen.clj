@@ -13,7 +13,7 @@
    never trigger — purely structural, fully deterministic."
   [schema]
   (try
-    (generator schema {:registry registry/default-registry})
+    (generator schema {:registry registry/default-malli-registry})
     true
     (catch ExceptionInfo e
       (let [t (:type (ex-data e))]

@@ -15,13 +15,13 @@
         (let [malli-schema (schema->malli schema)]
 
           (testing "valid sample conforms"
-            (is (m/validate malli-schema valid-data {:registry registry/default-registry})
+            (is (m/validate malli-schema valid-data {:registry registry/default-malli-registry})
                 (str "Valid data doesn't conform to schema for " label
                      "\nSchema:     " (pr-str malli-schema)
                      "\nValid data: " (pr-str valid-data))))
 
           (testing "invalid sample is rejected"
-            (is (not (m/validate malli-schema invalid-data {:registry registry/default-registry}))
+            (is (not (m/validate malli-schema invalid-data {:registry registry/default-malli-registry}))
                 (str "Invalid data unexpectedly conforms to schema for " label
                      "\nSchema:       " (pr-str malli-schema)
                      "\nInvalid data: " (pr-str invalid-data))))
@@ -29,7 +29,7 @@
           (testing "gen-data produces conforming data"
             (dotimes [i 5]
               (let [generated (g/gen-data schema nil i)]
-                (is (m/validate malli-schema generated {:registry registry/default-registry})
+                (is (m/validate malli-schema generated {:registry registry/default-malli-registry})
                     (str "Generated data doesn't conform to schema for " label
                          "\nSchema:     " (pr-str malli-schema)
                          "\nSeed:       " i

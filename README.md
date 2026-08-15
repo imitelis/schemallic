@@ -437,7 +437,7 @@ Schema.core's `s/Inst` and `s/Num` have no built-in Malli equivalent, so Schemal
 | `s/Inst` | `:inst` | yes (custom) |
 | `s/Num` | `:number` | yes (custom) |
 
-The registration lives in `schemallic.types.registry` and runs once at require time via `malli.registry/set-default-registry!`. That is a deliberate process-global side effect — every converted schema needs these types available. If you set Malli's global registry yourself, load order decides who wins, so require Schemallic's registry last (or first) to control it. To avoid the global side effect entirely, register just those two types in your own registry:
+`schemallic.types.registry` exposes `default-malli-registry`, a live composite built with `malli.registry/composite-registry` over Malli's current default registry (which is dereferenced on every lookup, so it never goes stale). It does **not** mutate Malli's global registry — pass it explicitly as the `{:registry ...}` option to `m/validate`, `m/explain`, and `malli.generator/generator`. If you prefer to keep these types out of your registry entirely, build your own composite:
 
 ```clojure
 (require '[malli.core :as m]

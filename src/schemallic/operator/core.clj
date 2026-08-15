@@ -71,7 +71,7 @@
    Accepts an optional registry for resolving custom types during merge."
   ([m1 :- MObject
     m2 :- MObject]
-   (malli-merge m1 m2 registry/default-registry))
+   (malli-merge m1 m2 registry/default-malli-registry))
   ([m1 :- MObject
     m2 :- MObject
     reg :- (s/maybe s/Any)]
@@ -79,7 +79,7 @@
    (check-not-nil m2 :m2)
    (if (both-maps? m1 m2)
      (try
-       (mu/merge m1 m2 {:registry (or reg registry/default-registry)})
+       (mu/merge m1 m2 {:registry (or reg registry/default-malli-registry)})
        (catch Exception e
          (raise :operator/merge-failed
                 "Schema merge failed"

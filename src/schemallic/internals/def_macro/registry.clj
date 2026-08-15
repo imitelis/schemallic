@@ -28,4 +28,5 @@
          v))
      s)))
 
-(reset! protocol/default-registry (->SchemallicAtomRegistry (atom {})))
+(when (nil? @protocol/default-registry)
+  (reset! protocol/default-registry (->SchemallicAtomRegistry (atom {}))))

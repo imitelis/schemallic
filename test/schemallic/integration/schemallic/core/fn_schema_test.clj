@@ -15,7 +15,7 @@
             malli-schema (when schema-core (build-malli-schema schema-core))]
         (when malli-schema
           (testing (str label " function passes its s/=> schema")
-            (is (m/validate malli-schema valid-fn {:registry registry/default-registry})
+            (is (m/validate malli-schema valid-fn {:registry registry/default-malli-registry})
                 (str label " should pass validation against its s/=> schema")))))
       (testing (str label " valid input produces expected output")
         (is (= expected-output (apply-input valid-fn valid-input))

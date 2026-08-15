@@ -77,10 +77,10 @@
    Args: schema, (optional) registry
    Returns: Malli form vector"
   ([schema :- SObject]
-   (form schema registry/default-registry))
+   (form schema registry/default-malli-registry))
   ([schema :- SObject
     reg :- (s/maybe s/Any)]
-   (m/form (p/convert schema) {:registry (or reg registry/default-registry)})))
+   (m/form (p/convert schema) {:registry (or reg registry/default-malli-registry)})))
 
 (s/defn type :- s/Keyword
   "Returns the Malli type of a schema.
@@ -94,10 +94,10 @@
    Args: schema, (optional) registry
    Returns: Malli type keyword"
   ([schema :- SObject]
-   (type schema registry/default-registry))
+   (type schema registry/default-malli-registry))
   ([schema :- SObject
     reg :- (s/maybe s/Any)]
-   (m/type (p/convert schema) {:registry (or reg registry/default-registry)})))
+   (m/type (p/convert schema) {:registry (or reg registry/default-malli-registry)})))
 
 (s/defn validate :- s/Bool
   "Validates a value against a schema. Returns true if valid, false otherwise.
@@ -112,11 +112,11 @@
    Returns: Boolean"
   ([schema :- SObject
     value :- s/Any]
-   (validate schema value registry/default-registry))
+   (validate schema value registry/default-malli-registry))
   ([schema :- SObject
     value :- s/Any
     reg :- (s/maybe s/Any)]
-   (m/validate (p/convert schema) value {:registry (or reg registry/default-registry)})))
+   (m/validate (p/convert schema) value {:registry (or reg registry/default-malli-registry)})))
 
 (s/defn explain :- (s/maybe {s/Keyword s/Any})
   "Returns nil if value is valid, or a detailed error map if not.
@@ -132,11 +132,11 @@
    Returns: nil if valid, error map if invalid"
   ([schema :- SObject
     value :- s/Any]
-   (explain schema value registry/default-registry))
+   (explain schema value registry/default-malli-registry))
   ([schema :- SObject
     value :- s/Any
     reg :- (s/maybe s/Any)]
-   (m/explain (p/convert schema) value {:registry (or reg registry/default-registry)})))
+   (m/explain (p/convert schema) value {:registry (or reg registry/default-malli-registry)})))
 
 (s/defn humanize :- (s/maybe {s/Any [s/Str]})
   "Returns human-readable error messages grouped by path.
@@ -157,8 +157,8 @@
    Returns: nil if valid, map of path -> [message] if invalid"
   ([schema :- SObject
     value :- s/Any]
-   (humanize schema value registry/default-registry))
+   (humanize schema value registry/default-malli-registry))
   ([schema :- SObject
     value :- s/Any
     reg :- (s/maybe s/Any)]
-   (me/humanize (m/explain (p/convert schema) value {:registry (or reg registry/default-registry)}))))
+   (me/humanize (m/explain (p/convert schema) value {:registry (or reg registry/default-malli-registry)}))))

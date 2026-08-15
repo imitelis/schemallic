@@ -26,7 +26,7 @@
                 (is (not= generated ::error)
                     (str "gen-data returned an error for " label))
                 (when (not= generated ::error)
-                  (is (m/validate malli-schema generated {:registry registry/default-registry})
+                  (is (m/validate malli-schema generated {:registry registry/default-malli-registry})
                       (str "Generated data doesn't conform to schema for " label
                            "\nSchema:     " (pr-str malli-schema)
                            "\nGenerated:  " (pr-str generated)))))))
@@ -42,7 +42,7 @@
                       (str "Seed values should be preserved in generated data for " label
                            "\nSeed:      " (pr-str valid)
                            "\nGenerated: " (pr-str generated)))
-                  (is (m/validate malli-schema generated {:registry registry/default-registry})
+                  (is (m/validate malli-schema generated {:registry registry/default-malli-registry})
                       (str "Seeded generated data doesn't conform to schema for " label
                            "\nSchema:     " (pr-str malli-schema)
                            "\nSeed:       " (pr-str valid)

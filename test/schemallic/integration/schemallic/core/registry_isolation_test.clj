@@ -17,7 +17,7 @@
 (def custom-registry
   (mr/composite-registry
    {:pos-int pos-int-type}
-   registry/default-registry))
+   registry/default-malli-registry))
 
 (deftest loading-schemallic-does-not-pollute-malli-registry-test
   (testing "schemallic's custom types (:number, :inst) stay out of malli's default registry"
