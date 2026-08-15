@@ -9,7 +9,7 @@
    [schemallic.converter.protocol :as p]
    [schemallic.error :refer [raise]]
    [schemallic.transforms.schema :refer [binding->schema-key
-                                         schema->malli-form sym->keyword]]
+                                         schema->form sym->keyword]]
    [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SLiteralMap STypedArg]])
   (:import
@@ -140,7 +140,7 @@
           effective-schema (if (:destructuring spec)
                              (apply-optional-recursive (:destructuring spec) schema)
                              schema)
-          malli-schema (schema->malli-form effective-schema)]
+          malli-schema (schema->form effective-schema)]
       (if (:rest spec)
         ;; Rest args: raw value is a sequence - validate only when non-nil
         (let [validate-sym (cond
@@ -176,7 +176,7 @@
    return-type :- SLiteralMap
    body :- [SLiteralMap]]
   ;; Convert the declared return type into a Malli schema form once.
-  (let [malli-schema (schema->malli-form return-type)]
+  (let [malli-schema (schema->form return-type)]
     ;; Wrap the function body so we can validate the produced value.
     `(let [result# (do ~@body)]
        (if (m/validate ~malli-schema result# {:registry registry/default-registry})

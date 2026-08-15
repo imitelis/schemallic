@@ -82,14 +82,14 @@
   "True when a value conforming to the Malli form `sub` also conforms to
    `sup`. Handles exact equality plus schema.core's primitive widening:
    s/Int is-a s/Num, and everything is-a s/Any.
-   Uses requiring-resolve to reach transforms/malli's malli-form->primitive
+   Uses requiring-resolve to reach transforms/malli's form->primitive
    lazily, since checks/malli cannot require transforms/malli (transforms
    depend on this namespace, so a compile-time require would cycle)."
   [sub :- s/Any
    sup :- s/Any]
-  (let [malli-form->primitive (requiring-resolve 'schemallic.transforms.malli/malli-form->primitive)
-        sub (malli-form->primitive sub)
-        sup (malli-form->primitive sup)]
+  (let [form->primitive (requiring-resolve 'schemallic.transforms.malli/form->primitive)
+        sub (form->primitive sub)
+        sup (form->primitive sup)]
     (or (= sub sup)
         (= sup :any)
         (and (= sub :int) (= sup :number)))))

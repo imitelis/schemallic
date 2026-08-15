@@ -5,9 +5,9 @@
    [malli.core :as m]
    [malli.generator :as mg]
    [schemallic.core :as s]
-   [schemallic.transforms.props :refer [decimal-places-count
-                                        digit-count extract-all-props
-                                        merge-type-props normalize-alias-props
+   [schemallic.transforms.numeric :refer [decimals->count digits->count]]
+   [schemallic.transforms.props :refer [extract-all-props merge-type-props
+                                        normalize-alias-props
                                         resolve-props-source split-props
                                         validate-props with-props wrap-props]])
   (:import
@@ -115,50 +115,6 @@
     (is (thrown-with-msg?
          ExceptionInfo #"Invalid props for collection"
          (validate-props :vector {:max-digits 3})))))
-
-(deftest digit-count-test
-  (testing "counts significant digits ignoring sign and decimal point"
-    (is (= 1 (digit-count 0)))
-    (is (= 1 (digit-count 5)))
-    (is (= 2 (digit-count 15)))
-    (is (= 4 (digit-count -1234)))
-    (is (= 4 (digit-count -12.34))))
-
-  (testing "strips leading zeros in the integer part and zeros-only mantissa"
-    (is (= 1 (digit-count 100)))
-    (is (= 1 (digit-count 100.0)))
-    (is (= 3 (digit-count 105))))
-
-  (testing "strips trailing zeros in the fractional part"
-    (is (= 2 (digit-count 1.50)))
-    (is (= 2 (digit-count 1.5000)))
-    (is (= 6 (digit-count 123.456))))
-
-  (testing "fraction-only values count significant fraction digits"
-    (is (= 1 (digit-count 0.001)))
-    (is (= 1 (digit-count 0.0005)))
-    (is (= 3 (digit-count 0.105))))
-
-  (testing "handles scientific notation and BigDecimal suffix"
-    (is (= 1 (digit-count 1e10)))
-    (is (= 2 (digit-count 1.5M)))
-    (is (= 1 (digit-count 100M)))))
-
-(deftest decimal-places-count-test
-  (testing "counts digits after the decimal point"
-    (is (= 1 (decimal-places-count 1.5)))
-    (is (= 1 (decimal-places-count 1.50M)))
-    (is (= 3 (decimal-places-count -12.345)))
-    (is (= 4 (decimal-places-count 0.0005))))
-
-  (testing "returns 0 when there is no decimal point"
-    (is (= 0 (decimal-places-count 100)))
-    (is (= 0 (decimal-places-count 0)))
-    (is (= 0 (decimal-places-count -42))))
-
-  (testing "handles scientific notation and BigDecimal suffix"
-    (is (= 1 (decimal-places-count 1.5M)))
-    (is (= 0 (decimal-places-count 1.5E10)))))
 
 (deftest wrap-props-test
   (testing "returns base unchanged when props is empty"
@@ -404,7 +360,7 @@
       (dotimes [i 5]
         (let [value (mg/generate result {:size 10 :seed i})]
           (is (m/validate result value) (str "generated " (pr-str value)))
-          (is (<= (digit-count value) 3))))))
+          (is (<= (digits->count value) 3))))))
 
   (testing "malli generator produces values within :decimal-places"
     (doseq [result [(wrap-props :double {:decimal-places 2})
@@ -412,7 +368,7 @@
       (dotimes [i 5]
         (let [value (mg/generate result {:size 10 :seed i})]
           (is (m/validate result value) (str "generated " (pr-str value)))
-          (is (<= (decimal-places-count value) 2)))))))
+          (is (<= (decimals->count value) 2)))))))
 
 (deftest wrap-props-error-test
   (testing ":error/fn is included in [:fn] opts"

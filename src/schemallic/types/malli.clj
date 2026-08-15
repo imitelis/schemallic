@@ -8,6 +8,16 @@
    [malli.core :as m]
    [schema.core :as s]))
 
+(def MKind
+  "Broad classification of a Malli base schema, used to decide which props
+   apply to a type: :numeric, :string, :collection, or :other."
+  (s/enum :numeric :string :collection :other))
+
+(def MCollKind
+  "Finer-grained classification of a collection base schema: :vec, :set, :map,
+   or :tuple. Used by generator hinting to pick ordering/size strategies."
+  (s/enum :vec :set :map :tuple))
+
 (def MObject
   "A valid Malli schema -- a type keyword, vector form, function, or regex pattern.
    Uses malli.core/schema? for validation at runtime."

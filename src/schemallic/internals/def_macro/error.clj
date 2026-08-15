@@ -10,7 +10,7 @@
    [schema.core :as s]
    [schemallic.props.error :refer [error-message]]
    [schemallic.props.malli :refer [collection-types numeric-types]]
-   [schemallic.transforms.malli :refer [malli-type->name]]
+   [schemallic.transforms.malli :refer [type->name]]
    [schemallic.types.malli :refer [MObject MValErrors]]
    [schemallic.types.schema :refer [SObject]]))
 
@@ -83,7 +83,7 @@
 
     ;; Basic Malli types / keywords
     (keyword? s)
-    (or (malli-type->name s) (str s))
+    (or (type->name s) (str s))
 
     ;; fallback
     :else (str s)))

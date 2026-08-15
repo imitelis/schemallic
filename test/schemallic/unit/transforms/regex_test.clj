@@ -1,9 +1,9 @@
-(ns schemallic.unit.transforms.re-test
+(ns schemallic.unit.transforms.regex-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [malli.generator :refer [generate]]
-   [schemallic.transforms.re :refer [escape-re string-constraint->re]]))
+   [schemallic.transforms.regex :refer [escape-re string-constraint->re]]))
 
 (deftest escape-re-test
   (testing "escapes regex metacharacters"

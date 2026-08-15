@@ -2,8 +2,8 @@
   "schema.core type and destructuring conversion helpers.
 
    Maps primitive schema.core types to Malli (primitive->type,
-   schema->malli-key), resolves schema types to Malli forms
-   (schema->malli-form), and extracts binding-name to schema-key mappings
+   schema->key), resolves schema types to Malli forms
+   (schema->form), and extracts binding-name to schema-key mappings
    (binding->schema-key, sym->keyword) for typed defn arguments."
   (:require
    [schema.core :as s]
@@ -71,7 +71,7 @@
     (= s s/Any)     [:any]
     :else           nil))
 
-(s/defn schema->malli-key :- (s/maybe s/Keyword)
+(s/defn schema->key :- (s/maybe s/Keyword)
   "Convert a resolved Prismatic Schema type to a Malli keyword at macro time.
    Returns a keyword like :int, :string, :boolean, etc.
    Returns nil for non-primitive types."
@@ -79,7 +79,7 @@
   (when (schema-primitive? schema-type)
     (first (primitive->type schema-type))))
 
-(s/defn schema->malli-form :- (s/cond-pre s/Symbol s/Keyword ISeq)
+(s/defn schema->form :- (s/cond-pre s/Symbol s/Keyword ISeq)
   "Converts a schema type to a Malli schema if it isn't already one.
    If schema is a Malli vector form (starts with :map, :vector, etc.), returns it unchanged.
    Otherwise wraps in schemallic.converter.protocol/convert since it handles both

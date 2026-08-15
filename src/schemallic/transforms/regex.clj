@@ -1,4 +1,4 @@
-(ns ^:no-doc schemallic.transforms.re
+(ns ^:no-doc schemallic.transforms.regex
   "String constraint props to Malli [:re] schemas.
 
    Converts :re/:pattern/:starts-with/:ends-with/:contains (on string bases)

@@ -5,7 +5,7 @@
    conversion (branches->malli, entries->map, entry->malli,
    primitives->malli), registry key derivation (var->key, sym->key), literal
    schemas (literal->malli), and seed-data constraints (data->malli).
-   coll->kind classifies collection bases for generator hinting; malli-type->name
+   coll->kind classifies collection bases for generator hinting; type->name
    maps basic type keywords to human-readable descriptions for error messages."
   (:require
    [schema.core :as s]
@@ -13,7 +13,7 @@
    [schemallic.checks.malli :refer [string-base?]]
    [schemallic.error :refer [raise]]
    [schemallic.props.malli :refer [collection-types numeric-types]]
-   [schemallic.types.malli :refer [MCollSet MLiteralMap MObject MPrimSet]]
+   [schemallic.types.malli :refer [MCollKind MCollSet MKind MLiteralMap MObject MPrimSet]]
    [schemallic.types.schema :refer [ConverterFn SLiteralMap SObject]])
   (:import
    [clojure.lang Var]))
@@ -35,7 +35,7 @@
   [entries :- s/Any]
   (into {} (map (fn [e] [(first e) (last e)]) entries)))
 
-(s/defn malli-form->primitive :- s/Any
+(s/defn form->primitive :- s/Any
   "Unwrap a single-element Malli primitive vector like [:int] to its bare
    keyword :int. Leaves any other form unchanged."
   [m :- MObject]
@@ -43,7 +43,7 @@
     (first m)
     m))
 
-(s/defn base->kind :- (s/enum :numeric :string :collection :other)
+(s/defn base->kind :- MKind
   "Classify a Malli base schema as :numeric, :string, :collection, or :other.
    Handles both bare keywords like :int and vector forms like [:int {:min 18}]."
   [base :- MObject]
@@ -54,7 +54,7 @@
       (collection-types tag) :collection
       :else                  :other)))
 
-(s/defn coll->kind :- (s/maybe s/Keyword)
+(s/defn coll->kind :- (s/maybe MCollKind)
   "Finer-grained classification of a collection base schema: :vec for
    vector/list/sequential, :set, :map for map/map-of, or :tuple.
    Returns nil for non-collection bases. Note: a bare keyword like :vector
@@ -68,7 +68,7 @@
       (= :tuple tag)                               :tuple
       :else                                        nil)))
 
-(s/defn malli-type->name :- (s/maybe s/Str)
+(s/defn type->name :- (s/maybe s/Str)
   "Human-readable description for a basic Malli type keyword,
    e.g. :int -> \"an integer\". Returns nil for non-basic keywords."
   [t :- s/Keyword]

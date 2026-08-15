@@ -16,7 +16,8 @@
    [schemallic.props.error :refer [error-message]]
    [schemallic.props.meta :refer [meta-noise-keys]]
    [schemallic.transforms.malli :refer [base->kind]]
-   [schemallic.transforms.re :refer [string-constraint->re]]
+   [schemallic.transforms.numeric :refer [decimals->count digits->count]]
+   [schemallic.transforms.regex :refer [string-constraint->re]]
    [schemallic.types.malli :refer [MObject]])
   (:import
    [clojure.lang IObj]))
@@ -57,32 +58,6 @@
               :base  base
               :kind  kind}))))
 
-(s/defn digit-count :- s/Int
-  "Count significant digits in a number, ignoring sign, exponent, decimal
-   point, BigDecimal suffix, and leading/trailing zeros (pydantic max_digits
-   semantics): 100 -> 1, 0.001 -> 1, 1.50 -> 2, -12.34 -> 4."
-  [x :- s/Any]
-  (let [s (-> (str x)
-              (str/replace #"[eE].*$" "")
-              (str/replace #"[Mm]$" "")
-              (str/replace #"-" "")
-              (str/replace #"\." ""))
-        stripped (str/replace s #"^(0+)(?=[1-9])|0+$" "")]
-    (if (str/blank? stripped) 1 (count stripped))))
-
-(s/defn decimal-places-count :- s/Int
-  "Count significant digits after the decimal point in a number, ignoring
-   sign, exponent and trailing fractional zeros: 1.5 -> 1, 0.0005 -> 4,
-   100 -> 0, -12.345 -> 3, 1.5E10 -> 0."
-  [x :- s/Any]
-  (let [s (str/replace (str x) #"[Mm]$" "")
-        [mantissa exp] (if-let [[_ m e] (re-matches #"(.+)[eE]([+-]?\d+)" s)]
-                         [m (Integer/parseInt e)]
-                         [s 0])
-        frac (or (second (str/split mantissa #"\.")) "")
-        frac (str/replace frac #"0+$" "")]
-    (max 0 (- (count frac) exp))))
-
 (s/defn wrap-props :- MObject
   "Wrap a Malli schema with :fn constraints from non-native properties.
    Produces [:and base [:fn {:schemallic/prop :gt} pred] ...] -- one wrapper per
@@ -118,8 +93,8 @@
           (:negative props)    (conj [:negative    neg?])
           (:even props)        (conj [:even        even?])
           (:odd props)         (conj [:odd         odd?])
-          (:max-digits props)  (conj [:max-digits  (fn [x] (<= (digit-count x) (:max-digits props)))])
-          (:decimal-places props) (conj [:decimal-places (fn [x] (<= (decimal-places-count x) (:decimal-places props)))])
+          (:max-digits props)  (conj [:max-digits  (fn [x] (<= (digits->count x) (:max-digits props)))])
+          (:decimal-places props) (conj [:decimal-places (fn [x] (<= (decimals->count x) (:decimal-places props)))])
           (:min-length props)  (conj [:min-length  (fn [x] (>= (count x) (:min-length props)))])
           (:max-length props)  (conj [:max-length  (fn [x] (<= (count x) (:max-length props)))])
           (and (:starts-with props) (not (re-props :starts-with)))

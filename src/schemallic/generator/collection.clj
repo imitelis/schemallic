@@ -9,7 +9,7 @@
    size-constrained :gen/schema. Dispatched from schemallic.generator.hints."
   (:require
    [schema.core :as s]
-   [schemallic.types.malli :refer [MObject]]))
+   [schemallic.types.malli :refer [MCollKind MObject]]))
 
 (s/defn sort-fmap :- (s/pred fn?)
   "Returns a transformation fn for :gen/fmap that reorders generated data
@@ -20,7 +20,7 @@
    Sorting makes the :sorted/:sorted-desc [:fn] constraint pass on first
    generation instead of relying on such-that retries."
   [desc? :- s/Bool
-   kind :- (s/enum :vec :set :map :tuple)]
+   kind :- MCollKind]
   (case kind
     :set
     (fn [coll]
@@ -52,7 +52,7 @@
    Returns base unchanged when no strategy applies. See ns docstring."
   [base :- MObject
    props :- {s/Keyword s/Any}
-   kind :- (s/enum :vec :set :map :tuple)]
+   kind :- MCollKind]
   (let [with-props-fn (requiring-resolve 'schemallic.transforms.props/with-props)
         fmap-fns
         (cond-> []

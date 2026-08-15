@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.core :as s]
    [schemallic.transforms.schema :refer [binding->schema-key primitive->type
-                                         schema->malli-form schema->malli-key
+                                         schema->form schema->key
                                          sym->keyword]]))
 
 (deftest sym->keyword-test
@@ -63,27 +63,27 @@
     (is (= (primitive->type (s/maybe s/Str)) nil))
     (is (= (primitive->type (s/optional-key :foo)) nil))))
 
-(deftest schema->malli-key-test
+(deftest schema->key-test
   (testing "converts Prismatic primitives to Malli keywords"
-    (is (= :int (schema->malli-key s/Int)))
-    (is (= :string (schema->malli-key s/Str)))
-    (is (= :number (schema->malli-key s/Num)))
-    (is (= :boolean (schema->malli-key s/Bool)))
-    (is (= :keyword (schema->malli-key s/Keyword)))
-    (is (= :symbol (schema->malli-key s/Symbol)))
-    (is (= :uuid (schema->malli-key s/Uuid)))
-    (is (= :any (schema->malli-key s/Any))))
+    (is (= :int (schema->key s/Int)))
+    (is (= :string (schema->key s/Str)))
+    (is (= :number (schema->key s/Num)))
+    (is (= :boolean (schema->key s/Bool)))
+    (is (= :keyword (schema->key s/Keyword)))
+    (is (= :symbol (schema->key s/Symbol)))
+    (is (= :uuid (schema->key s/Uuid)))
+    (is (= :any (schema->key s/Any))))
 
   (testing "returns nil for non-primitives"
-    (is (nil? (schema->malli-key {:id s/Int})))
-    (is (nil? (schema->malli-key [s/Str])))
-    (is (nil? (schema->malli-key (s/pred pos?))))))
+    (is (nil? (schema->key {:id s/Int})))
+    (is (nil? (schema->key [s/Str])))
+    (is (nil? (schema->key (s/pred pos?))))))
 
-(deftest schema->malli-form-test
+(deftest schema->form-test
   (testing "non-Malli schemas are wrapped in a convert call"
     (doseq [schema [s/Int :string {:map "schema"} '[vector-schema] 'CustomType nil {} []]]
       (testing (str "schema: " schema)
-        (let [result (schema->malli-form schema)]
+        (let [result (schema->form schema)]
           (is (seq? result))
           (is (= (list 'schemallic.converter.protocol/convert schema) result))))))
 
@@ -92,4 +92,4 @@
                     '(s/maybe (s/enum :a :b))
                     'my.custom.schemas/UserProfile]]
       (is (= (list 'schemallic.converter.protocol/convert schema)
-             (schema->malli-form schema))))))
+             (schema->form schema))))))

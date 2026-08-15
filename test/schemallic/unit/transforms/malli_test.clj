@@ -5,9 +5,9 @@
    [schemallic.core :as s]
    [schemallic.transforms.malli :refer [base->kind branches->malli coll->kind
                                         data->malli entries->map entry->malli
-                                        literal->malli malli-form->primitive
-                                        malli-type->name primitives->malli
-                                        sym->key var->key]])
+                                        form->primitive literal->malli
+                                        primitives->malli sym->key
+                                        type->name var->key]])
   (:import [java.io File]))
 
 (deftest branches->malli-test
@@ -36,19 +36,19 @@
   (testing "works with keyword? keys and any value type"
     (is (= {:count 42, :name "hello"} (entries->map [[:count 42] [:name "hello"]])))))
 
-(deftest malli-form->primitive-test
+(deftest form->primitive-test
   (testing "unwraps single-element primitive vectors"
-    (is (= :int (malli-form->primitive [:int])))
-    (is (= :number (malli-form->primitive [:number])))
-    (is (= :string (malli-form->primitive [:string])))
-    (is (= :any (malli-form->primitive [:any]))))
+    (is (= :int (form->primitive [:int])))
+    (is (= :number (form->primitive [:number])))
+    (is (= :string (form->primitive [:string])))
+    (is (= :any (form->primitive [:any]))))
 
   (testing "leaves non-primitive forms unchanged"
-    (is (= [:maybe :number] (malli-form->primitive [:maybe :number])))
-    (is (= [:map [:id :int]] (malli-form->primitive [:map [:id :int]])))
-    (is (= :int (malli-form->primitive :int)))
-    (is (= [:int :string] (malli-form->primitive [:int :string])))
-    (is (= [] (malli-form->primitive [])))))
+    (is (= [:maybe :number] (form->primitive [:maybe :number])))
+    (is (= [:map [:id :int]] (form->primitive [:map [:id :int]])))
+    (is (= :int (form->primitive :int)))
+    (is (= [:int :string] (form->primitive [:int :string])))
+    (is (= [] (form->primitive [])))))
 
 (deftest base->kind-test
   (testing "bare numeric keywords"
@@ -111,7 +111,7 @@
     (is (nil? (coll->kind :string)))
     (is (nil? (coll->kind nil)))))
 
-(deftest malli-type->name-test
+(deftest type->name-test
   (testing "returns human-readable descriptions for basic types"
     (doseq [[t expected] [[:string "a string"]
                           [:int "an integer"]
@@ -123,12 +123,12 @@
                           [:symbol "a symbol"]
                           [:uuid "a UUID"]
                           [:inst "an instant"]]]
-      (is (= expected (malli-type->name t)))))
+      (is (= expected (type->name t)))))
 
   (testing "returns nil for non-basic keywords"
-    (is (nil? (malli-type->name :custom)))
-    (is (nil? (malli-type->name :vector)))
-    (is (nil? (malli-type->name nil)))))
+    (is (nil? (type->name :custom)))
+    (is (nil? (type->name :vector)))
+    (is (nil? (type->name nil)))))
 
 (deftest var->key-test
   (testing "derives a namespace-qualified keyword from a var"

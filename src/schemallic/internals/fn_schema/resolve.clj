@@ -4,7 +4,7 @@
   (:require
    [schema.core :as s]
    [schemallic.checks.schema :refer [schema-primitive?]]
-   [schemallic.transforms.schema :refer [schema->malli-key]]))
+   [schemallic.transforms.schema :refer [schema->key]]))
 
 (s/defn resolve-symbol :- s/Any
   "Resolve a symbol in the current namespace at macro time.
@@ -31,6 +31,6 @@
                schema-form)
         resolved (if (symbol? form) (resolve-symbol form) form)
         malli-key (when (schema-primitive? resolved)
-                    (schema->malli-key resolved))]
+                    (schema->key resolved))]
     (or malli-key
         `(schemallic.converter.protocol/convert ~form))))
