@@ -53,6 +53,8 @@
   [base :- MObject
    props :- {s/Keyword s/Any}
    kind :- MCollKind]
+  ;; requiring-resolve: transforms.props requires generator.hints, which
+  ;; requires this ns; a direct require here would form a compile-time cycle.
   (let [with-props-fn (requiring-resolve 'schemallic.transforms.props/with-props)
         fmap-fns
         (cond-> []

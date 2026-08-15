@@ -14,6 +14,7 @@
    [schemallic.generator.collection :refer [collection-hints]]
    [schemallic.generator.numeric :refer [numeric-hints]]
    [schemallic.props.malli :refer [numeric-types]]
+   [schemallic.transforms.malli :refer [coll->kind]]
    [schemallic.types.malli :refer [MObject]]))
 
 (s/defn gen-hints :- MObject
@@ -21,8 +22,7 @@
    Returns base unchanged when no strategy applies. See ns docstring."
   [base :- MObject
    props :- {s/Keyword s/Any}]
-  (let [coll-kind-fn (requiring-resolve 'schemallic.transforms.malli/coll->kind)
-        kind (and (vector? base) (coll-kind-fn base))
+  (let [kind (and (vector? base) (coll->kind base))
         tag (if (vector? base) (first base) base)]
     (cond
       kind

@@ -139,6 +139,8 @@
   ([[k v] :- [s/Any s/Any]
     f :- ConverterFn
     entry-meta :- (s/maybe {s/Keyword s/Any})]
+   ;; requiring-resolve: transforms.props requires this ns (base->kind); a
+   ;; direct require here would form a compile-time cycle.
    (let [extract-all-props (requiring-resolve 'schemallic.transforms.props/extract-all-props)
          merge-type-props (requiring-resolve 'schemallic.transforms.props/merge-type-props)
          {:keys [type-props entry-props v-to-convert is-nested]}

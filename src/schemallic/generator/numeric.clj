@@ -27,6 +27,8 @@
   [base :- MObject
    props :- {s/Keyword s/Any}
    tag :- s/Keyword]
+  ;; requiring-resolve: transforms.props requires generator.hints, which
+  ;; requires this ns; a direct require here would form a compile-time cycle.
   (let [with-props-fn (requiring-resolve 'schemallic.transforms.props/with-props)
         max-digits (when-let [n (:max-digits props)]
                      (dec (long (Math/pow 10 n))))
