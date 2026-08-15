@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.def-macro.parse
+  "Def-macro argument parsing: classify and normalize raw def args.
+
+   Uses the detect predicates to recognize each (def ...) shape and builds
+   the DefArgs map the expansion fns consume."
   (:require
    [schema.core :as s]
    [schemallic.error :refer [raise]]

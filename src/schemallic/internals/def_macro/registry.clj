@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.def-macro.registry
+  "Atom-backed registry implementation for the def macro.
+
+   Implements SchemallicRegistry over an atom and installs it as the
+   default-registry at load time."
   (:require
    [clojure.walk :as walk]
    [schemallic.internals.def-macro.protocol :as protocol :refer [SchemallicRegistry]]

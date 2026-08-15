@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.def-macro.detect
+  "Def-macro shape detection: predicates over raw def argument lists.
+
+   Each predicate answers whether the raw args match one supported
+   (def ...) shape, keeping classification out of parse-def-args."
   (:require
    [schema.core :as s]))
 

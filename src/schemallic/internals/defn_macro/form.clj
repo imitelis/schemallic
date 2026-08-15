@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.defn-macro.form
+  "Defn-macro runtime validation forms.
+
+   Generates quoted forms that validate arguments and return values at
+   runtime, handling destructuring, :or defaults, and rest-arg conversion."
   (:require
    [malli.core :as m]
    [schema.core :as s]

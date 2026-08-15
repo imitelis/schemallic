@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.defn-macro.error
+  "Defn-macro compile-time error reporting.
+
+   Builds the ex-info raised when compile-time return-type validation
+   fails, decorating the message with the optional details."
   (:require
    [schema.core :as s]
    [schemallic.error :refer [raise]]

@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.def-macro.meta
+  "Def-macro metadata application: forward schema ^{} onto the Malli form.
+
+   Filters metadata through map-props and injects it as :map properties,
+   leaving var-level metadata (doc/author) out of the Malli schema."
   (:require
    [schema.core :as s]
    [schemallic.props.malli :refer [map-props]]

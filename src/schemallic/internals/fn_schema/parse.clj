@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.fn-schema.parse
+  "=>-macro argument parsing: classify single vs multi arity.
+
+   Normalizes each arity's return type and argument types into the
+   FnSchemaArgs map consumed by fn-schema.build."
   (:require
    [schema.core :as s]
    [schemallic.types.schema :refer [FnSchemaArgs]]))

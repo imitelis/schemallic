@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.def-macro.protocol
+  "Registry protocol for the def macro.
+
+   Defines SchemallicRegistry (store/get-schema/resolve-symbols), the
+   default-registry atom, and helpers that convert and store schemas."
   (:require
    [schema.core :as s]
    [schemallic.converter.protocol :as p]

@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.def-macro.expand
+  "Def-macro expansion: emit the runtime code for each def shape.
+
+   Produces quoted forms for validated vars, schema definitions, and
+   regular defs, wiring the parse/meta/error/protocol pieces together."
   (:require
    [malli.core :as m]
    [schema.core :as s]

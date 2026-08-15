@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.defn-macro.parse
+  "Defn-macro argument parsing.
+
+   Parses arg vectors into typed specs, splits return type and docstring
+   from the arity bodies, and normalizes arities for the macro."
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [destructuring-form?]]

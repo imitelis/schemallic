@@ -1,5 +1,9 @@
 
 (ns ^:no-doc schemallic.internals.def-macro.error
+  "Validation error formatting for the def macro.
+
+   Renders value-validation failures as readable messages, converting the
+   Malli explanation into plain-language wording."
   (:require
    [clojure.string :refer [join]]
    [malli.core :as m]

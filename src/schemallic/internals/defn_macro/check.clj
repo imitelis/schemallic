@@ -1,4 +1,8 @@
 (ns ^:no-doc schemallic.internals.defn-macro.check
+  "Defn-macro compile-time checks.
+
+   Validates return types at macro time: literal primitives, registered
+   collections, and mismatches against parameter schemas."
   (:require
    [schema.core :as s]
    [schemallic.checks.malli :refer [comparable-form? malli-subtype?]]
