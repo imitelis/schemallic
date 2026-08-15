@@ -335,6 +335,23 @@
           (is (every? (fn [[a b]] (<= (compare a b) 0))
                       (partition 2 1 (map key (seq value))))))))))
 
+(deftest wrap-props-error-test
+  (testing ":error/fn is included in [:fn] opts"
+    (let [result (wrap-props :int {:positive true})
+          fn-opts (second (nth result 2))]
+      (is (fn? (:error/fn fn-opts)))
+      (is (= "must be positive" ((:error/fn fn-opts) {:value -1} nil)))))
+
+  (testing ":error/fn for :gt prop"
+    (let [result (wrap-props :int {:gt 100})
+          fn-opts (second (nth result 2))]
+      (is (= "must be greater than 100" ((:error/fn fn-opts) {:value 50} nil)))))
+
+  (testing ":error/fn for :pred prop (fallback)"
+    (let [result (wrap-props :int {:pred even?})
+          fn-opts (second (nth result 2))]
+      (is (re-find #"must satisfy" ((:error/fn fn-opts) {:value 3} nil))))))
+
 (deftest split-props-test
   (testing "returns [nil nil] for nil input"
     (is (= [nil nil] (split-props nil))))

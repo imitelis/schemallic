@@ -9,8 +9,30 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.props.error :refer [error-message]]
+   [schemallic.props.malli :refer [collection-types numeric-types]]
+   [schemallic.transforms.malli :refer [malli-type->name]]
    [schemallic.types.malli :refer [MObject MValErrors]]
    [schemallic.types.schema :refer [SObject]]))
+
+(s/defn native-constraint-message :- (s/maybe s/Str)
+  "Render a custom message for native :min/:max constraints that Malli
+   validates on the base node itself (e.g. [:int {:min 18}]).
+   These bypass wrap-props' [:fn] machinery, so without this users would see
+   the raw schema form instead of a friendly message. Mirrors the wording of
+   the equivalent custom props (:min-length, :min-count, :gt)."
+  [tag :- (s/maybe s/Keyword)
+   opts :- (s/maybe {s/Keyword s/Any})]
+  (let [bound-msg (fn [bound word]
+                    (when-let [v (get opts bound)]
+                      (cond
+                        (numeric-types tag)    (str "must be " word " " v)
+                        (= tag :string)        (str "must have " word " " v " characters")
+                        (collection-types tag) (str "must have " word " " v " elements")
+                        :else                  (str "must be " word " " v))))
+        min-msg (bound-msg :min "at least")
+        max-msg (bound-msg :max "at most")]
+    (when (or min-msg max-msg)
+      (join ", " (remove nil? [min-msg max-msg])))))
 
 (s/defn malli-schema-message :- s/Str
   "Convert Malli schema or raw schema vector to human-readable message.
@@ -23,52 +45,45 @@
 
     ;; standard Malli vector schemas
     (vector? s)
-    (let [[tag & args] s]
-      (case tag
-        :fn (let [opts (when (map? (first args)) (first args))
-                  pred (if opts (second args) (first args))
-                  msg  (or (:schemallic/message opts)
-                           (when-let [prop-key (:schemallic/prop opts)]
-                             (when-let [msg-fn (get error-message prop-key)]
-                               (msg-fn (:schemallic/val opts))))
-                           (cond
-                             (= pred pos?)   "a positive number"
-                             (= pred neg?)   "a negative number"
-                             (= pred even?)  "an even number"
-                             (= pred odd?)   "an odd number"
-                             (= pred integer?) "an integer"
-                             (= pred string?)  "a string"
-                             (= pred map?)     "a map"
-                             :else (str "satisfies " (pr-str pred))))]
-              msg)
-        :vector (str "a vector of " (malli-schema-message (first args)))
-        :set    (str "a set of " (malli-schema-message (first args)))
-        :map-of (let [[k v] args]
-                  (str "a map from " (malli-schema-message k)
-                       " to " (malli-schema-message v)))
-        :map    "a map with the required structure"
-        :enum   (str "one of " (pr-str args))
-        :re     (let [opts (when (map? (first args)) (first args))
-                      pattern (if opts (second args) (first args))]
-                  (or (:schemallic/message opts)
-                      (str "match " (pr-str pattern))))
-        :and    (str "must satisfy all of: "
-                     (join ", " (map malli-schema-message args)))
+    (let [[tag & args] s
+          opts (when (map? (first args)) (first args))
+          native-msg (native-constraint-message tag opts)
+          args (if opts (next args) args)]
+      (or native-msg
+          (case tag
+            :fn (let [pred (first args)
+                      msg  (or (:schemallic/message opts)
+                               (when-let [prop-key (:schemallic/prop opts)]
+                                 (when-let [msg-fn (get error-message prop-key)]
+                                   (msg-fn (:schemallic/val opts))))
+                               (cond
+                                 (= pred pos?)     "a positive number"
+                                 (= pred neg?)     "a negative number"
+                                 (= pred even?)    "an even number"
+                                 (= pred odd?)     "an odd number"
+                                 (= pred integer?) "an integer"
+                                 (= pred string?)  "a string"
+                                 (= pred map?)     "a map"
+                                 :else (str "satisfies " (pr-str pred))))]
+                  msg)
+            :vector (str "a vector of " (malli-schema-message (first args)))
+            :set    (str "a set of " (malli-schema-message (first args)))
+            :map-of (let [[k v] args]
+                      (str "a map from " (malli-schema-message k)
+                           " to " (malli-schema-message v)))
+            :map    "a map with the required structure"
+            :enum   (str "one of " (pr-str args))
+            :re     (or (:schemallic/message opts)
+                        (str "match " (pr-str (first args))))
+            :and    (str "must satisfy all of: "
+                         (join ", " (map malli-schema-message args)))
 
-        ;; fallback for unknown vectors
-        (str s)))
+            ;; fallback for unknown vectors
+            (str s))))
 
     ;; Basic Malli types / keywords
-    (= s :string)  "a string"
-    (= s :int)     "an integer"
-    (= s :number)  "a number"
-    (= s :float)   "a float"
-    (= s :double)  "a double"
-    (= s :boolean) "a boolean"
-    (= s :keyword) "a keyword"
-    (= s :symbol)  "a symbol"
-    (= s :uuid)    "a UUID"
-    (= s :inst)    "an instant"
+    (keyword? s)
+    (or (malli-type->name s) (str s))
 
     ;; fallback
     :else (str s)))

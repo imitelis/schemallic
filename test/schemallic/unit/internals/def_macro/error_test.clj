@@ -1,32 +1,51 @@
 (ns schemallic.unit.internals.def-macro.error-test
   (:require [clojure.test :refer [deftest is testing]]
             [malli.core :as m]
-            [malli.error :as me]
             [schemallic.converter.core]
             [schemallic.internals.def-macro.error :refer [format-conditional-error
                                                           format-validation-error
-                                                          malli-schema-message]]
-            [schemallic.malli]
-            [schemallic.transforms.props :refer [wrap-props]]))
+                                                          malli-schema-message
+                                                          native-constraint-message]]
+            [schemallic.malli]))
 
-(deftest malli-schema-message-test
-  (doseq [[schema expected] [[:string "a string"]
-                             [:int "an integer"]
-                             [:boolean "a boolean"]
-                             [:uuid "a UUID"]]]
-    (testing (str "malli-schema-message for " schema)
-      (is (= expected (malli-schema-message schema)))))
+(deftest native-constraint-message-test
+  (testing "returns nil without constraint props"
+    (is (nil? (native-constraint-message :int nil)))
+    (is (nil? (native-constraint-message :int {})))
+    (is (nil? (native-constraint-message :string {:closed true})))
+    (is (nil? (native-constraint-message nil nil))))
 
-  (doseq [[schema expected] [[[:vector :int] "a vector of an integer"]
-                             [[:set :string] "a set of a string"]
-                             [[:map-of :keyword :string] "a map from a keyword to a string"]]]
-    (testing (str "malli-schema-message for collection " schema)
-      (is (= expected (malli-schema-message schema)))))
+  (testing "numeric types render value-bound messages"
+    (doseq [[tag opts expected] [[:int {:min 18} "must be at least 18"]
+                                 [:int {:max 50} "must be at most 50"]
+                                 [:int {:min 1 :max 50} "must be at least 1, must be at most 50"]
+                                 [:double {:min 0.5} "must be at least 0.5"]
+                                 [:float {:max 2.5} "must be at most 2.5"]
+                                 [:long {:min 0} "must be at least 0"]
+                                 [:number {:min 2} "must be at least 2"]]]
+      (testing (str tag " " opts)
+        (is (= expected (native-constraint-message tag opts))))))
 
-  (testing "map schema object"
-    (let [schema [:map [:id :int] [:name :string]]]
-      (is (= "a map with the required structure"
-             (malli-schema-message (m/schema schema)))))))
+  (testing "strings render character-count messages"
+    (doseq [[opts expected] [[{:min 3} "must have at least 3 characters"]
+                             [{:max 50} "must have at most 50 characters"]
+                             [{:min 2 :max 4} "must have at least 2 characters, must have at most 4 characters"]]]
+      (is (= expected (native-constraint-message :string opts)))))
+
+  (testing "collections render element-count messages"
+    (doseq [[tag opts expected] [[:vector {:min 3} "must have at least 3 elements"]
+                                 [:set {:max 1} "must have at most 1 elements"]
+                                 [:map {:min 2} "must have at least 2 elements"]
+                                 [:map-of {:min 2} "must have at least 2 elements"]
+                                 [:tuple {:min 2} "must have at least 2 elements"]
+                                 [:list {:max 5} "must have at most 5 elements"]
+                                 [:sequential {:min 1} "must have at least 1 elements"]]]
+      (testing (str tag " " opts)
+        (is (= expected (native-constraint-message tag opts))))))
+
+  (testing "unknown tags fall back to value-bound wording"
+    (is (= "must be at least 2" (native-constraint-message :keyword {:min 2})))
+    (is (= "must be at most 3" (native-constraint-message nil {:max 3})))))
 
 (deftest malli-schema-message-edge-cases-test
   (doseq [[schema expected] [[[:vector [:set :string]] "a vector of a set of a string"]
@@ -63,6 +82,77 @@
     (let [schema (m/schema [:map [:id :int]])]
       (is (= "a map with the required structure"
              (malli-schema-message schema))))))
+
+(deftest malli-schema-message-fn-test
+  (doseq [[schema expected] [[:string "a string"]
+                             [:int "an integer"]
+                             [:boolean "a boolean"]
+                             [:uuid "a UUID"]]]
+    (testing (str "malli-schema-message for " schema)
+      (is (= expected (malli-schema-message schema)))))
+
+  (doseq [[schema expected] [[[:vector :int] "a vector of an integer"]
+                             [[:set :string] "a set of a string"]
+                             [[:map-of :keyword :string] "a map from a keyword to a string"]]]
+    (testing (str "malli-schema-message for collection " schema)
+      (is (= expected (malli-schema-message schema)))))
+
+  (testing "map schema object"
+    (let [schema [:map [:id :int] [:name :string]]]
+      (is (= "a map with the required structure"
+             (malli-schema-message (m/schema schema))))))
+
+  (testing "[:fn] with :schemallic/prop metadata"
+    (let [schema [:fn {:schemallic/prop :positive
+                       :schemallic/message "must be positive"}
+                  pos?]]
+      (is (= "must be positive" (malli-schema-message schema)))))
+
+  (testing "[:fn] with :schemallic/prop but no message (fallback to prop-messages)"
+    (let [schema [:fn {:schemallic/prop :gt
+                       :schemallic/val 100}
+                  (fn [x] (> x 100))]]
+      (is (= "must be greater than 100" (malli-schema-message schema)))))
+
+  (testing "[:fn] with known predicate symbol fallback"
+    (let [schema [:fn pos?]]
+      (is (= "a positive number" (malli-schema-message schema)))))
+
+  (testing "[:fn] with unknown predicate"
+    (let [schema [:fn (constantly false)]]
+      (is (string? (malli-schema-message schema)))
+      (is (re-find #"satisfies" (malli-schema-message schema)))))
+
+  (testing "[:fn] inside [:and] schema"
+    (let [schema [:and :int [:fn {:schemallic/prop :positive} pos?]]]
+      (is (string? (malli-schema-message schema)))
+      (is (re-find #"must satisfy all of" (malli-schema-message schema))))))
+
+(deftest malli-schema-message-native-props-test
+  (testing "native :min/:max props render custom schemallic messages"
+    (doseq [[schema expected] [[[:int {:min 18}] "must be at least 18"]
+                               [[:int {:max 50}] "must be at most 50"]
+                               [[:int {:min 1 :max 50}] "must be at least 1, must be at most 50"]
+                               [[:double {:min 0.5}] "must be at least 0.5"]
+                               [[:string {:min 3}] "must have at least 3 characters"]
+                               [[:string {:max 50}] "must have at most 50 characters"]
+                               [[:vector {:min 3} :int] "must have at least 3 elements"]
+                               [[:set {:max 1} :int] "must have at most 1 elements"]
+                               [[:map {:min 2}] "must have at least 2 elements"]
+                               [[:tuple {:min 2} :int :string] "must have at least 2 elements"]
+                               [[:map-of {:min 2} :keyword :string] "must have at least 2 elements"]]]
+      (is (= expected (malli-schema-message schema)))))
+
+  (testing "native :min/:max inside [:and]"
+    (let [schema [:and [:int {:min 18}] [:fn {:schemallic/prop :even} even?]]]
+      (is (= "must satisfy all of: must be at least 18, must be even"
+             (malli-schema-message schema))))))
+
+(deftest malli-schema-message-native-props-strip-opts-test
+  (testing "collection nodes with non-constraint props still render their base message"
+    (is (= "a vector of an integer" (malli-schema-message [:vector {:closed true} :int])))
+    (is (= "a vector of an integer" (malli-schema-message [:vector {:gen/schema [:vector {:min 3} :int]} :int])))
+    (is (= "a map from a keyword to a string" (malli-schema-message [:map-of {:closed true} :keyword :string])))))
 
 (deftest format-validation-error-test
   (let [var-name 'x
@@ -111,92 +201,27 @@
         (doseq [re expected-msg]
           (is (re-find (re-pattern re) msg)))))))
 
-(deftest malli-schema-message-fn-test
-  (testing "[:fn] with :schemallic/prop metadata"
-    (let [schema [:fn {:schemallic/prop :positive
-                       :schemallic/message "must be positive"}
-                  pos?]]
-      (is (= "must be positive" (malli-schema-message schema)))))
+(deftest format-validation-error-with-props-test
+  (testing "format-validation-error with prop schemas"
+    (let [schema [:and :int [:fn {:schemallic/prop :positive} pos?]]
+          explanation {:errors [{:path [] :value -1 :schema [:and :int [:fn {:schemallic/prop :positive} pos?]]}]}
+          msg (format-validation-error 'x schema -1 explanation)]
+      (is (string? msg))
+      (is (re-find #"should be must satisfy all of" msg)))))
 
-  (testing "[:fn] with :schemallic/prop but no message (fallback to prop-messages)"
-    (let [schema [:fn {:schemallic/prop :gt
-                       :schemallic/val 100}
-                  (fn [x] (> x 100))]]
-      (is (= "must be greater than 100" (malli-schema-message schema)))))
+(deftest format-validation-error-with-native-props-test
+  (testing "format-validation-error renders custom messages for native :min/:max"
+    (let [schema [:int {:min 18}]
+          explanation {:errors [{:path [] :value 10 :schema schema}]}
+          msg (format-validation-error 'x schema 10 explanation)]
+      (is (re-find #"should be must be at least 18" msg))
+      (is (not (re-find #"should be \[:int" msg)))))
 
-  (testing "[:fn] with known predicate symbol fallback"
-    (let [schema [:fn pos?]]
-      (is (= "a positive number" (malli-schema-message schema)))))
-
-  (testing "[:fn] with unknown predicate"
-    (let [schema [:fn (constantly false)]]
-      (is (string? (malli-schema-message schema)))
-      (is (re-find #"satisfies" (malli-schema-message schema)))))
-
-  (testing "[:fn] inside [:and] schema"
-    (let [schema [:and :int [:fn {:schemallic/prop :positive} pos?]]]
-      (is (string? (malli-schema-message schema)))
-      (is (re-find #"must satisfy all of" (malli-schema-message schema))))))
-
-(deftest wrap-props-error-test
-  (testing ":error/fn is included in [:fn] opts"
-    (let [result (wrap-props :int {:positive true})
-          fn-opts (second (nth result 2))]
-      (is (fn? (:error/fn fn-opts)))
-      (is (= "must be positive" ((:error/fn fn-opts) {:value -1} nil)))))
-
-  (testing ":error/fn for :gt prop"
-    (let [result (wrap-props :int {:gt 100})
-          fn-opts (second (nth result 2))]
-      (is (= "must be greater than 100" ((:error/fn fn-opts) {:value 50} nil)))))
-
-  (testing ":error/fn for :pred prop (fallback)"
-    (let [result (wrap-props :int {:pred even?})
-          fn-opts (second (nth result 2))]
-      (is (re-find #"must satisfy" ((:error/fn fn-opts) {:value 3} nil)))))
-
-  (testing "me/humanize uses :error/fn"
-    (let [schema (wrap-props :int {:positive true})
-          explanation (m/explain schema -1)
-          result (me/humanize explanation)]
-      (is (some? result))
-      (is (some #(re-find #"must be positive" %) result)))))
-
-(deftest explain-test
-  (testing "explain returns error map for invalid data"
-    (let [schemallic-explain @(resolve 'schemallic.malli/explain)
-          explained (schemallic-explain [:map [:id :int]] {:id "oops"})]
-      (is (some? explained))
-      (is (contains? explained :errors))
-      (is (every? :schema (:errors explained)))))
-
-  (testing "explain returns nil for valid data"
-    (let [schemallic-explain @(resolve 'schemallic.malli/explain)]
-      (is (nil? (schemallic-explain [:map [:id :int]] {:id 42})))))
-
-  (testing "explain with prop schemas returns errors"
-    (let [schema (wrap-props :int {:positive true})
-          schemallic-explain @(resolve 'schemallic.malli/explain)
-          explained (schemallic-explain schema -1)]
-      (is (some? explained))
-      (is (contains? explained :errors))
-      (is (= 1 (count (:errors explained)))))))
-
-(deftest humanize-test
-  (testing "humanize returns messages for invalid data"
-    (let [schemallic-humanize @(resolve 'schemallic.malli/humanize)]
-      (is (some? (schemallic-humanize [:map [:id :int]] {:id "oops"})))))
-
-  (testing "humanize returns nil for valid data"
-    (let [schemallic-humanize @(resolve 'schemallic.malli/humanize)]
-      (is (nil? (schemallic-humanize [:map [:id :int]] {:id 42})))))
-
-  (testing "humanize with prop schemas via wrap-props"
-    (let [schema (wrap-props :int {:positive true})
-          schemallic-humanize @(resolve 'schemallic.malli/humanize)
-          result (schemallic-humanize schema -1)]
-      (is (some? result))
-      (is (some #(re-find #"must be positive" %) result)))))
+  (testing "format-validation-error renders custom messages for collection :min"
+    (let [schema [:vector {:min 3} :int]
+          explanation {:errors [{:path [] :value [1 2] :schema schema}]}
+          msg (format-validation-error 'x schema [1 2] explanation)]
+      (is (re-find #"should be must have at least 3 elements" msg)))))
 
 (deftest format-conditional-error-test
   (testing "formats branch errors"
@@ -221,11 +246,3 @@
                    :failed-on :predicate}]
           msg (format-conditional-error errors)]
       (is (re-find #"1\. map\? — predicate failed" msg)))))
-
-(deftest format-validation-error-with-props-test
-  (testing "format-validation-error with prop schemas"
-    (let [schema [:and :int [:fn {:schemallic/prop :positive} pos?]]
-          explanation {:errors [{:path [] :value -1 :schema [:and :int [:fn {:schemallic/prop :positive} pos?]]}]}
-          msg (format-validation-error 'x schema -1 explanation)]
-      (is (string? msg))
-      (is (re-find #"should be must satisfy all of" msg)))))

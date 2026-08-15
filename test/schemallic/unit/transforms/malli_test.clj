@@ -6,7 +6,8 @@
    [schemallic.transforms.malli :refer [branches->malli coll->kind
                                         data->malli entries->map entry->malli
                                         literal->malli malli-form->primitive
-                                        primitives->malli sym->key var->key]])
+                                        malli-type->name primitives->malli
+                                        sym->key var->key]])
   (:import [java.io File]))
 
 (deftest branches->malli-test
@@ -76,6 +77,25 @@
     (is (nil? (coll->kind [:int])))
     (is (nil? (coll->kind :string)))
     (is (nil? (coll->kind nil)))))
+
+(deftest malli-type->name-test
+  (testing "returns human-readable descriptions for basic types"
+    (doseq [[t expected] [[:string "a string"]
+                          [:int "an integer"]
+                          [:number "a number"]
+                          [:float "a float"]
+                          [:double "a double"]
+                          [:boolean "a boolean"]
+                          [:keyword "a keyword"]
+                          [:symbol "a symbol"]
+                          [:uuid "a UUID"]
+                          [:inst "an instant"]]]
+      (is (= expected (malli-type->name t)))))
+
+  (testing "returns nil for non-basic keywords"
+    (is (nil? (malli-type->name :custom)))
+    (is (nil? (malli-type->name :vector)))
+    (is (nil? (malli-type->name nil)))))
 
 (deftest var->key-test
   (testing "derives a namespace-qualified keyword from a var"

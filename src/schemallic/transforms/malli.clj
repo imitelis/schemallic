@@ -5,15 +5,17 @@
    conversion (branches->malli, entries->map, entry->malli,
    primitives->malli), registry key derivation (var->key, sym->key), literal
    schemas (literal->malli), and seed-data constraints (data->malli).
-   coll->kind classifies collection bases for generator hinting."
+   coll->kind classifies collection bases for generator hinting; malli-type->name
+   maps basic type keywords to human-readable descriptions for error messages."
   (:require
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
    [schemallic.error :refer [raise]]
    [schemallic.transforms.props :refer [extract-all-props merge-type-props]]
-   [schemallic.types.malli :refer [MCollSet MLiteralMap
-                                   MObject MPrimSet]]
-   [schemallic.types.schema :refer [ConverterFn SLiteralMap SObject]]))
+   [schemallic.types.malli :refer [MCollSet MLiteralMap MObject MPrimSet]]
+   [schemallic.types.schema :refer [ConverterFn SLiteralMap SObject]])
+  (:import
+   [clojure.lang Var]))
 
 (s/defn branches->malli :- MObject
   "Combines a sequence of Malli schema branches into a single schema.
@@ -54,10 +56,27 @@
       (= :tuple tag)                               :tuple
       :else                                        nil)))
 
+(s/defn malli-type->name :- (s/maybe s/Str)
+  "Human-readable description for a basic Malli type keyword,
+   e.g. :int -> \"an integer\". Returns nil for non-basic keywords."
+  [t :- s/Keyword]
+  (case t
+    :string  "a string"
+    :int     "an integer"
+    :number  "a number"
+    :float   "a float"
+    :double  "a double"
+    :boolean "a boolean"
+    :keyword "a keyword"
+    :symbol  "a symbol"
+    :uuid    "a UUID"
+    :inst    "an instant"
+    nil))
+
 (s/defn var->key :- s/Keyword
   "Derives a namespace-qualified Malli registry keyword from a var,
    e.g. (var->key #'Tree) -> :my.ns/Tree."
-  [v :- clojure.lang.Var]
+  [v :- Var]
   (keyword (str (ns-name (:ns (meta v))) "/" (:name (meta v)))))
 
 (s/defn sym->key :- s/Symbol
