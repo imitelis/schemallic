@@ -7,7 +7,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
-   [schemallic.error :refer [raise]]
+   [schemallic.error.core :refer [raise]]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.internals.def-macro.protocol :refer [store-schema]]
@@ -166,7 +166,7 @@
          ;; Bind the var BEFORE store-schema so recursive schemas (s/recursive #'Name)
          ;; can deref themselves while their body is being converted.
         (def ~sym schema-val#)
-        (binding [schemallic.error/*conversion-original-form* ~original-form]
+        (binding [schemallic.error.conversion/*conversion-original-form* ~original-form]
           (let [;; step 2: capture metadata BEFORE store-schema strips it
                 schema-meta# (meta schema-val#)
                  ;; store-schema calls resolve-schema first (postwalk strips metadata),

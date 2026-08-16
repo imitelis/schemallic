@@ -8,7 +8,7 @@
   (:require
    [clojure.string :as str]
    [schema.core :as s]
-   [schemallic.error :refer [raise]]
+   [schemallic.error.core :refer [raise]]
    [schemallic.generator.hints :refer [gen-hints]]
    [schemallic.props.core :refer [collection-props native-type-props
                                   numeric-props pydantic-alias-props

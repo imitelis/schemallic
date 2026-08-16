@@ -11,7 +11,7 @@
    [schema.core :as s]
    [schemallic.checks.base :refer [atomic-value? literal-collection?]]
    [schemallic.checks.malli :refer [string-base?]]
-   [schemallic.error :refer [raise]]
+   [schemallic.error.core :refer [raise]]
    [schemallic.props.malli :refer [collection-types numeric-types]]
    [schemallic.types.malli :refer [MCollKind MCollSet MKind MLiteralMap MObject MPrimSet]]
    [schemallic.types.schema :refer [ConverterFn SLiteralMap SObject]])

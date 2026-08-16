@@ -5,7 +5,7 @@
    fails, decorating the message with the optional details."
   (:require
    [schema.core :as s]
-   [schemallic.error :refer [raise]]
+   [schemallic.error.core :refer [raise]]
    [schemallic.types.schema :refer [CompValErrOpts SLiteralMap SObject]]))
 
 (s/defn compile-validation-error :- s/Any

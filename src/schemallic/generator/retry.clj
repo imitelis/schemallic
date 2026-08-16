@@ -9,7 +9,7 @@
   (:require
    [clojure.test.check.generators :refer [generate]]
    [schema.core :as s]
-   [schemallic.error :refer [raise]]))
+   [schemallic.error.core :refer [raise]]))
 
 (s/defn retry-generate :- s/Any
   "Calls `(generate gen)` repeatedly until it succeeds.

@@ -5,7 +5,7 @@
    before any operator core function dereferences it."
   (:require
    [schema.core :as s]
-   [schemallic.error :refer [raise]]))
+   [schemallic.error.core :refer [raise]]))
 
 (s/defn check-not-nil :- s/Any
   "Throws if v is nil, with a message naming the argument.

@@ -18,9 +18,9 @@
                                           handle-maybe* handle-pred*
                                           handle-re* handle-recursive*
                                           handle-set* handle-vector*]]
-   [schemallic.converter.protocol :as p]
-   [schemallic.error :refer [*conversion-stage* raise-conversion-error]]
-   [schemallic.internals.def-macro.meta :refer [apply-meta]]
+[schemallic.converter.protocol :as p]
+    [schemallic.error.conversion :refer [*conversion-stage* raise-conversion-error]]
+    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
    [schemallic.types.malli :refer [MObject]]

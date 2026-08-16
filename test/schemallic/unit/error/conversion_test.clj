@@ -1,14 +1,13 @@
-(ns schemallic.unit.error-test
+(ns schemallic.unit.error.conversion-test
   (:require
    [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
-   [schemallic.error :refer [*conversion-original-form*
-                             *conversion-path*
-                             *conversion-stage*
-                             raise
-                             raise-conversion-error
-                             with-conversion-context]]))
+   [schemallic.error.conversion :refer [*conversion-original-form*
+                                         *conversion-path*
+                                         *conversion-stage*
+                                         raise-conversion-error
+                                         with-conversion-context]]))
 
 (deftest with-conversion-context-test
   (testing "extends conversion path with path segment"
@@ -51,29 +50,6 @@
             (is (= [:map :age] (:path ex-data-map)))
             (is (= java.lang.Class (:schema-type ex-data-map)))
             (is (str/starts-with? (:schema-class ex-data-map) "class "))))))))
-
-(deftest raise-test
-  (testing "three-arity raise includes code in context"
-    (try
-      (raise :test/code "msg" {} (Exception. "cause"))
-      (is false "Expected exception")
-      (catch Exception e
-        (let [ex-data-map (ex-data e)]
-          (is (= :test/code (:code ex-data-map)))
-          (is (= "msg" (.getMessage e)))
-          (is (instance? Exception (.getCause e)))))))
-
-  (testing "two-arity raise includes code in context"
-    (try
-      (raise :test/code "msg" {:custom "data"})
-      (catch Exception e
-        (is (= :test/code (-> e ex-data :code))))))
-
-  (testing "one-arity raise includes code in context"
-    (try
-      (raise :test/code "msg")
-      (catch Exception e
-        (is (= :test/code (-> e ex-data :code)))))))
 
 (deftest dynamic-vars-test
   (testing "*conversion-path* defaults to empty vector"

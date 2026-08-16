@@ -11,7 +11,7 @@
     (let [form (validated-var-expansion 'MyName 'int 42)
           subforms (filter seq? (tree-seq coll? seq form))]
       (is (= 'clojure.core/let (first form)))
-      (is (some #(= (list 'schemallic.error/raise :def-macro/value-validation)
+      (is (some #(= (list 'schemallic.error.core/raise :def-macro/value-validation)
                     (take 2 %))
                 subforms))
       (is (some #(= '(def MyName 42) (take 3 %)) subforms))))

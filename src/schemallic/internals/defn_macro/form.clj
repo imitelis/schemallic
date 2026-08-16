@@ -7,7 +7,7 @@
    [malli.core :as m]
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
-   [schemallic.error :refer [raise]]
+   [schemallic.error.core :refer [raise]]
    [schemallic.transforms.schema :refer [binding->schema-key
                                          schema->form sym->keyword]]
    [schemallic.types.registry :as registry]

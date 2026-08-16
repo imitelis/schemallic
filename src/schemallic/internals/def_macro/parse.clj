@@ -5,7 +5,7 @@
    the DefArgs map the expansion fns consume."
   (:require
    [schema.core :as s]
-   [schemallic.error :refer [raise]]
+   [schemallic.error.core :refer [raise]]
    [schemallic.internals.def-macro.detect :refer [regular-def-with-docstring?
                                                   schema-def-form?
                                                   schema-def-with-docstring?

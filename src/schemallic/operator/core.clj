@@ -11,7 +11,7 @@
    [malli.util :as mu]
    [schema.core :as s]
    [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn? malli-valid?]]
-   [schemallic.error :refer [raise]]
+   [schemallic.error.core :refer [raise]]
    [schemallic.operator.collect :refer [collect-all-types* collect-custom-fns*
                                         collect-leaf-types*
                                         collect-optional-keys*
