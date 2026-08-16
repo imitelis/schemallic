@@ -467,6 +467,26 @@ These Schema.core features are **not converted** and will throw:
 | Custom `reify` schemas | No Malli equivalent |
 | `s/Coercion` | Schemallic doesn't do coercion |
 
+## `s/def`: One Macro, Three Behaviors
+
+`s/def` dispatches on its argument shape:
+
+| Form | Kind | Behavior |
+|------|------|----------|
+| `(s/def Name schema)` | Schema definition | Registers a reusable schema; value metadata → Malli properties |
+| `(s/def name :- Schema value)` | Validated variable | Validates `value` against `Schema` at definition time; throws on failure |
+| `(s/def name value)` | Regular variable | Plain `def`, no validation |
+
+**Warning:** the third form — `(s/def x 42)` — is a *plain* `def`. It validates **nothing**. If you mean to validate a value against a schema you must use the `:-` form:
+
+```clojure
+(s/def x 42)              ;; regular var — no validation
+(s/def x :- s/Int 42)     ;; validated var — ok
+(s/def x :- s/Int "nope") ;; => throws ExceptionInfo
+```
+
+Forgetting the `:-` is easy when migrating from an un-annotated `def`; it fails **silently** (you get a plain var instead of a validation error), so check the arg shape when a validated variable doesn't seem to be enforcing anything.
+
 ## General map
 
 
@@ -516,6 +536,18 @@ Both protocols solve the same problem: internals depend on the interface, not on
 - `SchemallicRegistry` - swap storage backends (file-backed for AOT, in-memory for dev, distributed for multi-node)
 
 Each protocol ships with a default implementation (`default-converter`, `default-registry`) and thin wrapper functions (`schema->malli`, `store-schema`, `lookup-schema`) that operate on the default instance. Users interact through the wrappers; the protocol is there for extensibility.
+
+### The Three "malli" Namespaces
+
+Three namespaces share the `malli` segment but do different jobs:
+
+| Namespace | Role |
+|-----------|------|
+| `schemallic.malli` | **Public API** — `validate`, `explain`, `humanize`, `decode`, `coerce`, `form`, `type`. The namespace you `require` for validation |
+| `schemallic.types.malli` | Custom Malli types (`:inst`, `:number`) backing Schema.core primitives that have no built-in Malli equivalent |
+| `schemallic.checks.malli` | Internal predicates about Malli shapes (`malli-schema?`, `malli-type?`, …) — module internals |
+
+Rule of thumb: as a library user you want `schemallic.malli`; the other two are building blocks.
 
 ## Functions Convention
 

@@ -443,6 +443,10 @@
     - Metadata (reader ^{} or with-meta) on the symbol is preserved on the var
     - Docstrings are preserved on the var as :doc metadata
 
+    For plain (name value) — no :- — the macro emits a regular def with NO
+    validation. If a validated variable seems to enforce nothing, check the
+    arg shape: (s/def x 42) is a plain var, (s/def x :- s/Int 42) validates.
+
     ## Metadata Placement
 
     Schema definitions and validated variables handle metadata differently:
