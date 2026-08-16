@@ -198,9 +198,8 @@
     value :- s/Any
     reg :- (s/maybe s/Any)]
    (let [malli-schema (p/convert schema)
-         transformer (tc/build-coercion-transformer tc/default-coercion-transformer)
          opts {:registry (or reg registry/default-malli-registry)}]
-     (m/decode malli-schema value opts transformer))))
+     (m/decode malli-schema value opts tc/default-malli-transformer))))
 
 (s/defn coerce :- s/Any
   "Coerce (decode + validate) a value to match a Schemallic schema.
@@ -225,6 +224,5 @@
     value :- s/Any
     reg :- (s/maybe s/Any)]
    (let [malli-schema (p/convert schema)
-         transformer (tc/build-coercion-transformer tc/default-coercion-transformer)
          opts {:registry (or reg registry/default-malli-registry)}]
-     (m/coerce malli-schema value transformer opts))))
+     (m/coerce malli-schema value tc/default-malli-transformer opts))))

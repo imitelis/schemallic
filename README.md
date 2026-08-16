@@ -537,18 +537,6 @@ Both protocols solve the same problem: internals depend on the interface, not on
 
 Each protocol ships with a default implementation (`default-converter`, `default-registry`) and thin wrapper functions (`schema->malli`, `store-schema`, `lookup-schema`) that operate on the default instance. Users interact through the wrappers; the protocol is there for extensibility.
 
-### The Three "malli" Namespaces
-
-Three namespaces share the `malli` segment but do different jobs:
-
-| Namespace | Role |
-|-----------|------|
-| `schemallic.malli` | **Public API** — `validate`, `explain`, `humanize`, `decode`, `coerce`, `form`, `type`. The namespace you `require` for validation |
-| `schemallic.types.malli` | Custom Malli types (`:inst`, `:number`) backing Schema.core primitives that have no built-in Malli equivalent |
-| `schemallic.checks.malli` | Internal predicates about Malli shapes (`malli-schema?`, `malli-type?`, …) — module internals |
-
-Rule of thumb: as a library user you want `schemallic.malli`; the other two are building blocks.
-
 ## Functions Convention
 
 | Suffix | Meaning | Usage in lib | Examples |

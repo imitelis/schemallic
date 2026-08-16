@@ -4,7 +4,8 @@
    [malli.core :as m]
    [schemallic.transforms.coercion :refer [build-coercion-transformer
                                            CoercionTransformer
-                                           default-coercion-transformer]]
+                                           default-coercion-transformer
+                                           default-malli-transformer]]
    [schemallic.types.registry :as registry]))
 
 (def opts
@@ -20,7 +21,7 @@
                      (build-coercion-transformer default-coercion-transformer))))))
 
 (deftest string-decoding-test
-  (let [t (build-coercion-transformer default-coercion-transformer)]
+  (let [t default-malli-transformer]
     (testing "decodes string primitives"
       (is (= {:id 42} (m/decode [:map [:id :int]] {:id "42"} opts t)))
       (is (= {:n 3.14} (m/decode [:map [:n :number]] {:n "3.14"} opts t)))
@@ -29,7 +30,7 @@
       (is (= {:s "a"} (m/decode [:map [:s :string]] {:s "a"} opts t))))))
 
 (deftest custom-decoders-test
-  (let [t (build-coercion-transformer default-coercion-transformer)]
+  (let [t default-malli-transformer]
     (testing "decodes uuid strings"
       (is (= {:id #uuid "550e8400-e29b-41d4-a716-446655440000"}
              (m/decode [:map [:id :uuid]]
@@ -57,7 +58,7 @@
              (m/decode [:map [:n :number]] {:n "not-a-number"} opts t))))))
 
 (deftest default-value-transformer-test
-  (let [t (build-coercion-transformer default-coercion-transformer)]
+  (let [t default-malli-transformer]
     (testing "fills in default values for absent keys"
       (is (= {:id 7}
              (m/decode [:map [:id {:default 7} :int]] {} opts t)))
@@ -67,7 +68,7 @@
                        {:id 1} opts t))))))
 
 (deftest collection-transformer-test
-  (let [t (build-coercion-transformer default-coercion-transformer)]
+  (let [t default-malli-transformer]
     (testing "decodes collection elements"
       (is (= {:ids [1 2 3]}
              (m/decode [:map [:ids [:vector :int]]] {:ids ["1" "2" "3"]} opts t)))
@@ -77,13 +78,13 @@
                        {:m {:a "1" :b "2"}} opts t))))))
 
 (deftest strip-extra-keys-test
-  (let [t (build-coercion-transformer default-coercion-transformer)]
+  (let [t default-malli-transformer]
     (testing "strips keys not in the schema"
       (is (= {:id 1}
              (m/decode [:map [:id :int]] {:id 1 :extra 2} opts t))))))
 
 (deftest custom-transformer-test
-  (let [t (build-coercion-transformer default-coercion-transformer)]
+  (let [t default-malli-transformer]
     (testing "combines all transforms together"
       (is (= {:id 42 :name "Bob" :active true}
              (m/decode [:map [:id :int]
@@ -91,3 +92,16 @@
                         [:active :boolean]]
                        {:id "42" :name "Bob" :active "true" :junk "x"}
                        opts t))))))
+
+(deftest default-malli-transformer-test
+  (testing "is built once and reused as a constant"
+    (is (identical? default-malli-transformer default-malli-transformer)))
+
+  (testing "decodes identically to a freshly built transformer"
+    (is (= {:id 42}
+           (m/decode [:map [:id :int]]
+                     {:id "42"} opts default-malli-transformer)))
+    (is (= {:id 42}
+           (m/decode [:map [:id :int]]
+                     {:id "42"} opts
+                     (build-coercion-transformer default-coercion-transformer))))))

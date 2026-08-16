@@ -7,6 +7,7 @@
    and its ordering live in converter.dispatch/handlers."
   (:require
    [schema.core :as s]
+   [schemallic.converter.cache :as cache]
    [schemallic.converter.dispatch :refer [resolve-type]]
    [schemallic.converter.handlers :refer [handle-both* handle-cond-pre*
                                           handle-conditional*
@@ -60,12 +61,16 @@
 (defmethod s->m :map [s]         (apply-meta (meta s) (handle-map* s s->m)))
 (defmethod s->m :fallback [s]    (literal->malli s))
 
+(def ^:private convert-cache (cache/new-cache))
+
 (s/defn schema->malli :- MObject
   "Converts a Schema object to its equivalent Malli schema representation.
-   Wraps s->m with error handling for robust conversion."
+   Wraps s->m with error handling for robust conversion. Results are
+   cached by schema identity (bounded), so repeat conversions of the same
+   schema are free; failed conversions are never cached."
   [s :- SObject]
   (try
-    (s->m s)
+    (cache/cached convert-cache s->m s)
     (catch Exception e
       (raise :converter/failed
              (str "Schema conversion failed: " (.getMessage e))

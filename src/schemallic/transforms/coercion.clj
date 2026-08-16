@@ -56,3 +56,8 @@
     Returns: Malli Transformer"
   [transformer :- CoercionTransformer]
   (build-transformer transformer))
+
+(def default-malli-transformer
+  "Malli Transformer built once from default-coercion-transformer.
+    Constant across calls, so decode/coerce don't rebuild it per invocation."
+  (build-coercion-transformer default-coercion-transformer))
