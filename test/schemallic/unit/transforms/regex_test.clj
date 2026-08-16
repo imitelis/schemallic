@@ -13,13 +13,13 @@
     (is (= "a[?]b" (escape-re "a?b")))
     (is (= "a[(]b" (escape-re "a(b")))
     (is (= "a[)]b" (escape-re "a)b")))
-    (is (= "a[[]b" (escape-re "a[b")))
+    (is (= "a\\[b" (escape-re "a[b")))
     (is (= "a[]]b" (escape-re "a]b")))
     (is (= "a[{]b" (escape-re "a{b")))
     (is (= "a[}]b" (escape-re "a}b")))
-    (is (= "a[\\]b" (escape-re "a\\b")))
+    (is (= "a[\\\\]b" (escape-re "a\\b")))
     (is (= "a[|]b" (escape-re "a|b")))
-    (is (= "a[^]b" (escape-re "a^b")))
+    (is (= "a\\^b" (escape-re "a^b")))
     (is (= "a[$]b" (escape-re "a$b"))))
 
   (testing "escapes dots with character class"
@@ -28,6 +28,27 @@
 
   (testing "handles mixed content"
     (is (= "file[.]txt[+]" (escape-re "file.txt+")))))
+
+(deftest escape-re-produces-valid-and-generatable-re-test
+  (testing "every escaped pattern compiles as valid regex and matches its own literal"
+    (doseq [constraint ["a.b+c?d(e)f[g]h{i}j|k^l$m\\n"
+                        "[.]"
+                        "a]b[c"
+                        "^\\d{2,4}$"
+                        "a-b"
+                        "x y"]]
+      (let [pattern (escape-re constraint)]
+        (is (re-matches (re-pattern pattern) constraint)
+            (str "escape-re must emit a valid pattern, got: " (pr-str pattern))))))
+
+  (testing "metachar-heavy constraint-derived [:re] schemas generate matching values in prod"
+    (doseq [[props sample] [[{:starts-with "a.b+c?d(e)f[g]h{i}j|k^l$m\\n"}
+                             "a.b+c?d(e)f[g]h{i}j|k^l$m\\n-xyz"]
+                            [{:contains "a]b[c"} "xxa]b[cyy"]
+                            [{:ends-with "^v2"} "api^v2"]]]
+      (let [[base _] (string-constraint->re :string props)]
+        (is (m/validate base sample))
+        (is (m/validate base (generate base {:seed 42})))))))
 
 (deftest string-constraint->re-test
   (testing "returns base unchanged and consumes nothing when no string constraints"

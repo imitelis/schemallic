@@ -12,9 +12,12 @@
 
 (def ^:private re-escape-map
   "Map of regex metacharacters to their escaped forms.
-   Dots are handled separately via [.] since test.chuck doesn't support \\."
+   Dots are handled separately via [.] since test.chuck doesn't support \\.
+   `[` and `^` can't be expressed as character classes ([[[] is invalid and
+   [^^] is a negated class matching everything but ^), so they use backslash
+   escapes; `\\` uses [\\\\] inside a class."
   {\+ "[+]" \* "[*]" \? "[?]" \( "[(]" \) "[)]"
-   \[ "[[]" \] "[]]" \{ "[{]" \} "[}]" \\ "[\\]" \| "[|]" \^ "[^]" \$ "[$]"})
+   \[ "\\[" \] "[]]" \{ "[{]" \} "[}]" \\ "[\\\\]" \| "[|]" \^ "\\^" \$ "[$]"})
 
 (s/defn escape-re :- s/Str
   "Escape a string for use in a regex pattern.
