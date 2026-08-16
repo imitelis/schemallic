@@ -18,7 +18,7 @@
    [schema.core Both ConditionalSchema CondPre Constrained
     Either EnumSchema EqSchema FnSchema Maybe Predicate Recursive]))
 
-(def ^:dynamic *recursive-schemas*
+(def ^:private ^:dynamic *recursive-schemas*
   "Set of var-derived registry keys currently being converted. Guards against
    infinite recursion when a schema references itself via s/recursive: the
    first occurrence emits the [:schema {:registry ...} key] wrapper while

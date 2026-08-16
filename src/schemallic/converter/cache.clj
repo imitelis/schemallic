@@ -7,7 +7,7 @@
    IdentityKey wrapper in a bounded map so dynamically generated schemas
    cannot leak memory indefinitely.")
 
-(deftype IdentityKey [^Object value]
+(deftype ^:private IdentityKey [^Object value]
   Object
   (hashCode [_] (System/identityHashCode value))
   (equals [_ other]

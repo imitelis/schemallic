@@ -15,7 +15,7 @@
                                            random-string random-symbol]]
    [schemallic.types.schema :refer [RandGenFn RandSchGenFn RandValGenFn]]))
 
-(def regex-quants
+(def ^:private regex-quants
   "Common regex quantifiers for random pattern generation"
   ["*" "+" "?" ""])
 

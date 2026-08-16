@@ -1,7 +1,24 @@
 (ns schemallic.unit.internals.def-macro.expand-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.internals.def-macro.expand :refer [extract-entry-metadata]]))
+   [schemallic.internals.def-macro.expand :refer [extract-entry-metadata
+                                                  regular-def-expansion
+                                                  schema-def-expansion
+                                                  validated-var-expansion]]))
+
+(deftest validated-var-expansion-test
+  (testing "wraps a validated def in let with malli validation"
+    (let [form (validated-var-expansion 'MyName 'int 42)
+          subforms (filter seq? (tree-seq coll? seq form))]
+      (is (= 'clojure.core/let (first form)))
+      (is (some #(= (list 'schemallic.error/raise :def-macro/value-validation)
+                    (take 2 %))
+                subforms))
+      (is (some #(= '(def MyName 42) (take 3 %)) subforms))))
+  (testing "emits the docstring in the def form"
+    (let [form (validated-var-expansion 'MyName 'int "doc" 42)
+          subforms (filter seq? (tree-seq coll? seq form))]
+      (is (some #(= '(def MyName "doc" 42) (take 4 %)) subforms)))))
 
 (deftest extract-entry-metadata-preserves-containers
   (testing "map values with metadata keep their own meta"
@@ -109,3 +126,30 @@
       (is (= {:age {:min 18}} entry-meta))
       (is (nil? (meta (get result :age))))
       (is (= (meta (get result :profile)) {:closed true})))))
+
+(deftest schema-def-expansion-test
+  (testing "binds the schema, defs it, then registers the converted form"
+    (let [form (schema-def-expansion 'User {:id 'int})
+          subforms (filter seq? (tree-seq coll? seq form))]
+      (is (= 'clojure.core/let (first form)))
+      (is (some #(= (list 'schemallic.internals.def-macro.protocol/store-schema
+                          '(quote User))
+                    (take 2 %))
+                subforms))
+      (is (some #(= 'schemallic.internals.def-macro.meta/apply-meta (first %)) subforms))
+      (is (some #(and (= 'clojure.core/alter-meta! (first %))
+                      (= '(var User) (second %)))
+                subforms))))
+  (testing "reflects a docstring into the schema metadata"
+    (let [form (schema-def-expansion 'User "doc" {:id 'int})
+          subforms (filter seq? (tree-seq coll? seq form))]
+      (is (some #(= (list 'clojure.core/vary-meta {:id 'int} 'clojure.core/assoc
+                          :doc "doc")
+                    (take 5 %))
+                subforms)))))
+
+(deftest regular-def-expansion-test
+  (testing "emits a plain def"
+    (is (= '(def X 42) (regular-def-expansion 'X 42))))
+  (testing "emits the docstring in the def form"
+    (is (= '(def X "doc" 42) (regular-def-expansion 'X "doc" 42)))))

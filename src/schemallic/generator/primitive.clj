@@ -17,11 +17,11 @@
           (map char (range 65 91))
           (map char (range 48 58))))
 
-(def prim-preds
+(def ^:private prim-preds
   "List of primitive Schema predicates used for generating random schemas"
   [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any])
 
-(def comm-preds
+(def ^:private comm-preds
   "Collection of common function predicates for testing"
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
 

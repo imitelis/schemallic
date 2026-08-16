@@ -5,7 +5,8 @@
                                                   schema-def-form?
                                                   schema-def-with-docstring?
                                                   validated-var-form?
-                                                  validated-var-with-docstring?]]))
+                                                  validated-var-with-docstring?
+                                                  with-meta-call?]]))
 
 (deftest validated-var-form?-test
   (testing "validated-var-form? detects forms correctly"
@@ -33,6 +34,16 @@
                              [['my-var "doc" ':- 42 's/Int] true]
                              [nil false]]]
       (is (= expected (validated-var-with-docstring? form))))))
+
+(deftest with-meta-call?-test
+  (testing "with-meta-call? detects (with-meta ...) calls"
+    (doseq [[form expected] [['(with-meta {:x 's/Int} {:closed true}) true]
+                             [['with-meta {:x 's/Int} {:closed true}] false]
+                             ['(fn [x] x) false]
+                             ['with-meta false]
+                             [42 false]
+                             [nil false]]]
+      (is (= expected (with-meta-call? form))))))
 
 (deftest regular-def-with-docstring?-test
   (testing "regular-def-with-docstring? detects forms with docstring"
