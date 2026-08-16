@@ -27,7 +27,11 @@
 
   (testing "schemallic/entry-meta stripped from properties"
     (is (= [:map [:x :int]]
-           (apply-meta {:doc "User" :schemallic/entry-meta {:x {:required true}}} [:map [:x :int]])))))
+           (apply-meta {:doc "User" :schemallic/entry-meta {:x {:required true}}} [:map [:x :int]]))))
+
+  (testing "schemallic/original-form stripped from properties"
+    (is (= [:map [:x :int]]
+           (apply-meta {:doc "User" :schemallic/original-form '(s/def User {:x :int})} [:map [:x :int]])))))
 
 (deftest apply-meta-doc-stripping-test
   (testing ":doc stripped from Malli form — belongs on var metadata only"
