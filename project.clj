@@ -55,5 +55,4 @@
                                                    :def-in-def
                                                    :deprecations
                                                    :unused-ret-vals]}}
-             :uberjar {:aot :all
-                       :jvm-opts ["-Dclojure.compiler.direct-linking=true"]}})
+              :uberjar {:jvm-opts ["-Dclojure.compiler.direct-linking=true"]}})
