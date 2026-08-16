@@ -19,7 +19,7 @@
                                           handle-re* handle-recursive*
                                           handle-set* handle-vector*]]
    [schemallic.converter.protocol :as p]
-   [schemallic.error :refer [raise]]
+   [schemallic.error :refer [*conversion-stage* raise-conversion-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
@@ -67,15 +67,19 @@
   "Converts a Schema object to its equivalent Malli schema representation.
    Wraps s->m with error handling for robust conversion. Results are
    cached by schema identity (bounded), so repeat conversions of the same
-   schema are free; failed conversions are never cached."
+   schema are free; failed conversions are never cached.
+
+   The original form for error context is provided via the dynamic var
+   *conversion-original-form*, which is bound by the s/def macro expansion."
   [s :- SObject]
-  (try
-    (cache/cached convert-cache s->m s)
-    (catch Exception e
-      (raise :converter/failed
-             (str "Schema conversion failed: " (.getMessage e))
-             {:schema s :type (type s)}
-             e))))
+  (binding [*conversion-stage* :dispatch]
+    (try
+      (cache/cached convert-cache s->m s)
+      (catch Exception e
+        (raise-conversion-error
+         :converter/failed
+         (str "Schema conversion failed: " (.getMessage e))
+         {:schema s :cause e :type (type s)})))))
 
 (def default-converter
   "Default SchemallicConverter implementation wrapping the core conversion pipeline."

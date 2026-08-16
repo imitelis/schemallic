@@ -150,28 +150,37 @@
     schema :- SObject]
    (let [;; step 1: save ^{} from leaf symbols before they resolve to Classes
          cleaned (extract-entry-metadata schema)
-         ;; keep a quoted copy of the original form for var metadata
-         lit `(quote ~(if docstring (vary-meta cleaned dissoc :doc) cleaned))]
+          ;; keep a quoted copy of the original form for var metadata AND error context
+         cleaned-for-quote (if (and docstring (instance? clojure.lang.IObj cleaned))
+                             (vary-meta cleaned dissoc :doc)
+                             cleaned)
+         original-form (if (instance? clojure.lang.IObj cleaned-for-quote)
+                         `(quote ~(with-meta cleaned-for-quote nil))
+                         `(quote ~cleaned-for-quote))
+          ;; no longer attach to schema metadata to avoid leakage
+         schema-with-orig cleaned
+         lit original-form]
      `(let [schema-val# ~(if docstring
-                           `(vary-meta ~cleaned assoc :doc ~docstring)
-                           cleaned)]
-        ;; Bind the var BEFORE store-schema so recursive schemas (s/recursive #'Name)
-        ;; can deref themselves while their body is being converted.
+                           `(vary-meta ~schema-with-orig assoc :doc ~docstring)
+                           schema-with-orig)]
+         ;; Bind the var BEFORE store-schema so recursive schemas (s/recursive #'Name)
+         ;; can deref themselves while their body is being converted.
         (def ~sym schema-val#)
-        (let [;; step 2: capture metadata BEFORE store-schema strips it
-              schema-meta# (meta schema-val#)
-              ;; store-schema calls resolve-schema first (postwalk strips metadata),
-              ;; then schema->malli turns the Schema object into a bare Malli vector.
-              raw-schema# (store-schema '~sym schema-val#)
-              ;; step 3: re-apply metadata as Malli map properties
-              result# (apply-meta schema-meta# raw-schema#)]
-          ;; reflect :doc from schema metadata onto the var for tooling
-          (alter-meta! #'~sym merge
-                       (cond-> {:schemallic/schema ~lit
-                                :schemallic/malli result#}
-                         (some? (:doc schema-meta#)) (assoc :doc (:doc schema-meta#))))
+        (binding [schemallic.error/*conversion-original-form* ~original-form]
+          (let [;; step 2: capture metadata BEFORE store-schema strips it
+                schema-meta# (meta schema-val#)
+                 ;; store-schema calls resolve-schema first (postwalk strips metadata),
+                 ;; then schema->malli turns the Schema object into a bare Malli vector.
+                raw-schema# (store-schema '~sym schema-val#)
+                 ;; step 3: re-apply metadata as Malli map properties
+                result# (apply-meta schema-meta# raw-schema#)]
+             ;; reflect :doc from schema metadata onto the var for tooling
+            (alter-meta! #'~sym merge
+                         (cond-> {:schemallic/schema ~lit
+                                  :schemallic/malli result#}
+                           (some? (:doc schema-meta#)) (assoc :doc (:doc schema-meta#))))
 
-          result#)))))
+            result#))))))
 
 (s/defn regular-def-expansion :- ISeq
   "Generate expansion for regular def: 

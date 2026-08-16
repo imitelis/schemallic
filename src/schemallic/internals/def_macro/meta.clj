@@ -17,7 +17,7 @@
   [meta-map :- (s/maybe s/Any)
    schema :- MObject]
 
-  (let [raw (dissoc meta-map :schemallic/entry-meta :doc)
+  (let [raw (dissoc meta-map :schemallic/entry-meta :doc :schemallic/original-form)
         props (cond-> (select-keys raw map-props)
                 (:open raw) (as-> p (assoc (dissoc p :open) :closed false)))]
     (if-not (seq props)
