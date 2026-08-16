@@ -5,7 +5,7 @@
    Schema-to-Malli conversion pipeline. Not intended for direct use;
    public error API is in schemallic.error.core."
   (:require
-    [schema.core :as s]))
+   [schema.core :as s]))
 
 (def ^:dynamic *conversion-path*
   "Current path in the schema tree during conversion. Vector of keys/indices

@@ -4,10 +4,10 @@
    [clojure.test :refer [deftest is testing]]
    [schema.core :as s]
    [schemallic.error.conversion :refer [*conversion-original-form*
-                                         *conversion-path*
-                                         *conversion-stage*
-                                         raise-conversion-error
-                                         with-conversion-context]]))
+                                        *conversion-path*
+                                        *conversion-stage*
+                                        raise-conversion-error
+                                        with-conversion-context]]))
 
 (deftest with-conversion-context-test
   (testing "extends conversion path with path segment"

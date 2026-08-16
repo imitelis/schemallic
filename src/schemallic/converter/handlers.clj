@@ -5,15 +5,15 @@
    maybe, cond-pre, conditional, constrained, fn, recursive, re, set, vector,
    map-of, map). *recursive-schemas* tracks in-progress registry keys so
    s/recursive self-references emit [:ref key] instead of recursing forever."
-(:require
-    [schema.core :as s]
-    [schemallic.error.conversion :refer [*conversion-stage* with-conversion-context]]
-    [schemallic.error.core :refer [raise]]
-    [schemallic.transforms.malli :refer [branches->malli entry->malli
-                                         primitives->malli var->key]]
-    [schemallic.transforms.props :refer [merge-type-props]]
-    [schemallic.types.malli :refer [MObject]]
-    [schemallic.types.schema :refer [ConverterFn SObject]])
+  (:require
+   [schema.core :as s]
+   [schemallic.error.conversion :refer [*conversion-stage* with-conversion-context]]
+   [schemallic.error.core :refer [raise]]
+   [schemallic.transforms.malli :refer [branches->malli entry->malli
+                                        primitives->malli var->key]]
+   [schemallic.transforms.props :refer [merge-type-props]]
+   [schemallic.types.malli :refer [MObject]]
+   [schemallic.types.schema :refer [ConverterFn SObject]])
   (:import
    [java.util.regex Pattern]
    [schema.core Both ConditionalSchema CondPre Constrained

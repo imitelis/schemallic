@@ -11,7 +11,7 @@
      (catch clojure.lang.ExceptionInfo e
        (println (:code (ex-data e)))))"
   (:require
-    [schema.core :as s]))
+   [schema.core :as s]))
 
 (s/defn raise :- nil
   "Throw an `ex-info` with standardized ex-data. Never returns.
