@@ -51,6 +51,7 @@
                           children)]
     (api/list-node new-children)))
 
+#_{:clojure-lsp/ignore [:clojure-lsp/unused-public-var]}
 (defn def-hook [{:keys [node]}]
   (let [[_ var-name & rest-args] (:children node)
         meaningful-rest (filter meaningful? rest-args)
@@ -70,16 +71,23 @@
                         value-node))]
     {:node new-node}))
 
+#_{:clojure-lsp/ignore [:clojure-lsp/unused-public-var]}
 (defn defn-hook [{:keys [node]}]
   (let [[_ fn-name & rest-args] (:children node)
         meaningful-rest (vec (filter meaningful? rest-args))
+        ;; Extract optional docstring (first string after fn name)
+        [docstring rest-after-doc] (if (and (not (empty? meaningful-rest))
+                                            (= :token (api/tag (first meaningful-rest)))
+                                            (string? (api/sexpr (first meaningful-rest))))
+                                     [(api/sexpr (first meaningful-rest)) (rest meaningful-rest)]
+                                     [nil meaningful-rest])
         ;; Check for return type on function name: (defn name :- ReturnType ...)
-        [return-type] (if (schema-separator? (first meaningful-rest))
-                         [(second meaningful-rest)]
+        [return-type] (if (schema-separator? (first rest-after-doc))
+                         [(second rest-after-doc)]
                          [nil])
-        rest-args (if (schema-separator? (first meaningful-rest))
-                    (vec (filter meaningful? (drop 2 meaningful-rest)))
-                    meaningful-rest)
+        rest-args (if (schema-separator? (first rest-after-doc))
+                    (vec (filter meaningful? (drop 2 rest-after-doc)))
+                    (vec (filter meaningful? rest-after-doc)))
         new-rest (vec (map (fn [n]
                              (cond
                                (= :vector (api/tag n))
@@ -92,8 +100,9 @@
         fn-name-with-meta (if return-type
                             (assoc fn-name :meta {:schemallic/return-type return-type})
                             fn-name)
-        new-node (api/list-node
-                  (list* (api/token-node 'defn)
-                         fn-name-with-meta
-                         new-rest))]
+        ;; Build node: (defn name "docstring"? [args] body...)
+        children (vec (concat [(api/token-node 'defn) fn-name-with-meta]
+                              (when docstring [(api/token-node docstring)])
+                              new-rest))
+        new-node (api/list-node children)]
     {:node new-node}))
