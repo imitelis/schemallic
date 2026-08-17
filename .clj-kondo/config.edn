@@ -20,8 +20,9 @@
  :config-paths ["resources/clj-kondo" ".clj-kondo/config"]
  :lint-as {clojure.test.check.clojure-test/defspec clojure.test/deftest}
  :hooks {:analyze-call {schemallic.core/def hooks.schemallic.core/def-hook
-                        schemallic.core/defn hooks.schemallic.core/defn-hook}}
- :macroexpand {:exclude [schemallic.core/=> schemallic.core/optional-key schemallic.core/recursive]}
+                        schemallic.core/defn hooks.schemallic.core/defn-hook
+                        schemallic.core/=> hooks.schemallic.core/=>-hook}}
+  :macroexpand {:exclude [schemallic.core/optional-key schemallic.core/recursive]}
  :config-by-ns
  {schemallic.fixtures.helpers.models
   {:config-paths [".clj-kondo/config/test/fixtures.edn"]}

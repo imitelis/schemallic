@@ -1,14 +1,42 @@
 (ns hooks.schemallic.core
+  "clj-kondo hooks for schemallic.core macros.
+
+   These hooks teach clj-kondo how to understand schemallic's schema macros:
+   - s/def: strip type annotations and docstrings, keep value
+   - s/defn: strip type annotations, preserve docstring and return type as metadata
+   - s/=>: expand to show the Malli schema form it produces
+
+   Registered in .clj-kondo/config.edn under :hooks :analyze-call"
   (:require [clj-kondo.hooks-api :as api]))
 
-(defn- meaningful? [node]
+;; Utility predicates
+
+(defn- meaningful?
+  "True if node carries semantic meaning (not whitespace/comma/newline)."
+  [node]
   (not (contains? #{:whitespace :newline :comma} (api/tag node))))
 
-(defn- schema-separator? [node]
+(defn- schema-separator?
+  "True if node is the schema separator symbol ':-'."
+  [node]
   (try (= :- (api/sexpr node))
        (catch Exception _ false)))
 
-(defn- strip-schema-args [args-node]
+(defn- schema-primitive?
+  "True if node is a schema.core primitive type token (:int, :str, :num, etc.)."
+  [node]
+  (and (= :token (api/tag node))
+       (contains? #{:int :str :num :bool :keyword :symbol :uuid :inst :any}
+                  (api/sexpr node))))
+
+;; AST transformation helpers
+
+(defn- strip-schema-args
+  "Remove schema annotations (:- Type) from an argument vector node.
+
+   Input:  [x :- s/Int y :- s/Str]
+   Output: [x y]"
+  [args-node]
   (when args-node
     (let [children (filter meaningful? (:children args-node))
           stripped (loop [nodes children result []]
@@ -21,15 +49,17 @@
       (api/vector-node stripped))))
 
 (defn- strip-as-binding
-  "Strip :as sym from a map or vector destructuring node so clj-kondo
-   doesn't complain about unused bindings."
+  "Remove :as bindings from map destructuring to avoid 'unused binding' warnings.
+
+   Input:  {:keys [a b] :as m}
+   Output: {:keys [a b]}"
   [node]
   (if (= :map (api/tag node))
     (let [children (:children node)
           filtered (loop [nodes children result []]
                      (cond
                        (empty? nodes) result
-                       ;; :as <sym> — skip both nodes
+                       ;; :as <sym> — skip both the :as token and the symbol
                        (and (= :token (api/tag (first nodes)))
                             (= :as (api/sexpr (first nodes)))
                             (second nodes))
@@ -39,7 +69,10 @@
       (api/map-node filtered))
     node))
 
-(defn- strip-arity-node [list-node]
+(defn- strip-arity-node
+  "Process a single arity node (vector or map destructuring) by stripping
+   schema annotations and :as bindings from its children."
+  [list-node]
   (let [children (:children list-node)
         new-children (map (fn [n]
                             (cond
@@ -51,16 +84,30 @@
                           children)]
     (api/list-node new-children)))
 
-#_{:clojure-lsp/ignore [:clojure-lsp/unused-public-var]}
-(defn def-hook [{:keys [node]}]
+;; s/def hook
+
+(defn def-hook
+  "Handle (s/def name ...) forms for clj-kondo.
+
+   Strips:
+   - Optional docstring (string after name)
+   - Schema type annotation (:- Type)
+
+   Transforms:
+   (s/def User {:id s/Int :name s/Str})
+   (s/def username :- s/Str \"john\")
+   (s/def config \"A config\" :- {:port s/Int} {:port 3000})
+
+   Into plain def forms that clj-kondo understands."
+  [{:keys [node]}]
   (let [[_ var-name & rest-args] (:children node)
         meaningful-rest (filter meaningful? rest-args)
-        ;; strip optional docstring
+        ;; Strip optional docstring (string after var-name)
         meaningful-rest (if (= :token (api/tag (first meaningful-rest)))
                           (let [v (api/sexpr (first meaningful-rest))]
                             (if (string? v) (rest meaningful-rest) meaningful-rest))
                           meaningful-rest)
-        ;; strip :- Type
+        ;; Strip schema type annotation (:- Type)
         meaningful-rest (if (schema-separator? (first meaningful-rest))
                           (drop 2 meaningful-rest)
                           meaningful-rest)
@@ -71,8 +118,88 @@
                         value-node))]
     {:node new-node}))
 
-#_{:clojure-lsp/ignore [:clojure-lsp/unused-public-var]}
-(defn defn-hook [{:keys [node]}]
+;; s/=> hook (function schema macro)
+
+(defn- build-malli-fn-schema
+  "Build a Malli [:-> ...] schema from return type and arg types.
+
+   Converts schema.core primitives to Malli keywords:
+   :int → :int, :str → :string, :num → :number, :bool → :boolean, etc.
+
+   Non-primitive types (s/Any, custom schemas) are passed through as-is."
+  [return-type arg-types]
+  (let [type-map {:int :int :str :string :num :number :bool :boolean
+                  :keyword :keyword :symbol :symbol :uuid :uuid :inst :inst :any :any}
+        convert (fn [t]
+                  (if (schema-primitive? t)
+                    (type-map (api/sexpr t))
+                    (api/sexpr t)))]
+    (into [:->]
+          (concat (map convert arg-types)
+                  [(convert return-type)]))))
+
+(defn- parse-arrow-args
+  "Parse s/=> macro arguments into a structured map.
+
+   Single arity:  (=> Ret Arg1 Arg2 ...)  →  {:kind :single-arity :return-type Ret :arg-types [Arg1 Arg2 ...]}
+   Multi-arity:   (=> (=> Ret1 Arg1) (=> Ret2 Arg2 Arg3))
+                 → {:kind :multi-arity :arities [{:return-type Ret1 :arg-types [Arg1]}
+                                                 {:return-type Ret2 :arg-types [Arg2 Arg3]}]}"
+  [args]
+  (let [meaningful (filter meaningful? args)]
+    (if (and (seq meaningful)
+             (= :list (api/tag (first meaningful))))
+      ;; Multi-arity: each argument is a list (=> Ret Arg...)
+      {:kind :multi-arity
+       :arities (mapv (fn [arity-list]
+                        (let [children (filter meaningful? (:children arity-list))
+                              [_ ret & arg-types] children]
+                          {:return-type ret :arg-types arg-types}))
+                      meaningful)}
+      ;; Single arity: first element is return type, rest are arg types
+      (let [[ret & arg-types] meaningful]
+        {:kind :single-arity :return-type ret :arg-types arg-types}))))
+
+(defn =>-hook
+  "Expand s/=> to show the Malli schema form it produces.
+
+   This lets clj-kondo (and IDEs) understand what schema s/=> generates:
+   - (s/=> s/Int s/Int s/Int)           → [:-> :int :int :int]
+   - (s/=> (=> s/Str s/Str) ...)        → [:function [:-> :string :string] ...]
+
+   Called during :analyze-call phase via config.edn."
+  [{:keys [node]}]
+  (let [[_ & args] (:children node)
+        parsed (parse-arrow-args args)
+        malli-form (cond
+                     (= :single-arity (:kind parsed))
+                     (build-malli-fn-schema (:return-type parsed) (:arg-types parsed))
+                     (= :multi-arity (:kind parsed))
+                     (into [:function]
+                           (map (fn [a] (build-malli-fn-schema (:return-type a) (:arg-types a)))
+                                (:arities parsed))))]
+    {:node (api/list-node malli-form)}))
+
+;; s/defn hook
+
+(defn defn-hook
+  "Handle (s/defn name ...) forms for clj-kondo.
+
+   Preserves:
+   - Docstring (if present)
+   - Return type as metadata {:schemallic/return-type ...} on fn name
+
+   Strips:
+   - Return type annotation on fn name (name :- ReturnType)
+   - Arg type annotations in arg vectors (x :- s/Int)
+   - :as bindings in destructuring (to avoid 'unused binding' warnings)
+
+   Transforms:
+   (s/defn add \"doc\" :- s/Int [x :- s/Int y :- s/Int] (+ x y))
+   (s/defn greet :- s/Str [name :- s/Str] (str \"Hello \" name))
+
+   Into plain defn forms with metadata that clj-kondo understands."
+  [{:keys [node]}]
   (let [[_ fn-name & rest-args] (:children node)
         meaningful-rest (vec (filter meaningful? rest-args))
         ;; Extract optional docstring (first string after fn name)

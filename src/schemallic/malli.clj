@@ -220,9 +220,9 @@
   ([schema :- SObject
     value :- s/Any]
    (coerce schema value registry/default-malli-registry))
-([schema :- SObject
-     value :- s/Any
-     reg :- (s/maybe s/Any)]
-    (let [malli-schema (p/convert schema)
-          opts {:registry (or reg registry/default-malli-registry)}]
-      (m/coerce malli-schema value tc/default-malli-transformer opts))))
+  ([schema :- SObject
+    value :- s/Any
+    reg :- (s/maybe s/Any)]
+   (let [malli-schema (p/convert schema)
+         opts {:registry (or reg registry/default-malli-registry)}]
+     (m/coerce malli-schema value tc/default-malli-transformer opts))))
