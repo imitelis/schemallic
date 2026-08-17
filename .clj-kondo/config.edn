@@ -1,20 +1,24 @@
-{:linters {:macroexpand {:exclude [schemallic.core/=> schemallic.core/optional-key schemallic.core/recursive]}}
- :hooks {:macro
-         {schemallic.core/def
-          {:require-macros [schemallic.core :refer [def]]
-           :args [:cat :vector? :vector? :vector? :vector?]}
-          schemallic.core/defn
-          {:require-macros [schemallic.core :refer [defn]]
-           :args [:cat :vector? :vector? :vector? :vector? :vector?]}
-          schemallic.core/optional-key
-          {:require-macros [schemallic.core :refer [optional-key]]
-           :args [:cat :keyword? :vector?]
-           :expand {:op :macroexpand}}
-          schemallic.core/recursive
-          {:require-macros [schemallic.core :refer [recursive]]
-           :args [:cat [:vector? :symbol?]]
-           :expand {:op :macroexpand}}
-          schemallic.core/=>
-          {:require-macros [schemallic.core :refer [=>]]
-           :args [:cat :vector?]
-           :expand {:op :macroexpand}}}}}}
+{:linters {:unused-binding {:level :warning
+                             :exclude-destructured-as true}
+           :deprecated-var {:level :off}
+           :unused-import {:level :warning}
+           :unused-namespace {:level :warning
+                              :exclude [schemallic.fixtures.helpers.models 
+                                        schemallic.fixtures.models.schema]}
+           :unused-referred-var {:level :warning}
+           :unused-private-var {:level :warning}
+           :consistent-alias {:level :warning}
+           :unresolved-symbol {:level :error}
+           :redefined-var {:level :warning}
+           :shadowed-var {:level :warning}
+           :misplaced-docstring {:level :warning}
+           :duplicate-map-key {:level :error}
+           :missing-docstring {:level :off}
+           :format {:level :warning}
+           :redundant-do {:level :warning}
+           :redundant-let {:level :warning}}
+ :config-paths ["resources/clj-kondo"]
+ :lint-as {clojure.test.check.clojure-test/defspec clojure.test/deftest}
+ :hooks {:analyze-call {schemallic.core/def hooks.schemallic.core/def-hook
+                        schemallic.core/defn hooks.schemallic.core/defn-hook}}
+ :macroexpand {:exclude [schemallic.core/=> schemallic.core/optional-key schemallic.core/recursive]}}
