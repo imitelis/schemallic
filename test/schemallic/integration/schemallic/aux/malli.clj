@@ -2,7 +2,8 @@
   (:require
    [clojure.walk :as walk]
    [schemallic.props.malli :refer [map-props]])
-  (:import [java.util.regex Pattern]))
+  (:import [clojure.lang IMeta PersistentArrayMap PersistentHashMap]
+           [java.util.regex Pattern]))
 
 (defn sanitize [form]
   (->> form
@@ -36,3 +37,19 @@
     (map? x)    (some contains-strings? (vals x))
     (coll? x)   (some contains-strings? x)
     :else       false))
+
+(defn map-schema?
+  [schema]
+  (and (or (instance? PersistentArrayMap schema)
+           (instance? PersistentHashMap schema))
+       (seq schema)
+       (every? (fn [k]
+                 (or (keyword? k)
+                     (and (instance? IMeta k)
+                          (some? (meta k)))))
+               (keys schema))))
+
+(defn closed-object-schema?
+  [js]
+  (and (= "object" (:type js))
+       (= false (:additionalProperties js))))

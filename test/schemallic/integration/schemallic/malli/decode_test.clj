@@ -5,13 +5,14 @@
    [schemallic.malli :as m]))
 
 (deftest models-transform-decode-test
-  (testing "m/decode transforms wire data to typed data (no validation)"
-    (doseq [[label schema {:keys [input output]}] @models-transform-sample]
-      (testing (str "Decode: " label)
-        (is (= output (m/decode schema input)))))))
+  (testing "m/decode transforms wire data to typed data and does not throw on invalid data"
 
-(deftest decode-does-not-validate-test
-  (testing "m/decode does not throw on invalid data"
-    (doseq [[label schema {:keys [invalid]}] @models-transform-sample]
-      (testing (str "Decode invalid: " label)
-        (is (some? (m/decode schema invalid)))))))
+    (testing "transforms wire data to typed data"
+      (doseq [[label schema {:keys [input output]}] @models-transform-sample]
+        (testing (str "Decode: " label)
+          (is (= output (m/decode schema input))))))
+
+    (testing "does not throw on invalid data"
+      (doseq [[label schema {:keys [invalid]}] @models-transform-sample]
+        (testing (str "Decode invalid: " label)
+          (is (some? (m/decode schema invalid))))))))

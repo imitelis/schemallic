@@ -1,0 +1,21 @@
+(ns schemallic.integration.schemallic.malli.json-schema-test
+  (:require
+   [clojure.test :refer [deftest is testing]]
+   [schemallic.fixtures.models-transform.core :refer [models-transform-sample]]
+   [schemallic.integration.schemallic.aux.malli :refer [closed-object-schema?]]
+   [schemallic.malli :as m]))
+
+(deftest models-transform-json-schema-test
+  (testing "m/json-schema generates valid JSON Schema for all transform models"
+    (doseq [[label schema] @models-transform-sample]
+
+      (testing (str "JSON Schema: " label)
+        (let [js (m/json-schema schema)]
+          (is (map? js))
+          (when (closed-object-schema? js)
+            (is (map? (:properties js)))
+            (is (vector? (:required js)))
+            (doseq [req-key (:required js)]
+              (is (contains? (:properties js) req-key)
+                  (str "Required key " req-key
+                       " not in properties for " label)))))))))
