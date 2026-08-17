@@ -42,9 +42,12 @@
 (defn- strip-arity-node [list-node]
   (let [children (:children list-node)
         new-children (map (fn [n]
-                            (if (= :vector (api/tag n))
+                            (cond
+                              (= :vector (api/tag n))
                               (strip-schema-args n)
-                              n))
+                              (= :map (api/tag n))
+                              (strip-as-binding n)
+                              :else n))
                           children)]
     (api/list-node new-children)))
 
@@ -70,6 +73,10 @@
 (defn defn-hook [{:keys [node]}]
   (let [[_ fn-name & rest-args] (:children node)
         meaningful-rest (vec (filter meaningful? rest-args))
+        ;; Check for return type on function name: (defn name :- ReturnType ...)
+        [return-type] (if (schema-separator? (first meaningful-rest))
+                         [(second meaningful-rest)]
+                         [nil])
         rest-args (if (schema-separator? (first meaningful-rest))
                     (vec (filter meaningful? (drop 2 meaningful-rest)))
                     meaningful-rest)
@@ -81,8 +88,12 @@
                                (strip-arity-node n)
                                :else n))
                            rest-args))
+        ;; Preserve return type as metadata on fn name for potential custom linters
+        fn-name-with-meta (if return-type
+                            (assoc fn-name :meta {:schemallic/return-type return-type})
+                            fn-name)
         new-node (api/list-node
                   (list* (api/token-node 'defn)
-                         fn-name
+                         fn-name-with-meta
                          new-rest))]
     {:node new-node}))

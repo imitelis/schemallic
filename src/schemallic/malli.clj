@@ -68,7 +68,6 @@
   (:require
    [malli.core :as m]
    [malli.error :as me]
-   [malli.json-schema :as mjs]
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
    [schemallic.transforms.coercion :as tc]
