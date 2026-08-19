@@ -47,21 +47,69 @@
 
    Once schemas are defined here, the rest of the ecosystem operates on them:
 
-   schemallic.malli  - Validate data and introspect schemas
+   schemallic.malli - Validate data and introspect schemas
    (m/validate User {:id 1 :name \"Alice\"})   ; => true
    (m/explain User {:id \"bad\"})              ; => error details
    (m/form User)                               ; => [:map [:id :int] ...]
 
-   schemallic.ops    - Compare and combine schemas
+   schemallic.ops - Compare and combine schemas
    (o/equal User CreateUserRequest)           ; => false
    (o/extend User {:age s/Int})               ; => [:map ...]
    (o/merge User {:id s/Str})                 ; => [:map ...]
 
-   schemallic.gen    - Generate random schemas and test data
+   schemallic.gen - Generate random schemas and test data
    (g/gen-data User)                          ; => {:id 42, :name \"abc\", ...}
    (g/gen-data User {:id 99})                 ; => {:id 99, :name \"xyz\", ...}
    (g/gen-schema 3 2)                         ; => random schema map
 
+   schemallic.core  - Schema wrappers, combinators, and macros (def, defn, =>)
+      
+   ## Wrappers
+
+   Schema:
+   - Int,           ; integer
+   - Str,           ; string
+   - Num,           ; number (int/float/ratio)
+   - Bool,          ; true/false
+   - Any            ; any value
+   - Keyword        ; keyword
+   - Symbol         ; symbol
+   - Inst           ; java.util.Date / #inst
+   - Uuid           ; java.util.UUID / #uuid
+   - pred           ; arbitrary predicate
+   - eq             ; exact value equality
+   - maybe          ; nil or schema
+   - enum           ; one of values
+   - cond-pre       ; conditional on type
+   - constrained    ; schema + post-condition
+   - conditional    ; explicit pred/schema pairs
+   - either         ; union (deprecated)
+   - both           ; intersection (deprecated)
+   - recursive      ; self-referential schema
+   - optional-key   ; optional map key
+   - =>             ; function schema
+
+   ## Macros
+   
+   Schemallic:
+   - def            ; define schema | validated var | regular var
+   - defn           ; validated function (args, return, destructuring)
+
+   ## Props
+
+   Numeric:
+   - :gt :lt :ge :le :min :max :multiple-of :positive :negative :even :odd
+   - :max-digits :decimal-places
+   String:
+   - :min-length :max-length :pattern :re :starts-with :ends-with :contains
+   - :lower-case :upper-case :non-blank
+   Collection:
+   - :min-count :max-count :non-empty :empty :distinct :sorted :sorted-desc :contains
+   Generic:
+   - :pred
+
+   Usage: ^{:min 0 :max 100} s/Int  or  {:age ^{:min 18} s/Int}
+  
    ## Reitit Integration
 
    (require '[reitit.ring :as ring]
@@ -104,7 +152,8 @@
                                                  build-multi-arity-schema]]
    [schemallic.internals.fn-schema.parse :refer [parse-fn-schema-args]]))
 
-;; Schema.core wrappers
+;; Schema
+
 (def Int
   "Any integral number (Long, Integer, BigInteger, etc.).
 
@@ -381,7 +430,8 @@
               (apply list '=> return-type arg-types))
             arities)))))
 
-;; Schemallic macros
+;; Schemallic
+
 (defmacro def
   "Define a named schema OR a validated variable with Schema.core type annotations.
 
@@ -429,6 +479,13 @@
     (s/def User {:id s/Int
                  :name s/Str
                  :email ^{:required true :doc \"Primary email\"} s/Str})
+
+    ;; Constraint props (validation + generation hints)
+    (s/def User {:id s/Int
+                 :name ^{:min-length 1 :max-length 50} s/Str
+                 :age ^{:min 0 :max 150} s/Int
+                 :email ^{:pattern \"^.*@.*$\"} s/Str
+                 :tags ^{:distinct true :min-count 1} [s/Str]})
 
     ## Validation Behavior
 
@@ -581,6 +638,13 @@
     (s/defn get-user :- s/Str
       [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
       (str user-name \" is \" user-age))
+
+    ;; Constraint props on arg schemas (validation + generation hints)
+    (s/defn create-user :- User
+      [name ^{:min-length 1 :max-length 50} s/Str
+       age ^{:min 0 :max 150} s/Int
+       tags ^{:distinct true} [s/Str]]
+      {:id (rand-int 1000) :name name :age age :tags tags})
 
     ## Validation Behavior
 

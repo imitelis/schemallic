@@ -55,6 +55,8 @@
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.schema :refer [SInfoMap SObject]]))
 
+;; Comparison
+
 (s/defn equal :- s/Bool
   "Strict structural equality between schemas.
    
@@ -93,6 +95,8 @@
    schema2 :- SObject]
   (malli-equiv? (p/convert (check-not-nil schema1 :schema1))
                 (p/convert (check-not-nil schema2 :schema2))))
+
+;; Composition
 
 (s/defn extend :- MObject
   "Extends a schema with additional fields from another schema.
@@ -180,6 +184,8 @@
    schema2 :- SObject]
   (malli-patch (p/convert (check-not-nil schema1 :schema1))
                (p/convert (check-not-nil schema2 :schema2))))
+
+;; Introspection
 
 (s/defn info :- SInfoMap
   "Schema introspection and analysis.

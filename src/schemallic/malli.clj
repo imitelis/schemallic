@@ -61,7 +61,7 @@
     - coercer        ; Reusable coercer function factory
 
     Introspection:
-    - form           ; Convert to Malli form representation
+    - form           ; Malli form representation
     - type           ; Get Malli type information
     - json-schema    ; Generate JSON Schema map
 

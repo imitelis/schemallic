@@ -29,10 +29,8 @@
 
    ## Functions
 
-   Random Schema Generation:
+   Generation:
    - gen-schema     ; Generate random schema structures
-   
-   Random Data Generation:
    - gen-edn        ; Generate arbitrary EDN data
    - gen-data       ; Generate data matching a specific schema
 
@@ -61,6 +59,8 @@
    [schemallic.converter.protocol :as p]
    [schemallic.generator.core :refer [random-data random-edn random-schema]]
    [schemallic.types.schema :refer [SObject]]))
+
+;; Generation
 
 (s/defn gen-schema :- s/Schema
   "Generates a random schema map with a specified number of keys and depth.
