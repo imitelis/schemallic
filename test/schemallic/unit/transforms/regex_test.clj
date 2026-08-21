@@ -3,7 +3,9 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [malli.generator :refer [generate]]
-   [schemallic.transforms.regex :refer [escape-re string-constraint->re]]))
+   [schemallic.transforms.regex :refer [escape-re string-constraint->re]])
+  (:import
+   [clojure.lang ExceptionInfo]))
 
 (deftest escape-re-test
   (testing "escapes regex metacharacters"
@@ -110,6 +112,37 @@
       (is (m/validate base "admin-user"))
       (is (m/validate base "the admin panel"))
       (is (not (m/validate base "root-user")))))
+
+  (testing ":format accepts well-formed samples for every known format"
+    (doseq [[fmt sample] {:email     "ana@example.com"
+                          :uuid      "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                          :uri       "mailto:ana@example.com"
+                          :url       "https://example.com/x"
+                          :date      "2024-05-01"
+                          :date-time "2024-05-01T10:00:00Z"
+                          :time      "23:59:59"
+                          :ipv4      "192.168.1.1"
+                          :ipv6      "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+                          :phone     "+351912345678"
+                          :slug      "my-post-title-2"
+                          :semver    "1.2.3"
+                          :color     "#FF5733"
+                          :base64    "SGVsbG8="}]
+      (let [[base consumed] (string-constraint->re :string {:format fmt})]
+        (is (= #{:format} consumed) (name fmt))
+        (is (m/validate base sample) (name fmt)))))
+
+  (testing ":format rejects malformed values with a friendly message"
+    (let [[base _] (string-constraint->re :string {:format :email})]
+      (is (not (m/validate base "nope@@x")))
+      (is (not (m/validate base "ana@example")))
+      (is (= "must be a valid email" (:schemallic/message (second base))))))
+
+  (testing ":format raises on unknown format keywords"
+    (is (thrown? ExceptionInfo (string-constraint->re :string {:format :teleport}))))
+
+  (testing ":format leaves non-string base unchanged"
+    (is (= [[:int] #{}] (string-constraint->re [:int] {:format :email}))))
 
   (testing "string constraints attach friendly error messages to [:re]"
     (doseq [[props expected] [[{:contains "admin"}    "must contain \"admin\""]

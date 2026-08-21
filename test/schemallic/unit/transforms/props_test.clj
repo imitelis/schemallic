@@ -361,6 +361,90 @@
     (is (thrown? ExceptionInfo (wrap-props :string {:finite true})))
     (is (thrown? ExceptionInfo (wrap-props :int {:blank true})))))
 
+(deftest wrap-props-new-props-test
+  (testing ":divisor-of validates the bound is divisible by the value"
+    (let [result (wrap-props :int {:divisor-of 60})]
+      (is (= :divisor-of (:schemallic/prop (second (nth result 2)))))
+      (is (= "must be a divisor of 60" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 6))
+      (is (m/validate result 1))
+      (is (not (m/validate result 7)))))
+
+  (testing ":fn is an alias of :pred -- raw fn called with the value"
+    (let [result (wrap-props :int {:fn pos?})]
+      (is (= :fn (:schemallic/prop (second (nth result 2)))))
+      (is (str/starts-with? (:schemallic/message (second (nth result 2))) "must satisfy"))
+      (is (m/validate result 5))
+      (is (not (m/validate result -5)))))
+
+  (testing ":min-digits counts every written digit (PIN-style)"
+    (let [result (wrap-props :int {:min-digits 3})]
+      (is (= "must have at least 3 digits" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 100))
+      (is (m/validate result 1234))
+      (is (m/validate result -123))
+      (is (not (m/validate result 99)))
+      (is (not (m/validate result 7)))))
+
+  (testing ":not-contains works on strings and collections"
+    (let [s (wrap-props :string {:not-contains "spam"})]
+      (is (m/validate s "clean ham"))
+      (is (not (m/validate s "spam and eggs")))
+      (is (= "must not contain \"spam\"" (:schemallic/message (second (nth s 2))))))
+    (let [c (wrap-props [:vector :string] {:not-contains "x"})]
+      (is (m/validate c ["a" "b"]))
+      (is (not (m/validate c ["a" "x"])))))
+
+  (testing ":unique rejects duplicate elements"
+    (let [result (wrap-props [:vector :int] {:unique true})]
+      (is (= :unique (:schemallic/prop (second (nth result 2)))))
+      (is (= "must have unique elements" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result [1 2 3]))
+      (is (m/validate result []))
+      (is (not (m/validate result [1 2 2])))))
+
+  (testing ":finite accepts normal numbers, rejects NaN and infinities"
+    (let [result (wrap-props :double {:finite true})]
+      (is (= "must be a finite number" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 3.14))
+      (is (m/validate result -0.5))
+      (is (not (m/validate result Double/NaN)))
+      (is (not (m/validate result Double/POSITIVE_INFINITY)))
+      (is (not (m/validate result Double/NEGATIVE_INFINITY)))))
+
+  (testing ":blank requires blank strings"
+    (let [result (wrap-props :string {:blank true})]
+      (is (= "must be blank" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result ""))
+      (is (m/validate result "   "))
+      (is (not (m/validate result " x ")))
+      (is (not (m/validate result "x")))))
+
+  (testing ":format compiles known formats to [:re] on string bases"
+    (doseq [[fmt sample] {:email     "ana@example.com"
+                          :uuid      "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                          :uri       "mailto:ana@example.com"
+                          :url       "https://example.com/x"
+                          :date      "2024-05-01"
+                          :date-time "2024-05-01T10:00:00Z"
+                          :time      "23:59:59"
+                          :ipv4      "192.168.1.1"
+                          :ipv6      "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+                          :phone     "+351912345678"
+                          :slug      "my-post-title-2"
+                          :semver    "1.2.3"
+                          :color     "#FF5733"
+                          :base64    "SGVsbG8="}]
+      (let [schema (wrap-props :string {:format fmt})]
+        (is (m/validate schema sample) (name fmt))))
+    (let [schema (wrap-props :string {:format :email})]
+      (is (not (m/validate schema "nope@@x")))
+      (is (= "must be a valid email" (:schemallic/message (second schema)))))))
+
+(testing "kind enforcement for new props"
+  (is (thrown? ExceptionInfo (wrap-props :string {:finite true})))
+  (is (thrown? ExceptionInfo (wrap-props :int {:blank true}))))
+
 (deftest wrap-props-gen-hints-test
   (testing "wrap-props wires gen-hints into the generated schema"
     (let [result (wrap-props [:vector :int] {:sorted true})]

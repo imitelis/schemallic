@@ -43,4 +43,5 @@
    :sorted      (fn [_] "must be sorted")
    :sorted-desc (fn [_] "must be sorted in descending order")
    :pred        (fn [v] (str "must satisfy " (pr-str v)))
-   :fn          (fn [v] (str "must satisfy " (pr-str v)))})
+   :fn          (fn [v] (str "must satisfy " (pr-str v)))
+   :format      (fn [v] (str "must be a valid " (name v)))})

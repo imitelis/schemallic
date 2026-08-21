@@ -12,7 +12,7 @@
     :pattern :max-digits :decimal-places :divisor-of :min-digits :finite
     :min-length :max-length :re :lower-case :upper-case :non-blank
     :starts-with :ends-with :contains :not-contains :min-count :max-count
-    :non-empty :empty :distinct :unique-items :unique :sorted :sorted-desc :pred :fn :blank})
+    :non-empty :empty :distinct :unique-items :unique :sorted :sorted-desc :pred :fn :blank :format})
 
 (def native-type-props
   "Properties that Malli validates natively on the type node itself."
@@ -26,7 +26,7 @@
 (def string-only-props
   "Props that only make sense on string types."
   #{:min-length :max-length :re :pattern :starts-with :ends-with
-    :lower-case :upper-case :non-blank :blank})
+    :lower-case :upper-case :non-blank :blank :format})
 
 (def collection-props
   "Props that only make sense on collection types (vector, set, list)."
