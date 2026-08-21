@@ -297,7 +297,69 @@
       (is (= "must have at most 2 decimal places" (:schemallic/message (second (nth result 2)))))
       (is (m/validate result 1.5))
       (is (m/validate result 1.50))
-      (is (not (m/validate result 1.234))))))
+      (is (not (m/validate result 1.234)))))
+
+  (testing ":divisor-of validates the bound is divisible by the value"
+    (let [result (wrap-props :int {:divisor-of 60})]
+      (is (= :divisor-of (:schemallic/prop (second (nth result 2)))))
+      (is (= "must be a divisor of 60" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 6))
+      (is (m/validate result 1))
+      (is (not (m/validate result 7)))))
+
+  (testing ":fn is an alias of :pred -- raw fn called with the value"
+    (let [result (wrap-props :int {:fn pos?})]
+      (is (= :fn (:schemallic/prop (second (nth result 2)))))
+      (is (str/starts-with? (:schemallic/message (second (nth result 2))) "must satisfy"))
+      (is (m/validate result 5))
+      (is (not (m/validate result -5)))))
+
+  (testing ":min-digits counts every written digit (PIN-style)"
+    (let [result (wrap-props :int {:min-digits 3})]
+      (is (= "must have at least 3 digits" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 100))
+      (is (m/validate result 1234))
+      (is (m/validate result -123))
+      (is (not (m/validate result 99)))
+      (is (not (m/validate result 7)))))
+
+  (testing ":not-contains works on strings and collections"
+    (let [s (wrap-props :string {:not-contains "spam"})]
+      (is (m/validate s "clean ham"))
+      (is (not (m/validate s "spam and eggs")))
+      (is (= "must not contain \"spam\"" (:schemallic/message (second (nth s 2))))))
+    (let [c (wrap-props [:vector :string] {:not-contains "x"})]
+      (is (m/validate c ["a" "b"]))
+      (is (not (m/validate c ["a" "x"])))))
+
+  (testing ":unique rejects duplicate elements"
+    (let [result (wrap-props [:vector :int] {:unique true})]
+      (is (= :unique (:schemallic/prop (second (nth result 2)))))
+      (is (= "must have unique elements" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result [1 2 3]))
+      (is (m/validate result []))
+      (is (not (m/validate result [1 2 2])))))
+
+  (testing ":finite accepts normal numbers, rejects NaN and infinities"
+    (let [result (wrap-props :double {:finite true})]
+      (is (= "must be a finite number" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result 3.14))
+      (is (m/validate result -0.5))
+      (is (not (m/validate result Double/NaN)))
+      (is (not (m/validate result Double/POSITIVE_INFINITY)))
+      (is (not (m/validate result Double/NEGATIVE_INFINITY)))))
+
+  (testing ":blank requires blank strings"
+    (let [result (wrap-props :string {:blank true})]
+      (is (= "must be blank" (:schemallic/message (second (nth result 2)))))
+      (is (m/validate result ""))
+      (is (m/validate result "   "))
+      (is (not (m/validate result " x ")))
+      (is (not (m/validate result "x")))))
+
+  (testing "kind enforcement for new props"
+    (is (thrown? ExceptionInfo (wrap-props :string {:finite true})))
+    (is (thrown? ExceptionInfo (wrap-props :int {:blank true})))))
 
 (deftest wrap-props-gen-hints-test
   (testing "wrap-props wires gen-hints into the generated schema"
@@ -408,8 +470,6 @@
 
 (deftest normalize-alias-props-test
   (testing "maps pydantic aliases to canonical props"
-    (is (= {:min 5} (normalize-alias-props {:ge 5})))
-    (is (= {:max 10} (normalize-alias-props {:le 10})))
     (is (= {:distinct true} (normalize-alias-props {:unique-items true}))))
 
   (testing "leaves canonical and unrelated props unchanged"
@@ -417,8 +477,8 @@
     (is (= {:doc "age"} (normalize-alias-props {:doc "age"}))))
 
   (testing "handles mixed aliases and empty input"
-    (is (= {:min 5 :max 10 :distinct true}
-           (normalize-alias-props {:ge 5 :le 10 :unique-items true})))
+    (is (= {:distinct true}
+           (normalize-alias-props {:unique-items true})))
     (is (= {} (normalize-alias-props {})))))
 
 (deftest merge-type-props-test
@@ -454,10 +514,30 @@
     (let [result (merge-type-props :int {:min 1})]
       (is (= [:int {:min 1}] result))))
 
-  (testing "pydantic :ge/:le normalize to native :min/:max"
-    (is (= [:int {:min 5}] (merge-type-props :int {:ge 5})))
-    (is (= [:int {:min 1 :max 100}] (merge-type-props :int {:ge 1 :le 100})))
-    (is (= [:vector {:min 3} :int] (merge-type-props [:vector :int] {:ge 3}))))
+  (testing ":ge/:le are first-class wrapper props (independent of :min/:max)"
+    (let [ge (merge-type-props :int {:ge 5})
+          le (merge-type-props :int {:le 100})]
+      (is (= :and (first ge)))
+      (is (= :int (second ge)))
+      (is (= :ge (:schemallic/prop (second (nth ge 2)))))
+      (is (= "must be greater than or equal to 5"
+             (:schemallic/message (second (nth ge 2)))))
+      (is (= :le (:schemallic/prop (second (nth le 2)))))
+      (is (= "must be less than or equal to 100"
+             (:schemallic/message (second (nth le 2)))))
+      (is (m/validate ge 5))
+      (is (not (m/validate ge 4)))
+      (is (m/validate le 100))
+      (is (not (m/validate le 101)))))
+
+  (testing ":min/:max stay native while :ge/:le wrap -- both usable together"
+    (let [result (merge-type-props [:int] {:min 1 :ge 5})]
+      (is (= {:min 1} (second (second result))))
+      (is (= :ge (:schemallic/prop (second (nth result 2)))))))
+
+  (testing ":ge/:le rejected on non-numeric bases"
+    (is (thrown? ExceptionInfo (merge-type-props [:vector :int] {:ge 3})))
+    (is (thrown? ExceptionInfo (merge-type-props :string {:le 10}))))
 
   (testing "pydantic :unique-items normalizes to :distinct and wraps via [:fn]"
     (let [result (merge-type-props [:vector :int] {:unique-items true})]
