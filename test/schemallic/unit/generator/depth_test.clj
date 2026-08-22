@@ -31,16 +31,18 @@
       (is (not= :should-not-be-called value) "rand-edn should not be called at depth 0")))
 
   (testing "generates value via rand-edn or random-edn-value at depth > 0"
-    (let [rand-edn-stub (fn [num-keys depth] {:num-keys num-keys :depth depth})
+    (let [rand-edn-stub (constantly ::from-rand-edn)
           num-keys 3
           max-depth 3
-          key-depth [:key 2]
-          result (depth->random-value rand-edn-stub num-keys max-depth key-depth)]
-      (is (= 2 (count result)))
-      (is (= :key (first result)))
-      (let [value (second result)]
-        (is (some? value)
-            "Expected a non-nil value, got: nil"))))
+          results (repeatedly 100
+                              #(depth->random-value rand-edn-stub num-keys max-depth [:key 2]))
+          values (map second results)]
+      (is (every? #(and (vector? %) (= 2 (count %)) (= :key (first %))) results)
+          "always returns a [map-key value] pair")
+      (is (some #{::from-rand-edn} values)
+          "rand-edn branch gets exercised")
+      (is (some #(not= % ::from-rand-edn) values)
+          "random-edn-value branch gets exercised")))
 
   (testing "forces the max-depth key to recurse via rand-edn"
     (let [rand-edn-stub (fn [num-keys depth] {:num-keys num-keys :depth depth})

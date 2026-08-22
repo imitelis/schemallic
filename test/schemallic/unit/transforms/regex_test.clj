@@ -136,7 +136,18 @@
     (let [[base _] (string-constraint->re :string {:format :email})]
       (is (not (m/validate base "nope@@x")))
       (is (not (m/validate base "ana@example")))
-      (is (= "must be a valid email" (:schemallic/message (second base))))))
+      (is (= "must be a valid email" (:schemallic/message (second base)))))
+    (let [[base _] (string-constraint->re :string {:format :color})]
+      (is (not (m/validate base "#GGHH11")))
+      (is (not (m/validate base "FF5733"))
+          "missing #")
+      (is (not (m/validate base "#12345"))
+          "bad length"))
+    (let [[base _] (string-constraint->re :string {:format :base64})]
+      (is (not (m/validate base "SGVsbG8"))
+          "unpadded length not multiple of 4")
+      (is (not (m/validate base "ab=d"))
+          "misplaced padding")))
 
   (testing ":format raises on unknown format keywords"
     (is (thrown? ExceptionInfo (string-constraint->re :string {:format :teleport}))))
