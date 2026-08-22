@@ -10,6 +10,14 @@
    ["5x3"    5   3   30  10  250]
    ["8x3"    8   3   20  10  400]])
 
+(def gen-schema-deep-configs
+  "Deep-shape coverage for schema generation only -- deep EDN generation is
+   exponentially more expensive and has its own budget elsewhere. Thresholds
+   are generous (~4-8x observed single-call time); these guard against
+   order-of-magnitude regressions on tall schemas."
+  [["5x5"    5   5   10   2  200]
+   ["3x10"   3  10   10   2  100]])
+
 (def conversion-configs
   "Thresholds (ms) for schema->malli over generated schemas. Same
    [label n d iters warmup threshold] format as gen-configs, but tighter

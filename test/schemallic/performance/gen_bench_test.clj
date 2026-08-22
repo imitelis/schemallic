@@ -3,13 +3,14 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.gen :as g]
-   [schemallic.performance.aux.config :refer [gen-configs]]
+   [schemallic.performance.aux.config :refer [gen-configs gen-schema-deep-configs]]
    [schemallic.performance.aux.gen :refer [recursive-schema?]]
    [schemallic.performance.aux.perf :refer [bench fmt]]))
 
 (deftest gen-schema-perf-test
   (testing "g/gen-schema generation time"
-    (doseq [[label n d iters warmup threshold] gen-configs]
+    (doseq [[label n d iters warmup threshold] (concat gen-configs
+                                                       gen-schema-deep-configs)]
       (testing (str label " (n=" n " d=" d ")")
         (let [stats (bench #(g/gen-schema n d) iters warmup)]
           (is (< (:mean stats) threshold)
