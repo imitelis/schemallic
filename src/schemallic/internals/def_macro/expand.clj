@@ -166,7 +166,7 @@
          ;; Bind the var BEFORE store-schema so recursive schemas (s/recursive #'Name)
          ;; can deref themselves while their body is being converted.
         (def ~sym schema-val#)
-        (binding [schemallic.error.conversion/*conversion-original-form* ~original-form]
+        (binding [schemallic.error.trail/*trail-original-form* ~original-form]
           (let [;; step 2: capture metadata BEFORE store-schema strips it
                 schema-meta# (meta schema-val#)
                  ;; store-schema calls resolve-schema first (postwalk strips metadata),

@@ -19,7 +19,7 @@
                                           handle-re* handle-recursive*
                                           handle-set* handle-vector*]]
    [schemallic.converter.protocol :as p]
-   [schemallic.error.conversion :refer [*conversion-stage* raise-conversion-error]]
+   [schemallic.error.trail :refer [*trail-stage* raise-trail-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]
    [schemallic.transforms.malli :refer [literal->malli primitives->malli]]
    [schemallic.transforms.schema :refer [primitive->type]]
@@ -70,13 +70,13 @@
    schema are free; failed conversions are never cached.
 
    The original form for error context is provided via the dynamic var
-   *conversion-original-form*, which is bound by the s/def macro expansion."
+   *trail-original-form*, which is bound by the s/def macro expansion."
   [s :- SObject]
-  (binding [*conversion-stage* :dispatch]
+  (binding [*trail-stage* :dispatch]
     (try
       (cache/cached convert-cache s->m s)
       (catch Exception e
-        (raise-conversion-error
+        (raise-trail-error
          :converter/failed
          (str "Schema conversion failed: " (.getMessage e))
          {:schema s :cause e :type (type s)})))))

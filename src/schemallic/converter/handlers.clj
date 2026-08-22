@@ -7,8 +7,8 @@
    s/recursive self-references emit [:ref key] instead of recursing forever."
   (:require
    [schema.core :as s]
-   [schemallic.error.conversion :refer [*conversion-stage* with-conversion-context]]
    [schemallic.error.core :refer [raise]]
+   [schemallic.error.trail :refer [*trail-stage* with-trail-context]]
    [schemallic.transforms.malli :refer [branches->malli entry->malli
                                         primitives->malli var->key]]
    [schemallic.transforms.props :refer [merge-type-props]]
@@ -59,10 +59,10 @@
    (s/either s/Str s/Int) -> [:or :string :int]"
   [s  :- Either
    f :- ConverterFn]
-  (with-conversion-context :either
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :either
+    (binding [*trail-stage* :handler]
       (into [:or] (map-indexed
-                   (fn [i sch] (with-conversion-context i (f sch)))
+                   (fn [i sch] (with-trail-context i (f sch)))
                    (:schemas s))))))
 
 (s/defn handle-both* :- MObject
@@ -70,10 +70,10 @@
    (s/both s/Str (s/pred pos?)) -> [:and :string [:fn pos?]]"
   [s  :- Both
    f :- ConverterFn]
-  (with-conversion-context :both
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :both
+    (binding [*trail-stage* :handler]
       (into [:and] (map-indexed
-                    (fn [i sch] (with-conversion-context i (f sch)))
+                    (fn [i sch] (with-trail-context i (f sch)))
                     (:schemas s))))))
 
 (s/defn handle-maybe* :- MObject
@@ -81,9 +81,9 @@
    Wraps the inner schema in [:maybe inner-schema]."
   [s  :- Maybe
    f :- ConverterFn]
-  (with-conversion-context :maybe
-    (binding [*conversion-stage* :handler]
-      [:maybe (with-conversion-context :schema (f (:schema s)))])))
+  (with-trail-context :maybe
+    (binding [*trail-stage* :handler]
+      [:maybe (with-trail-context :schema (f (:schema s)))])))
 
 (s/defn handle-cond-pre* :- MObject
   "Converts a conditional Schema (predicate-schema pairs) to a Malli schema.
@@ -92,12 +92,12 @@
     :schemas is [pred1 schema1 pred2 schema2 ...]."
   [s  :- CondPre
    f :- ConverterFn]
-  (with-conversion-context :cond-pre
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :cond-pre
+    (binding [*trail-stage* :handler]
       (let [pairs (partition 2 (:schemas s))
             branches (mapv (fn [[pred schema]]
-                             (with-conversion-context :branch
-                               [:and [:fn pred] (with-conversion-context :schema (f schema))]))
+                             (with-trail-context :branch
+                               [:and [:fn pred] (with-trail-context :schema (f schema))]))
                            pairs)]
         (into [:or] branches)))))
 
@@ -107,12 +107,12 @@
    discriminator and the schema validates structure. Both must pass."
   [s  :- ConditionalSchema
    f :- ConverterFn]
-  (with-conversion-context :conditional
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :conditional
+    (binding [*trail-stage* :handler]
       (branches->malli
        (mapv (fn [[pred schema]]
-               (with-conversion-context :branch
-                 [:and [:fn pred] (with-conversion-context :schema (f schema))]))
+               (with-trail-context :branch
+                 [:and [:fn pred] (with-trail-context :schema (f schema))]))
              (:preds-and-schemas s))))))
 
 (s/defn handle-constrained* :- MObject
@@ -120,11 +120,11 @@
    (s/constrained s/Int pos? even?) -> [:and :int pos? even?]"
   [s  :- Constrained
    f :- ConverterFn]
-  (with-conversion-context :constrained
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :constrained
+    (binding [*trail-stage* :handler]
       (let [base-sch  (.-schema s)
             post-cond (.-postcondition s)
-            conv-sch  (with-conversion-context :base (f base-sch))]
+            conv-sch  (with-trail-context :base (f base-sch))]
         [:and conv-sch [:fn post-cond]]))))
 
 ;; Function-schema handlers
@@ -140,14 +140,14 @@
    (=> Str Bool) -> [:=> [:cat :string] :boolean]"
   [s :- FnSchema
    f :- ConverterFn]
-  (with-conversion-context :fn-schema
-    (binding [*conversion-stage* :handler]
-      (let [output (with-conversion-context :output (f (:output-schema s)))
+  (with-trail-context :fn-schema
+    (binding [*trail-stage* :handler]
+      (let [output (with-trail-context :output (f (:output-schema s)))
             arities (:input-schemas s)
             convert-arity (fn [arity]
-                            (with-conversion-context :arity
+                            (with-trail-context :arity
                               (let [inputs (mapv (fn [arg]
-                                                   (with-conversion-context :arg (f (:schema arg))))
+                                                   (with-trail-context :arg (f (:schema arg))))
                                                  arity)]
                                 [:=> (into [:cat] inputs) output])))]
         (if (= 1 (count arities))
@@ -159,10 +159,10 @@
    [(=> Str Str) (=> Str Str Str)] -> [:or [:=> [:cat :string] :string] [:=> [:cat :string :string] :string]]"
   [v :- [FnSchema]
    f :- ConverterFn]
-  (with-conversion-context :fn-schema-vector
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :fn-schema-vector
+    (binding [*trail-stage* :handler]
       (into [:or] (mapv (fn [fn-schema i]
-                          (with-conversion-context i
+                          (with-trail-context i
                             (handle-fn-schema* fn-schema f)))
                         v
                         (range))))))
@@ -182,8 +182,8 @@
                                  [:children [:vector [:ref :ns/Tree]]]]}} :ns/Tree]"
   [s  :- Recursive
    f :- ConverterFn]
-  (with-conversion-context :recursive
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :recursive
+    (binding [*trail-stage* :handler]
       (let [v (:derefable s)]
         (when-not (var? v)
           (raise :converter/recursive-not-var
@@ -195,7 +195,7 @@
           (if (contains? *recursive-schemas* ref-key)
             [:ref ref-key]
             (binding [*recursive-schemas* (conj *recursive-schemas* ref-key)]
-              (let [body (primitives->malli (with-conversion-context :body (f (deref v))))]
+              (let [body (primitives->malli (with-trail-context :body (f (deref v))))]
                 [:schema {:registry {ref-key body}} ref-key]))))))))
 
 ;; Collection handlers
@@ -204,8 +204,8 @@
   "Converts regex pattern to Malli regex schema.
    Wraps the pattern in [:re pattern]."
   [re :- Pattern]
-  (with-conversion-context :re
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :re
+    (binding [*trail-stage* :handler]
       [:re re])))
 
 (s/defn handle-set* :- MObject
@@ -215,17 +215,17 @@
    element via merge-type-props."
   [s  :- SObject
    f :- ConverterFn]
-  (with-conversion-context :set
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :set
+    (binding [*trail-stage* :handler]
       (let [element-meta (:schemallic/element-meta (meta s))
             convert (fn [element em]
-                      (with-conversion-context :element
+                      (with-trail-context :element
                         (if (seq em)
                           (merge-type-props (f element) em)
                           (f element))))]
         (if (empty? s)
           [:set]
-          (into [:set] (map-indexed (fn [i element] (with-conversion-context i (convert element (get element-meta i)))) s)))))))
+          (into [:set] (map-indexed (fn [i element] (with-trail-context i (convert element (get element-meta i)))) s)))))))
 
 (s/defn handle-vector* :- MObject
   "Converts Schema vector to Malli vector or tuple schema.
@@ -235,18 +235,18 @@
    element via merge-type-props."
   [s  :- SObject
    f :- ConverterFn]
-  (with-conversion-context :vector
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :vector
+    (binding [*trail-stage* :handler]
       (let [element-meta (:schemallic/element-meta (meta s))
             convert (fn [element em]
-                      (with-conversion-context :element
+                      (with-trail-context :element
                         (if (seq em)
                           (merge-type-props (f element) em)
                           (f element))))]
         (cond
           (empty? s)         [:vector]
-          (= 1 (count s))    [:vector (with-conversion-context 0 (convert (first s) (get element-meta 0)))]
-          :else (into [:tuple] (map-indexed (fn [i element] (with-conversion-context i (convert element (get element-meta i)))) s)))))))
+          (= 1 (count s))    [:vector (with-trail-context 0 (convert (first s) (get element-meta 0)))]
+          :else (into [:tuple] (map-indexed (fn [i element] (with-trail-context i (convert element (get element-meta i)))) s)))))))
 
 (s/defn handle-map-of* :- MObject
   "Converts Schema map-of to Malli map-of schema.
@@ -254,10 +254,10 @@
    Empty map returns [:map-of]."
   [s  :- SObject
    f :- ConverterFn]
-  (with-conversion-context :map-of
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :map-of
+    (binding [*trail-stage* :handler]
       (if-let [[k v] (first s)]
-        [:map-of (with-conversion-context :key (f k)) (with-conversion-context :value (f v))]
+        [:map-of (with-trail-context :key (f k)) (with-trail-context :value (f v))]
         [:map-of]))))
 
 (s/defn handle-map* :- MObject
@@ -270,11 +270,11 @@
    must be extracted at macro time via :schemallic/entry-meta."
   [s  :- SObject
    f :- ConverterFn]
-  (with-conversion-context :map
-    (binding [*conversion-stage* :handler]
+  (with-trail-context :map
+    (binding [*trail-stage* :handler]
       (let [entry-meta (:schemallic/entry-meta (meta s))
             entries (mapv (fn [entry]
-                            (with-conversion-context (first entry)
+                            (with-trail-context (first entry)
                               (entry->malli entry f entry-meta)))
                           s)]
         (into [:map {:closed true}] entries)))))
