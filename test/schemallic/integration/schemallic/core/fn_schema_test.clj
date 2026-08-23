@@ -13,13 +13,15 @@
     (doseq [[label valid-fn valid-input expected-output invalid-input] @functions-data-sample]
       (let [schema-core (:schema (meta valid-fn))
             malli-schema (when schema-core (build-malli-schema schema-core))]
-        (when malli-schema
-          (testing (str label " function passes its s/=> schema")
-            (is (m/validate malli-schema valid-fn {:registry registry/default-malli-registry})
-                (str label " should pass validation against its s/=> schema")))))
-      (testing (str label " valid input produces expected output")
-        (is (= expected-output (apply-input valid-fn valid-input))
-            (str label " output mismatch")))
-      (testing (str label " invalid input is rejected")
-        (is (rejects-input? valid-fn invalid-input)
-            (str label " should reject invalid input"))))))
+
+        (testing (str label " function passes its s/=> schema")
+          (is (m/validate malli-schema valid-fn {:registry registry/default-malli-registry})
+              (str label " should pass validation against its s/=> schema")))
+
+        (testing (str label " valid input produces expected output")
+          (is (= expected-output (apply-input valid-fn valid-input))
+              (str label " output mismatch")))
+
+        (testing (str label " invalid input is rejected")
+          (is (rejects-input? valid-fn invalid-input)
+              (str label " should reject invalid input")))))))

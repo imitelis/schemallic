@@ -27,6 +27,7 @@
                           (m/validate :inst (Date.))))
     (is (thrown-with-msg? ExceptionInfo #":malli.core/invalid-schema"
                           (m/validate [:map [:n :number]] {:n 5}))))
+
   (testing "schemallic's own API resolves them via its composite registry"
     (is (malli/validate {:n s/Num} {:n 5}))
     (is (malli/validate {:d s/Inst} {:d (Date.)}))))
@@ -37,16 +38,20 @@
     (is (not (malli/validate [:map [:q :pos-int]] {:q -1} custom-registry)))
     (is (thrown-with-msg? ExceptionInfo #":malli.core/invalid-schema"
                           (malli/validate [:map [:q :pos-int]] {:q 5}))))
+
   (testing "form and type resolve custom types with the custom registry"
     (is (= [:map [:q :pos-int]] (malli/form [:map [:q :pos-int]] custom-registry)))
     (is (= :map (malli/type [:map [:q :pos-int]] custom-registry))))
+
   (testing "gen-data honors the custom registry"
     (let [d (g/gen-data [:map [:q :pos-int]] nil 42 custom-registry)]
       (is (pos-int? (:q d)))
       (is (malli/validate [:map [:q :pos-int]] d custom-registry))))
+
   (testing "the custom registry composes over schemallic's own types through the API"
     (is (malli/validate {:n s/Num} {:n 5} custom-registry))
     (is (malli/validate [:map [:n :number]] {:n 5} custom-registry)))
+
   (testing "calling the API does not pollute malli's default registry"
     (is (malli/validate {:n s/Num} {:n 5}))
     (is (thrown-with-msg? ExceptionInfo #":malli.core/invalid-schema"
