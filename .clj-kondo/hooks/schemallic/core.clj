@@ -138,7 +138,7 @@
           (concat (map convert arg-types)
                   [(convert return-type)]))))
 
-(defn- parse-arrow-args
+(defn- parse-fn-schema-args
   "Parse s/=> macro arguments into a structured map.
 
    Single arity:  (=> Ret Arg1 Arg2 ...)  →  {:kind :single-arity :return-type Ret :arg-types [Arg1 Arg2 ...]}
@@ -170,7 +170,7 @@
    Called during :analyze-call phase via config.edn."
   [{:keys [node]}]
   (let [[_ & args] (:children node)
-        parsed (parse-arrow-args args)
+        parsed (parse-fn-schema-args args)
         malli-form (cond
                      (= :single-arity (:kind parsed))
                      (build-malli-fn-schema (:return-type parsed) (:arg-types parsed))
@@ -187,7 +187,6 @@
 
    Preserves:
    - Docstring (if present)
-   - Return type as metadata {:schemallic/return-type ...} on fn name
 
    Strips:
    - Return type annotation on fn name (name :- ReturnType)
@@ -198,7 +197,7 @@
    (s/defn add \"doc\" :- s/Int [x :- s/Int y :- s/Int] (+ x y))
    (s/defn greet :- s/Str [name :- s/Str] (str \"Hello \" name))
 
-   Into plain defn forms with metadata that clj-kondo understands."
+   Into plain defn forms that clj-kondo understands."
   [{:keys [node]}]
   (let [[_ fn-name & rest-args] (:children node)
         meaningful-rest (vec (filter meaningful? rest-args))
@@ -208,10 +207,7 @@
                                             (string? (api/sexpr (first meaningful-rest))))
                                      [(api/sexpr (first meaningful-rest)) (rest meaningful-rest)]
                                      [nil meaningful-rest])
-        ;; Check for return type on function name: (defn name :- ReturnType ...)
-        [return-type] (if (schema-separator? (first rest-after-doc))
-                         [(second rest-after-doc)]
-                         [nil])
+        ;; Strip return type on function name: (defn name :- ReturnType ...)
         rest-args (if (schema-separator? (first rest-after-doc))
                     (vec (filter meaningful? (drop 2 rest-after-doc)))
                     (vec (filter meaningful? rest-after-doc)))
@@ -223,12 +219,8 @@
                                (strip-arity-node n)
                                :else n))
                            rest-args))
-        ;; Preserve return type as metadata on fn name for potential custom linters
-        fn-name-with-meta (if return-type
-                            (assoc fn-name :meta {:schemallic/return-type return-type})
-                            fn-name)
         ;; Build node: (defn name "docstring"? [args] body...)
-        children (vec (concat [(api/token-node 'defn) fn-name-with-meta]
+        children (vec (concat [(api/token-node 'defn) fn-name]
                               (when docstring [(api/token-node docstring)])
                               new-rest))
         new-node (api/list-node children)]

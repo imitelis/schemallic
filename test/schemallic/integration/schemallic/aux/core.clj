@@ -76,3 +76,10 @@
                             inputs (mapv :schema (first (:input-schemas schema-core)))]
                         (build-fn-schema output inputs)))]
     (resolve-convert-forms schema-form)))
+
+(defn eval-in-test
+  "Eval with *ns* pinned to this namespace -- under `lein test` the ambient
+   *ns* at assertion time may not carry this ns's aliases/refers."
+  [form]
+  (binding [*ns* (find-ns 'schemallic.integration.schemallic.core.fn-macro-test)]
+    (eval form)))

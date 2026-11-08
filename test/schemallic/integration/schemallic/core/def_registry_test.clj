@@ -1,4 +1,4 @@
-(ns schemallic.integration.schemallic.core.registry-isolation-test
+(ns schemallic.integration.schemallic.core.def-registry-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
