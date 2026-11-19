@@ -17,9 +17,9 @@
    exception propagates immediately.
 
    After `max-retries` consecutive failures, throws ExceptionInfo with
-   the number of attempts and the last exception data. Default is 100
-   retries (effectively 10,000 total generation attempts since Malli's
-   such-that retries 100 times internally per batch).
+   :attempts, :max-retries, :error-type, and :last-exception-data. Default
+   is 100 retries (effectively 10,000 total generation attempts since
+   Malli's such-that retries 100 times internally per batch).
 
    If `rand-seed` is provided, each attempt draws from a deterministic
    seed (`rand-seed` + attempt), making success/failure reproducible
@@ -37,15 +37,15 @@
     rand-seed :- (s/maybe s/Int)]
    (loop [attempts 0]
      (let [result (try
-                    (if rand-seed
-                      (generate gen 30 (+ rand-seed attempts))
-                      (generate gen))
+                    {:value (if rand-seed
+                              (generate gen 30 (+ rand-seed attempts))
+                              (generate gen))}
                     (catch Exception e
                       (if (= :malli.generator/such-that-failure
                              (:type (ex-data e)))
-                        ::retry
+                        {:error e}
                         (throw e))))]
-       (if (= ::retry result)
+       (if-let [error (:error result)]
          (if (>= attempts max-retries)
            (raise :generator/exhausted
                   (str "Failed to generate value after " max-retries
@@ -53,6 +53,7 @@
                        "probability of producing a valid value.")
                   {:max-retries max-retries
                    :attempts attempts
-                   :error-type :generation-exhausted})
+                   :error-type :generation-exhausted
+                   :last-exception-data (ex-data error)})
            (recur (inc attempts)))
-         result)))))
+         (:value result))))))

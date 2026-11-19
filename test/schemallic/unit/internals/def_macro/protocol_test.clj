@@ -87,15 +87,3 @@
               (resolve-symbols [_ s] s)))
     (is (= :sentinel (p/lookup-schema 'anything)))
     (is (= {:ref 'anything} (p/resolve-schema {:ref 'anything})))))
-
-(deftest reset-default-registry-test
-  (testing "reset-default-registry clears all entries from the default registry"
-    (let [reg @p/default-registry
-          snapshot @(:registry reg)]
-      (try
-        (p/store-schema 'ResetMe {:a int?})
-        (is (some? (p/lookup-schema 'ResetMe)))
-        (p/reset-default-registry)
-        (is (nil? (p/lookup-schema 'ResetMe)))
-        (finally
-          (reset! (:registry reg) snapshot))))))

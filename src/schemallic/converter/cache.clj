@@ -30,9 +30,14 @@
   (atom {}))
 
 (defn lookup
-  "Returns the cached result for value by identity, or nil on a miss."
+  "Returns the cached result for value by identity, or nil when absent or cached as nil."
   [cache value]
   (get @cache (identity-key value)))
+
+(defn cached?
+  "Returns true when value has an entry in cache, even if the result is nil or false."
+  [cache value]
+  (contains? @cache (identity-key value)))
 
 (defn store!
   "Stores result under value's identity, evicting half the entries when the
@@ -49,7 +54,9 @@
 
 (defn cached
   "Returns the cached result for value by identity, computing it with f and
-   storing it on a miss. Failures of f are not cached."
+   storing it on a miss. Nil and false results are cached. Failures of f are
+   not cached."
   [cache f value]
-  (or (lookup cache value)
-      (store! cache value (f value))))
+  (if (cached? cache value)
+    (lookup cache value)
+    (store! cache value (f value))))

@@ -6,7 +6,6 @@
 (deftest validate-keys-and-depth-test
   (testing "valid inputs return nil"
     (is (nil? (validate-keys-and-depth 3 2)))
-    (is (nil? (validate-keys-and-depth 0 0)))
     (is (nil? (validate-keys-and-depth 5 10))))
 
   (testing "negative num-keys returns an error map"

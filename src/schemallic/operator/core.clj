@@ -20,7 +20,7 @@
    [schemallic.operator.count :refer [count-max-depth* count-nested-maps*
                                       count-total-nodes*]]
    [schemallic.operator.guard :refer [check-not-nil]]
-   [schemallic.operator.parsers :refer [entry-by-key parse-map-entries]]
+   [schemallic.operator.parsers :refer [entry-by-key optional-entry? parse-map-entries]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SInfoMap]]))
@@ -111,7 +111,8 @@
                             :when e2]
                         (let [s1             (last e1)
                               s2             (last e2)
-                              both-optional  (and (= 3 (count e1)) (= 3 (count e2)))]
+                              both-optional  (and (optional-entry? e1)
+                                                  (optional-entry? e2))]
                           (if both-optional
                             [(first e1) (second e1) (intersect* s1 s2)]
                             [(first e1) (intersect* s1 s2)])))))
@@ -124,9 +125,9 @@
    If a key exists in both schemas, the value from m2 replaces the value in m1.
    If a key exists only in m2, it is added to m1.
    Map properties (e.g. :closed) from m1 are preserved.
-         
-   Works recursively for nested schemas. Recurses through schema combinators
-   (:and, :or, :maybe) to reach inner maps.
+
+   Works recursively for nested maps and :map-of value schemas. Other schema
+   forms are replaced by m2 rather than combinator-recursed.
 
    Notes: :optional is stripped during recursive patching -- it's structural
    metadata, not a schema property to propagate."

@@ -57,8 +57,5 @@
           (str "Expected only atomic-valued collections at depth 1, got: " edn-map))))
 
   (testing "handles zero keys gracefully"
-    (let [num-keys 0
-          edn-map (random-edn-map num-keys)]
-      (is (empty? edn-map))
-      (is (map? edn-map))
-      (is (= {} edn-map) "random-edn-map should return an empty map for zero keys"))))
+    (is (= {} (random-edn-map 0))
+        "random-edn-map should return an empty map for zero keys")))

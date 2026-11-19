@@ -8,6 +8,14 @@
    [schema.core :as s]
    [schemallic.types.malli :refer [MObject]]))
 
+(s/defn optional-entry? :- s/Bool
+  "Returns true when a Malli map entry has {:optional true} in its properties."
+  [entry :- s/Any]
+  (and (vector? entry)
+       (= 3 (count entry))
+       (map? (second entry))
+       (true? (:optional (second entry)))))
+
 (s/defn parse-map-entries :- {:props    (s/maybe {s/Keyword s/Any})
                               :entries  [s/Any]
                               :required {s/Keyword s/Any}
@@ -24,8 +32,8 @@
         props      (when (and (>= (count rest-elts) 1) (map? (first rest-elts)))
                      (first rest-elts))
         entries    (filter vector? (if props (rest rest-elts) rest-elts))
-        req        (into {} (keep (fn [e] (when-not (= 3 (count e)) [(first e) e])) entries))
-        opt        (into {} (keep (fn [e] (when (= 3 (count e)) [(first e) e])) entries))]
+        req        (into {} (keep (fn [e] (when-not (optional-entry? e) [(first e) e])) entries))
+        opt        (into {} (keep (fn [e] (when (optional-entry? e) [(first e) e])) entries))]
     {:props props
      :entries (vec entries)
      :required req

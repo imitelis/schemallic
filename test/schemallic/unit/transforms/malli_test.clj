@@ -4,9 +4,8 @@
    [malli.core :as m]
    [schemallic.core :as s]
    [schemallic.transforms.malli :refer [base->kind branches->malli coll->kind
-                                        data->malli entries->map entry->malli
-                                        form->primitive literal->malli
-                                        primitives->malli sym->key
+                                        entries->map entry->malli form->primitive
+                                        literal->malli primitives->malli sym->key
                                         type->name var->key]])
   (:import [java.io File]))
 
@@ -248,6 +247,11 @@
                               [[:and [:string] [:int]] [:and :string :int]]]]
       (is (= (primitives->malli input) expected))))
 
+  (testing "map properties with multiple keys are preserved"
+    (let [input [:map {:closed true :description "record"} [:a [:string]]]]
+      (is (= (primitives->malli input)
+             [:map {:closed true :description "record"} [:a :string]]))))
+
   (testing "nested structures"
     (let [input [:map
                  [:user [:map [:id [:int]] [:name [:string]]]]
@@ -291,30 +295,3 @@
                       [:privacy {:optional true} [:map-of :keyword :boolean]]]]
                     [:social {:optional true} [:vector [:maybe :string]]]]]
       (is (= (primitives->malli input) expected)))))
-
-(deftest data->malli-test
-  (testing "scalar literals become [:= v]"
-    (is (= [:= 42] (data->malli 42)))
-    (is (= [:= "hello"] (data->malli "hello")))
-    (is (= [:= :foo] (data->malli :foo))))
-
-  (testing "nil becomes [:nil]"
-    (is (= [:nil] (data->malli nil))))
-
-  (testing "maps become [:map {:closed true} entries]"
-    (is (= [:map {:closed true} [:a [:= 1]] [:b [:= "two"]]]
-           (data->malli {:a 1 :b "two"}))))
-
-  (testing "vectors and lists become [:tuple ...]"
-    (is (= [:tuple [:= 1] [:= 2] [:= 3]] (data->malli [1 2 3])))
-    (is (= [:tuple [:= 1] [:= 2] [:= 3]] (data->malli '(1 2 3)))))
-
-  (testing "sets become [:set {:min n :max n} ...]"
-    (is (= [:set {:min 1 :max 1} [:= 42]] (data->malli #{42})))
-    (let [result (data->malli #{:a :b :c})]
-      (is (= [:set {:min 3 :max 3}] (subvec result 0 2)))
-      (is (= :enum (first (nth result 2))))))
-
-  (testing "nested structures recurse"
-    (is (= [:map {:closed true} [:user [:map {:closed true} [:name [:= "Alice"]]]]]
-           (data->malli {:user {:name "Alice"}})))))

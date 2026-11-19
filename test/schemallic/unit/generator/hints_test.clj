@@ -1,7 +1,9 @@
 (ns schemallic.unit.generator.hints-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.generator.hints :refer [gen-hints]]))
+   [schemallic.generator.hints :refer [gen-hints]])
+  (:import
+   [clojure.lang PersistentTreeMap PersistentTreeSet]))
 
 (deftest gen-hints-test
   (testing "leaves bare keywords and unknown kinds unchanged"
@@ -53,30 +55,35 @@
 
   (testing "sorted sets get a sorted-set fmap"
     (let [[schema-type props] (gen-hints [:set :int] {:sorted true})
-          fmap (:gen/fmap props)]
+          fmap (:gen/fmap props)
+          result (fmap #{3 1 2})]
       (is (= :set schema-type))
-      (is (= #{1 2 3} (fmap #{3 1 2})))
-      (is (= (sorted-set 1 2 3) (fmap #{3 1 2})))))
+      (is (instance? PersistentTreeSet result))
+      (is (= '(1 2 3) (seq result)))))
 
   (testing "sorted-desc sets get a descending sorted-set fmap"
     (let [[schema-type props] (gen-hints [:set :int] {:sorted-desc true})
-          fmap (:gen/fmap props)]
+          fmap (:gen/fmap props)
+          result (fmap #{3 1 2})]
       (is (= :set schema-type))
-      (is (= (seq (sorted-set-by #(compare %2 %1) 1 2 3)) (seq (fmap #{3 1 2}))))))
+      (is (instance? PersistentTreeSet result))
+      (is (= '(3 2 1) (seq result)))))
 
   (testing "sorted maps get a sorted-map fmap"
     (let [[schema-type props] (gen-hints [:map [:a :int]] {:sorted true})
-          fmap (:gen/fmap props)]
+          fmap (:gen/fmap props)
+          result (fmap {:b 2 :a 1})]
       (is (= :map schema-type))
-      (is (= {:a 1 :b 2} (fmap {:b 2 :a 1})))
-      (is (= (sorted-map :a 1 :b 2) (fmap {:b 2 :a 1})))))
+      (is (instance? PersistentTreeMap result))
+      (is (= '([:a 1] [:b 2]) (seq result)))))
 
   (testing "sorted-desc map-of gets a descending sorted-map fmap"
     (let [[schema-type props] (gen-hints [:map-of :string :int] {:sorted-desc true})
-          fmap (:gen/fmap props)]
+          fmap (:gen/fmap props)
+          result (fmap {"b" 2 "a" 1})]
       (is (= :map-of schema-type))
-      (is (= (seq (sorted-map-by #(compare %2 %1) "a" 1 "b" 2))
-             (seq (fmap {"b" 2 "a" 1}))))))
+      (is (instance? PersistentTreeMap result))
+      (is (= '(["b" 2] ["a" 1]) (seq result)))))
 
   (testing "sorted tuples sort the generated vector"
     (let [[schema-type props] (gen-hints [:tuple :int :string] {:sorted true})

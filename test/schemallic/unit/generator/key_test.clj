@@ -14,11 +14,7 @@
       (is (keyword? map-key) "random-key should return a keyword")
       (let [name-str (name map-key)]
         (is (<= 1 (count name-str) 7))
-        (is (re-matches #"[a-zA-Z].*" name-str))
-        (is (re-matches #"[a-zA-Z][a-zA-Z0-9_-]*" name-str))
-        (is (not (nil? map-key)) "random-key should never return nil")
-        (is (not (empty? name-str)) "random-key should never return an empty name")
-        (is (not (re-matches #".*\s.*" name-str)) "random-key should not contain spaces")))))
+        (is (re-matches #"[a-zA-Z][a-zA-Z0-9_-]*" name-str))))))
 
 (deftest distinct-random-keys-test
   (testing "returns n distinct keywords"

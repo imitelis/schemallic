@@ -20,7 +20,7 @@
           subforms (filter seq? (tree-seq coll? seq form))]
       (is (some #(= '(def MyName "doc" 42) (take 4 %)) subforms)))))
 
-(deftest extract-entry-metadata-preserves-containers
+(deftest extract-entry-metadata-preserves-containers-test
   (testing "map values with metadata keep their own meta"
     (let [nested (with-meta {:x 'int} {:closed true})
           form (with-meta {:nested nested} {:doc "root"})
@@ -36,7 +36,7 @@
       (is (nil? (meta (get result :tags))))
       (is (= #{'keyword} (get result :tags))))))
 
-(deftest extract-entry-metadata-extracts-non-containers
+(deftest extract-entry-metadata-extracts-non-containers-test
   (testing "extracts ^{} from symbol entry and stores in :schemallic/entry-meta"
     (let [v (with-meta 's/Int {:min 18})
           form (with-meta {:age v} {})
@@ -61,7 +61,7 @@
       (is (nil? (:schemallic/entry-meta (meta result))))
       (is (= (meta result) {:closed true})))))
 
-(deftest extract-entry-metadata-merges-with-existing
+(deftest extract-entry-metadata-merges-with-existing-test
   (testing "merges new entry-meta with existing map metadata"
     (let [v (with-meta 's/Str {:required true})
           form (with-meta {:name v} {:closed true})
@@ -70,13 +70,13 @@
       (is (= {:closed true} (select-keys result-meta [:closed])))
       (is (= {:name {:required true}} (:schemallic/entry-meta result-meta))))))
 
-(deftest extract-entry-metadata-non-map
+(deftest extract-entry-metadata-non-map-test
   (testing "non-map input returned unchanged"
     (is (= [1 2 3] (extract-entry-metadata [1 2 3])))
     (is (= 's/Int (extract-entry-metadata 's/Int)))
     (is (= "hello" (extract-entry-metadata "hello")))))
 
-(deftest extract-entry-metadata-element-meta
+(deftest extract-entry-metadata-element-meta-test
   (testing "leaf elements with ^{} are captured positionally on the container"
     (let [v (with-meta 's/Int {:gt 0})
           form (with-meta {:lines [v]} {})
@@ -115,7 +115,7 @@
       (is (nil? (:schemallic/element-meta (meta (get result :nums)))))
       (is (nil? (meta (get result :nums)))))))
 
-(deftest extract-entry-metadata-mixed
+(deftest extract-entry-metadata-mixed-test
   (testing "containers preserved, symbols extracted in same map"
     (let [nested (with-meta {:bio 'string} {:closed true})
           age (with-meta 's/Int {:min 18})

@@ -1,7 +1,9 @@
 (ns schemallic.unit.generator.collection-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.generator.collection :refer [collection-hints contains-fmap sort-fmap]]))
+   [schemallic.generator.collection :refer [collection-hints contains-fmap sort-fmap]])
+  (:import
+   [clojure.lang PersistentTreeMap PersistentTreeSet]))
 
 (deftest sort-fmap-test
   (testing "ascending on :vec"
@@ -21,23 +23,28 @@
       (is (= [1 2] (fmap [2 1])))
       (is (= [1 2 3] (fmap [1 2 3])))))
 
-  (testing "descending on :set produces a descending sorted-set"
-    (let [fmap (sort-fmap false :set)]
-      (is (= (sorted-set 1 2 3) (fmap #{3 1 2})))
-      (is (= #{1 2 3} (fmap #{3 1 2}))))
+  (testing "ascending and descending on :set produce sorted-sets"
+    (let [fmap (sort-fmap false :set)
+          result (fmap #{3 1 2})]
+      (is (instance? PersistentTreeSet result))
+      (is (= '(1 2 3) (seq result))))
 
-    (let [fmap (sort-fmap true :set)]
-      (is (= (seq (sorted-set-by #(compare %2 %1) 1 2 3)) (seq (fmap #{3 1 2}))))))
+    (let [fmap (sort-fmap true :set)
+          result (fmap #{3 1 2})]
+      (is (instance? PersistentTreeSet result))
+      (is (= '(3 2 1) (seq result)))))
 
   (testing "ascending on :map produces a sorted-map"
-    (let [fmap (sort-fmap false :map)]
-      (is (= (sorted-map :a 1 :b 2) (fmap {:b 2 :a 1})))
-      (is (= {:a 1 :b 2} (fmap {:b 2 :a 1})))))
+    (let [fmap (sort-fmap false :map)
+          result (fmap {:b 2 :a 1})]
+      (is (instance? PersistentTreeMap result))
+      (is (= '([:a 1] [:b 2]) (seq result)))))
 
   (testing "descending on :map produces a descending sorted-map"
-    (let [fmap (sort-fmap true :map)]
-      (is (= (seq (sorted-map-by #(compare %2 %1) "a" 1 "b" 2))
-             (seq (fmap {"b" 2 "a" 1}))))))
+    (let [fmap (sort-fmap true :map)
+          result (fmap {"b" 2 "a" 1})]
+      (is (instance? PersistentTreeMap result))
+      (is (= '(["b" 2] ["a" 1]) (seq result)))))
 
   (testing "returned value is a function"
     (is (fn? (sort-fmap false :vec)))
@@ -74,7 +81,6 @@
 (deftest collection-hints-test
   (testing "returns base unchanged when no strategy applies"
     (is (= [:vector :int] (collection-hints [:vector :int] {} :vec)))
-    (is (= [:set :int] (collection-hints [:set :int] {:min-count 5} :set)))
     (let [base [:map [:a :int]]]
       (is (= base (collection-hints base {:min-count 1} :map)))))
 

@@ -23,6 +23,12 @@
   (testing "collects nested maps"
     (is (= #{:user :name} (collect-required-keys* [:map [:user [:map [:name :string]]]])))))
 
+(deftest collect-entry-optionality-test
+  (testing "three-element entries with other props remain required"
+    (let [schema [:map [:a {:description "age"} :int] [:b {:optional true} :string]]]
+      (is (= #{:a} (collect-required-keys* schema)))
+      (is (= #{:b} (collect-optional-keys* schema))))))
+
 (deftest collect-optional-keys*-test
   (testing "collects no optional keys"
     (is (= #{} (collect-optional-keys* :string)))

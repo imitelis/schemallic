@@ -20,6 +20,14 @@
       (is (= 'my-var (:name m)))
       (is (= "doc" (:doc m)))
       (is (= 's/Int (:schema m)))
+      (is (= 42 (:value m)))))
+
+  (testing "validated variable with trailing docstring"
+    (let [m (parse-def-args '(my-var :- s/Int "doc" 42))]
+      (is (= :validated-var (:kind m)))
+      (is (= 'my-var (:name m)))
+      (is (= "doc" (:doc m)))
+      (is (= 's/Int (:schema m)))
       (is (= 42 (:value m))))))
 
 (deftest parse-schema-def-test
@@ -75,6 +83,7 @@
   (testing "every supported shape conforms to DefArgs"
     (doseq [args ['(my-var :- s/Int 42)
                   '(my-var "doc" :- s/Int 42)
+                  '(my-var :- s/Int "doc" 42)
                   '(User {:id s/Int})
                   '(User "doc" {:id s/Int})
                   '(my-val "A plain value" 42)]]

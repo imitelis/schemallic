@@ -6,6 +6,7 @@
                                                   schema-def-with-docstring?
                                                   validated-var-form?
                                                   validated-var-with-docstring?
+                                                  validated-var-with-trailing-docstring?
                                                   with-meta-call?]]))
 
 (deftest validated-var-form?-test
@@ -16,6 +17,15 @@
                              [['my-var 42] false]
                              [[] false]]]
       (is (= expected (validated-var-form? form))))))
+
+(deftest validated-var-with-trailing-docstring?-test
+  (testing "detects 5-arg forms with a trailing docstring"
+    (doseq [[form expected] [[['my-var ':- 's/Int "doc" 42] true]
+                             [['my-var ':- 's/Int 42] false]
+                             [['my-var "doc" ':- 's/Int 42] false]
+                             [['my-var ':- 's/Int "doc"] false]
+                             [nil false]]]
+      (is (= expected (validated-var-with-trailing-docstring? form))))))
 
 (deftest schema-def-form?-test
   (testing "schema-def-form? detects 2-arg schema defs"
@@ -71,7 +81,7 @@
   (testing "edge cases for validated-var-form? and schema-def-form?"
     (doseq [[f form expected] [[validated-var-form? nil false]
                                [validated-var-form? ['name ':- 'schema 'value 'extra 'args] false]
-                               [validated-var-form? ['name ':- 'schema "doc" 'value] true]
+                               [validated-var-form? ['name ':- 'schema "doc" 'value] false]
                                [schema-def-form? nil false]
                                [schema-def-form? ['single-arg] false]
                                [schema-def-form? ['name 'schema 'extra] false]]]

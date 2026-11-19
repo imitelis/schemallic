@@ -7,11 +7,17 @@
    [schema.core :as s]))
 
 (s/defn validated-var-form? :- s/Bool
-  "Check if args represent a validated variable form: (def name :- schema value) or (def name :- schema \"docstring\" value)"
+  "Check if args represent (def name :- schema value)."
   [args :- [s/Any]]
-  (and (>= (count args) 4)
-       (<= (count args) 5)
+  (and (= 4 (count args))
        (= ':- (second args))))
+
+(s/defn validated-var-with-trailing-docstring? :- s/Bool
+  "Check if args represent (def name :- schema \"docstring\" value)."
+  [args :- [s/Any]]
+  (and (= 5 (count args))
+       (= ':- (second args))
+       (string? (nth args 3))))
 
 (s/defn schema-def-form? :- s/Bool
   "Check if args represent a schema definition form: (def name schema)"

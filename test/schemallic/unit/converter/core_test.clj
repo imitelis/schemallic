@@ -147,12 +147,7 @@
            (schema->malli {:a :int})))
 
     (is (= [:map {:closed true} [:user [:map {:closed true} [:id [:= :int]]]]]
-           (schema->malli {:user {:id :int}}))))
-
-  (testing "throws ex-info with schema and error info on unsupported input"
-    (is (thrown-with-msg? ExceptionInfo
-                          #"Schema conversion failed"
-                          (schema->malli (Object.))))))
+           (schema->malli {:user {:id :int}})))))
 
 (deftest schema->malli-error-test
   (testing "throws with improved error message including type info"

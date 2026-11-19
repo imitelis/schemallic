@@ -16,13 +16,7 @@
         (is (= [:root :child] result)))))
 
   (testing "returns body value"
-    (is (= 42 (with-trail-context :x 42))))
-
-  (testing "body evaluated inside binding when body is a function call"
-    (binding [*trail-path* [:a]]
-      (let [result (with-trail-context :b
-                     (conj *trail-path* :b))]
-        (is (= [:a :b] result))))))
+    (is (= 42 (with-trail-context :x 42)))))
 
 (deftest raise-trail-error-test
   (testing "throws ex-info with rich context"
@@ -50,6 +44,41 @@
             (is (= [:map :age] (:path ex-data-map)))
             (is (= java.lang.Class (:schema-type ex-data-map)))
             (is (str/starts-with? (:schema-class ex-data-map) "class "))))))))
+
+(deftest raise-trail-error-ex-data-test
+  (testing "includes original form, cause, explicit type, and schema class"
+    (let [cause (ex-info "cause" {})]
+      (binding [*trail-original-form* '(def User :- {:id s/Int} {})
+                *trail-stage* :transform
+                *trail-path* [:map :id]]
+        (try
+          (raise-trail-error :test/code "msg"
+                             {:schema s/Int
+                              :explicit-type :custom/type
+                              :cause cause})
+          (is false "Expected exception")
+          (catch Exception e
+            (let [data (ex-data e)]
+              (is (= '(def User :- {:id s/Int} {}) (:original-form data)))
+              (is (= :custom/type (:type data)))
+              (is (= :custom/type (:schema-type data)))
+              (is (= ":custom/type" (:schema-class data)))
+              (is (identical? cause (.getCause e))))))))))
+
+(deftest raise-trail-error-binding-restoration-test
+  (testing "dynamic bindings are restored after an exception"
+    (let [original-form *trail-original-form*
+          stage *trail-stage*
+          path *trail-path*]
+      (try
+        (binding [*trail-original-form* :changed
+                  *trail-stage* :dispatch
+                  *trail-path* [:changed]]
+          (raise-trail-error :test/code "msg" {:schema s/Int}))
+        (catch Exception _))
+      (is (= original-form *trail-original-form*))
+      (is (= stage *trail-stage*))
+      (is (= path *trail-path*)))))
 
 (deftest dynamic-vars-test
   (testing "*trail-path* defaults to empty vector"

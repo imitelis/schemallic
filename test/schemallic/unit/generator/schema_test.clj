@@ -2,30 +2,34 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schema.core :refer [optional-key?]]
+   [schemallic.checks.base :refer [atomic-value?]]
    [schemallic.core :as s]
    [schemallic.generator.schema :refer [random-cond-pre random-conditional
                                         random-constrained random-enum
                                         random-eq random-map random-map-of
                                         random-maybe random-re
                                         random-schema-entry random-schema-map
-                                        random-schema-value random-vector
+                                        random-vector
                                         random-with-depth]]
    [schemallic.unit.generator.aux.core :refer [max-depth]]
    [schemallic.unit.generator.aux.schema :refer [random-schema-at-depth
                                                  stub-gen]])
   (:import
    [java.util.regex Pattern]
-   [schema.core ConditionalSchema CondPre Constrained Maybe]))
+   [schema.core ConditionalSchema CondPre Constrained EnumSchema EqSchema Maybe]))
 
 (deftest random-eq-test
   (testing "generates s/eq schema with atomic value"
     (let [schema (random-eq)]
-      (is (s/eq schema)))))
+      (is (instance? EqSchema schema))
+      (is (atomic-value? (:v schema))))))
 
 (deftest random-enum-test
   (testing "generates s/enum schema with 2–5 distinct values"
     (let [schema (random-enum)]
-      (is (s/enum schema)))))
+      (is (instance? EnumSchema schema))
+      (is (set? (:vs schema)))
+      (is (<= 2 (count (:vs schema)) 5)))))
 
 (deftest random-re-test
   (testing "generates a random regex pattern"
@@ -109,10 +113,6 @@
         (is (= result :eq-result))))))
 
 (deftest random-schema-value-test
-  (testing "generates a random schema value from any constructor"
-    (let [schema (random-schema-value 3 stub-gen)]
-      (is (or (some? schema) (nil? schema)))))
-
   (testing "respect depth in schema generation"
     (let [depth 3]
       (doseq [_idx (range 10)]
@@ -140,7 +140,7 @@
           [sch-key sch-value] (random-schema-entry key-name depth num-keys rand-sch-fn)]
       (is (or (= sch-key key-name)
               (= sch-key (s/optional-key key-name))))
-      (is (or (some? sch-value) (nil? sch-value))))))
+      (is (not= :should-not-be-called sch-value)))))
 
 (deftest random-schema-map-test
   (testing "random-schema-map generates a map with the correct number of keys"

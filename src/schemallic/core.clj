@@ -534,9 +534,10 @@
     (def name ^{:doc \"...\"} schema)
 
    ; Define validated variable (metadata on the symbol, not the schema)
-   (def name :- schema value)
-   (def name \"docstring\" :- schema value)
-   (def ^{:doc {:any :map}} name :- schema value)
+    (def name :- schema value)
+    (def name :- schema \"docstring\" value)
+    (def name \"docstring\" :- schema value)
+    (def ^{:doc {:any :map}} name :- schema value)
    (def ^{:doc {:any :map}} name \"docstring\" :- schema value)
    (def (with-meta name {:doc \"desc\"}) :- schema value)
    (def (with-meta name {:doc {:summary \"s\"}}) \"docstring\" :- schema value)"

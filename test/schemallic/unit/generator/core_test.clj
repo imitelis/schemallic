@@ -15,13 +15,8 @@
     (is (not (empty? (random-schema 3 2)))))
 
   (testing "keys are valid"
-    (let [schema (random-schema 4 2)]
+    (doseq [schema [(random-schema 4 2) (random-schema 5 3)]]
       (is (every? valid-sch-key? (keys schema)))))
-
-  (testing "generated schemas are valid data structures"
-    (let [schema (random-schema 5 3)]
-      (doseq [[sch-key _value] schema]
-        (is (valid-sch-key? sch-key)))))
 
   (testing "random-schema respects depth per top-level key"
     (let [max-allow 12

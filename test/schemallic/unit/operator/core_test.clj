@@ -143,6 +143,14 @@
       (is (some #(= % [:email :int]) (rest user-map)))
       (is (not (some #(= % [:email {:optional true} :int]) (rest user-map)))))))
 
+(deftest malli-intersect-entry-props-test
+  (testing "three-element entries without :optional true are required"
+    (let [m1   [:map [:a {:description "age"} :int]]
+          m2   [:map [:a {:description "age"} :int]]
+          result (m/form (malli-intersect m1 m2))
+          entry (first (filter #(= (first %) :a) (rest result)))]
+      (is (= [:a :int] entry)))))
+
 (deftest malli-patch-test
   (testing "adds new keys from m2 into m1"
     (let [result (m/form (malli-patch [:map [:a :int]] [:map [:b :string]]))]
@@ -283,7 +291,7 @@
     (let [info (malli-info nil)]
       (is (not (get-in info [:schema :valid?]))))))
 
-(deftest malli-extend-edge-cases
+(deftest malli-extend-edge-cases-test
   (testing "both empty maps — result is empty"
     (is (= :map (m/form (malli-extend [:map] [:map])))))
 
@@ -318,7 +326,7 @@
       (is (some #(= % [:b :string]) (rest result)))
       (is (some #(= % [:c :boolean]) (rest result))))))
 
-(deftest malli-intersect-edge-cases
+(deftest malli-intersect-edge-cases-test
   (testing "identical maps — full intersection"
     (let [m [:map {:closed true} [:a :int] [:b :string]]
           result (m/form (malli-intersect m m))]
@@ -363,7 +371,7 @@
       (is (not (some #(= (first %) :c) (rest x-map))))
       (is (not (some #(= (first %) :d) (rest x-map)))))))
 
-(deftest malli-patch-edge-cases
+(deftest malli-patch-edge-cases-test
   (testing "both empty maps — result is empty"
     (is (= :map (m/form (malli-patch [:map] [:map])))))
 

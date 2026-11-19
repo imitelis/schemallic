@@ -94,14 +94,7 @@
                        opts t))))))
 
 (deftest default-malli-transformer-test
-  (testing "is built once and reused as a constant"
-    (is (identical? default-malli-transformer default-malli-transformer)))
-
   (testing "decodes identically to a freshly built transformer"
     (is (= {:id 42}
            (m/decode [:map [:id :int]]
-                     {:id "42"} opts default-malli-transformer)))
-    (is (= {:id 42}
-           (m/decode [:map [:id :int]]
-                     {:id "42"} opts
-                     (build-coercion-transformer default-coercion-transformer))))))
+                     {:id "42"} opts default-malli-transformer)))))

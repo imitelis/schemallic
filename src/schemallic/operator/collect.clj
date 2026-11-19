@@ -7,6 +7,7 @@
   (:require
    [clojure.set :refer [union]]
    [schema.core :as s]
+   [schemallic.operator.parsers :refer [optional-entry?]]
    [schemallic.types.malli :refer [MObject]]))
 
 (s/defn collect-required-keys* :- #{s/Keyword}
@@ -21,11 +22,9 @@
           entries (if (map? maybe-props) entries (cons maybe-props entries))]
       (reduce
        (fn [acc entry]
-         (let [[k metadata] entry
-               required? (not (and (map? metadata) (:optional metadata)))]
-           (cond-> acc
-             required? (conj k)
-             true (union (collect-required-keys* entry)))))
+         (cond-> acc
+           (not (optional-entry? entry)) (conj (first entry))
+           true (union (collect-required-keys* entry))))
        #{}
        entries))
 
@@ -48,13 +47,9 @@
   (cond
     ;; vector schema -- recurse into children
     (vector? m)
-    (let [[map-key metadata & _rest] m
-          ;; if meta is a map and contains :optional true
-          optional? (and (map? metadata) (:optional metadata))
-          node-keys (map collect-optional-keys* m)]
-      (apply union
-             (cond-> node-keys
-               optional? (conj #{map-key}))))
+    (apply union
+           (cond-> (map collect-optional-keys* m)
+             (optional-entry? m) (conj #{(first m)})))
 
     ;; metadata maps -- recurse on values
     (map? m)

@@ -202,15 +202,18 @@
                    (pos? depth))
               (first s)
 
-              ;; Map schema -- process entries
+              ;; Map schema -- preserve props and process entries
               (= :map (first s))
-              (into [:map]
-                    (map (fn [entry]
-                           (case (count entry)
-                             2 [(first entry) (walk (second entry) (inc depth))]
-                             3 [(first entry) (second entry) (walk (nth entry 2) (inc depth))]
-                             entry))
-                         (rest s)))
+              (let [props? (and (next s) (map? (second s)))
+                    props (when props? (second s))
+                    entries (if props? (nnext s) (next s))]
+                (into (if props? [:map props] [:map])
+                      (map (fn [entry]
+                             (case (count entry)
+                               2 [(first entry) (walk (second entry) (inc depth))]
+                               3 [(first entry) (second entry) (walk (nth entry 2) (inc depth))]
+                               entry))
+                           entries)))
 
               ;; Collection schemas (:vector, :set) -- process children
               (MCollSet (first s))

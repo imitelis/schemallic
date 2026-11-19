@@ -78,10 +78,6 @@
             '()
             [nil '()]]
 
-           ["single-element args"
-            '(:-)
-            [nil '(:-)]]
-
            ["ignore :- in non-first position"
             '([:- :int] (inc 2))
             [nil '([:- :int] (inc 2))]]

@@ -6,6 +6,12 @@
   (:import
    [clojure.lang ExceptionInfo]))
 
+(def ^:private always-fail
+  (gen/fmap (fn [_]
+              (throw (ex-info "fail"
+                              {:type :malli.generator/such-that-failure})))
+            gen/small-integer))
+
 (deftest retry-generate-test
   (testing "succeeds on first try when no error"
     (let [g (gen/return 42)]
@@ -28,21 +34,33 @@
                             (retry-generate g)))))
 
   (testing "throws after max-retries exceeded"
-    (let [always-fail (gen/fmap (fn [_]
-                                  (throw (ex-info "fail"
-                                                  {:type :malli.generator/such-that-failure})))
-                                gen/small-integer)]
-      (is (thrown-with-msg? ExceptionInfo
-                            #"Failed to generate value after"
-                            (retry-generate always-fail 3)))))
+    (is (thrown-with-msg? ExceptionInfo
+                          #"Failed to generate value after"
+                          (retry-generate always-fail 3))))
 
   (testing "error includes :generation-exhausted type"
-    (let [always-fail (gen/fmap (fn [_]
-                                  (throw (ex-info "fail"
-                                                  {:type :malli.generator/such-that-failure})))
-                                gen/small-integer)]
-      (try
-        (retry-generate always-fail 2)
-        (is false "should have thrown")
-        (catch ExceptionInfo e
-          (is (= :generation-exhausted (:error-type (ex-data e)))))))))
+    (try
+      (retry-generate always-fail 2)
+      (is false "should have thrown")
+      (catch ExceptionInfo e
+        (is (= :generation-exhausted (:error-type (ex-data e))))))))
+
+(deftest retry-generate-exhaustion-data-test
+  (testing "exhaustion reports the configured retry budget and last failure"
+    (try
+      (retry-generate always-fail 2 123)
+      (is false "should have thrown")
+      (catch ExceptionInfo e
+        (let [data (ex-data e)]
+          (is (= :generator/exhausted (:code data)))
+          (is (= 2 (:max-retries data)))
+          (is (= 2 (:attempts data)))
+          (is (= :generation-exhausted (:error-type data)))
+          (is (= :malli.generator/such-that-failure
+                 (:type (:last-exception-data data)))))))))
+
+(deftest retry-generate-seed-test
+  (testing "the same seed produces the same value"
+    (let [g (gen/choose 0 100000)]
+      (is (= (retry-generate g 2 42)
+             (retry-generate g 2 42))))))

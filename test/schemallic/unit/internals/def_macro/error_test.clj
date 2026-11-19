@@ -1,12 +1,13 @@
 (ns schemallic.unit.internals.def-macro.error-test
-  (:require [clojure.test :refer [deftest is testing]]
-            [malli.core :as m]
-            [schemallic.converter.core]
-            [schemallic.internals.def-macro.error :refer [format-conditional-error
-                                                          format-validation-error
-                                                          malli-schema-message
-                                                          native-constraint-message]]
-            [schemallic.malli]))
+  (:require
+   [clojure.test :refer [deftest is testing]]
+   [malli.core :as m]
+   [schemallic.converter.core]
+   [schemallic.internals.def-macro.error :refer [format-conditional-error
+                                                 format-validation-error
+                                                 malli-schema-message
+                                                 native-constraint-message]]
+   [schemallic.malli]))
 
 (deftest native-constraint-message-test
   (testing "returns nil without constraint props"

@@ -46,21 +46,18 @@
 (deftest random-bool-test
   (testing "returns a boolean value"
     (let [bool (random-bool)]
-      (is (not (nil? bool)))
       (is (boolean? bool)
           "random-bool should return true or false"))))
 
 (deftest random-inst-test
   (testing "returns a java.util.Date instance"
     (let [inst (random-inst)]
-      (is (not (nil? inst)))
       (is (instance? Date inst)
           "random-inst should return a Date instance"))))
 
 (deftest random-set-test
   (testing "returns either a set or nil"
     (let [setv (random-set)]
-      (is (or (not (list? setv)) (nil? setv)))
       (is (or (set? setv) (nil? setv))
           "random-set should return a set or nil"))))
 

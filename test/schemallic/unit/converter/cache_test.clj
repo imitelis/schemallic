@@ -17,6 +17,14 @@
     (is (not= (cache/identity-key {:a 1})
               (cache/identity-key {:a 1})))))
 
+(deftest cached?-test
+  (let [cache (cache/new-cache)
+        v     (Object.)]
+    (is (false? (cache/cached? cache v)))
+    (cache/store! cache v nil)
+    (is (true? (cache/cached? cache v)))
+    (is (false? (cache/cached? cache (Object.))))))
+
 (deftest max-cache-size-test
   (is (pos? cache/max-cache-size)))
 
@@ -69,4 +77,19 @@
           v     (Object.)
           boom  (fn [_] (throw (ex-info "boom" {})))]
       (is (thrown? clojure.lang.ExceptionInfo (cache/cached cache boom v)))
-      (is (nil? (cache/lookup cache v))))))
+      (is (false? (cache/cached? cache v)))))
+
+  (testing "nil and false results are cached"
+    (let [cache (cache/new-cache)
+          nil-v (Object.)
+          false-v (Object.)
+          calls (atom [])
+          nil-f (fn [_] (swap! calls conj :nil) nil)
+          false-f (fn [_] (swap! calls conj :false) false)]
+      (is (nil? (cache/cached cache nil-f nil-v)))
+      (is (nil? (cache/cached cache nil-f nil-v)))
+      (is (= [:nil] @calls))
+      (reset! calls [])
+      (is (false? (cache/cached cache false-f false-v)))
+      (is (false? (cache/cached cache false-f false-v)))
+      (is (= [:false] @calls)))))

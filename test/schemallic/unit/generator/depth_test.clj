@@ -71,5 +71,4 @@
           rand-edn (fn [_num-keys _depth] {:atomic "value"})
           depth-map (random-depth-map num-keys depth rand-edn)]
       (is (= num-keys (count depth-map)) "The map should have the correct number of keys")
-      (is (every? keyword? (keys depth-map)) "All keys should be keywords")
-      (is (every? #(contains? depth-map %) (keys depth-map)) "All keys should have associated values"))))
+      (is (every? keyword? (keys depth-map)) "All keys should be keywords"))))

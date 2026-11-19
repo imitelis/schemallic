@@ -14,10 +14,7 @@
 
   (testing "returns nil for anonymous functions"
     (is (nil? (fn-name-token #(> % 0))))
-    (is (nil? (fn-name-token (fn [x] (even? x))))))
-
-  (testing "ignores namespace"
-    (is (= (fn-name-token even?) (fn-name-token even?)))))
+    (is (nil? (fn-name-token (fn [x] (even? x)))))))
 
 (deftest fns-equal?-test
   (testing "identical predicates are equal"
