@@ -1,6 +1,0 @@
-Execution error (FileNotFoundException) at user/eval225 (form-init3355221516046347440.clj:1).
-Could not locate =__init.class, =.clj or =.cljc on classpath.
-
-Full report at:
-/tmp/clojure-13476145519874347385.edn
-Subprocess failed (exit code: 1)

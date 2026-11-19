@@ -6,7 +6,7 @@
   (:require
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.converter.protocol :as p]
+   [schemallic.converter.protocol]
    [schemallic.error.core :refer [raise]]
    [schemallic.internals.def-macro.error :refer [format-validation-error]]
    [schemallic.internals.def-macro.meta :refer [apply-meta]]

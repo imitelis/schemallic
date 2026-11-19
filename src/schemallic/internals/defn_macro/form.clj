@@ -6,7 +6,7 @@
   (:require
    [malli.core :as m]
    [schema.core :as s]
-   [schemallic.converter.protocol :as p]
+   [schemallic.converter.protocol]
    [schemallic.error.core :refer [raise]]
    [schemallic.transforms.schema :refer [binding->schema-key
                                          schema->form sym->keyword]]
