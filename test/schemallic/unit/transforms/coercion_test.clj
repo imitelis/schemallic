@@ -3,6 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.transforms.coercion :refer [build-coercion-transformer
+                                           build-transformer
                                            CoercionTransformer
                                            default-coercion-transformer
                                            default-malli-transformer]]
@@ -13,12 +14,15 @@
 
 (deftest build-coercion-transformer-test
   (testing "builds via the protocol"
-    (is (satisfies? CoercionTransformer default-coercion-transformer))
-    (is (build-coercion-transformer default-coercion-transformer))
-    (is (= {:id 42}
-           (m/decode [:map [:id :int]]
-                     {:id "42"} opts
-                     (build-coercion-transformer default-coercion-transformer))))))
+    (let [direct (build-transformer default-coercion-transformer)
+          via-wrapper (build-coercion-transformer default-coercion-transformer)]
+      (is (satisfies? CoercionTransformer default-coercion-transformer))
+      (is (= {:id 42}
+             (m/decode [:map [:id :int]]
+                       {:id "42"} opts direct)))
+      (is (= {:id 42}
+             (m/decode [:map [:id :int]]
+                       {:id "42"} opts via-wrapper))))))
 
 (deftest string-decoding-test
   (let [t default-malli-transformer]

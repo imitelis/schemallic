@@ -9,7 +9,7 @@
                                         random-eq random-map random-map-of
                                         random-maybe random-re
                                         random-schema-entry random-schema-map
-                                        random-vector
+                                        random-schema-value random-vector
                                         random-with-depth]]
    [schemallic.unit.generator.aux.core :refer [max-depth]]
    [schemallic.unit.generator.aux.schema :refer [random-schema-at-depth
@@ -116,9 +116,28 @@
   (testing "respect depth in schema generation"
     (let [depth 3]
       (doseq [_idx (range 10)]
-        (let [value (random-schema-at-depth depth nil)]
-          (is (<= (max-depth value) (inc depth))
-              (str "Max depth exceeded: " (max-depth value) " for value " value)))))))
+        (let [value (random-schema-value depth (fn [_ _] s/Str))
+              helper-value (random-schema-at-depth depth nil)]
+          (is (some? value))
+          (is (<= (max-depth value) (inc depth)))
+          (is (<= (max-depth helper-value) (inc depth))
+              (str "Max depth exceeded: " (max-depth helper-value)
+                   " for value " helper-value)))))))
+
+(deftest random-schema-value-branches-test
+  (testing "returns a leaf schema at non-positive depth"
+    (with-redefs [rand-nth (fn [coll] (first coll))]
+      (is (= s/Str (random-schema-value 0 stub-gen)))))
+
+  (testing "uses the schema generator for composite branches"
+    (let [called (atom nil)]
+      (with-redefs [rand-nth (fn [coll] (last coll))]
+        (let [result (random-schema-value 3
+                                          (fn [num-keys depth]
+                                            (reset! called [num-keys depth])
+                                            :stub))]
+          (is (= :stub result))
+          (is (= 2 (second @called))))))))
 
 (deftest random-schema-entry-test
   (testing "random-schema-entry generates a valid schema entry"
