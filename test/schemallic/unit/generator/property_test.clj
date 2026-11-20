@@ -14,7 +14,7 @@
 
 (use-fixtures :once silent-fixture)
 
-(defspec t-gen-data-conforms-to-schema {:num-tests 100 :seed 20250101}
+(defspec gen-data-conforms-to-schema-prop-test {:num-tests 100 :seed 20250101}
   (prop/for-all [num-keys (gen/choose 1 5)
                  depth    (gen/choose 1 4)]
                 (let [schema    (g/gen-schema num-keys depth)
@@ -27,12 +27,12 @@
                         (m/validate malli-sch data {:registry registry/default-malli-registry})))
                     true))))
 
-(defspec t-gen-schema-returns-map {:num-tests 50 :seed 20250101}
+(defspec gen-schema-returns-map-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [num-keys (gen/choose 0 10)
                  depth    (gen/choose 0 4)]
                 (map? (g/gen-schema num-keys depth))))
 
-(defspec t-gen-data-non-nil-for-common-schemas {:num-tests 50 :seed 20250101}
+(defspec gen-data-non-nil-for-common-schemas-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [sch (gen/elements [int? string? keyword? symbol?
                                     inst? uuid?
                                     [:int] [:string] [:boolean]
@@ -40,14 +40,14 @@
                                     [:map [:x int?] [:y string?]]])]
                 (some? (try (g/gen-data sch) (catch Exception _exc ::fail)))))
 
-(defspec t-random-schema-converts {:num-tests 100 :seed 20250101}
+(defspec random-schema-converts-prop-test {:num-tests 100 :seed 20250101}
   (prop/for-all [num-keys (gen/choose 1 5)
                  depth    (gen/choose 1 4)]
                 (let [malli-sch (try (schema->malli (g/gen-schema num-keys depth))
                                      (catch Exception _exc nil))]
                   (some? malli-sch))))
 
-(defspec t-gen-data-round-trip-via-primitives {:num-tests 50 :seed 20250101}
+(defspec gen-data-round-trip-via-primitives-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [prim (gen/elements [s/Int s/Str s/Bool s/Keyword s/Symbol
                                      s/Num s/Uuid s/Inst])]
                 (let [malli-sch (schema->malli prim)

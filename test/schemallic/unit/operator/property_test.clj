@@ -21,11 +21,11 @@
                  (gen/fmap #(schema->malli (g/gen-schema (first %) (second %)))
                            (gen/tuple (gen/choose 1 4) (gen/choose 1 2)))))
 
-(defspec t-extend-identity-on-empty {:num-tests 50 :seed 20250101}
+(defspec extend-identity-on-empty-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m map-schema-gen]
                 (malli-equal? (malli-extend m [:map]) m)))
 
-(defspec t-extend-preserves-original-keys {:num-tests 50 :seed 20250101}
+(defspec extend-preserves-original-keys-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m map-schema-gen
                  ext map-schema-gen]
                 (let [result  (malli-extend m ext)
@@ -33,7 +33,7 @@
                       r-keys  (set (map first (filter vector? (rest result))))]
                   (every? #(contains? r-keys %) m-keys))))
 
-(defspec t-merge-preserves-all-keys {:num-tests 50 :seed 20250101}
+(defspec merge-preserves-all-keys-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
                 (let [merged (try (m/form (malli-merge m1 m2) {:registry registry/default-malli-registry})
@@ -45,7 +45,7 @@
                           m2-keys (set (map first (filter vector? (rest m2))))]
                       (every? #(contains? r-keys %) (into m1-keys m2-keys)))))))
 
-(defspec t-extend-first-wins-on-conflict {:num-tests 50 :seed 20250101}
+(defspec extend-first-wins-on-conflict-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m map-schema-gen]
                 (let [entries (filter vector? (rest m))]
                   (if (seq entries)
@@ -56,11 +56,11 @@
                          (some #(when (= (first %) k) %) (rest result))))
                     true))))
 
-(defspec t-intersect-reflexive {:num-tests 50 :seed 20250101}
+(defspec intersect-reflexive-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m map-schema-gen]
                 (malli-equal? (malli-intersect m m) m)))
 
-(defspec t-intersect-keys-are-subset {:num-tests 50 :seed 20250101}
+(defspec intersect-keys-are-subset-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
                 (let [result  (malli-intersect m1 m2)
@@ -69,7 +69,7 @@
                       m2-keys (set (map first (filter vector? (rest m2))))]
                   (every? #(and (contains? m1-keys %) (contains? m2-keys %)) r-keys))))
 
-(defspec t-patch-adds-keys {:num-tests 50 :seed 20250101}
+(defspec patch-adds-keys-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [base map-schema-gen
                  ext map-schema-gen]
                 (let [result (malli-patch base ext)
@@ -77,7 +77,7 @@
                       b-keys (set (map first (filter vector? (rest base))))]
                   (every? #(contains? r-keys %) b-keys))))
 
-(defspec t-info-returns-map-with-expected-keys {:num-tests 50 :seed 20250101}
+(defspec info-returns-map-with-expected-keys-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [num-keys (gen/choose 1 4)
                  depth    (gen/choose 1 2)]
                 (let [m    (schema->malli (g/gen-schema num-keys depth))
@@ -89,14 +89,14 @@
                        (contains? info :types)
                        (contains? info :behavior)))))
 
-(defspec t-info-schema-section-is-map {:num-tests 50 :seed 20250101}
+(defspec info-schema-section-is-map-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m map-schema-gen]
                 (let [info (malli-info m)]
                   (map? (:schema info)))))
 
 ;; Pipeline tests: extend → merge → patch
 
-(defspec t-pipeline-extend-then-merge {:num-tests 50 :seed 20250101}
+(defspec pipeline-extend-then-merge-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
                 (let [extended (malli-extend m1 m2)
@@ -106,7 +106,7 @@
                       m1-keys  (set (map first (filter vector? (rest m1))))]
                   (every? #(contains? r-keys %) m1-keys))))
 
-(defspec t-pipeline-extend-then-patch {:num-tests 50 :seed 20250101}
+(defspec pipeline-extend-then-patch-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [base map-schema-gen
                  ext  map-schema-gen]
                 (let [extended (malli-extend base ext)
@@ -114,7 +114,7 @@
                       e-keys   (set (map first (filter vector? (rest (m/form extended {:registry registry/default-malli-registry})))))]
                   (every? #(contains? (set (map first (filter vector? (rest (m/form patched {:registry registry/default-malli-registry}))))) %) e-keys))))
 
-(defspec t-pipeline-merge-then-patch {:num-tests 50 :seed 20250101}
+(defspec pipeline-merge-then-patch-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen]
                 (let [merged  (malli-merge m1 m2)
@@ -123,7 +123,7 @@
                   (and (vector? p-form)
                        (= :map (first p-form))))))
 
-(defspec t-pipeline-full {:num-tests 50 :seed 20250101}
+(defspec pipeline-full-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m1 map-schema-gen
                  m2 map-schema-gen
                  m3 map-schema-gen]

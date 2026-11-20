@@ -153,7 +153,7 @@
     (is (single-element-set? #{[s/Int]}))
     (is (single-element-set? #{{:name s/Str}}))))
 
-(deftest valid-schema-vector-elements
+(deftest valid-schema-vector-elements-test
   (testing "true for vectors with all valid schema elements"
     (is (valid-schema-vector? [s/Str]))
     (is (valid-schema-vector? [s/Int s/Bool])))
@@ -175,7 +175,7 @@
     (is (valid-schema-vector? [[s/Int s/Str]]))
     (is (valid-schema-vector? [{:name s/Str} {:id s/Int}]))))
 
-(deftest fn-schema-vector-fn-schemas
+(deftest fn-schema-vector-fn-schemas-test
   (testing "true for vectors of FnSchema instances"
     (is (fn-schema-vector? [(sc/=> sc/Int sc/Str)]))
     (is (fn-schema-vector? [(sc/=> sc/Bool sc/Int) (sc/=> sc/Str sc/Num)])))
@@ -198,13 +198,13 @@
     (is (not (fn-schema-vector? 42)))
     (is (not (fn-schema-vector? nil)))))
 
-(deftest valid-schema-vector-mixed-elements
+(deftest valid-schema-vector-mixed-elements-test
   (testing "mixed valid schema elements"
     (is (valid-schema-vector? [s/Str :keyword]))
     (is (valid-schema-vector? [s/Str {:a s/Int}]))
     (is (not (valid-schema-vector? [s/Str (Object.)])))))
 
-(deftest fn-schema-vector-mixed-fn-schemas
+(deftest fn-schema-vector-mixed-fn-schemas-test
   (testing "fn schemas mixed with non-fn elements"
     (is (fn-schema-vector? [(sc/=> sc/Int sc/Str)]))
     (is (not (fn-schema-vector? [(sc/=> sc/Int sc/Str) nil])))

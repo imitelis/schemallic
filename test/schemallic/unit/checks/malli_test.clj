@@ -25,7 +25,7 @@
     (is (not (malli-schema? :string)))
     (is (not (malli-schema? :int)))))
 
-(deftest malli-symbol-detection
+(deftest malli-symbol-detection-test
   (testing "detects symbols starting with 'm/' as Malli schemas"
     (is (malli-symbol? 'm/int))
     (is (malli-symbol? 'm/str)))
@@ -43,7 +43,7 @@
     (is (not (malli-symbol? "m/string")))
     (is (not (malli-symbol? {:a 1})))))
 
-(deftest malli-valid-schemas
+(deftest malli-valid-schemas-test
   (testing "valid schemas"
     (is (malli-valid? :string))
     (is (malli-valid? [:map [:name :string]]))
@@ -69,7 +69,7 @@
     (is (not (malli-closed? :string)))
     (is (not (malli-closed? [:vector :int])))))
 
-(deftest malli-has-fn-direct
+(deftest malli-has-fn-direct-test
   (testing "no functions"
     (is (not (malli-has-fn? :string)))
     (is (not (malli-has-fn? [:map [:name :string]]))))
@@ -78,16 +78,16 @@
     (is (malli-has-fn? string?))
     (is (malli-has-fn? pos-int?))))
 
-(deftest malli-has-fn-in-vectors
+(deftest malli-has-fn-in-vectors-test
   (testing "functions in vectors"
     (is (malli-has-fn? [:fn string?]))
     (is (malli-has-fn? [:and :string string?]))))
 
-(deftest malli-has-fn-in-maps
+(deftest malli-has-fn-in-maps-test
   (testing "functions in maps"
     (is (malli-has-fn? {:validator string?}))))
 
-(deftest fn-bearing-form-detection
+(deftest fn-bearing-form-detection-test
   (testing "no :fn/:schema nodes"
     (is (not (fn-bearing-form? :string)))
     (is (not (fn-bearing-form? [:int])))
@@ -122,7 +122,7 @@
     (is (not (comparable-form? string?)))
     (is (not (comparable-form? {:validator pos?})))))
 
-(deftest malli-subtype-relations
+(deftest malli-subtype-relations-test
   (testing "exact matches are subtypes of themselves"
     (doseq [m [[:int] [:number] [:string] [:maybe :number] :int :any]]
       (is (malli-subtype? m m))))
@@ -156,7 +156,7 @@
     (is (not (malli-subtype? [:maybe :int] [:maybe :number])))
     (is (not (malli-subtype? [:map [:id :int]] [:map [:id :string]])))))
 
-(deftest string-base-detection
+(deftest string-base-detection-test
   (testing "bare :string keyword"
     (is (string-base? :string)))
 
@@ -206,37 +206,37 @@
     (is (not (both-maps? [:map-of :int :string] [:map [:a :int]])))
     (is (not (both-maps? [:or :int :string] [:and :int :string])))))
 
-(deftest malli-symbol-prefix-and-namespace
+(deftest malli-symbol-prefix-and-namespace-test
   (testing "prefix rules for malli symbols"
     (is (malli-symbol? 'm/int))
     (is (malli-symbol? 'schema.malli.user/User))
     (is (not (malli-symbol? 'schema.user/User)))))
 
-(deftest malli-valid-nested-schemas
+(deftest malli-valid-nested-schemas-test
   (testing "nested valid and invalid forms"
     (is (malli-valid? [:map [:xs [:vector :int]]]))
     (is (malli-valid? [:maybe :string]))
     (is (not (malli-valid? [:invalid-type])))))
 
-(deftest malli-has-fn-nested-maps
+(deftest malli-has-fn-nested-maps-test
   (testing "functions hidden in nested maps"
     (is (malli-has-fn? {:a {:b string?}}))
     (is (malli-has-fn? [:map [:checks {:validator pos?}]]))
     (is (not (malli-has-fn? [:map [:name :string]])))))
 
-(deftest fn-bearing-form-nested-nodes
+(deftest fn-bearing-form-nested-nodes-test
   (testing "fn/schema keywords hidden in nested collections"
     (is (fn-bearing-form? [:vector [:fn pos?]]))
     (is (fn-bearing-form? {:x [:schema {:registry {}} :x]}))
     (is (not (fn-bearing-form? [:map [:a :int]])))))
 
-(deftest malli-subtype-exact-and-any
+(deftest malli-subtype-exact-and-any-test
   (testing "exact complex forms and any supertype"
     (is (malli-subtype? [:map [:id :int]] [:map [:id :int]]))
     (is (malli-subtype? :string [:any]))
     (is (not (malli-subtype? [:int] [:string])))))
 
-(deftest string-base-props-forms
+(deftest string-base-props-forms-test
   (testing "string vector forms with props"
     (is (string-base? [:string {:min-length 1}]))
     (is (string-base? [:string {:pattern "^a"}]))

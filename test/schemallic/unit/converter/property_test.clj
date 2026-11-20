@@ -13,12 +13,12 @@
 
 (use-fixtures :once silent-fixture)
 
-(defspec t-primitive-types-convert-to-malli {:num-tests 50 :seed 20250101}
+(defspec primitive-types-convert-to-malli-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [prim (gen/elements [s/Int s/Str s/Bool s/Num s/Keyword
                                      s/Symbol s/Uuid s/Any])]
                 (some? (schema->malli prim))))
 
-(defspec t-conversion-deterministic {:num-tests 30 :seed 20250101}
+(defspec conversion-deterministic-prop-test {:num-tests 30 :seed 20250101}
   (prop/for-all [num-keys (gen/choose 1 5)
                  depth    (gen/choose 1 2)]
                 (let [schema (g/gen-schema num-keys depth)
@@ -26,7 +26,7 @@
                       r2     (schema->malli schema)]
                   (= r1 r2))))
 
-(defspec t-data->malli-round-trip {:num-tests 30 :seed 20250101}
+(defspec data->malli-round-trip-prop-test {:num-tests 30 :seed 20250101}
   (prop/for-all [n (gen/choose 1 5)]
                 (let [data {:id n :name (str "n" n)}
                       malli-sch (data->malli data)

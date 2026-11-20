@@ -58,7 +58,7 @@
     (is (not (atomic-value? #{1 2 3})))
     (is (not (atomic-value? {:a 1})))))
 
-(deftest literal-value-detection
+(deftest literal-value-detection-test
   (testing "detects basic literal values"
     (is (literal-value? "hello"))
     (is (literal-value? 42))
@@ -86,7 +86,7 @@
   (testing "rejects non-literal, non-schema objects"
     (is (not (literal-value? (Object.))))))
 
-(deftest literal-collection-detection
+(deftest literal-collection-detection-test
   (testing "simple literal collections"
     (is (literal-collection? [1 2 3]))
     (is (literal-collection? {:a 1 :b 2}))
@@ -109,13 +109,13 @@
     (is (not (literal-collection? {:a [1 2 (s/eq s/Keyword)]})))
     (is (not (literal-collection? {:a [1 2 (s/eq s/Keyword)] :y #{:x s/Bool}})))))
 
-(deftest literal-value-empty-collections
+(deftest literal-value-empty-collections-test
   (testing "empty collections are literal values"
     (is (literal-value? []))
     (is (literal-value? {}))
     (is (literal-value? #{}))))
 
-(deftest literal-collection-empty-collections
+(deftest literal-collection-empty-collections-test
   (testing "empty collections are literal collections"
     (is (literal-collection? []))
     (is (literal-collection? {}))
