@@ -21,12 +21,14 @@
   (testing "both num-keys and depth negative returns an error map"
     (is (= {:error "Both num-keys and depth must be non-negative integers."
             :context {:num-keys -3 :depth -5}}
-           (validate-keys-and-depth -3 -5))))
+           (validate-keys-and-depth -3 -5)))))
 
+(deftest validate-keys-and-depth-boundaries-test
   (testing "zero values are valid"
     (is (nil? (validate-keys-and-depth 0 0)))
     (is (nil? (validate-keys-and-depth 0 5)))
     (is (nil? (validate-keys-and-depth 5 0))))
 
   (testing "large positive values are valid"
-    (is (nil? (validate-keys-and-depth 1000 1000)))))
+    (is (nil? (validate-keys-and-depth 1000 1000)))
+    (is (nil? (validate-keys-and-depth 100 50)))))

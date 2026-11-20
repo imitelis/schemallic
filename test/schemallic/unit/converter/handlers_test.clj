@@ -138,8 +138,9 @@
     (let [schemas {:schemas [odd? s/Int even? s/Str]}
           input-fn #(if (= % s/Int) :int :other)]
       (is (= (handle-cond-pre* schemas input-fn)
-             [:or [:and [:fn odd?] :int] [:and [:fn even?] :other]]))))
+             [:or [:and [:fn odd?] :int] [:and [:fn even?] :other]])))))
 
+(deftest handle-cond-pre*-drops-unpaired-predicate-test
   (testing "drops unpaired trailing predicate"
     (let [schemas {:schemas [odd? s/Int even?]}]
       (is (= (handle-cond-pre* schemas identity)
@@ -227,11 +228,6 @@
           result (handle-fn-schema* fs identity)]
       (is (= result [:=> [:cat sc/Int sc/Bool sc/Keyword] sc/Str]))))
 
-  (testing "single-arity with zero args"
-    (let [fs (make-fn-schema sc/Int [[]])
-          result (handle-fn-schema* fs identity)]
-      (is (= result [:=> [:cat] sc/Int]))))
-
   (testing "multi-arity (vector) produces [:or ...]"
     (let [fs (make-fn-schema sc/Str [[sc/Int] [sc/Int sc/Str]])
           result (handle-fn-schema* fs identity)]
@@ -253,6 +249,12 @@
           result (handle-fn-schema* fs schema->malli-kw)]
       (is (= result [:or [:=> [:cat :string] :int]
                      [:=> [:cat :string :boolean] :int]])))))
+
+(deftest handle-fn-schema*-zero-args-test
+  (testing "single-arity with zero args"
+    (let [fs (make-fn-schema sc/Int [[]])
+          result (handle-fn-schema* fs identity)]
+      (is (= result [:=> [:cat] sc/Int])))))
 
 (deftest handle-fn-schema-vector*-test
   (testing "vector of single-arity schemas"
@@ -307,8 +309,9 @@
   (testing "the emitted form validates leaf and nested trees"
     (let [schema (handle-recursive* (s/recursive #'RecursiveTree) s->m)]
       (is (m/validate schema {:value 1 :children []}))
-      (is (m/validate schema {:value 1 :children [{:value 2 :children [{:value 3 :children []}]}]}))))
+      (is (m/validate schema {:value 1 :children [{:value 2 :children [{:value 3 :children []}]}]})))))
 
+(deftest handle-recursive*-non-var-error-test
   (testing "throws a clear error for non-var derefables"
     (is (thrown-with-msg? ExceptionInfo
                           #"s/recursive must reference a Var"

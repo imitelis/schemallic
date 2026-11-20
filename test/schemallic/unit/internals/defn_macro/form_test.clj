@@ -15,34 +15,67 @@
   (testing "nested map in :keys"
     (is (= '{:keys [street city]}
            (nested-destructuring-for-key '{:keys [address] address {:keys [street city]}}
-                                         :address))))
+                                         :address)))))
+
+(deftest nested-destructuring-for-key-vector-test
   (testing "nested vector in :keys"
     (is (= '[x y]
            (nested-destructuring-for-key '{:keys [coords] coords [x y]}
-                                         :coords))))
+                                         :coords)))))
+
+(deftest nested-destructuring-for-key-not-found-test
   (testing "key not found"
-    (is (nil? (nested-destructuring-for-key '{:keys [a]} :b))))
+    (is (nil? (nested-destructuring-for-key '{:keys [a]} :b)))))
+
+(deftest nested-destructuring-for-key-syms-test
   (testing "nested :syms"
     (is (= '{:keys [street]}
            (nested-destructuring-for-key '{:syms [addr] addr {:keys [street]}}
-                                         :addr))))
+                                         :addr)))))
+
+(deftest nested-destructuring-for-key-non-map-test
   (testing "nil for non-map"
     (is (nil? (nested-destructuring-for-key '[x y] :x)))))
+
+(deftest nested-destructuring-for-key-strs-test
+  (testing "nested :strs"
+    (is (= '{:keys [street]}
+           (nested-destructuring-for-key '{:strs [addr] addr {:keys [street]}}
+                                         :addr)))))
+
+(deftest nested-destructuring-for-key-explicit-map-test
+  (testing "explicit binding with nested map as binding name"
+    (is (= '{:keys [street]}
+           (nested-destructuring-for-key '{{:keys [street]} :address} :address)))))
+
+(deftest nested-destructuring-for-key-syms-vector-test
+  (testing "nested vector under :syms"
+    (is (= '[x y]
+           (nested-destructuring-for-key '{:syms [coords] coords [x y]}
+                                         :coords)))))
 
 (deftest or-keys-from-destructuring-test
   (testing "basic :or"
     (is (= #{:greeting}
-           (or-keys-from-destructuring '{:keys [name greeting] :or {greeting "Hello"}}))))
+           (or-keys-from-destructuring '{:keys [name greeting] :or {greeting "Hello"}})))))
+
+(deftest or-keys-from-destructuring-no-or-test
   (testing "no :or returns nil"
     (is (nil? (or-keys-from-destructuring '{:keys [name]}))))
+  (testing "nil for non-map"
+    (is (nil? (or-keys-from-destructuring '[x y]))))
+  (testing "empty map returns nil"
+    (is (nil? (or-keys-from-destructuring {})))))
+
+(deftest or-keys-from-destructuring-strs-test
   (testing ":strs + :or"
     (is (= #{"age"}
-           (or-keys-from-destructuring '{:strs [name age] :or {age 0}}))))
+           (or-keys-from-destructuring '{:strs [name age] :or {age 0}})))))
+
+(deftest or-keys-from-destructuring-syms-test
   (testing ":syms + :or"
     (is (= #{'age}
-           (or-keys-from-destructuring '{:syms [name age] :or {age 0}}))))
-  (testing "nil for non-map"
-    (is (nil? (or-keys-from-destructuring '[x y])))))
+           (or-keys-from-destructuring '{:syms [name age] :or {age 0}})))))
 
 (deftest apply-optional-recursive-test
   (testing "single level :or key marked optional"
@@ -54,7 +87,9 @@
                       (= :greeting (first %))
                       (map? (second %))
                       (true? (:optional (second %))))
-                result))))
+                result)))))
+
+(deftest apply-optional-recursive-nested-test
   (testing "nested maps recursive optional"
     (let [result (apply-optional-recursive
                   '{:keys [name] {:keys [zip]} :address :or {zip "00000"}}
@@ -62,13 +97,45 @@
       (is (= :map (first result)))
       (is (some #(and (vector? %) (= :address (first %))
                       (vector? (second %)) (= :map (first (second %))))
-                result))))
+                result)))))
+
+(deftest apply-optional-recursive-non-map-test
   (testing "non-map schema passthrough"
     (is (= 's/Str
-           (apply-optional-recursive '{:keys [a]} 's/Str))))
+           (apply-optional-recursive '{:keys [a]} 's/Str)))))
+
+(deftest apply-optional-recursive-map-of-test
   (testing "map-of schema passthrough"
     (is (= '{s/Keyword s/Any}
            (apply-optional-recursive '{:keys [a]} '{s/Keyword s/Any})))))
+
+(deftest apply-optional-recursive-multiple-or-keys-test
+  (testing "multiple :or keys are all marked optional"
+    (let [result (apply-optional-recursive
+                  '{:keys [name greeting salutation]
+                    :or {greeting "Hi" salutation "Hey"}}
+                  '{:name s/Str :greeting s/Str :salutation s/Str})]
+      (is (= :map (first result)))
+      (is (= 4 (count result)))
+      (is (= 2 (count (filter #(and (vector? %) (map? (second %))) result)))))))
+
+(deftest apply-optional-recursive-missing-nested-form-test
+  (testing "nested map schema with no matching nested destructuring"
+    (let [result (apply-optional-recursive
+                  '{:keys [a]}
+                  '{:a {:x s/Int}})]
+      (is (= :map (first result)))
+      (is (= 2 (count result)))
+      (is (= 'schemallic.converter.protocol/convert
+             (first (second (second result))))))))
+
+(deftest apply-optional-recursive-keyword-schema-test
+  (testing "keyword schema passes through"
+    (is (= :int (apply-optional-recursive '{:keys [a]} :int)))))
+
+(deftest apply-optional-recursive-empty-schema-test
+  (testing "empty map schema"
+    (is (= [:map] (apply-optional-recursive '{:keys [a]} {})))))
 
 (deftest normalize-arities-form-test
   (testing "basic behavior"
@@ -76,14 +143,25 @@
            (normalize-arities-form '([a b] (+ a b)))))
     (is (= ['([a] (inc a))
             '([a b] (+ a b))]
-           (normalize-arities-form '("doc" ([a] (inc a)) ([a b] (+ a b)))))))
+           (normalize-arities-form '("doc" ([a] (inc a)) ([a b] (+ a b))))))))
 
+(deftest normalize-arities-form-edge-cases-test
   (testing "edge cases"
     (is (= [] (normalize-arities-form [])))
     (is (= [["docstring only"]]
            (normalize-arities-form ["docstring only"])))
     (is (= [['[x] 'x]]
            (normalize-arities-form '("doc" [x] x))))))
+
+(deftest normalize-arities-form-multi-arity-no-docstring-test
+  (testing "multi-arity without docstring"
+    (is (= ['([a] (inc a)) '([a b] (+ a b))]
+           (normalize-arities-form '(([a] (inc a)) ([a b] (+ a b))))))))
+
+(deftest normalize-arities-form-mixed-shape-test
+  (testing "mixed list and vector forms are wrapped"
+    (is (= ['(([a] (inc a)) [b] (inc b))]
+           (normalize-arities-form '(([a] (inc a)) [b] (inc b)))))))
 
 (deftest arg-validation-form-test
   (let [form (arg-validation-form {:sym 'x :schema 'MySchema})]
@@ -99,18 +177,39 @@
     (testing "error metadata"
       (assert-keys-in-form form [:argument :value :expected-type :malli-schema :explanation]))))
 
-(deftest arg-validation-form-edge-cases-test
-  (doseq [[sym schema] [['complex-arg '{:user {:id s/Int}}]
-                        ['user 'my.schemas/UserType]
-                        ['callback '(fn [x] x)]
-                        ['items '[{:id s/Int}]]
-                        ['kebab-case-arg 's/Str]
-                        ['*dynamic-var* 's/Int]]]
-    (testing (str "arg: " sym)
-      (let [form (arg-validation-form {:sym sym :schema schema})]
-        (is (contains-node? form sym)))))
+(deftest arg-validation-form-nested-map-arg-test
+  (testing "map-valued argument"
+    (let [form (arg-validation-form {:sym 'complex-arg :schema '{:user {:id s/Int}}})]
+      (is (contains-node? form 'complex-arg)))))
+
+(deftest arg-validation-form-qualified-arg-test
+  (testing "qualified schema argument"
+    (let [form (arg-validation-form {:sym 'user :schema 'my.schemas/UserType})]
+      (is (contains-node? form 'user)))))
+
+(deftest arg-validation-form-callable-arg-test
+  (testing "callable argument"
+    (let [form (arg-validation-form {:sym 'callback :schema '(fn [x] x)})]
+      (is (contains-node? form 'callback)))))
+
+(deftest arg-validation-form-collection-arg-test
+  (testing "collection schema argument"
+    (let [form (arg-validation-form {:sym 'items :schema '[{:id s/Int}]})]
+      (is (contains-node? form 'items)))))
+
+(deftest arg-validation-form-kebab-case-arg-test
+  (testing "kebab-case argument"
+    (let [form (arg-validation-form {:sym 'kebab-case-arg :schema 's/Str})]
+      (is (contains-node? form 'kebab-case-arg)))))
+
+(deftest arg-validation-form-dynamic-and-missing-schema-test
+  (testing "dynamic var argument"
+    (let [form (arg-validation-form {:sym '*dynamic-var* :schema 's/Int})]
+      (is (contains-node? form '*dynamic-var*))))
   (testing "nil schema returns nil"
-    (is (nil? (arg-validation-form {:sym 'nil-arg :schema nil})))))
+    (is (nil? (arg-validation-form {:sym 'nil-arg :schema nil}))))
+  (testing "missing schema returns nil"
+    (is (nil? (arg-validation-form {:sym 'no-schema})))))
 
 (deftest return-validation-form-test
   (let [form (return-validation-form 'my-fn 'MySchema '((inc 2)))]

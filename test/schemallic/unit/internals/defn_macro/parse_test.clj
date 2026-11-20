@@ -12,107 +12,109 @@
                         (f))))
 
 (deftest parse-args-type-test
-  (doseq [[desc input expected]
-          [["empty argument vector"
-            []
-            []]
+  (testing "empty argument vector"
+    (is (= [] (parse-args-type [])))))
 
-           ["single typed argument"
-            '[x :- s/Int]
-            [{:sym 'x :schema 's/Int}]]
+(deftest parse-args-type-single-arg-test
+  (testing "single typed argument"
+    (is (= [{:sym 'x :schema 's/Int}]
+           (parse-args-type '[x :- s/Int])))))
 
-           ["multiple typed arguments"
-            '[x :- s/Int y :- s/Str]
-            [{:sym 'x :schema 's/Int} {:sym 'y :schema 's/Str}]]
+(deftest parse-args-type-multiple-args-test
+  (testing "multiple typed arguments"
+    (is (= [{:sym 'x :schema 's/Int} {:sym 'y :schema 's/Str}]
+           (parse-args-type '[x :- s/Int y :- s/Str])))))
 
-           ["complex type annotations"
-            '[user :- {:id s/Int :name s/Str} count :- s/Int]
-            [{:sym 'user  :schema '{:id s/Int :name s/Str}}
-             {:sym 'count :schema 's/Int}]]
+(deftest parse-args-type-complex-types-test
+  (testing "complex type annotations"
+    (is (= [{:sym 'user  :schema '{:id s/Int :name s/Str}}
+            {:sym 'count :schema 's/Int}]
+           (parse-args-type '[user :- {:id s/Int :name s/Str} count :- s/Int])))))
 
-           ["nested collection types"
-            '[items :- [s/Str] scores :- {s/Keyword s/Int}]
-            [{:sym 'items  :schema '[s/Str]}
-             {:sym 'scores :schema '{s/Keyword s/Int}}]]
+(deftest parse-args-type-nested-collections-test
+  (testing "nested collection types"
+    (is (= [{:sym 'items  :schema '[s/Str]}
+            {:sym 'scores :schema '{s/Keyword s/Int}}]
+           (parse-args-type '[items :- [s/Str] scores :- {s/Keyword s/Int}])))))
 
-           ["namespace-qualified types"
-            '[config :- my.ns/Config]
-            [{:sym 'config :schema 'my.ns/Config}]]
+(deftest parse-args-type-qualified-types-test
+  (testing "namespace-qualified types"
+    (is (= [{:sym 'config :schema 'my.ns/Config}]
+           (parse-args-type '[config :- my.ns/Config])))))
 
-           ["keyword and symbol names"
-            '[some-var :- s/Str other_var :- s/Int]
-            [{:sym 'some-var :schema 's/Str}
-             {:sym 'other_var :schema 's/Int}]]
+(deftest parse-args-type-name-patterns-test
+  (testing "keyword and symbol names"
+    (is (= [{:sym 'some-var :schema 's/Str}
+            {:sym 'other_var :schema 's/Int}]
+           (parse-args-type '[some-var :- s/Str other_var :- s/Int]))))
+  (testing "malformed arrows"
+    (is (= [{:sym 'y :schema 's/Str}]
+           (parse-args-type '[x -> s/Int y :- s/Str]))))
+  (testing "mixed valid and invalid patterns"
+    (is (= [{:sym 'a :schema 's/Int} {:sym 'd :schema 's/Bool}]
+           (parse-args-type '[a :- s/Int b c d :- s/Bool])))))
 
-           ["malformed arrows"
-            '[x -> s/Int y :- s/Str]
-            [{:sym 'y :schema 's/Str}]]
-
-           ["mixed valid and invalid patterns"
-            '[a :- s/Int b c d :- s/Bool]
-            [{:sym 'a :schema 's/Int} {:sym 'd :schema 's/Bool}]]
-
-           ["arguments with metadata"
-            '[^:meta x :- s/Int]
-            [{:sym 'x :schema 's/Int}]]
-
-           ["nil and empty collections"
-            '[x :- nil y :- [] z :- #{}]
-            [{:sym 'x :schema 'nil}
-             {:sym 'y :schema '[]}
-             {:sym 'z :schema '#{}}]]]]
-    (testing desc
-      (is (= expected (parse-args-type input))))))
+(deftest parse-args-type-metadata-and-empty-values-test
+  (testing "arguments with metadata"
+    (is (= [{:sym 'x :schema 's/Int}]
+           (parse-args-type '[^:meta x :- s/Int]))))
+  (testing "nil and empty collections"
+    (is (= [{:sym 'x :schema 'nil}
+            {:sym 'y :schema '[]}
+            {:sym 'z :schema '#{}}]
+           (parse-args-type '[x :- nil y :- [] z :- #{}]))))
+  (testing "unannotated rest argument"
+    (is (= [{:sym 'x :schema 's/Int} {:rest true :sym 'xs}]
+           (parse-args-type '[x :- s/Int & xs])))))
 
 (deftest parse-return-type-test
-  (doseq [[desc input expected]
-          [["return type present"
-            '(:- :int [a :- :int] (+ a 1))
-            [:int '([a :- :int] (+ a 1))]]
+  (testing "return type present"
+    (is (= [:int '([a :- :int] (+ a 1))]
+           (parse-return-type '(:- :int [a :- :int] (+ a 1))))))
+  (testing "return type absent"
+    (is (= [nil '([a :- :int] (+ a 1))]
+           (parse-return-type '([a :- :int] (+ a 1))))))
+  (testing "empty args"
+    (is (= [nil '()]
+           (parse-return-type '())))))
 
-           ["return type absent"
-            '([a :- :int] (+ a 1))
-            [nil '([a :- :int] (+ a 1))]]
+(deftest parse-return-type-non-first-arrow-test
+  (testing "ignore :- in non-first position"
+    (is (= [nil '([:- :int] (inc 2))]
+           (parse-return-type '([:- :int] (inc 2))))))
+  (testing "preserve original args"
+    (is (= [nil '([x y] (* x y))]
+           (parse-return-type '([x y] (* x y))))))
+  (testing "multiple docstrings"
+    (is (= [nil '("first-doc" "second-doc" [x] (+ x 1))]
+           (parse-return-type '("first-doc" "second-doc" [x] (+ x 1)))))))
 
-           ["empty args"
-            '()
-            [nil '()]]
+(deftest parse-return-type-complex-forms-test
+  (testing "return type with docstring and complex forms"
+    (is (= ['ComplexType
+            '("A complex function" [a b c] (complex-operation a b c) (finalize-result))]
+           (parse-return-type
+            '(:- ComplexType "A complex function" [a b c] (complex-operation a b c) (finalize-result))))))
+  (testing "nested data structures"
+    (is (= ['{:user {:id s/Int} :meta s/Any}
+            '([user-data] {:user user-data :meta {}})]
+           (parse-return-type
+            '(:- {:user {:id s/Int} :meta s/Any} [user-data] {:user user-data :meta {}})))))
 
-           ["ignore :- in non-first position"
-            '([:- :int] (inc 2))
-            [nil '([:- :int] (inc 2))]]
+  (testing "vector return types"
+    (is (= ['[s/Str] '([items] (map str items))]
+           (parse-return-type '(:- [s/Str] [items] (map str items)))))))
 
-           ["preserve original args"
-            '([x y] (* x y))
-            [nil '([x y] (* x y))]]
-
-           ["multiple docstrings"
-            '("first-doc" "second-doc" [x] (+ x 1))
-            [nil '("first-doc" "second-doc" [x] (+ x 1))]]
-
-           ["return type with docstring and complex forms"
-            '(:- ComplexType "A complex function" [a b c] (complex-operation a b c) (finalize-result))
-            ['ComplexType
-             '("A complex function" [a b c] (complex-operation a b c) (finalize-result))]]
-
-           ["nested data structures"
-            '(:- {:user {:id s/Int} :meta s/Any} [user-data] {:user user-data :meta {}})
-            ['{:user {:id s/Int} :meta s/Any}
-             '([user-data] {:user user-data :meta {}})]]
-
-           ["vector return types"
-            '(:- [s/Str] [items] (map str items))
-            ['[s/Str] '([items] (map str items))]]
-
-           ["qualified symbol return types"
-            '(:- my.ns/CustomType [data] (my.ns/transform data))
-            ['my.ns/CustomType '([data] (my.ns/transform data))]]
-
-           ["edge case only :-"
-            '(:-)
-            [nil '(:-)]]]]
-    (testing desc
-      (is (= expected (parse-return-type input))))))
+(deftest parse-return-type-qualified-and-minimal-test
+  (testing "qualified symbol return types"
+    (is (= ['my.ns/CustomType '([data] (my.ns/transform data))]
+           (parse-return-type '(:- my.ns/CustomType [data] (my.ns/transform data)))))
+    (testing "edge case only :-"
+      (is (= [nil '(:-)]
+             (parse-return-type '(:-)))))
+    (testing "return type with no remaining forms"
+      (is (= ['s/Int '()]
+             (parse-return-type '(:- s/Int)))))))
 
 (deftest parse-defn-args-single-arity-test
   (testing "plain single arity without return type or docstring"
@@ -144,12 +146,12 @@
   (testing "multi-arity with return type"
     (let [m (parse-defn-args 'greet '(:- s/Str ([x] (str "Hi " x)) ([x y] (str x y))))]
       (is (= 2 (count (:arities m))))
-      (is (= ['[x] '[x y]] (mapv :arg-vec (:arities m))))))
+      (is (= ['[x] '[x y]] (mapv :arg-vec (:arities m)))))
 
-  (testing "multi-arity with docstring"
-    (let [m (parse-defn-args 'greet '("Greets" ([x] (str "Hi " x)) ([x y] (str x y))))]
-      (is (= "Greets" (:doc m)))
-      (is (= 2 (count (:arities m)))))))
+    (testing "multi-arity with docstring"
+      (let [m (parse-defn-args 'greet '("Greets" ([x] (str "Hi " x)) ([x y] (str x y))))]
+        (is (= "Greets" (:doc m)))
+        (is (= 2 (count (:arities m))))))))
 
 (deftest parse-defn-args-specs-test
   (testing "destructured and rest args parse into specs"

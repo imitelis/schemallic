@@ -20,8 +20,9 @@
       (is (fn? (:gen/fmap props)))
       (is (= [:int] (vector child)))
       (is (= [1 2 3 4] ((:gen/fmap props) [4 2 3 1])))
-      (is (= [] ((:gen/fmap props) [])))))
+      (is (= [] ((:gen/fmap props) []))))))
 
+(deftest gen-hints-counts-test
   (testing "attaches :gen/fmap to a :sorted-desc vector base"
     (let [[schema-type props _child] (gen-hints [:vector :double] {:sorted-desc true})]
       (is (= :vector schema-type))
@@ -51,8 +52,9 @@
 
   (testing ":min-count does not attach :gen/schema on maps"
     (let [base [:map [:a :int]]]
-      (is (= base (gen-hints base {:min-count 1})))))
+      (is (= base (gen-hints base {:min-count 1}))))))
 
+(deftest gen-hints-sorted-collections-test
   (testing "sorted sets get a sorted-set fmap"
     (let [[schema-type props] (gen-hints [:set :int] {:sorted true})
           fmap (:gen/fmap props)
@@ -75,8 +77,9 @@
           result (fmap {:b 2 :a 1})]
       (is (= :map schema-type))
       (is (instance? PersistentTreeMap result))
-      (is (= '([:a 1] [:b 2]) (seq result)))))
+      (is (= '([:a 1] [:b 2]) (seq result))))))
 
+(deftest gen-hints-composition-test
   (testing "sorted-desc map-of gets a descending sorted-map fmap"
     (let [[schema-type props] (gen-hints [:map-of :string :int] {:sorted-desc true})
           fmap (:gen/fmap props)

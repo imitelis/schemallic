@@ -13,56 +13,86 @@
    [java.util Date]))
 
 (deftest check-primitive-type-test
-  (testing "valid primitives"
-    (doseq [[v t]
-            [[true 's/Bool]
-             ["hello" 's/Str]
-             [42 's/Int]
-             [3.14 's/Num]
-             [:keyword 's/Keyword]
-             ['symbol 's/Symbol]
-             [(random-uuid) 's/Uuid]
-             [(Date.) 's/Inst]
-             ["anything" 's/Any]]]
+  (testing "valid boolean, string and integer"
+    (ok? #(check-primitive-type 'test-fn true 's/Bool))
+    (ok? #(check-primitive-type 'test-fn "hello" 's/Str))
+    (ok? #(check-primitive-type 'test-fn 42 's/Int))))
 
-      (ok? #(check-primitive-type 'test-fn v t))))
+(deftest check-primitive-type-numeric-and-symbol-test
+  (testing "valid num and symbol, invalid num"
+    (ok? #(check-primitive-type 'test-fn 3.14 's/Num))
+    (ok? #(check-primitive-type 'test-fn 'symbol 's/Symbol))
+    (fail? #(check-primitive-type 'test-fn 3.14 's/Int))))
 
-  (testing "invalid primitives"
-    (doseq [[v t]
-            [["string" 's/Bool]
-             [42 's/Str]
-             [3.14 's/Int]
-             ["string" 's/Keyword]
-             [:keyword 's/Symbol]]]
+(deftest check-primitive-type-keyword-test
+  (testing "valid keyword and invalid string/symbol literals"
+    (ok? #(check-primitive-type 'test-fn :keyword 's/Keyword))
+    (fail? #(check-primitive-type 'test-fn "string" 's/Keyword))
+    (fail? #(check-primitive-type 'test-fn :keyword 's/Symbol))))
 
-      (fail? #(check-primitive-type 'test-fn v t))))
+(deftest check-primitive-type-invalid-scalars-test
+  (testing "invalid boolean and string literals"
+    (fail? #(check-primitive-type 'test-fn "string" 's/Bool))
+    (fail? #(check-primitive-type 'test-fn 42 's/Str))
+    (fail? #(check-primitive-type 'test-fn 42 's/Bool))))
 
-  (testing "unknown primitive"
+(deftest check-primitive-type-uuid-and-inst-test
+  (testing "valid uuid, inst and any values"
+    (ok? #(check-primitive-type 'test-fn (random-uuid) 's/Uuid))
+    (ok? #(check-primitive-type 'test-fn (Date.) 's/Inst))
+    (ok? #(check-primitive-type 'test-fn "anything" 's/Any))))
+
+(deftest check-primitive-type-unknown-primitive-test
+  (testing "unknown primitive passes"
     (ok? #(check-primitive-type 'test-fn 42 's/UnknownType))))
 
+(deftest check-primitive-type-any-collection-test
+  (testing "s/Any accepts non-scalar values"
+    (ok? #(check-primitive-type 'test-fn [1 2] 's/Any))))
+
+(deftest check-primitive-type-nil-return-type-test
+  (testing "nil return type is a no-op"
+    (ok? #(check-primitive-type 'test-fn 42 nil))))
+
 (deftest check-collection-type-test
-  (testing "valid collections"
-    (doseq [[v schema]
-            [[{:id 1} 'CustomMap]
-             [["a" "b"] 'CustomVector]
-             [#{:a :b} 'CustomSet]
-             [:red 'CustomEnum]]]
+  (testing "valid map collection"
+    (ok? #(check-collection-type 'test-fn {:id 1} 'CustomMap registry))))
 
-      (ok? #(check-collection-type 'test-fn v schema registry))))
+(deftest check-collection-type-vector-test
+  (testing "valid vector and invalid map"
+    (ok? #(check-collection-type 'test-fn ["a" "b"] 'CustomVector registry))
+    (fail? #(check-collection-type 'test-fn {:k "v"} 'CustomVector registry))
+    (ok? #(check-collection-type 'test-fn [] 'CustomVector registry))))
 
-  (testing "invalid collections"
-    (doseq [[v schema]
-            [[[1 2 3] 'CustomMap]
-             [{:k "v"} 'CustomVector]
-             [[:a :b] 'CustomSet]
-             [:yellow 'CustomEnum]]]
+(deftest check-collection-type-set-test
+  (testing "valid set and invalid vector"
+    (ok? #(check-collection-type 'test-fn #{:a :b} 'CustomSet registry))
+    (fail? #(check-collection-type 'test-fn [:a :b] 'CustomSet registry))
+    (ok? #(check-collection-type 'test-fn #{} 'CustomSet registry))))
 
-      (fail? #(check-collection-type 'test-fn v schema registry))))
+(deftest check-collection-type-enum-test
+  (testing "valid and invalid enum values"
+    (ok? #(check-collection-type 'test-fn :red 'CustomEnum registry))
+    (fail? #(check-collection-type 'test-fn :yellow 'CustomEnum registry))
+    (ok? #(check-collection-type 'test-fn :green 'CustomEnum registry))))
 
-  (testing "unknown schemas"
+(deftest check-collection-type-invalid-map-test
+  (testing "invalid vector for map schema"
+    (fail? #(check-collection-type 'test-fn [1 2 3] 'CustomMap registry))))
+
+(deftest check-collection-type-unknown-schema-test
+  (testing "unknown and unregistered schemas"
     (ok? #(check-collection-type 'test-fn {:k "v"} 'CustomType registry))
-    (fail? #(check-collection-type 'test-fn "string" 'CustomType registry))
-    (ok? #(check-collection-type 'test-fn {:k "v"} 'NonExistent registry))))
+    (ok? #(check-collection-type 'test-fn {:k "v"} 'NonExistent registry))
+    (fail? #(check-collection-type 'test-fn [] 'CustomType registry))))
+
+(deftest check-collection-type-unknown-non-map-test
+  (testing "unknown map-like schema rejects non-maps"
+    (fail? #(check-collection-type 'test-fn "string" 'CustomType registry))))
+
+(deftest check-collection-type-nil-value-test
+  (testing "nil is not a map"
+    (fail? #(check-collection-type 'test-fn nil 'CustomMap registry))))
 
 (deftest check-mismatch-type-test
   (testing "matching parameters"
@@ -183,13 +213,14 @@
   (testing "schema.core aliases resolve via the schema.core fallback"
     (is (= #'schema.core/Int (resolve-symbol-var 's/Int)))
     (is (= #'schema.core/Str (resolve-symbol-var 's/Str))))
-
   (testing "fully-qualified symbols resolve directly"
-    (is (= #'schema.core/Keyword (resolve-symbol-var 'schema.core/Keyword))))
+    (is (= #'schema.core/Keyword (resolve-symbol-var 'schema.core/Keyword)))))
 
+(deftest resolve-symbol-var-unresolvable-test
   (testing "unresolvable symbols return nil"
     (is (nil? (resolve-symbol-var 'NoSuchSchema)))
-    (is (nil? (resolve-symbol-var 's/NoSuchThing)))))
+    (is (nil? (resolve-symbol-var 's/NoSuchThing)))
+    (is (nil? (resolve-symbol-var 'schema.core/NoSuchThing)))))
 
 (deftest resolve-schema-form-test
   (testing "symbols stored in the registry resolve directly"
@@ -199,16 +230,19 @@
       (try
         (is (= [:vector :int] (resolve-schema-form 'CustomResolved reg)))
         (finally
-          (swap! (:registry reg) dissoc sym)))))
+          (swap! (:registry reg) dissoc sym))))))
 
+(deftest resolve-schema-form-schema-core-aliases-test
   (testing "symbols resolving to schema.core vars canonicalize to malli"
     (is (= [:int] (resolve-schema-form 's/Int @default-registry)))
     (is (= [:string] (resolve-schema-form 's/Str @default-registry)))
-    (is (= [:int] (resolve-schema-form 'schema.core/Int @default-registry))))
+    (is (= [:int] (resolve-schema-form 'schema.core/Int @default-registry)))))
 
+(deftest resolve-schema-form-objects-test
   (testing "schema objects convert directly"
-    (is (= [:int] (resolve-schema-form s/Int @default-registry))))
+    (is (= [:int] (resolve-schema-form s/Int @default-registry)))))
 
+(deftest resolve-schema-form-unresolvable-test
   (testing "unresolvable symbols return nil"
     (is (nil? (resolve-schema-form 'NoSuchSchema @default-registry)))))
 
@@ -218,28 +252,30 @@
             [[[42] 's/Int]
              [["hello"] 's/Str]
              [[{:id 1}] 'CustomMap]]]
-
       (ok? #(check-return-type 'test-fn body t return-specs))))
-
   (testing "invalid literals"
     (doseq [[body t]
             [[["string"] 's/Int]
+
              [[42] 's/Str]]]
+      (fail? #(check-return-type 'test-fn body t return-specs)))))
 
-      (fail? #(check-return-type 'test-fn body t return-specs))))
-
+(deftest check-return-type-parameter-references-test
   (testing "parameter references"
     (ok? #(check-return-type 'test-fn ['x] 's/Int return-specs))
     (ok? #(check-return-type 'test-fn ['y] 's/Str return-specs))
-    (fail? #(check-return-type 'test-fn ['x] 's/Str return-specs)))
+    (fail? #(check-return-type 'test-fn ['x] 's/Str return-specs))))
 
+(deftest check-return-type-no-validation-test
   (testing "no return validation"
     (doseq [body [[42] ["string"]]]
       (ok? #(check-return-type 'test-fn body nil return-specs))))
+  (testing "no validation for non-literal body"
+    (ok? #(check-return-type 'test-fn [3.14] nil return-specs))))
 
+(deftest check-return-type-function-calls-test
   (testing "function calls ignored"
     (doseq [body [['(inc 2)] ['(str "hello")]]]
       (ok? #(check-return-type 'test-fn body 's/Str return-specs))))
-
   (testing "empty body"
     (fail? #(check-return-type 'test-fn [] 's/Int return-specs))))

@@ -372,9 +372,6 @@
       (is (not (some #(= (first %) :d) (rest x-map)))))))
 
 (deftest malli-patch-edge-cases-test
-  (testing "both empty maps — result is empty"
-    (is (= :map (m/form (malli-patch [:map] [:map])))))
-
   (testing "m1 props preserved, m2 adds new keys"
     (let [m1 [:map {:closed true} [:a :int]]
           m2 [:map [:b :string]]
@@ -424,3 +421,7 @@
       (is (= {:closed true} (second result)))
       (is (some #(= % [:x :keyword]) (rest result)))
       (is (some #(= % [:y :boolean]) (rest result))))))
+
+(deftest malli-patch-empty-maps-test
+  (testing "both empty maps — result is empty"
+    (is (= :map (m/form (malli-patch [:map] [:map]))))))

@@ -17,12 +17,14 @@
       (is (or (vector? value) (set? value) (map? value))
           (str "Expected collection at depth 1, got: " value))
       (is (all-atomic? value)
-          (str "Expected only atomic values at depth 1, got: " value))))
+          (str "Expected only atomic values at depth 1, got: " value)))))
 
+(deftest random-edn-value-nested-test
   (testing "returns a vector, set, or map at depth > 1"
     (let [value (random-edn-value 2)]
       (is (or (vector? value) (set? value) (map? value) (atomic-value? value))
-          (str "Expected collection or atomic at depth 2, got: " value))))
+          (str "Expected collection or atomic at depth 2, got: " value)))
+    (is (<= (max-depth (random-edn-value 3)) 4)))
 
   (testing "respect depth in edn generation"
     (let [depth 3]

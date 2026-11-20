@@ -12,8 +12,11 @@
           (str f " should be nameable")))
     (is (= (fn-name-token even?) (fn-name-token even?))))
 
-  (testing "returns nil for anonymous functions"
-    (is (nil? (fn-name-token #(> % 0))))
+  (testing "returns nil for an anonymous shorthand"
+    (is (nil? (fn-name-token #(> % 0))))))
+
+(deftest fn-name-token-anonymous-fn-test
+  (testing "returns nil for an anonymous fn form"
     (is (nil? (fn-name-token (fn [x] (even? x)))))))
 
 (deftest fns-equal?-test
@@ -24,8 +27,9 @@
   (testing "different-named predicates are not equal"
     (not-ok? (fns-equal? pos? neg? noop))
     (not-ok? (fns-equal? even? odd? noop))
-    (not-ok? (fns-equal? int? string? noop)))
+    (not-ok? (fns-equal? int? string? noop))))
 
+(deftest fns-equal?-anonymous-test
   (testing "anonymous functions fall back to permissive equality"
     (ok? (fns-equal? #(> % 0) #(> % 0) noop))
     (ok? (fns-equal? #(> % 0) #(< % 0) noop))
@@ -36,7 +40,9 @@
     (doseq [[a b] [[pos? neg?] [neg? pos?]
                    [even? odd?] [odd? even?]
                    [int? string?] [string? int?]]]
-      (is (= (fns-equal? a b noop) (fns-equal? b a noop)))))
+      (is (= (fns-equal? a b noop) (fns-equal? b a noop))))
+    (is (= (fns-equal? #(> % 0) even? noop)
+           (fns-equal? even? #(> % 0) noop))))
 
   (testing "reports a mismatch through the debug fn"
     (let [calls (atom [])

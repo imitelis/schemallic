@@ -14,8 +14,9 @@
     (is (nil? (native-constraint-message :int nil)))
     (is (nil? (native-constraint-message :int {})))
     (is (nil? (native-constraint-message :string {:closed true})))
-    (is (nil? (native-constraint-message nil nil))))
+    (is (nil? (native-constraint-message nil nil)))))
 
+(deftest native-constraint-message-numeric-test
   (testing "numeric types render value-bound messages"
     (doseq [[tag opts expected] [[:int {:min 18} "must be at least 18"]
                                  [:int {:max 50} "must be at most 50"]
@@ -25,14 +26,16 @@
                                  [:long {:min 0} "must be at least 0"]
                                  [:number {:min 2} "must be at least 2"]]]
       (testing (str tag " " opts)
-        (is (= expected (native-constraint-message tag opts))))))
+        (is (= expected (native-constraint-message tag opts)))))))
 
+(deftest native-constraint-message-string-test
   (testing "strings render character-count messages"
     (doseq [[opts expected] [[{:min 3} "must have at least 3 characters"]
                              [{:max 50} "must have at most 50 characters"]
                              [{:min 2 :max 4} "must have at least 2 characters, must have at most 4 characters"]]]
-      (is (= expected (native-constraint-message :string opts)))))
+      (is (= expected (native-constraint-message :string opts))))))
 
+(deftest native-constraint-message-collections-and-unknown-test
   (testing "collections render element-count messages"
     (doseq [[tag opts expected] [[:vector {:min 3} "must have at least 3 elements"]
                                  [:set {:max 1} "must have at most 1 elements"]
@@ -90,19 +93,22 @@
                              [:boolean "a boolean"]
                              [:uuid "a UUID"]]]
     (testing (str "malli-schema-message for " schema)
-      (is (= expected (malli-schema-message schema)))))
+      (is (= expected (malli-schema-message schema))))))
 
+(deftest malli-schema-message-fn-collections-test
   (doseq [[schema expected] [[[:vector :int] "a vector of an integer"]
                              [[:set :string] "a set of a string"]
                              [[:map-of :keyword :string] "a map from a keyword to a string"]]]
     (testing (str "malli-schema-message for collection " schema)
-      (is (= expected (malli-schema-message schema)))))
+      (is (= expected (malli-schema-message schema))))))
 
+(deftest malli-schema-message-fn-map-object-test
   (testing "map schema object"
     (let [schema [:map [:id :int] [:name :string]]]
       (is (= "a map with the required structure"
-             (malli-schema-message (m/schema schema))))))
+             (malli-schema-message (m/schema schema)))))))
 
+(deftest malli-schema-message-fn-props-test
   (testing "[:fn] with :schemallic/prop metadata"
     (let [schema [:fn {:schemallic/prop :positive
                        :schemallic/message "must be positive"}
@@ -117,8 +123,9 @@
 
   (testing "[:fn] with known predicate symbol fallback"
     (let [schema [:fn pos?]]
-      (is (= "a positive number" (malli-schema-message schema)))))
+      (is (= "a positive number" (malli-schema-message schema))))))
 
+(deftest malli-schema-message-fn-predicates-test
   (testing "[:fn] with unknown predicate"
     (let [schema [:fn (constantly false)]]
       (is (string? (malli-schema-message schema)))

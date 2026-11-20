@@ -55,15 +55,17 @@
       (is (nil? props))
       (is (= [] entries))
       (is (= {} required))
-      (is (= {} optional))))
+      (is (= {} optional)))))
 
+(deftest parse-map-entries-nested-entries-test
   (testing "nested map entries preserved in :entries"
     (let [{:keys [entries]}
           (parse-map-entries [:map [:user [:map [:id :int]]] [:name :string]])]
       (is (= 2 (count entries)))
       (is (= [:user [:map [:id :int]]] (first entries)))
-      (is (= [:name :string] (second entries)))))
+      (is (= [:name :string] (second entries))))))
 
+(deftest parse-map-entries-optional-metadata-test
   (testing "entries retain optional metadata in vector form"
     (let [{:keys [entries]}
           (parse-map-entries [:map [:a :int] [:b {:optional true} :string]])]

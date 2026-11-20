@@ -27,14 +27,17 @@
   (testing "scales to batches large enough to collide"
     (let [map-keys (distinct-random-keys 50 (Random. 42))]
       (is (= 50 (count map-keys)))
-      (is (= 50 (count (set map-keys))))))
+      (is (= 50 (count (set map-keys)))))))
 
+(deftest distinct-random-keys-seed-test
   (testing "deterministic for a given seed"
     (is (= (distinct-random-keys 3 (Random. 42))
            (distinct-random-keys 3 (Random. 42)))
         "same seed should produce the same keys")
     (is (= [:eygtr :haiszf :d3c0ya] (distinct-random-keys 3 (Random. 42)))
-        "seed 42 should produce the canonical keys")))
+        "seed 42 should produce the canonical keys")
+    (is (= 3 (count (distinct-random-keys 3 (Random. 42))))
+        "a seeded batch should keep its requested size")))
 
 (deftest maybe-optional-key-test
   (testing "returns either the original key"
@@ -51,8 +54,9 @@
 
   (testing "handles nil input gracefully"
     (let [result (maybe-optional-key nil (Random. 42))]
-      (is (nil? result) "maybe-optional-key should return nil for nil input")))
+      (is (nil? result) "maybe-optional-key should return nil for nil input"))))
 
+(deftest maybe-optional-key-seed-test
   (testing "deterministic for a given seed"
     (is (= (maybe-optional-key :a (Random. 2))
            (maybe-optional-key :a (Random. 2)))

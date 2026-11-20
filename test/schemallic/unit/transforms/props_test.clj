@@ -13,7 +13,7 @@
   (:import
    [clojure.lang ExceptionInfo]))
 
-(deftest validate-props-test
+(deftest validate-props-basic-combos
   (testing "valid combos pass"
     (is (nil? (validate-props :int {:positive true})))
     (is (nil? (validate-props :string {:min-length 3})))
@@ -44,8 +44,9 @@
          (validate-props :int {:sorted true})))
     (is (thrown-with-msg?
          ExceptionInfo #"Invalid props for numeric"
-         (validate-props :double {:min-count 2}))))
+         (validate-props :double {:min-count 2})))))
 
+(deftest validate-props-cross-type-conflicts
   (testing "throws on numeric props on collection"
     (is (thrown-with-msg?
          ExceptionInfo #"Invalid props for collection"
@@ -81,8 +82,9 @@
   (testing "collection props valid on map/map-of/tuple"
     (is (nil? (validate-props :map {:sorted true})))
     (is (nil? (validate-props :map-of {:distinct true})))
-    (is (nil? (validate-props :tuple {:min-count 2}))))
+    (is (nil? (validate-props :tuple {:min-count 2})))))
 
+(deftest validate-props-ex-data-and-pydantic
   (testing "exception ex-data includes :props, :base, :kind"
     (try
       (validate-props :int {:min-length 3})
@@ -116,7 +118,7 @@
          ExceptionInfo #"Invalid props for collection"
          (validate-props :vector {:max-digits 3})))))
 
-(deftest wrap-props-test
+(deftest wrap-props-basic-wrapping
   (testing "returns base unchanged when props is empty"
     (is (= :int (wrap-props :int {})))
     (is (= [:string] (wrap-props [:string] {}))))
@@ -130,8 +132,9 @@
         (is (= :fn (first fn-vec)))
         (is (map? (second fn-vec)))
         (is (= :positive (:schemallic/prop (second fn-vec))))
-        (is (fn? (nth fn-vec 2))))))
+        (is (fn? (nth fn-vec 2)))))))
 
+(deftest wrap-props-structure-and-metadata
   (testing "multiple props produce multiple :fn constraints"
     (let [result (wrap-props :int {:positive true :even true})]
       (is (= 4 (count result)))
@@ -163,8 +166,9 @@
       (is (= :double (second result)))))
 
   (testing "validates prop/type compatibility — string on string"
-    (is (string? (:schemallic/message (second (nth (wrap-props :string {:min-length 3}) 2))))))
+    (is (string? (:schemallic/message (second (nth (wrap-props :string {:min-length 3}) 2)))))))
 
+(deftest wrap-props-string-and-collection-props
   (testing "string constraints on string bases use [:re] without redundant [:fn]"
     (doseq [props [{:contains "admin"}
                    {:starts-with "AB-"}
@@ -202,8 +206,9 @@
 
   (testing "validates prop/type compatibility — pred on any type"
     (is (= :and (first (wrap-props :int {:pred odd?}))))
-    (is (= :and (first (wrap-props :string {:pred #(not (str/blank? %))})))))
+    (is (= :and (first (wrap-props :string {:pred #(not (str/blank? %))}))))))
 
+(deftest wrap-props-type-enforcement
   (testing "throws on string-only props on numeric type"
     (is (thrown-with-msg?
          ExceptionInfo #"Invalid props for numeric"
@@ -270,8 +275,9 @@
 
   (testing "native props (:min :max) bypass validation"
     (is (some? (wrap-props :int {:min 1})))
-    (is (some? (wrap-props :string {:max 50}))))
+    (is (some? (wrap-props :string {:max 50})))))
 
+(deftest wrap-props-pydantic-and-formats
   (testing ":pattern on string bases uses [:re] with friendly message"
     (let [result (wrap-props :string {:pattern "^[a-z]+$"})]
       (is (= :re (first result)))
@@ -502,7 +508,7 @@
            (normalize-alias-props {:unique-items true})))
     (is (= {} (normalize-alias-props {})))))
 
-(deftest merge-type-props-test
+(deftest merge-type-props-merging
   (testing "returns converted unchanged when type-props is empty"
     (is (= :int (merge-type-props :int {})))
     (is (= [:string] (merge-type-props [:string] {}))))
@@ -568,7 +574,7 @@
       (is (m/validate result [1 2 3]))
       (is (not (m/validate result [1 2 1]))))))
 
-(deftest with-props-test
+(deftest with-props-merging
   (testing "creates the props map when absent"
     (is (= [:int {:min 1}] (with-props [:int] {:min 1}))))
 
@@ -590,7 +596,7 @@
       (with-props base {:max 5})
       (is (= [:int {:min 1}] base)))))
 
-(deftest resolve-props-source-test
+(deftest resolve-props-source-fallbacks
   (testing "returns (meta v) when non-nil"
     (let [v (with-meta 'int {:min 1})]
       (is (= {:min 1} (resolve-props-source v :x {})))))
@@ -616,7 +622,7 @@
   (testing "returns nil when key not found in entry-meta and no metadata"
     (is (nil? (resolve-props-source 'string :missing {:other {:min 1}})))))
 
-(deftest extract-all-props-test
+(deftest extract-all-props-sources
   (testing "returns empty props when no metadata"
     (let [{:keys [type-props entry-props v-to-convert is-nested]}
           (extract-all-props :x 'int {})]
@@ -639,8 +645,9 @@
           (extract-all-props :x 'int {:x {:min 1 :doc "age"}})]
       (is (= {:min 1} type-props))
       (is (= {:doc "age"} entry-props))
-      (is (= 'int v-to-convert))))
+      (is (= 'int v-to-convert)))))
 
+(deftest extract-all-props-precedence-and-nested
   (testing "metadata on value takes precedence over entry-meta"
     (let [v (with-meta 'int {:from-value true})
           {:keys [entry-props]}
@@ -659,8 +666,9 @@
           {:keys [v-to-convert is-nested]}
           (extract-all-props :tags v {})]
       (is (= v v-to-convert))
-      (is is-nested)))
+      (is is-nested))))
 
+(deftest extract-all-props-optional-key-and-stripping
   (testing "optional key lookup uses :k from s/optional-key"
     (let [{:keys [type-props]}
           (extract-all-props (s/optional-key :email) 'string
@@ -671,5 +679,43 @@
     (let [v (with-meta 'int {:some-prop true})
           {:keys [v-to-convert is-nested]}
           (extract-all-props :x v {})]
+      (is (nil? (meta v-to-convert)))
+      (is (not is-nested)))))
+
+(deftest with-props-non-vector-unchanged
+  (testing "non-vector bases pass through"
+    (is (= :int (with-props :int {:min 1})))
+    (is (= :string (with-props :string {:max 5})))
+    (is (= :boolean (with-props :boolean {})))))
+
+(deftest validate-props-pydantic-valid-types
+  (testing "pydantic props valid on their types"
+    (is (nil? (validate-props :int {:max-digits 3})))
+    (is (nil? (validate-props :double {:decimal-places 2})))
+    (is (nil? (validate-props :string {:pattern "^[a-z]+$"})))))
+
+(deftest wrap-props-pred-across-bases
+  (testing ":pred works on scalar and collection bases"
+    (is (= :and (first (wrap-props :int {:pred odd?}))))
+    (is (= :and (first (wrap-props :string {:pred #(not (str/blank? %))}))))
+    (is (= :and (first (wrap-props :vector {:pred coll?}))))))
+
+(deftest merge-type-props-native-defaults
+  (testing "empty props and native-only props"
+    (is (= :int (merge-type-props :int {})))
+    (is (= [:int {:min 1 :max 10}] (merge-type-props [:int] {:min 1 :max 10})))
+    (is (= [:int {:min 1}] (merge-type-props :int {:min 1})))))
+
+(deftest resolve-props-source-optional-key
+  (testing "optional keys resolve through :k"
+    (let [opt-k (s/optional-key :email)]
+      (is (= {:min 1} (resolve-props-source 'string opt-k {:email {:min 1}}))))))
+
+(deftest extract-all-props-metadata-stripping
+  (testing "non-nested metadata is stripped from converted value"
+    (let [v (with-meta 'int {:some-prop true})
+          {:keys [v-to-convert is-nested]}
+          (extract-all-props :x v {})]
+      (is (= 'int v-to-convert))
       (is (nil? (meta v-to-convert)))
       (is (not is-nested)))))

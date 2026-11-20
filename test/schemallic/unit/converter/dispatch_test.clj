@@ -7,11 +7,6 @@
    [schemallic.unit.converter.aux.handlers :refer [RecursiveTree]]))
 
 (deftest resolve-type-test
-  (testing "malli schemas"
-    (is (= :malli (resolve-type [:string])))
-    (is (= :malli (resolve-type [:map [:id :int]])))
-    (is (= :malli (resolve-type [:or :string :int]))))
-
   (testing "schema primitives"
     (is (= :primitive (resolve-type s/Str)))
     (is (= :primitive (resolve-type s/Int)))
@@ -58,3 +53,9 @@
     (is (= :fallback (resolve-type "hello")))
     (is (= :fallback (resolve-type :foo)))
     (is (= :fallback (resolve-type true)))))
+
+(deftest resolve-type-malli-schemas-test
+  (testing "malli schemas"
+    (is (= :malli (resolve-type [:string])))
+    (is (= :malli (resolve-type [:map [:id :int]])))
+    (is (= :malli (resolve-type [:or :string :int])))))

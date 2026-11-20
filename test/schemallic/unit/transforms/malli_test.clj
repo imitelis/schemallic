@@ -35,7 +35,7 @@
   (testing "works with keyword? keys and any value type"
     (is (= {:count 42, :name "hello"} (entries->map [[:count 42] [:name "hello"]])))))
 
-(deftest form->primitive-test
+(deftest form->primitive-unwrapping
   (testing "unwraps single-element primitive vectors"
     (is (= :int (form->primitive [:int])))
     (is (= :number (form->primitive [:number])))
@@ -49,7 +49,7 @@
     (is (= [:int :string] (form->primitive [:int :string])))
     (is (= [] (form->primitive [])))))
 
-(deftest base->kind-test
+(deftest base->kind-classification
   (testing "bare numeric keywords"
     (is (= :numeric (base->kind :int)))
     (is (= :numeric (base->kind :double)))
@@ -82,7 +82,7 @@
     (is (= :other (base->kind nil)))
     (is (= :other (base->kind 42)))))
 
-(deftest coll->kind-test
+(deftest coll->kind-classification
   (testing "classifies vector-like bases as :vec"
     (is (= :vec (coll->kind :vector)))
     (is (= :vec (coll->kind [:vector :int])))
@@ -110,7 +110,7 @@
     (is (nil? (coll->kind :string)))
     (is (nil? (coll->kind nil)))))
 
-(deftest type->name-test
+(deftest type->name-descriptions
   (testing "returns human-readable descriptions for basic types"
     (doseq [[t expected] [[:string "a string"]
                           [:int "an integer"]
@@ -154,15 +154,16 @@
     (binding [*ns* nil]
       (is (= 'User (sym->key 'User))))))
 
-(deftest literal->malli-test
+(deftest literal->malli-scalars-and-collections
   (testing "scalar literals"
     (doseq [v [42 3.14 "hello" true false :foo 'bar]]
       (is (= (literal->malli v) [:= v]))))
 
   (testing "literal collections/maps"
     (doseq [v [[1 2 3] '(1 2 3) #{:x :y} ["a" "b"] {:name "john"}]]
-      (is (m/validate (literal->malli v) v))))
+      (is (m/validate (literal->malli v) v)))))
 
+(deftest literal->malli-unsupported-and-sets
   (testing "unsupported types throw"
     (doseq [v [(File. "test") [1 (atom 2)] {:a (fn [] 1)} (atom 42) (fn [x] (* x 2))]]
       (is (thrown? Exception (literal->malli v)))))
@@ -234,7 +235,17 @@
         (is (= (entry->malli [(s/optional-key :profile) v] ->malliform)
                [:profile {:optional true} [:map {:closed true} [:name 'string]]]))))))
 
-(deftest primitives->malli-test
+(deftest entry->malli-plain-keyword-value
+  (is (= [:age 'int] (entry->malli [:age 'int] identity))))
+
+(deftest entry->malli-entry-meta-on-plain-value
+  (is (= [:x {:doc "age"} 'int]
+         (entry->malli [:x 'int] identity {:x {:doc "age"}}))))
+
+(deftest entry->malli-string-key
+  (is (= ["name" 'string] (entry->malli ["name" 'string] identity))))
+
+(deftest primitives->malli-unwrapping
   (testing "unwrapping single-element primitives"
     (doseq [[input expected] [[[:string] [:string]]
                               [[:int] [:int]]
@@ -245,13 +256,15 @@
                               [[:maybe [:string]] [:maybe :string]]
                               [[:or [:string] [:int]] [:or :string :int]]
                               [[:and [:string] [:int]] [:and :string :int]]]]
-      (is (= (primitives->malli input) expected))))
+      (is (= (primitives->malli input) expected)))))
 
+(deftest primitives->malli-map-properties
   (testing "map properties with multiple keys are preserved"
     (let [input [:map {:closed true :description "record"} [:a [:string]]]]
       (is (= (primitives->malli input)
-             [:map {:closed true :description "record"} [:a :string]]))))
+             [:map {:closed true :description "record"} [:a :string]])))))
 
+(deftest primitives->malli-nested-structures
   (testing "nested structures"
     (let [input [:map
                  [:user [:map [:id [:int]] [:name [:string]]]]
@@ -261,8 +274,9 @@
                     [:user [:map [:id :int] [:name :string]]]
                     [:roles [:vector :string]]
                     [:active [:maybe :boolean]]]]
-      (is (= (primitives->malli input) expected))))
+      (is (= (primitives->malli input) expected)))))
 
+(deftest primitives->malli-optional-keys
   (testing "optional keys and metadata"
     (let [input [:map
                  [:name {:optional true} [:string]]
@@ -270,12 +284,14 @@
           expected [:map
                     [:name {:optional true} :string]
                     [:settings {:optional true} [:vector :string]]]]
-      (is (= (primitives->malli input) expected))))
+      (is (= (primitives->malli input) expected)))))
 
+(deftest primitives->malli-empty-collections
   (testing "empty collections remain"
     (doseq [v [[:map] [:vector] [:or]]]
-      (is (= (primitives->malli v) v))))
+      (is (= (primitives->malli v) v)))))
 
+(deftest primitives->malli-complex-nested
   (testing "complex nested example"
     (let [input [:map
                  [:id [:int]]
@@ -295,3 +311,42 @@
                       [:privacy {:optional true} [:map-of :keyword :boolean]]]]
                     [:social {:optional true} [:vector [:maybe :string]]]]]
       (is (= (primitives->malli input) expected)))))
+
+(deftest primitives->malli-map-of-primitives
+  (is (= [:map-of :keyword :int]
+         (primitives->malli [:map-of :keyword [:int]]))))
+
+(deftest form->primitive-nested-wrappers
+  (testing "nested wrappers stay unchanged"
+    (is (= [:maybe [:int]] (form->primitive [:maybe [:int]])))
+    (is (= [:vector [:string]] (form->primitive [:vector [:string]])))
+    (is (= :int (form->primitive [:int])))))
+
+(deftest base->kind-temporal-primitives
+  (testing "uuid and inst bases are other kinds"
+    (is (= :other (base->kind :uuid)))
+    (is (= :other (base->kind :inst)))
+    (is (= :other (base->kind [:uuid])))))
+
+(deftest coll->kind-empty-collections
+  (testing "empty collection vectors classify by head"
+    (is (= :vec (coll->kind [:vector])))
+    (is (= :set (coll->kind [:set])))
+    (is (= :map (coll->kind [:map])))))
+
+(deftest type->name-unknown-forms
+  (testing "non-basic type keywords have no description"
+    (is (nil? (type->name :custom)))
+    (is (nil? (type->name :any)))
+    (is (= "a UUID" (type->name :uuid)))))
+
+(deftest literal->malli-empty-literals
+  (testing "empty collections remain literal schemas"
+    (is (= (literal->malli []) [:= []]))
+    (is (= :fn (first (literal->malli {}))))
+    (is (= (literal->malli #{}) [:= #{}]))))
+
+(deftest primitives->malli-deep-map-of
+  (testing "nested values inside map-of are simplified"
+    (is (= [:map-of :keyword :string]
+           (primitives->malli [:map-of :keyword [:string]])))))

@@ -14,7 +14,9 @@
       (is (some #(= (list 'schemallic.error.core/raise :def-macro/value-validation)
                     (take 2 %))
                 subforms))
-      (is (some #(= '(def MyName 42) (take 3 %)) subforms))))
+      (is (some #(= '(def MyName 42) (take 3 %)) subforms)))))
+
+(deftest validated-var-expansion-docstring-test
   (testing "emits the docstring in the def form"
     (let [form (validated-var-expansion 'MyName 'int "doc" 42)
           subforms (filter seq? (tree-seq coll? seq form))]
@@ -84,8 +86,9 @@
           em (:schemallic/element-meta (meta (get result :lines)))]
       (is (= [{:gt 0}] em))
       (is (= ['s/Int] (vec (get result :lines))))
-      (is (nil? (meta (first (get result :lines)))))))
+      (is (nil? (meta (first (get result :lines))))))))
 
+(deftest extract-entry-metadata-element-alignment-test
   (testing "map elements keep their own metadata and no element-meta carrier"
     (let [sku (with-meta 's/Str {:upper-case true})
           element (with-meta {:sku sku} {})
@@ -100,8 +103,9 @@
           form (with-meta {:xs [a b]} {})
           result (extract-entry-metadata form)
           em (:schemallic/element-meta (meta (get result :xs)))]
-      (is (= [nil {:gt 5}] em))))
+      (is (= [nil {:gt 5}] em)))))
 
+(deftest extract-entry-metadata-element-set-test
   (testing "sets capture element metadata"
     (let [v (with-meta 's/Int {:min 1})
           form (with-meta {:vals #{v}} {})
@@ -139,7 +143,9 @@
       (is (some #(= 'schemallic.internals.def-macro.meta/apply-meta (first %)) subforms))
       (is (some #(and (= 'clojure.core/alter-meta! (first %))
                       (= '(var User) (second %)))
-                subforms))))
+                subforms)))))
+
+(deftest schema-def-expansion-docstring-test
   (testing "reflects a docstring into the schema metadata"
     (let [form (schema-def-expansion 'User "doc" {:id 'int})
           subforms (filter seq? (tree-seq coll? seq form))]
@@ -148,8 +154,36 @@
                     (take 5 %))
                 subforms)))))
 
+(deftest schema-def-expansion-non-iobj-schema-test
+  (testing "non-IObj schemas are quoted without stripping metadata"
+    (let [form (schema-def-expansion 'Age :int)
+          subforms (filter seq? (tree-seq coll? seq form))]
+      (is (= 'clojure.core/let (first form)))
+      (is (some #(= '(quote :int) %) subforms))
+      (is (some #(= (list 'schemallic.internals.def-macro.protocol/store-schema
+                          '(quote Age))
+                    (take 2 %))
+                subforms)))))
+
+(deftest schema-def-expansion-docstring-strips-orig-doc-test
+  (testing "an explicit docstring removes :doc from the quoted original form"
+    (let [schema (with-meta {:id 'int} {:doc "old doc"})
+          form (schema-def-expansion 'User "new doc" schema)
+          subforms (filter seq? (tree-seq coll? seq form))]
+      (is (some #(= '(quote {:id int}) %) subforms))
+      (is (some #(= (list 'clojure.core/vary-meta {:id 'int} 'clojure.core/assoc
+                          :doc "new doc")
+                    (take 5 %))
+                subforms))
+      (is (some #(= (list 'schemallic.internals.def-macro.protocol/store-schema
+                          '(quote User))
+                    (take 2 %))
+                subforms)))))
+
 (deftest regular-def-expansion-test
   (testing "emits a plain def"
-    (is (= '(def X 42) (regular-def-expansion 'X 42))))
+    (is (= '(def X 42) (regular-def-expansion 'X 42)))))
+
+(deftest regular-def-expansion-docstring-test
   (testing "emits the docstring in the def form"
     (is (= '(def X "doc" 42) (regular-def-expansion 'X "doc" 42)))))

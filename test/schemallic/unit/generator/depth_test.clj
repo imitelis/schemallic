@@ -42,8 +42,9 @@
       (is (some #{::from-rand-edn} values)
           "rand-edn branch gets exercised")
       (is (some #(not= % ::from-rand-edn) values)
-          "random-edn-value branch gets exercised")))
+          "random-edn-value branch gets exercised"))))
 
+(deftest depth->random-value-max-depth-test
   (testing "forces the max-depth key to recurse via rand-edn"
     (let [rand-edn-stub (fn [num-keys depth] {:num-keys num-keys :depth depth})
           num-keys 3
@@ -53,7 +54,8 @@
         (let [[map-key value] (depth->random-value rand-edn-stub num-keys max-depth key-depth)]
           (is (= :key map-key))
           (is (= {:num-keys 3 :depth 1} value)
-              "Max-depth key should always recurse through rand-edn"))))))
+              "Max-depth key should always recurse through rand-edn")
+          (is (map? value)))))))
 
 (deftest random-depth-map-test
   (testing "generates a map with a valid number of keys"

@@ -52,7 +52,7 @@
         (is (m/validate base sample))
         (is (m/validate base (generate base {:seed 42})))))))
 
-(deftest string-constraint->re-test
+(deftest string-constraint->re-base-and-re
   (testing "returns base unchanged and consumes nothing when no string constraints"
     (is (= [:string #{}] (string-constraint->re :string {})))
     (is (= [:string #{}] (string-constraint->re :string {:positive true}))))
@@ -61,8 +61,9 @@
     (let [[base consumed] (string-constraint->re :string {:re #"^[a-z]+$"})]
       (is (= :re (first base)))
       (is (= (str #"^[a-z]+$") (str (second base))))
-      (is (= #{} consumed))))
+      (is (= #{} consumed)))))
 
+(deftest string-constraint->re-pattern
   (testing ":pattern uses the pattern directly and consumes :pattern"
     (let [[base consumed] (string-constraint->re :string {:pattern "^[a-z]+$"})]
       (is (= :re (first base)))
@@ -74,8 +75,9 @@
   (testing ":pattern attaches friendly message mentioning the pattern"
     (let [[base _] (string-constraint->re :string {:pattern "^[0-9]{3}$"})]
       (is (= "must match the pattern ^[0-9]{3}$" (:schemallic/message (second base))))
-      (is (= "must match the pattern ^[0-9]{3}$" ((:error/fn (second base)) {:value "abc"} nil)))))
+      (is (= "must match the pattern ^[0-9]{3}$" ((:error/fn (second base)) {:value "abc"} nil))))))
 
+(deftest string-constraint->re-pattern-edges
   (testing ":pattern leaves non-string base unchanged"
     (is (= [[:int] #{}] (string-constraint->re [:int] {:pattern "^[a-z]+$"}))))
 
@@ -87,8 +89,9 @@
 
   (testing "[:re] from :pattern still generates matching values"
     (let [[base _] (string-constraint->re :string {:pattern "^[a-z]{4}$"})]
-      (is (m/validate base (generate base {:seed 42})))))
+      (is (m/validate base (generate base {:seed 42}))))))
 
+(deftest string-constraint->re-affixes-and-contains
   (testing ":starts-with produces ^prefix.* pattern and consumes :starts-with"
     (let [[base consumed] (string-constraint->re :string {:starts-with "AB-"})]
       (is (= :re (first base)))
@@ -111,8 +114,9 @@
       (is (= #{:contains} consumed))
       (is (m/validate base "admin-user"))
       (is (m/validate base "the admin panel"))
-      (is (not (m/validate base "root-user")))))
+      (is (not (m/validate base "root-user"))))))
 
+(deftest string-constraint->re-format
   (testing ":format accepts well-formed samples for every known format"
     (doseq [[fmt sample] {:email     "ana@example.com"
                           :uuid      "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
@@ -150,8 +154,9 @@
           "misplaced padding")))
 
   (testing ":format raises on unknown format keywords"
-    (is (thrown? ExceptionInfo (string-constraint->re :string {:format :teleport}))))
+    (is (thrown? ExceptionInfo (string-constraint->re :string {:format :teleport})))))
 
+(deftest string-constraint->re-messages-and-generation
   (testing ":format leaves non-string base unchanged"
     (is (= [[:int] #{}] (string-constraint->re [:int] {:format :email}))))
 
@@ -179,3 +184,10 @@
       (is (= :re (first base)))
       (is (= (str #"^x$") (str (second base))))
       (is (= #{} consumed)))))
+
+(deftest string-constraint->re-unicode-affixes
+  (testing "unicode affixes are escaped and matched literally"
+    (let [[base consumed] (string-constraint->re :string {:starts-with "λ-"})]
+      (is (= #{:starts-with} consumed))
+      (is (m/validate base "λ-ok"))
+      (is (not (m/validate base "x-ok"))))))

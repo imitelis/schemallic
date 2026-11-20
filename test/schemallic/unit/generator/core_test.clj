@@ -46,8 +46,9 @@
     (let [edn-map (random-edn 3)]
       (is (map? edn-map))
       (is (every? keyword? (keys edn-map)))
-      (is (= 3 (count edn-map)))))
+      (is (= 3 (count edn-map))))))
 
+(deftest random-edn-values-depth-test
   (testing "random-edn values are EDN-like"
     (let [edn-map (random-edn 2)]
       (is (every? #(or (vector? %) (set? %) (map? %) (atomic-value? %))
@@ -70,14 +71,16 @@
 
   (testing "repeated calls do not throw"
     (dotimes [_idx 10]
-      (is (map? (random-edn 3 2))))))
+      (is (map? (random-edn 3 2))))
+    (is (map? (random-edn 2 3)))))
 
 (deftest random-data-test
   (testing "random-data returns a value"
     (is (some? (random-data int?)))
     (is (some? (random-data [:string])))
-    (is (m/validate int? (random-data int?))))
+    (is (m/validate int? (random-data int?)))))
 
+(deftest random-data-conformance-test
   (testing "random-data produces values that conform to the schema"
     (let [schemas [int?
                    string?
@@ -87,8 +90,9 @@
       (doseq [schema schemas]
         (let [value (random-data schema)]
           (is (m/validate schema value)
-              (str "Value " value " should conform to schema " schema))))))
+              (str "Value " value " should conform to schema " schema)))))))
 
+(deftest random-data-nested-test
   (testing "random-data works for nested schemas"
     (let [schema [:map
                   [:id int?]
@@ -96,8 +100,9 @@
                                    [:name string?]
                                    [:age int?]]]]]
           value (random-data schema)]
-      (is (m/validate schema value))))
+      (is (m/validate schema value)))))
 
+(deftest random-data-schema-variants-test
   (testing "random-data works with enum-like schemas"
     (let [schema [:enum :a :b :c]
           value (random-data schema)]

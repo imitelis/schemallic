@@ -6,7 +6,7 @@
                                          schema->form schema->key
                                          sym->keyword]]))
 
-(deftest sym->keyword-test
+(deftest sym->keyword-conversions
   (testing "symbol to keyword"
     (is (= :name (sym->keyword 'name)))
     (is (= :user-name (sym->keyword 'user-name))))
@@ -20,10 +20,12 @@
     (is (= 42 (sym->keyword 42)))
     (is (nil? (sym->keyword nil)))))
 
-(deftest binding->schema-key-test
+(deftest binding->schema-key-keys-binding
   (testing ":keys bindings"
     (is (= {"a" :a "b" :b "c" :c}
-           (binding->schema-key {:keys ['a 'b 'c]}))))
+           (binding->schema-key {:keys ['a 'b 'c]})))))
+
+(deftest binding->schema-key-other-bindings
   (testing ":strs bindings"
     (is (= {"a" "a" "b" "b"}
            (binding->schema-key {:strs ['a 'b]}))))
@@ -32,7 +34,9 @@
            (binding->schema-key {:syms ['name 'age]}))))
   (testing "explicit bindings"
     (is (= '{user-name :name user-age :age}
-           (binding->schema-key '{user-name :name user-age :age}))))
+           (binding->schema-key '{user-name :name user-age :age})))))
+
+(deftest binding->schema-key-mixed-and-invalid
   (testing "mixed :keys + explicit"
     (is (= '{"id" :id "name" :name user-name :user-name}
            (binding->schema-key '{:keys [id name] user-name :user-name}))))
@@ -40,7 +44,7 @@
     (is (nil? (binding->schema-key '[x y])))
     (is (nil? (binding->schema-key 'not-a-map)))))
 
-(deftest primitive->type-test
+(deftest primitive->type-mapping
   (testing "primitive schemas"
     (doseq [[schema expected] [[s/Str [:string]]
                                [s/Int [:int]]
@@ -79,7 +83,7 @@
     (is (nil? (schema->key [s/Str])))
     (is (nil? (schema->key (s/pred pos?))))))
 
-(deftest schema->form-test
+(deftest schema->form-wrapping
   (testing "non-Malli schemas are wrapped in a convert call"
     (doseq [schema [s/Int :string {:map "schema"} '[vector-schema] 'CustomType nil {} []]]
       (testing (str "schema: " schema)
@@ -93,3 +97,30 @@
                     'my.custom.schemas/UserProfile]]
       (is (= (list 'schemallic.converter.protocol/convert schema)
              (schema->form schema))))))
+
+(deftest sym->keyword-qualified-symbols
+  (testing "qualified symbols and non-symbol values"
+    (is (= :user/name (sym->keyword 'user/name)))
+    (is (= :user/name (sym->keyword :user/name)))
+    (is (= 42 (sym->keyword 42)))))
+
+(deftest binding->schema-key-empty-and-unknown
+  (testing "empty and unknown binding maps"
+    (is (= {} (binding->schema-key {})))
+    (is (= {} (binding->schema-key {:other 'x})))
+    (is (nil? (binding->schema-key nil)))))
+
+(deftest primitive->type-collection-schemas
+  (testing "collection schemas are not primitives"
+    (is (nil? (primitive->type [s/Int])))
+    (is (nil? (primitive->type {:a s/Str})))
+    (is (nil? (primitive->type #{s/Keyword})))))
+
+(deftest schema->form-literal-schemas
+  (testing "literal schemas are wrapped for conversion"
+    (is (= (list 'schemallic.converter.protocol/convert 'CustomType)
+           (schema->form 'CustomType)))
+    (is (= (list 'schemallic.converter.protocol/convert :custom)
+           (schema->form :custom)))
+    (is (= (list 'schemallic.converter.protocol/convert 42)
+           (schema->form 42)))))

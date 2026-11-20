@@ -31,6 +31,11 @@
       (is (set? (:vs schema)))
       (is (<= 2 (count (:vs schema)) 5)))))
 
+(deftest random-enum-homogeneous-test
+  (testing "enum values share one randomly chosen type"
+    (let [values (:vs (random-enum))]
+      (is (= 1 (count (distinct (map type values))))))))
+
 (deftest random-re-test
   (testing "generates a random regex pattern"
     (let [pattern (random-re)]
@@ -66,6 +71,15 @@
   (testing "generates s/constrained schema with optional name"
     (let [schema (random-constrained 3 stub-gen stub-gen)]
       (is (instance? Constrained schema)))))
+
+(deftest random-constrained-depth-test
+  (testing "passes decremented depth to the value generator"
+    (let [called (atom nil)
+          val-gen (fn [depth _sch]
+                    (reset! called depth)
+                    :inner)]
+      (random-constrained 4 stub-gen val-gen)
+      (is (= 3 @called)))))
 
 (deftest random-vector-test
   (testing "generates a vector schema with one element type"
@@ -116,8 +130,10 @@
   (testing "respect depth in schema generation"
     (let [depth 3]
       (doseq [_idx (range 10)]
-        (let [value (random-schema-value depth (fn [_ _] s/Str))
-              helper-value (random-schema-at-depth depth nil)]
+        (let [value (with-redefs [rand-nth first]
+                      (random-schema-value depth (fn [_ _] s/Str)))
+              helper-value (with-redefs [rand-nth second]
+                             (random-schema-at-depth depth nil))]
           (is (some? value))
           (is (<= (max-depth value) (inc depth)))
           (is (<= (max-depth helper-value) (inc depth))

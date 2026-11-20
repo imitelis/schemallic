@@ -58,8 +58,9 @@
       (is (not (field-values-equal? [:a :b] {:a 1 :b 2} {:a 9 :b 2} 0 debug-fn mock-equal)))))
 
   (testing "empty key seq returns true"
-    (is (field-values-equal? [] {:a 1} {:a 1} 0 debug-fn (constantly true))))
+    (is (field-values-equal? [] {:a 1} {:a 1} 0 debug-fn (constantly true)))))
 
+(deftest field-values-equal?-depth-test
   (testing "depth is incremented when calling equal-fn"
     (let [[mock-equal calls] (with-mock-equal)]
       (field-values-equal? [:x :y] {:x 1 :y 2} {:x 1 :y 2} 5 debug-fn mock-equal)
@@ -107,8 +108,11 @@
   (testing "delegates to map-fields-equal? and handles empty schemas"
     (is (map-schema-equal? [:map [:key1 :int] [:key2 :str]]
                            [:map [:key1 :int] [:key2 :str]] 0 debug-fn (constantly true)))
-    (is (map-schema-equal? [:map] [:map] 0 debug-fn (constantly true))))
+    (is (map-schema-equal? [:map] [:map] 0 debug-fn (constantly true)))
+    (is (not (map-schema-equal? [:map [:key1 :int]]
+                                [:map [:key1 :str]] 0 debug-fn (constantly false))))))
 
+(deftest map-schema-equal?-fields-test
   (testing "correct field extraction for map-schema"
     (let [calls (atom [])
           mock-fields-equal? (fn [m1 m2 depth _debug _equal] (swap! calls conj [m1 m2 depth]) true)
@@ -120,6 +124,50 @@
           (is (= [[:a :int] [:b :str]] entries1))
           (is (= [[:a :int] [:b :str]] entries2))
           (is (= 3 depth)))))))
+
+(deftest map-schema-equal?-props-test
+  (testing "compares optional map props at incremented depth"
+    (let [[mock-equal calls] (with-mock-equal)]
+      (is (map-schema-equal? [:map {:closed true} [:a :int]]
+                             [:map {:closed true} [:a :int]] 2 debug-fn mock-equal))
+      (is (= 2 (count @calls)))
+      (is (= [{:closed true} {:closed true} 3] (first @calls))))))
+
+(deftest map-schema-equal?-props-mismatch-test
+  (testing "returns false when optional props differ"
+    (let [[mock-equal calls] (with-mock-equal :always-return false)]
+      (is (not (map-schema-equal? [:map {:closed true} [:a :int]]
+                                  [:map {:closed false} [:a :int]] 0 debug-fn mock-equal)))
+      (is (= 1 (count @calls)))
+      (is (= [{:closed true} {:closed false} 1] (first @calls))))))
+
+(deftest map-schema-equal?-asymmetric-props-test
+  (testing "returns false when only one schema has props"
+    (let [[mock-equal calls] (with-mock-equal)]
+      (is (not (map-schema-equal? [:map {:closed true} [:a :int]]
+                                  [:map [:a :int]] 0 debug-fn mock-equal)))
+      (is (not (map-schema-equal? [:map [:a :int]]
+                                  [:map {:closed true} [:a :int]] 0 debug-fn mock-equal)))
+      (is (empty? @calls)))))
+
+(deftest map-schema-equal?-entries-test
+  (testing "ignores field declaration order"
+    (let [mock-equal (fn [a b _] (= a b))]
+      (is (map-schema-equal? [:map [:a :int] [:b :str]]
+                             [:map [:b :str] [:a :int]] 0 debug-fn mock-equal))
+      (is (not (map-schema-equal? [:map [:a :int] [:b :str]]
+                                  [:map [:a :str] [:b :int]] 0 debug-fn mock-equal)))
+      (is (map-schema-equal? [:map [:name {:optional true} :string]]
+                             [:map [:name {:optional true} :string]] 0 debug-fn mock-equal)))))
+
+(deftest map-schema-equal?-multiple-fields-test
+  (testing "threads depth through every field comparison"
+    (let [[mock-equal calls] (with-mock-equal)]
+      (map-schema-equal? [:map [:a :int] [:b :str] [:c :bool]]
+                         [:map [:a :int] [:b :str] [:c :bool]] 7 debug-fn mock-equal)
+      (is (= 3 (count @calls)))
+      (is (every? #(= 8 (nth % 2)) @calls))
+      (is (= #{:int :str :bool} (set (map #(nth % 1) @calls)))))))
 
 (deftest recursive-functions-joined-test
   (testing "integration with depth tracking across functions"
