@@ -1,11 +1,11 @@
-(ns schemallic.integration.schemallic.malli.explain-test
+(ns schemallic.integration.schemallic.malli.malli-explain-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.malli :as m]))
 
-(deftest models-data-explain-test
+(deftest malli-explain-valid-invalid-test
   (testing "valid and invalid data against converted models using explain"
     (doseq [[label schema valid-data invalid-data] @models-data-sample]
       (let [malli (schema->malli schema)]
@@ -14,4 +14,6 @@
           (is (nil? (m/explain malli valid-data))))
 
         (testing (str "Invalid data: " label)
-          (is (some? (m/explain malli invalid-data))))))))
+          (let [explanation (m/explain malli invalid-data)]
+            (is (seq (:errors explanation))
+                (str label " invalid data should produce explain errors"))))))))

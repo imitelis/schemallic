@@ -78,8 +78,7 @@
     (resolve-convert-forms schema-form)))
 
 (defn eval-in-test
-  "Eval with *ns* pinned to this namespace -- under `lein test` the ambient
-   *ns* at assertion time may not carry this ns's aliases/refers."
-  [form]
-  (binding [*ns* (find-ns 'schemallic.integration.schemallic.core.fn-macro-test)]
+  "Eval with *ns* pinned to the caller-supplied test namespace."
+  [ns-sym form]
+  (binding [*ns* (find-ns ns-sym)]
     (eval form)))

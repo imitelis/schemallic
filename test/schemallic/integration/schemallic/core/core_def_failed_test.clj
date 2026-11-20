@@ -1,10 +1,10 @@
-(ns schemallic.integration.schemallic.core.def-failed-test
+(ns schemallic.integration.schemallic.core.core-def-failed-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-failed.core :refer [failed-sample]]))
 
-(deftest def-failed-test
+(deftest core-def-failed-unsupported-conversion-throws-test
   (testing "s/def with unsupported schema throws on conversion"
     (doseq [[label schema] @failed-sample]
 

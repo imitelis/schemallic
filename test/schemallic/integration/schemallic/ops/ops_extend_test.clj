@@ -1,18 +1,18 @@
-(ns schemallic.integration.schemallic.ops.merge-test
+(ns schemallic.integration.schemallic.ops.ops-extend-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.fixtures.models-operated.merge :refer [merge-sample]]
+   [schemallic.fixtures.models-operated.extend :refer [extend-sample]]
    [schemallic.integration.schemallic.aux.ops :refer [entry-key]]
    [schemallic.ops :as o]))
 
-(deftest merge-test
-  (testing "merge"
-    (doseq [[label s1 s2 _override new-keys preserved-keys] @merge-sample]
+(deftest ops-extend-key-addition-and-preservation-test
+  (testing "extend"
+    (doseq [[label base ext new-keys preserved-keys] @extend-sample]
 
       (testing label
-        (let [result  (o/merge s1 s2)
-              form    (m/form result)
+        (let [result (o/extend base ext)
+              form   (m/form result)
               entries (if (keyword? form) [] (rest form))]
           (doseq [k new-keys]
             (is (some #(= (entry-key %) k) entries)

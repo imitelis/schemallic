@@ -1,11 +1,11 @@
-(ns schemallic.integration.schemallic.malli.json-schema-test
+(ns schemallic.integration.schemallic.malli.malli-json-schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-transform.core :refer [models-transform-sample]]
    [schemallic.integration.schemallic.aux.malli :refer [closed-object-schema?]]
    [schemallic.malli :as m]))
 
-(deftest models-transform-json-schema-test
+(deftest malli-json-schema-generation-test
   (testing "m/json-schema generates valid JSON Schema for all transform models"
     (doseq [[label schema] @models-transform-sample]
 

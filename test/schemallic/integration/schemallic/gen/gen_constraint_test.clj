@@ -7,7 +7,7 @@
    [schemallic.gen :as g]
    [schemallic.types.registry :as registry]))
 
-(deftest gen-constraint-test
+(deftest gen-constraint-conformance-test
   (testing "constraint props: valid data conforms, invalid fails, gen-data conforms"
     (doseq [[label schema valid-data invalid-data] @models-constraint-sample]
 

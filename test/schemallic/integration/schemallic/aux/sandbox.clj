@@ -2,11 +2,14 @@
 
 (defmacro with-temp-ns [& body]
   `(let [ns-sym# (gensym "schemallic-test-ns-")]
-     (binding [*ns* (create-ns ns-sym#)]
-       (clojure.core/refer 'clojure.core)
+     (try
+       (binding [*ns* (create-ns ns-sym#)]
+         (clojure.core/refer 'clojure.core)
 
-       (require
-        '[schemallic.core :as s]
-        '[schemallic.fixtures.models.schema :as c])
+         (require
+          '[schemallic.core :as s]
+          '[schemallic.fixtures.models.schema :as c])
 
-       ~@body)))
+         ~@body)
+       (finally
+         (remove-ns ns-sym#)))))

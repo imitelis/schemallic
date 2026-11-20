@@ -10,7 +10,7 @@
 (def prim-bool true)
 (def prim-keyword :my-keyword)
 (def prim-symbol 'my-symbol)
-(def prim-uuid (random-uuid))
+(def prim-uuid (h/uuid 1))
 ;; (def prim-any "anything goes")
 
 ;; Basic predicates
@@ -40,7 +40,7 @@
           :created #inst "2023-06-15T14:45:30.123Z"}})
 
 (def pred-game-character
-  {:id (random-uuid)
+  {:id (h/uuid 2)
    :stats {:level 45
            :experience 125000
            :health 85}
@@ -90,7 +90,7 @@
                  :notifications true}})
 
 (def cond-pre-game-stats
-  {:player {:id (random-uuid)
+  {:player {:id (h/uuid 3)
             :level 10
             :achievements ["first-blood" "sharp-shooter"]}
    :inventory {:sword {:damage 10} :shield {:defense 5}}})
@@ -261,7 +261,7 @@
    :owner {:name "John Smith" :phone "555-1234"}})
 
 (def employee
-  {:id (random-uuid)
+  {:id (h/uuid 4)
    :personal {:name "Jane Doe"
               :email "jane@company.com"
               :address {:street "123 Main St"
@@ -323,7 +323,7 @@
    :log_level :info})
 
 (def user-profile
-  {:id (random-uuid)
+  {:id (h/uuid 5)
    :username "john_doe_123"
    :status 'active
    :permissions #{:read :write}
@@ -349,7 +349,7 @@
 
 (def game-entity
   {:entity_type 'player
-   :id (random-uuid)
+   :id (h/uuid 6)
    :position {:x 10.5 :y 20.3 :z 5.0}
    :properties {:health 100
                 :name "Player One"
@@ -409,7 +409,7 @@
    :environment :production})
 
 (def post
-  {:id (random-uuid)
+  {:id (h/uuid 7)
    :author {:username "user_123"
             :display_name "John Doe"
             :verified true
@@ -433,7 +433,7 @@
 (def leaderboard
   {:game_id "BATTLE_ROYALE_2024"
    :season 5
-   :entries [{:player {:id (random-uuid)
+   :entries [{:player {:id (h/uuid 8)
                        :username "Pro_Player_1"
                        :rank_tier :diamond}
               :stats {:matches_played 150
@@ -453,7 +453,7 @@
               :mode :solo}})
 
 (def iot-device
-  {:device_id (random-uuid)
+  {:device_id (h/uuid 9)
    :model "SENSOR_PRO_V3"
    :firmware "2.1.0"
    :location {:building "Main Office"
@@ -475,7 +475,7 @@
 
 ;; Ultra complex
 (def game-character
-  {:id (random-uuid)
+  {:id (h/uuid 10)
    :profile {:username "WarriorKing"
              :level 45
              :class :warrior}
@@ -497,20 +497,20 @@
                             :country "US"}
                   :contacts {:phone "555-0123"
                              :email "info@company.com"}}
-   :departments {"Engineering" {:manager {:id (random-uuid)
+   :departments {"Engineering" {:manager {:id (h/uuid 11)
                                           :profile {:name "Tech Lead"
                                                     :credentials #{:architect :senior}}}
-                                :employees [{:id (random-uuid)
+                                :employees [{:id (h/uuid 12)
                                              :role {:type :engineer
                                                     :skills #{:clojure :python}
                                                     :projects ["Project A" nil]}
                                              :compensation {:base 120000.0
                                                             :bonus 15000.0
                                                             :equity #{:stocks}}}]}
-                 "Sales" {:manager {:id (random-uuid)
+                 "Sales" {:manager {:id (h/uuid 13)
                                     :profile {:name "Sales Manager"
                                               :credentials #{:leadership}}}
-                          :employees [{:id (random-uuid)
+                          :employees [{:id (h/uuid 14)
                                        :role {:territory :north
                                               :clients {"ClientA" {:industry "Tech"
                                                                    :revenue 500000.0}}}
@@ -578,7 +578,7 @@
                        :middleware [identity]
                        :auth true})
 
-(def opt-game-character {:id (random-uuid)
+(def opt-game-character {:id (h/uuid 15)
                          :stats {:level 45
                                  :experience 125000
                                  :health 85}
@@ -630,7 +630,7 @@
                                  :whitelist [:admin :service]}
                     :tags ["v1" "public"]})
 
-(def opt-game-character-settings {:id (random-uuid)
+(def opt-game-character-settings {:id (h/uuid 16)
                                   :stats {:level 45
                                           :experience 125000
                                           :health 85

@@ -1,4 +1,4 @@
-(ns schemallic.integration.schemallic.core.def-registry-test
+(ns schemallic.integration.schemallic.core.core-def-registry-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
@@ -19,7 +19,7 @@
    {:pos-int pos-int-type}
    registry/default-malli-registry))
 
-(deftest loading-schemallic-does-not-pollute-malli-registry-test
+(deftest core-def-registry-no-default-registry-pollution-test
   (testing "schemallic's custom types (:number, :inst) stay out of malli's default registry"
     (is (thrown-with-msg? ExceptionInfo #":malli.core/invalid-schema"
                           (m/validate :number 5)))
@@ -32,7 +32,7 @@
     (is (malli/validate {:n s/Num} {:n 5}))
     (is (malli/validate {:d s/Inst} {:d (Date.)}))))
 
-(deftest public-api-honors-custom-registry-test
+(deftest core-def-registry-custom-registry-honored-test
   (testing "validate resolves custom types only when the registry is passed"
     (is (malli/validate [:map [:q :pos-int]] {:q 5} custom-registry))
     (is (not (malli/validate [:map [:q :pos-int]] {:q -1} custom-registry)))

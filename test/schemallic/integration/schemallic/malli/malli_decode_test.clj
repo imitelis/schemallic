@@ -1,10 +1,10 @@
-(ns schemallic.integration.schemallic.malli.decode-test
+(ns schemallic.integration.schemallic.malli.malli-decode-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-transform.core :refer [models-transform-sample]]
    [schemallic.malli :as m]))
 
-(deftest models-transform-decode-test
+(deftest malli-decode-wire-transform-test
   (testing "m/decode transforms wire data to typed data and does not throw on invalid data"
 
     (testing "transforms wire data to typed data"
@@ -12,7 +12,9 @@
         (testing (str "Decode: " label)
           (is (= output (m/decode schema input))))))
 
-    (testing "does not throw on invalid data"
+    (testing "does not validate constraints on invalid data"
       (doseq [[label schema {:keys [invalid]}] @models-transform-sample]
         (testing (str "Decode invalid: " label)
-          (is (some? (m/decode schema invalid))))))))
+          (let [decoded (m/decode schema invalid)]
+            (is (false? (m/validate schema decoded))
+                (str "Decode invalid should stay invalid: " label))))))))

@@ -4,16 +4,12 @@
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.gen :as g]))
 
-(deftest gen-schema-test
+(deftest gen-schema-conversion-test
   (testing "generated schemas can be converted to Malli"
 
     (testing "with 0 params (defaults)"
       (let [rand-schema (g/gen-schema)
             malli-schema (schema->malli rand-schema)]
-        (is (some? malli-schema)
-            (str "Conversion failed.\n"
-                 "Random schema:\n" (pr-str rand-schema) "\n\n"
-                 "Malli schema:\n" (pr-str malli-schema)))
         (is (vector? malli-schema)
             (str "Malli schema should be a vector for " (pr-str rand-schema)))
         (is (= :map (first malli-schema))
@@ -25,10 +21,6 @@
         (testing (str "num-keys=" num-keys)
           (let [rand-schema (g/gen-schema num-keys)
                 malli-schema (schema->malli rand-schema)]
-            (is (some? malli-schema)
-                (str "Conversion failed.\n"
-                     "Random schema:\n" (pr-str rand-schema) "\n\n"
-                     "Malli schema:\n" (pr-str malli-schema)))
             (is (vector? malli-schema)
                 (str "Malli schema should be a vector for num-keys=" num-keys))
             (is (= :map (first malli-schema))
@@ -44,10 +36,6 @@
         (testing (str "num-keys=" num-keys ", depth=" depth)
           (let [rand-schema (g/gen-schema num-keys depth)
                 malli-schema (schema->malli rand-schema)]
-            (is (some? malli-schema)
-                (str "Conversion failed.\n"
-                     "Random schema:\n" (pr-str rand-schema) "\n\n"
-                     "Malli schema:\n" (pr-str malli-schema)))
             (is (vector? malli-schema)
                 (str "Malli schema should be a vector for num-keys=" num-keys " depth=" depth))
             (is (= :map (first malli-schema))

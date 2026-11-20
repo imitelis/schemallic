@@ -1,10 +1,10 @@
-(ns schemallic.integration.schemallic.malli.coercer-test
+(ns schemallic.integration.schemallic.malli.malli-coercer-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-transform.core :refer [models-transform-sample]]
    [schemallic.malli :as m]))
 
-(deftest models-transform-coercer-test
+(deftest malli-coercer-reusable-coercion-test
   (testing "m/coercer creates reusable coercer function (decode + validate)"
     (doseq [[label schema {:keys [input output invalid]}] @models-transform-sample]
 

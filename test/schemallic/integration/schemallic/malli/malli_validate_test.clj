@@ -1,11 +1,11 @@
-(ns schemallic.integration.schemallic.malli.validate-test
+(ns schemallic.integration.schemallic.malli.malli-validate-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.fixtures.models-data.core :refer [models-data-sample]]
    [schemallic.malli :as m]))
 
-(deftest models-data-validation-test
+(deftest malli-validate-valid-invalid-test
   (testing "valid and invalid data against converted models"
     (doseq [[label schema valid-data invalid-data] @models-data-sample]
       (let [malli (schema->malli schema)]

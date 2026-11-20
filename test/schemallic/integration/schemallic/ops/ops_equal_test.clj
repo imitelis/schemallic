@@ -1,10 +1,10 @@
-(ns schemallic.integration.schemallic.ops.equal-test
+(ns schemallic.integration.schemallic.ops.ops-equal-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-operated.equal :refer [equal-sample]]
    [schemallic.ops :as o]))
 
-(deftest equal-test
+(deftest ops-equal-comparison-test
   (testing "equal"
     (doseq [[label s1 s2 expected?] @equal-sample]
 

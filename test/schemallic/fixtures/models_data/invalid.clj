@@ -1,6 +1,7 @@
 (ns schemallic.fixtures.models-data.invalid
   (:require
-   [schemallic.core :as s]))
+   [schemallic.core :as s]
+   [schemallic.fixtures.helpers.models :as h]))
 
 ;; Primitive types
 (def prim-str 123)
@@ -527,7 +528,7 @@
                        :middleware "not-vector"
                        :auth "not-bool"})
 
-(def opt-game-character {:id (random-uuid)
+(def opt-game-character {:id (h/uuid 17)
                          :stats {:level 1
                                  :experience 0
                                  :health 100}
@@ -571,7 +572,7 @@
                                  :whitelist "not-vector"}
                     :tags "not-vector"})
 
-(def opt-game-character-settings {:id (random-uuid)
+(def opt-game-character-settings {:id (h/uuid 18)
                                   :stats {:level "not-int"
                                           :experience "not-int"
                                           :health "not-int"

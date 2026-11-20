@@ -1,7 +1,13 @@
 (ns schemallic.fixtures.helpers.models
-  (:import [java.time Instant]))
+  (:import [java.time Instant]
+           [java.util UUID]))
 
-(defn instant [] (Instant/now))
+(def fixed-instant (Instant/parse "2024-01-01T00:00:00Z"))
+
+(defn instant [] fixed-instant)
+
+(defn uuid [n]
+  (UUID/fromString (format "00000000-0000-4000-8000-%012d" n)))
 
 (defn custom-string-fn [x]
   (and (string? x) (> (count x) 5)))

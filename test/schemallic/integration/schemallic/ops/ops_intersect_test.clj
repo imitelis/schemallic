@@ -1,11 +1,11 @@
-(ns schemallic.integration.schemallic.ops.intersect-test
+(ns schemallic.integration.schemallic.ops.ops-intersect-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.fixtures.models-operated.intersect :refer [intersect-sample]]
    [schemallic.ops :as o]))
 
-(deftest intersect-test
+(deftest ops-intersect-shared-key-selection-test
   (testing "intersect"
     (doseq [[label s1 s2 shared-keys absent-keys] @intersect-sample]
 

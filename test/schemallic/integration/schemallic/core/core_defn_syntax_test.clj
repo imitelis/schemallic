@@ -1,25 +1,26 @@
-(ns schemallic.integration.schemallic.core.defn-syntax-test
+(ns schemallic.integration.schemallic.core.core-defn-syntax-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [schema.core]
    [schemallic.integration.schemallic.aux.sandbox :refer [with-temp-ns]])
   (:import
    (clojure.lang ExceptionInfo)
    (java.io StringWriter)))
 
-(deftest defn-zero-arg-test
+(deftest core-defn-syntax-zero-arg-test
   (testing "s/defn with zero arguments compiles and runs"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'get-version ':- 'schema.core/Str
                   [] "1.0.0"))
       (is (= "1.0.0" ((resolve 'get-version)))))))
 
-(deftest defn-no-return-type-test
+(deftest core-defn-syntax-no-return-type-test
   (testing "s/defn without :- return type compiles"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'log-message
                   '[msg :- schema.core/Str]
                   '(println msg)))
-      (is (some? (resolve 'log-message))
+      (is (var? (resolve 'log-message))
           "var should exist")
 
       (testing "no schema metadata when return type is absent"
@@ -44,13 +45,13 @@
           (is (nil? ((resolve 'log-message) "hello"))
               "correct arg type succeeds"))))))
 
-(deftest defn-no-return-no-args-test
+(deftest core-defn-syntax-no-return-no-args-test
   (testing "s/defn without return type and without args compiles"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'now
                   []
                   '(System/currentTimeMillis)))
-      (is (some? (resolve 'now))
+      (is (var? (resolve 'now))
           "var should exist")
 
       (testing "no schema metadata when return type is absent"
@@ -67,7 +68,7 @@
           (is (integer? result)
               "should return a timestamp integer"))))))
 
-(deftest defn-single-arity-schema-format-test
+(deftest core-defn-syntax-single-arity-schema-format-test
   (testing "s/defn single-arity :schema is a single FnSchema (not a vector)"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'add ':- 'schema.core/Int
@@ -75,14 +76,12 @@
                   '(+ x y)))
       (let [md (meta (resolve 'add))
             schema-val (:schema md)]
-        (is (some? schema-val)
-            ":schema should be present")
         (is (not (vector? schema-val))
             ":schema should not be a vector for single-arity")
         (is (= "schema.core.FnSchema" (.getName (class schema-val)))
             ":schema should be a FnSchema")))))
 
-(deftest defn-multi-arity-schema-format-test
+(deftest core-defn-syntax-multi-arity-schema-format-test
   (testing "s/defn multi-arity :schema is a vector of FnSchemas"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'greet ':- 'schema.core/Str
@@ -99,7 +98,7 @@
         (is (every? #(= "schema.core.FnSchema" (.getName (class %))) schema-val)
             "every entry should be a FnSchema")))))
 
-(deftest defn-multi-arity-runtime-validation-test
+(deftest core-defn-syntax-multi-arity-runtime-validation-test
   (testing "s/defn multi-arity validates args at runtime"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'greet2 ':- 'schema.core/Str
@@ -118,7 +117,7 @@
         (is (thrown? ExceptionInfo
                      ((resolve 'greet2) 42 "Smith")))))))
 
-(deftest defn-single-arity-schema-content-test
+(deftest core-defn-syntax-single-arity-schema-content-test
   (testing "s/defn single-arity :schema contains correct return and arg types"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'add ':- 'schema.core/Int
@@ -133,7 +132,7 @@
         (is (= 2 (count (first (:input-schemas schema-val))))
             "arity should have 2 args")))))
 
-(deftest defn-multi-arity-schema-content-test
+(deftest core-defn-syntax-multi-arity-schema-content-test
   (testing "s/defn multi-arity :schema entries contain correct types per arity"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'greet3 ':- 'schema.core/Str
@@ -153,7 +152,7 @@
           (is (= 2 (count (first (:input-schemas arity2))))
               "second arity has 2 args"))))))
 
-(deftest defn-schema-on-fn-object-test
+(deftest core-defn-syntax-schema-on-fn-object-test
   (testing ":schema is present on both var and fn object"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'multiply ':- 'schema.core/Int
@@ -161,9 +160,9 @@
                   '(* a b)))
       (let [var-md (meta (resolve 'multiply))
             fn-md (meta @(resolve 'multiply))]
-        (is (some? (:schema var-md))
+        (is (instance? schema.core.FnSchema (:schema var-md))
             ":schema should be on var")
-        (is (some? (:schema fn-md))
+        (is (instance? schema.core.FnSchema (:schema fn-md))
             ":schema should be on fn object")
         (is (= (:schema var-md) (:schema fn-md))
             "var and fn object :schema should be equal")))))

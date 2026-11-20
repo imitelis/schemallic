@@ -6,7 +6,7 @@
   (:import
    [clojure.lang IObj]))
 
-(deftest gen-edn-test
+(deftest gen-edn-metadata-generation-test
   (testing "generated EDN as metadata to existing schemas"
     (doseq [[label schema _malli _type] @models-sample]
 

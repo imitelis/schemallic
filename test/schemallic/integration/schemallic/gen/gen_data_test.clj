@@ -9,7 +9,7 @@
                                                       seed-preserved?]]
    [schemallic.types.registry :as registry]))
 
-(deftest gen-data-test
+(deftest gen-data-conformance-and-seeding-test
   (testing "generated data conforms to converted schemas"
     (doseq [[label schema valid _invalid] @models-data-sample]
 

@@ -1,10 +1,10 @@
-(ns schemallic.integration.schemallic.ops.equiv-test
+(ns schemallic.integration.schemallic.ops.ops-equiv-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-operated.equiv :refer [equiv-sample]]
    [schemallic.ops :as o]))
 
-(deftest equiv-test
+(deftest ops-equiv-comparison-test
   (testing "equiv"
     (doseq [[label source target expected?] @equiv-sample]
 

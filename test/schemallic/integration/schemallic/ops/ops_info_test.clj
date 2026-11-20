@@ -1,10 +1,10 @@
-(ns schemallic.integration.schemallic.ops.info-test
+(ns schemallic.integration.schemallic.ops.ops-info-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-operated.info :refer [info-sample]]
    [schemallic.ops :as o]))
 
-(deftest info-test
+(deftest ops-info-structure-report-test
   (testing "info"
     (doseq [[label schema expected] @info-sample]
 
@@ -16,12 +16,12 @@
           (is (contains? info :types))
           (is (contains? info :behavior))
 
-          (when-let [req (:required-keys expected)]
-            (is (= req (set (get-in info [:keys :required])))
+          (when (contains? expected :required-keys)
+            (is (= (:required-keys expected) (set (get-in info [:keys :required])))
                 (str "Required keys mismatch for " label)))
 
-          (when-let [opt (:optional-keys expected)]
-            (is (= opt (set (get-in info [:keys :optional])))
+          (when (contains? expected :optional-keys)
+            (is (= (:optional-keys expected) (set (get-in info [:keys :optional])))
                 (str "Optional keys mismatch for " label)))
 
           (when (contains? expected :has-fn?)

@@ -1,10 +1,10 @@
-(ns schemallic.integration.schemallic.malli.type-test
+(ns schemallic.integration.schemallic.malli.malli-type-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models.core :refer [models-sample]]
    [schemallic.malli :as m]))
 
-(deftest schema-models-type-test
+(deftest malli-type-schema-type-test
   (testing "checking malli.core/type for converted schemas"
     (doseq [[label _schema malli expected-type] @models-sample]
 

@@ -1,4 +1,4 @@
-(ns schemallic.integration.schemallic.malli.coerce-test
+(ns schemallic.integration.schemallic.malli.malli-coerce-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-transform.core :refer [models-transform-sample]]
@@ -6,7 +6,7 @@
   (:import
    [clojure.lang ExceptionInfo]))
 
-(deftest models-transform-coerce-test
+(deftest malli-coerce-decode-and-validate-test
   (testing "m/coerce decodes and validates wire data"
     (doseq [[label schema {:keys [input output invalid]}] @models-transform-sample]
 
