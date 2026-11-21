@@ -12,7 +12,7 @@
       (let [malli (schema->malli schema)]
 
         (testing (str "Valid data returns nil: " label)
-          (is (nil? (m/humanize malli valid-data))))
+          (is (= nil (m/humanize malli valid-data))))
 
         (testing (str "Invalid data returns non-nil with messages: " label)
           (let [result (m/humanize malli invalid-data)]

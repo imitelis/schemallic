@@ -11,7 +11,7 @@
       (let [malli (schema->malli schema)]
 
         (testing (str "Valid data: " label)
-          (is (nil? (m/explain malli valid-data))))
+          (is (= nil (m/explain malli valid-data))))
 
         (testing (str "Invalid data: " label)
           (let [explanation (m/explain malli invalid-data)]

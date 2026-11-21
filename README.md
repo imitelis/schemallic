@@ -573,7 +573,7 @@ Not every `?` function belongs in `checks/`. Domain decides placement:
 | Directory | Type | Contents | Assertions |
 |-----------|------|----------|-----------|
 | `unit/` | Module tests | 7 subdirs — checks, comparator, converter, generator, internals, operator, transforms | 2,998 |
-| `integration/` | End-to-end | 4 subdirs — core, gen, malli, ops (mirrors src/) | 23,978 |
+| `integration/` | End-to-end | 4 subdirs — core, gen, malli, ops (mirrors src/) | 23,979 |
 | `fixtures/models_*` | Schema variants | 7 plural-named dirs — data, failed, operated, performed, valued | — |
 
 ### Test Selectors
@@ -601,7 +601,7 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | `gen` | `integration.schemallic.gen` | `src/gen` | Generator e2e | — |
 | `malli` | `integration.schemallic.malli` | `src/malli` | Malli output e2e | — |
 | `ops` | `integration.schemallic.ops` | `src/ops` | Operator e2e | — |
-| `integration` *(all)* | `schemallic.integration` | all above | Full integration suite | **23,978** |
+| `integration` *(all)* | `schemallic.integration` | all above | Full integration suite | **23,979** |
 
 ## Guidelines
 

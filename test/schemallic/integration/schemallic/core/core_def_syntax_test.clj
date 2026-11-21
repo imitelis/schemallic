@@ -17,7 +17,7 @@
       (let [v (resolve 'my-val)]
         (is (= 42 @v))
         (is (= "A plain value" (:doc (meta v))))
-        (is (nil? (:schemallic/schema (meta v))))))))
+        (is (not (contains? (meta v) :schemallic/schema)))))))
 
 (deftest core-def-syntax-schema-docstring-test
   (testing "s/def schema with docstring preserves :doc on var"

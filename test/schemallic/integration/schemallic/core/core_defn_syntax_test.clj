@@ -41,9 +41,12 @@
         (is (thrown? ExceptionInfo
                      ((resolve 'log-message) 42))
             "wrong arg type throws")
-        (binding [*out* (StringWriter.)]
-          (is (nil? ((resolve 'log-message) "hello"))
-              "correct arg type succeeds"))))))
+        (let [out (StringWriter.)]
+          (binding [*out* out]
+            (is (= nil ((resolve 'log-message) "hello"))
+                "correct arg type succeeds"))
+          (is (= "hello" (.trim (str out)))
+              "correct arg type prints message"))))))
 
 (deftest core-defn-syntax-no-return-no-args-test
   (testing "s/defn without return type and without args compiles"

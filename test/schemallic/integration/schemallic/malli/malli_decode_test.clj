@@ -16,5 +16,5 @@
       (doseq [[label schema {:keys [invalid]}] @models-transform-sample]
         (testing (str "Decode invalid: " label)
           (let [decoded (m/decode schema invalid)]
-            (is (false? (m/validate schema decoded))
+            (is (= false (m/validate schema decoded))
                 (str "Decode invalid should stay invalid: " label))))))))
