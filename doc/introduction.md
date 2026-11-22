@@ -1,12 +1,63 @@
 #  Introduction
 
-## When to use Schemallic
+## Why Schemallic?
 
-Use Schemallic when you want `schema.core` syntax but you need Malli validation, coercion, generation and schema ops. It does not replace Malli — it gives your schemas a Malli form.
+Schemallic started as a way to keep *Schema.core* syntax while using Reitit's Malli ecosystem. It grew into a full Schema toolbox.
 
-## How it works
+Schemallic can be used for:
 
-Write schema.core syntax -> Schemallic converts to Malli -> use the Malli ecosystem on the same schema.
+- Schema validation and detailed error messages through Malli
+- Schema coercion, encoding and decoding for HTTP params, JSON and config data
+- Pydantic-like props on individual schema values
+- Reitit routes, JSON Schema and OpenAPI integration
+- Registry-backed named and recursive schemas
+- Data generation and random schema generation
+- Schema comparison, compatibility and composition
+- Custom schema types and Malli introspection
+
+The point is not "Schema vs Malli". The point is: use everything from Malli (and more), and still keep Schema syntax.
+
+## Usage
+
+### How it works
+
+Schemallic converts one way: `schema.core` forms -> Malli forms. There is no reverse conversion.
+
+The center is `SchemallicConverter` (`src/schemallic/converter/protocol.clj`). Its default implementation lives in `converter/core.clj`. `p/convert` delegates to a `resolve-type` multimethod: primitive, predicate, combinator, fn schema, regex, map/vector/set, recursive, or literal fallback. Handlers in `converter/handlers.clj` call the same dispatch for nested values, so conversion recurses through the whole schema. Maps become closed `[:map {:closed true} ...]` unless metadata opts out. Results are cached by object identity.
+
+`s/def` captures reader metadata at macro time when needed, stores named schemas in the protocol-backed def-macro registry, and attaches the converted Malli form to the var. Props are split into Malli-native props, native `[:re]` schemas, `[:and ...]` constraints and gen-only hints. `s/recursive #'Name` produces `[:schema {:registry ...} key]`; self-references become `[:ref key]`. Custom `:inst` and `:number` live in a separate Malli registry passed as `{:registry ...}`.
+
+`malli`, `gen` and `ops` all consume converted forms. Validation/coercion/introspection go through Malli with `CoercionTransformer` for encode/decode/coerce. `gen-data` builds data from the converted schema and retries generation failures; ops compare or compose Malli forms. Errors are `ex-info` with a machine-readable `:code`, and converter failures carry a trail through the schema tree.
+
+### Basic usage
+
+Schemallic re-exports everything you need from *Schema.core* -- you can use it without requiring *Schema.core* directly:
+
+```clojure
+(require '[schemallic.core :as s]
+         '[schemallic.malli :as m])
+
+;; Define schemas
+(s/def User {:id s/Int :name s/Str})
+(s/def CreateUserRequest {:name s/Str :email s/Str})
+
+;; Validate variables
+(s/def username :- s/Str "alice")
+
+;; Define validated functions
+(s/defn create-user :- User
+  [req :- CreateUserRequest]
+  {:id 1 :name (:name req)})
+
+;; Validate with Malli
+(m/validate User {:id 1 :name "Alice"})  ;; => true
+```
+
+All *Schema.core* types (`Int`, `Str`, `Bool`, etc.) and macros (`def`, `defn`, `optional-key`, etc.) are available under the `s/` alias.
+
+### Across the ecosystem
+
+The same schema then works across the rest of the ecosystem:
 
 ```clojure
 (require '[schemallic.core :as s]
@@ -25,15 +76,7 @@ Write schema.core syntax -> Schemallic converts to Malli -> use the Malli ecosys
 (o/equal User {:id s/Int :name s/Str})         ; => true
 ```
 
-## Why Schema <-> Malli bridge
-
-- Validation and detailed error messages with path information.
-- Coercion for HTTP params, JSON and config data.
-- Reitit middleware compatibility.
-- JSON Schema generation and OpenAPI integration through Reitit.
-- Malli introspection and tooling on schemas written in schema.core syntax.
-
-## Reitit integration
+### Reitit integration
 
 Schemallic schemas can be used directly in Reitit route `:parameters` and `:responses` with Malli coercion.
 
@@ -62,7 +105,7 @@ Schemallic schemas can be used directly in Reitit route `:parameters` and `:resp
                  coercion/coerce-response-middleware]}))
 ```
 
-## Choosing the right API
+### Choosing the right API
 
 - Use `m/validate` for quick true/false checks.
 - Use `m/explain` for detailed error analysis in development.
@@ -73,7 +116,7 @@ Schemallic schemas can be used directly in Reitit route `:parameters` and `:resp
 - Use `m/json-schema` for API documentation and client generation.
 - Use `m/form` for runtime schema introspection.
 
-## Use cases
+### Use cases
 
 - Property-based testing with `g/gen-data`.
 - API fuzzing with generated requests.
@@ -108,15 +151,14 @@ Maps default to closed (`:closed true`) — extra keys are rejected unless expli
 
 Nested maps are individually closed as well — the `handle-map*` converter enforces this at every level.
 
-
-## Pydantic-like Validation
+### Pydantic-like Validation
 
 Reader metadata on schema entry values becomes inline validation, similar to Python's Pydantic `Field(...)`:
 
 ```clojure
 (s/def User
   {:id   ^{:min 1 :positive true}           s/Int
-   :name ^{:min 1 :max 50 :re #"^[A-Z]"}   s/Str
+   :name ^{:min 1 :max 50 :re #"^[A-Z]"}    s/Str
    :age  ^{:min 0 :max 150}                 s/Int})
 
 (m/validate User {:id 1 :name "Alice" :age 30})   ;; => true
@@ -240,8 +282,7 @@ The conversion from Schema map to Malli:
 | `^{:min 1 :max 50 :re #"^[A-Z]"} s/Str` | -> | `[:and :string {:min 1 :max 50} [:fn #"^[A-Z]"]]` |
 | `^{:doc "A name"} s/Str` | -> | `[:string {:doc "A name"}]` |
 
-
-## Function Schema (`=>`)
+### Function Schema (`=>`)
 
 `s/=>` produces *Malli* `[:-> ...]` schemas directly — no Prismatic `FnSchema` pass-through. Two ways to use it:
 
@@ -383,8 +424,7 @@ Symbol-based destructuring works the same way as `:keys`, but with quoted symbol
 
 Any map form in arg position triggers map destructuring; any vector form triggers vector destructuring. Works identically to `schema.core/defn`.
 
-
-## `s/def`: One Macro, Three Behaviors
+### `s/def`: One Macro, Three Behaviors
 
 `s/def` dispatches on its argument shape:
 
@@ -403,30 +443,3 @@ Any map form in arg position triggers map destructuring; any vector form trigger
 ```
 
 Forgetting the `:-` is easy when migrating from an un-annotated `def`; it fails **silently** (you get a plain var instead of a validation error), so check the arg shape when a validated variable doesn't seem to be enforcing anything.
-
-
-## Usage
-
-Schemallic re-exports everything you need from *Schema.core* -- you can use it without requiring *Schema.core* directly:
-
-```clojure
-(require '[schemallic.core :as s]
-         '[schemallic.malli :as m])
-
-;; Define schemas
-(s/def User {:id s/Int :name s/Str})
-(s/def CreateUserRequest {:name s/Str :email s/Str})
-
-;; Validate variables
-(s/def username :- s/Str "alice")
-
-;; Define validated functions
-(s/defn create-user :- User
-  [req :- CreateUserRequest]
-  {:id 1 :name (:name req)})
-
-;; Validate with Malli
-(m/validate User {:id 1 :name "Alice"})  ;; => true
-```
-
-All *Schema.core* types (`Int`, `Str`, `Bool`, etc.) and macros (`def`, `defn`, `optional-key`, etc.) are available under the `s/` alias.
