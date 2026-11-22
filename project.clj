@@ -1,6 +1,7 @@
-(defproject schemallic "0.1.0-SNAPSHOT"
+(defproject schemallic "0.9.1"
   :description "A semantic bridge between schema.core and malli.core."
-  :url "http://example.com/FIXME"
+  :url "https://github.com/imitelis/schemallic"
+  :scm {:url "https://github.com/imitelis/schemallic"}
   :license {:name "Eclipse Public License 1.0"
             :url "https://opensource.org/license/epl-1-0/"}
   :dependencies [[org.clojure/clojure "1.12.4"]
