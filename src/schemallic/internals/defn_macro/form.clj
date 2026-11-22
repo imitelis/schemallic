@@ -6,6 +6,7 @@
   (:require
    [malli.core :as m]
    [schema.core :as s]
+   [schemallic.checks.base :refer [destructuring-binding-name]]
    [schemallic.converter.protocol]
    [schemallic.error.core :refer [raise]]
    [schemallic.transforms.schema :refer [binding->schema-key
@@ -22,29 +23,10 @@
   [ds-form :- s/Any
    schema-key :- s/Keyword]
   (when (map? ds-form)
-    (let [;; Check if schema-key matches a :keys binding
-          keys-match (when-let [ks (:keys ds-form)]
-                       (first (filter #(= (keyword %) schema-key) ks)))
-          ;; Check :strs
-          strs-match (when-let [ss (:strs ds-form)]
-                       (first (filter #(= (keyword (name %)) schema-key) ss)))
-          ;; Check :syms
-          syms-match (when-let [ss (:syms ds-form)]
-                       (first (filter #(= (keyword (name %)) schema-key) ss)))
-          ;; Check explicit bindings: {binding-name quoted-key} or {nested-form :key-name}
-          ;; Returns the binding NAME (left side) which could be a map (nested destructuring)
-          explicit-match (some (fn [[bk sv]]
-                                 (when (and (not (keyword? bk))
-                                            (= (sym->keyword sv) schema-key))
-                                   bk))
-                               (dissoc ds-form :keys :strs :syms :or :as :when :while))
-          binding-name (or keys-match strs-match syms-match explicit-match)]
-      (when binding-name
-        (if (map? binding-name)
-          ;; The binding name IS the nested destructuring form (e.g., {[x y] :coords})
-          binding-name
-          ;; Otherwise, look up the nested form from the ds-form
-          (get ds-form binding-name))))))
+    (when-let [binding-name (destructuring-binding-name ds-form schema-key)]
+      (if (map? binding-name)
+        binding-name
+        (get ds-form binding-name)))))
 
 (s/defn or-keys-from-destructuring :- (s/maybe #{s/Any})
   "Extracts schema keys that should be optional based on :or defaults.

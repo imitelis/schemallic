@@ -6,7 +6,8 @@
    form, guiding how transforms convert schema entries and literals."
   (:require
    [schema.core :as s]
-   [schemallic.checks.schema :refer [raw-function?]]))
+   [schemallic.checks.schema :refer [raw-function?]]
+   [schemallic.transforms.schema :refer [sym->keyword]]))
 
 ;; Forward declaration for recursive calls
 (declare literal-collection?)
@@ -17,6 +18,24 @@
    or [x y] :- Schema in defn arg vectors."
   [form :- s/Any]
   (or (map? form) (vector? form)))
+
+(s/defn destructuring-binding-name :- (s/maybe s/Any)
+  "Find the local binding name associated with a schema key in a destructuring map."
+  [ds-form :- s/Any
+   schema-key :- s/Keyword]
+  (when (map? ds-form)
+    (let [keys-match (when-let [ks (:keys ds-form)]
+                       (first (filter #(= (keyword %) schema-key) ks)))
+          strs-match (when-let [ss (:strs ds-form)]
+                       (first (filter #(= (keyword (name %)) schema-key) ss)))
+          syms-match (when-let [ss (:syms ds-form)]
+                       (first (filter #(= (keyword (name %)) schema-key) ss)))
+          explicit-match (some (fn [[bk sv]]
+                                 (when (and (not (keyword? bk))
+                                            (= (sym->keyword sv) schema-key))
+                                   bk))
+                               (dissoc ds-form :keys :strs :syms :or :as :when :while))]
+      (or keys-match strs-match syms-match explicit-match))))
 
 (s/defn atomic-value? :- s/Bool
   "Returns true if value is an atomic EDN value.

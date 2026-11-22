@@ -2,8 +2,9 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.checks.base :refer [atomic-value? destructuring-form?
-                                   literal-collection? literal-value?]]
+   [schemallic.checks.base :refer [atomic-value? destructuring-binding-name
+                                   destructuring-form? literal-collection?
+                                   literal-value?]]
    [schemallic.core :as s])
   (:import
    [java.util Date UUID]))
@@ -27,6 +28,39 @@
     (is (not (destructuring-form? :keyword)))
     (is (not (destructuring-form? nil)))
     (is (not (destructuring-form? '(list))))))
+
+(deftest destructuring-binding-name-test
+  (testing ":keys bindings"
+    (is (= 'address
+           (destructuring-binding-name '{:keys [address] address {:keys [street]}}
+                                       :address))))
+
+  (testing ":strs and :syms bindings"
+    (is (= 'addr
+           (destructuring-binding-name '{:strs [addr] addr {:keys [street]}}
+                                       :addr)))
+    (is (= 'addr
+           (destructuring-binding-name '{:syms [addr] addr {:keys [street]}}
+                                       :addr))))
+
+  (testing "explicit bindings"
+    (is (= '{:keys [street]}
+           (destructuring-binding-name '{{:keys [street]} :address}
+                                       :address)))
+    (is (= 'addr
+           (destructuring-binding-name '{addr "address"}
+                                       :address)))))
+
+(deftest destructuring-binding-name-edge-test
+  (testing "non-map forms return nil"
+    (is (nil? (destructuring-binding-name '[x y] :x)))
+    (is (nil? (destructuring-binding-name nil :x)))
+    (is (nil? (destructuring-binding-name 42 :x))))
+
+  (testing "unmatched keys and special keys return nil"
+    (is (nil? (destructuring-binding-name '{:keys [a]} :b)))
+    (is (nil? (destructuring-binding-name '{:or {a 1}} :or)))
+    (is (nil? (destructuring-binding-name '{:as result} :as)))))
 
 (deftest atomic-value?-test
   (testing "strings are atomic"
