@@ -47,6 +47,12 @@
       coll
       (conj coll x))))
 
+(s/defn collection-size-bounds :- [s/Any]
+  "Return [min max] generation bounds from collection count props."
+  [props :- {s/Keyword s/Any}]
+  [(or (:min-count props) (when (:non-empty props) 1))
+   (or (:max-count props) (when (:empty props) 0))])
+
 (s/defn collection-hints :- MObject
   "Attach gen-only properties to a collection base schema for the given props.
    Returns base unchanged when no strategy applies. See ns docstring."
@@ -68,8 +74,7 @@
           (conj (contains-fmap (:contains props))))
 
         fmap (when (seq fmap-fns) (apply comp fmap-fns))
-        min-val (or (:min-count props) (when (:non-empty props) 1))
-        max-val (or (:max-count props) (when (:empty props) 0))
+        [min-val max-val] (collection-size-bounds props)
         gen-props (cond-> {}
                     (and (= :vec kind) (or min-val max-val))
                     (assoc :gen/schema

@@ -1,7 +1,8 @@
 (ns schemallic.unit.generator.collection-test
   (:require
    [clojure.test :refer [deftest is testing]]
-   [schemallic.generator.collection :refer [collection-hints contains-fmap sort-fmap]])
+   [schemallic.generator.collection :refer [collection-hints collection-size-bounds
+                                            contains-fmap sort-fmap]])
   (:import
    [clojure.lang PersistentTreeMap PersistentTreeSet]))
 
@@ -85,6 +86,21 @@
   (testing "returned value is a function"
     (is (fn? (contains-fmap 1)))
     (is (fn? (contains-fmap :k)))))
+
+(deftest collection-size-bounds-test
+  (testing "explicit min and max counts win"
+    (is (= [5 3] (collection-size-bounds {:min-count 5 :max-count 3}))))
+
+  (testing "non-empty and empty flags provide defaults"
+    (is (= [1 nil] (collection-size-bounds {:non-empty true})))
+    (is (= [nil 0] (collection-size-bounds {:empty true})))))
+
+(deftest collection-size-bounds-edge-test
+  (testing "no size props"
+    (is (= [nil nil] (collection-size-bounds {}))))
+
+  (testing "explicit zero bounds are retained"
+    (is (= [0 0] (collection-size-bounds {:min-count 0 :max-count 0})))))
 
 (deftest collection-hints-test
   (testing "returns base unchanged when no strategy applies"
