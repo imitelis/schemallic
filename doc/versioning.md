@@ -1,3 +1,6 @@
+# Versioning
+
+
 ## Version history
 
 Current version: `0.9.1`.
@@ -6,7 +9,7 @@ Current version: `0.9.1`.
 
 | Tag | Commit | Date | Scope |
 |---|---|---|---|
-| `v0.1.0` | [`1517244`](https://github.com/imitelis/schemallic/commit/1517244621f3f8ab560bb06058f8007069238ef0) | 2025-11-15 | Initial schema.core to Malli bridge |
+| `v0.1.0` | [`1517244`](https://github.com/imitelis/schemallic/commit/1517244621f3f8ab560bb06058f8007069238ef0) | 2025-11-15 | Initial Schema to Malli bridge |
 | `v0.1.1` | [`89d1f1e`](https://github.com/imitelis/schemallic/commit/89d1f1eca5bbb02c9d5587084661c8482df4a981) | 2025-11-27 | Constrained schema support |
 
 ### 0.2.x
@@ -63,7 +66,7 @@ Current version: `0.9.1`.
 | `v0.7.2` | [`668df16`](https://github.com/imitelis/schemallic/commit/668df168701b249715f755b37a7ea82d70971c26) | 2026-07-11 | AtomRegistry protocol |
 | `v0.7.3` | [`d91759d`](https://github.com/imitelis/schemallic/commit/d91759d8ba8fda76227452a5482d87f4c449265e) | 2026-07-13 | fn-schema for s/=> |
 | `v0.7.4` | [`6d2dc21`](https://github.com/imitelis/schemallic/commit/6d2dc214d00043ffddb4873dd99eb1275060afdc) | 2026-07-16 | Malli humanize support |
-| `v0.7.5` | [`123af4e`](https://github.com/imitelis/schemallic/commit/123af4ebae9b2dee17fe7e3f23d1d47440a54d35) | 2026-07-19 | Full schema.core macro compatibility |
+| `v0.7.5` | [`123af4e`](https://github.com/imitelis/schemallic/commit/123af4ebae9b2dee17fe7e3f23d1d47440a54d35) | 2026-07-19 | Full *Schema.core* macro compatibility |
 | `v0.7.6` | [`da8f595`](https://github.com/imitelis/schemallic/commit/da8f5951144029f5d07671e49932cba8cf17dc8c) | 2026-07-20 | Props module |
 | `v0.7.7` | [`4ba417c`](https://github.com/imitelis/schemallic/commit/4ba417cfd0498f2f13d0812e58a9443af75e5298) | 2026-07-24 | Defn destructuring support |
 | `v0.7.8` | [`868c5e1`](https://github.com/imitelis/schemallic/commit/868c5e1f740eb3d3e5b9b4adca98d81d35abaa3b) | 2026-07-25 | Single public registry |

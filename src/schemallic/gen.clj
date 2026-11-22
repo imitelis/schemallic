@@ -32,28 +32,7 @@
    Generation:
    - gen-schema     ; Generate random schema structures
    - gen-edn        ; Generate arbitrary EDN data
-   - gen-data       ; Generate data matching a specific schema
-
-   ## Use Cases
-
-   Property-based Testing:
-   (deftest user-serialization-test
-     (doseq [user (repeatedly 100 #(g/gen-data User))]
-       (is (= user (deserialize (serialize user))))))
-
-   API Fuzzing:
-   (doseq [request (repeatedly 50 #(g/gen-data CreateUserRequest))]
-     (test-api-endpoint request))
-
-   Development Data:
-   (def sample-users (repeatedly 10 #(g/gen-data User)))
-
-   ## Configuration
-
-   All generation functions support customization:
-   - Number of keys in generated maps
-   - Maximum nesting depth
-   - Custom generators for specific schema types"
+   - gen-data       ; Generate data matching a specific schema"
   (:require
    [schema.core :as s]
    [schemallic.converter.protocol :as p]

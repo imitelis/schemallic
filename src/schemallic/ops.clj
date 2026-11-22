@@ -36,14 +36,7 @@
    - patch        ; Recursively update a schema with another (accepts raw data)
 
    Introspection:
-   - info         ; Analyze and introspect schemas
-
-   ## Use Cases
-
-   - API evolution and backward compatibility
-   - Schema migration safety validation
-   - Request/response compatibility
-   - Testing schema relationships"
+   - info         ; Analyze and introspect schemas"
   (:refer-clojure :exclude [extend merge])
   (:require
    [schema.core :as s]

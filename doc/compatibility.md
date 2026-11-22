@@ -1,6 +1,8 @@
+# Compatibility
+
 ## What Works
 
-| Schema.core | Malli | Example |
+| Schema | Malli | Example |
 |-------------|-------|---------|
 | Primitives (`s/Int`, `s/Str`, `s/Bool`, `s/Keyword`, `s/Num`) | `:int`, `:string`, `:boolean`, `:keyword`, `:number` | `(s/def x :- s/Int 42)` |
 | `s/maybe` | `[:maybe ...]` | `(s/maybe s/Str)` -> `[:maybe [:string]]` |
@@ -30,7 +32,7 @@
 | `s/recursive` | `[:schema {:registry ...}]` with `[:ref ...]` | `(s/def Tree {:value s/Int :children [(s/recursive #'Tree)]})` |
 | `^{:min 1}` metadata | `[:int {:min 1}]` | Pydantic-style validation |
 
-**Note:** `s/either` and `s/both` are deprecated in Schema.core (replaced by `s/conditional` and `s/constrained`), but schemallic supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
+**Note:** `s/either` and `s/both` are deprecated in *Schema.core* (replaced by `s/conditional` and `s/constrained`), but *Schemallic* supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
 
 ### Conditional Schemas (`cond-pre`, `conditional`)
 
@@ -67,7 +69,7 @@ If you need value-based branching inside a schema field, use `s/constrained` ins
 
 ### Recursive Schemas (`s/recursive`)
 
-`s/recursive` self-references (tree structures, linked lists, etc.) convert to a self-contained Malli `[:schema {:registry ...}]` form. The first occurrence of a recursive var wraps its converted body in a registry; self-references inside the body become `[:ref key]`:
+`s/recursive` self-references (tree structures, linked lists, etc.) convert to a self-contained *Malli* `[:schema {:registry ...}]` form. The first occurrence of a recursive var wraps its converted body in a registry; self-references inside the body become `[:ref key]`:
 
 ```clojure
 ;; Prismatic
@@ -90,9 +92,9 @@ The registry key is derived from the referenced var's namespace and name, so rec
 
 ### Custom Malli Types
 
-Schema.core's `s/Inst` and `s/Num` have no built-in Malli equivalent, so Schemallic registers `:inst` and `:number` as custom types on top of Malli's default registry:
+*Schema.core's* `s/Inst` and `s/Num` have no built-in *Malli.core* equivalent, so Schemallic registers `:inst` and `:number` as custom types on top of Malli's default registry:
 
-| Schema.core | Malli | Registered? |
+| Schema | Malli | Registered? |
 |---|---|---|
 | `s/Inst` | `:inst` | yes (custom) |
 | `s/Num` | `:number` | yes (custom) |
@@ -114,7 +116,7 @@ Schema.core's `s/Inst` and `s/Num` have no built-in Malli equivalent, so Schemal
 
 ### What We Ignore
 
-These Schema.core features are **not converted** and will throw:
+These *Schema.core* features are **not converted** and will throw:
 
 | Feature | Reason |
 |---------|--------|

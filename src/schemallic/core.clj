@@ -11,17 +11,7 @@
   
    Schemallic allows you to write schemas using the elegant schema.core syntax
    while seamlessly integrating with the rich Malli ecosystem, including Reitit
-   middlewares, coercion, and advanced validation features.
-  
-   Why Schemallic?
-   - Love schema.core's clean, readable syntax
-   - Need Malli's ecosystem (Reitit, coercion, middlewares)
-   - Want seamless interoperability between both worlds
-   - Desire better performance and error messages from Malli
-  
-   The Bridge Concept:
-   Write your schemas in schema.core syntax -> Schemallic converts to Malli -> 
-   Use with Reitit middleware, Malli coercion, and the full Malli ecosystem
+   middlewares, along Pydantic-like validation features.
    
    ## Quick Start
 
@@ -108,32 +98,7 @@
    Generic:
    - :pred
 
-   Usage: ^{:min 0 :max 100} s/Int  or  {:age ^{:min 18} s/Int}
-  
-   ## Reitit Integration
-
-   (require '[reitit.ring :as ring]
-            '[reitit.coercion.malli :as malli-coercion])
-
-   ;; Define schemas with schema.core syntax
-   (s/def CreateUserRequest {:name s/Str :email s/Str})
-   (s/def UserResponse {:id s/Int :name s/Str :email s/Str})
-
-   ;; Use directly in Reitit routes - no conversion needed!
-   (def routes
-     [[\"/api\"
-       [\"/users\" {:post {:parameters {:body CreateUserRequest}
-                          :responses {200 {:body UserResponse}}
-                          :handler create-user-handler}}]]])
-
-   ## Why Malli Integration?
-
-   - High-performance validation
-   - Rich error messages with path information  
-   - Seamless Reitit middleware compatibility
-   - Advanced coercion capabilities
-   - JSON Schema generation
-   - OpenAPI integration"
+   Usage: ^{:min 0 :max 100} s/Int  or  {:age ^{:min 18} s/Int}"
   (:refer-clojure :exclude [defn Inst])
   (:require
    [schema.core :as s]
@@ -402,7 +367,7 @@
    ## Single arity:
 
    (s/=> s/Int s/Int s/Int)       ; => [:-> :int :int :int]
-   (s/=> s/Str s/Str)              ; => [:-> :string :string]
+   (s/=> s/Str s/Str)             ; => [:-> :string :string]
 
    ## Multi-arity:
 
@@ -533,14 +498,14 @@
     (def name (with-meta schema meta))
     (def name ^{:doc \"...\"} schema)
 
-   ; Define validated variable (metadata on the symbol, not the schema)
+    ; Define validated variable (metadata on the symbol, not the schema)
     (def name :- schema value)
     (def name :- schema \"docstring\" value)
     (def name \"docstring\" :- schema value)
     (def ^{:doc {:any :map}} name :- schema value)
-   (def ^{:doc {:any :map}} name \"docstring\" :- schema value)
-   (def (with-meta name {:doc \"desc\"}) :- schema value)
-   (def (with-meta name {:doc {:summary \"s\"}}) \"docstring\" :- schema value)"
+    (def ^{:doc {:any :map}} name \"docstring\" :- schema value)
+    (def (with-meta name {:doc \"desc\"}) :- schema value)
+    (def (with-meta name {:doc {:summary \"s\"}}) \"docstring\" :- schema value)"
   [& args]
   (let [{:keys [kind doc schema value] sym :name} (parse-def-args args)]
     (case kind
@@ -625,27 +590,27 @@
      [x :- s/Int & [y z] :- [s/Int s/Int]]
      (+ x (or y 0) (or z 0)))
 
-     ;; Rest args with mixed destructuring
-     (s/defn log-event :- s/Str
-       [event :- s/Keyword & {:keys [level msg] :as opts} :- {:level s/Str :msg s/Str}]
-       (str (name event) \" [\" level \"] \" msg))
+   ;; Rest args with mixed destructuring
+   (s/defn log-event :- s/Str
+     [event :- s/Keyword & {:keys [level msg] :as opts} :- {:level s/Str :msg s/Str}]
+     (str (name event) \" [\" level \"] \" msg))
 
-     ;; :or defaults (keys with defaults are marked {:optional true})
-     (s/defn greet :- s/Str
-       [{:keys [name greeting] :or {greeting \"Hello\"}} :- {:name s/Str :greeting s/Str}]
-       (str greeting \", \" name))
+   ;; :or defaults (keys with defaults are marked {:optional true})
+   (s/defn greet :- s/Str
+     [{:keys [name greeting] :or {greeting \"Hello\"}} :- {:name s/Str :greeting s/Str}]
+     (str greeting \", \" name))
 
-    ;; :syms destructuring
-    (s/defn get-user :- s/Str
-      [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
-      (str user-name \" is \" user-age))
+   ;; :syms destructuring
+   (s/defn get-user :- s/Str
+     [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
+     (str user-name \" is \" user-age))
 
-    ;; Constraint props on arg schemas (validation + generation hints)
-    (s/defn create-user :- User
-      [name ^{:min-length 1 :max-length 50} s/Str
-       age ^{:min 0 :max 150} s/Int
-       tags ^{:distinct true} [s/Str]]
-      {:id (rand-int 1000) :name name :age age :tags tags})
+   ;; Constraint props on arg schemas (validation + generation hints)
+   (s/defn create-user :- User
+     [name ^{:min-length 1 :max-length 50} s/Str
+      age ^{:min 0 :max 150} s/Int
+      tags ^{:distinct true} [s/Str]]
+     {:id (rand-int 1000) :name name :age age :tags tags})
 
     ## Validation Behavior
 
@@ -654,8 +619,8 @@
    - Destructuring: map/vector/mixed args validated against their schema; nested forms validated recursively
    - Rest args (`&`): sequences converted to maps/vectors before validation, nil rest args skipped
    - Failures throw ExceptionInfo:
-     - 'Argument validation failed: <details>'
-     - 'Return value validation failed: <details>'
+      - 'Argument validation failed: <details>'
+      - 'Return value validation failed: <details>'
 
     ## Malli Metadata
 
@@ -674,14 +639,18 @@
    ; Define reusable function
    (s/defn fn-name :- ReturnSchema
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
-   (s/defn fn-name :- ReturnSchema
-     \"docstring\" 
-     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
-   (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
-     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
+      (function-body))
+
+    (s/defn fn-name :- ReturnSchema
+      \"docstring\"
+      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+      (function-body))
+
+    (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
+      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+      (function-body))
+
+
    (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
      \"docstring\"
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]

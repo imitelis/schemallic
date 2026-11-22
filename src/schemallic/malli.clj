@@ -1,89 +1,65 @@
 (ns schemallic.malli
   "Malli ecosystem integration and validation for Schemallic schemas.
 
-    This module bridges Schemallic schemas with the Malli ecosystem, providing
-    validation, coercion, encoding/decoding, and integration with tools like Reitit.
-    All functions work with both Schemallic-defined schemas (via s/def) and plain
-    Clojure maps using Schemallic types directly.
+   This module bridges Schemallic schemas with the Malli ecosystem, providing
+   validation, coercion, encoding/decoding, and integration with tools like Reitit.
+   All functions work with both Schemallic-defined schemas (via s/def) and plain
+   Clojure maps using Schemallic types directly.
 
-    The Bridge Concept:
-    Write schemas in schema.core syntax -> Schemallic converts to Malli ->
-    Use with Reitit middleware, Malli coercion, and the full Malli ecosystem
+   ## Quick Start
 
-    ## Quick Start
+   (require '[schemallic.core :as s]
+            '[schemallic.malli :as m]
+            '[schemallic.gen :as g])
 
-    (require '[schemallic.core :as s]
-             '[schemallic.malli :as m]
-             '[schemallic.gen :as g])
+   (s/def User {:id s/Int :name s/Str})
 
-    (s/def User {:id s/Int :name s/Str})
+   ;; Validate data against schemas
+   (m/validate User {:id 1 :name \"John\"})   ; => true
+   (m/explain User {:id \"invalid\"})          ; => error details
 
-    ;; Validate data against schemas
-    (m/validate User {:id 1 :name \"John\"})   ; => true
-    (m/explain User {:id \"invalid\"})          ; => error details
+   ;; Coerce external data (e.g. from HTTP params, JSON)
+   (m/coerce User {:id \"42\" :name \"Bob\"})  ; => {:id 42 :name \"Bob\"}
 
-    ;; Coerce external data (e.g. from HTTP params, JSON)
-    (m/coerce User {:id \"42\" :name \"Bob\"})  ; => {:id 42 :name \"Bob\"}
+   ;; Works great with schemallic.gen for property-based testing
+   (m/validate User (g/gen-data User))        ; => true
 
-    ;; Works great with schemallic.gen for property-based testing
-    (m/validate User (g/gen-data User))        ; => true
+   ;; Introspect schemas
+   (m/form User)   ; => [:map [:id :int] [:name :string]]
+   (m/type User)   ; => :map
 
-    ;; Introspect schemas
-    (m/form User)   ; => [:map [:id :int] [:name :string]]
-    (m/type User)   ; => :map
+   ;; Encode/decode for external representation (JSON, query params)
+   (m/encode User {:id 42 :name \"Bob\"})       ; => {\"id\" 42 \"name\" \"Bob\"}
+   (m/decode User {:id \"42\" :name \"Bob\"})   ; => {:id 42 :name \"Bob\"}
 
-    ;; Encode/decode for external representation (JSON, query params)
-    (m/encode User {:id 42 :name \"Bob\"})       ; => {\"id\" 42 \"name\" \"Bob\"}
-    (m/decode User {:id \"42\" :name \"Bob\"})   ; => {:id 42 :name \"Bob\"}
+   ;; Reusable functions for high-throughput paths
+   (def encode-user (m/encoder User))
+   (def decode-user (m/decoder User))
+   (def coerce-user (m/coercer User))
 
-    ;; Reusable functions for high-throughput paths
-    (def encode-user (m/encoder User))
-    (def decode-user (m/decoder User))
-    (def coerce-user (m/coercer User))
+   ;; Generate JSON Schema for API docs
+   (m/json-schema User)
+   ;; => {\"type\" \"object\", \"properties\" {...}, \"required\" [...], \"additionalProperties\" false}
 
-    ;; Generate JSON Schema for API docs
-    (m/json-schema User)
-    ;; => {\"type\" \"object\", \"properties\" {...}, \"required\" [...], \"additionalProperties\" false}
+   ## Functions
 
-    ## Functions
+   Validation:
+   - validate       ; Boolean validation (true/false)
+   - explain        ; Detailed error explanations (nil if valid)
+   - humanize       ; Human-readable error messages
 
-    Validation:
-    - validate       ; Boolean validation (true/false)
-    - explain        ; Detailed error explanations (nil if valid)
-    - humanize       ; Human-readable error messages
+   Serialization:
+   - encode         ; Transform internal -> external (JSON, query params)
+   - encoder        ; Reusable encoder function factory
+   - decode         ; Transform only (no validation)
+   - decoder        ; Reusable decoder function factory
+   - coerce         ; Decode + validate, throws on failure
+   - coercer        ; Reusable coercer function factory
 
-    Serialization:
-    - encode         ; Transform internal -> external (JSON, query params)
-    - encoder        ; Reusable encoder function factory
-    - decode         ; Transform only (no validation)
-    - decoder        ; Reusable decoder function factory
-    - coerce         ; Decode + validate, throws on failure
-    - coercer        ; Reusable coercer function factory
-
-    Introspection:
-    - form           ; Malli form representation
-    - type           ; Get Malli type information
-    - json-schema    ; Generate JSON Schema map
-
-    ## Why Malli Integration?
-
-    - High-performance validation
-    - Rich error messages with path information
-    - Seamless Reitit middleware compatibility
-    - Advanced coercion capabilities
-    - JSON Schema generation
-    - OpenAPI integration
-
-    ## Best Practices
-
-    - Use m/validate for quick true/false checks
-    - Use m/explain for detailed error analysis in development
-    - Use m/humanize for user-facing error messages
-    - Use m/decode for config loading, preprocessing
-    - Use m/coerce for HTTP request validation
-    - Use m/encoder m/decoder m/coercer for hot paths (create once, call many)
-    - Use m/json-schema for API documentation, client generation
-    - Leverage m/form for runtime schema introspection"
+   Introspection:
+   - form           ; Malli form representation
+   - type           ; Get Malli type information
+   - json-schema    ; Generate JSON Schema map"
   (:refer-clojure :exclude [type])
   (:require
    [malli.core :as m]

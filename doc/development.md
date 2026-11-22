@@ -1,3 +1,6 @@
+# Development
+
+
 ## Source (/src)
 
 ### Protocols
@@ -6,7 +9,7 @@ Schemallic uses two protocols to decouple interface from implementation:
 
 | Protocol | Namespace | Purpose |
 |----------|-----------|---------|
-| `SchemallicConverter` | `schemallic.converter.protocol` | Schema.core -> Malli conversion |
+| `SchemallicConverter` | `schemallic.converter.protocol` | Schema -> Malli conversion |
 | `SchemallicRegistry` | `internals.def-macro.protocol` | Macro-time schema storage |
 
 **Why protocols?**
@@ -83,7 +86,3 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | `malli` | `integration.schemallic.malli` | `src/malli` | Malli output e2e |
 | `ops` | `integration.schemallic.ops` | `src/ops` | Operator e2e |
 | `integration` | `schemallic.integration` | all above | *(all)* |
-
-## Guidelines
-
-## Contributing
