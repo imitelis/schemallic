@@ -2,26 +2,28 @@
   "Schema comparison and analysis operations.
 
    Provides high-level operations for comparing and combining Schemallic schemas
-   after their automatic Schema.core -> Malli conversion. All operations work
-   with both Schemallic-defined schemas (via s/def) and plain Clojure maps
-   using Schemallic types directly.
+   after their automatic Schema.core -> Malli conversion. Accepts both
+   Schemallic-defined schemas (via s/def) and plain Clojure maps using Schemallic
+   types. s/def registers wrapped primitive forms, so raw maps and s/def schemas
+   can convert differently; compare like with like.
 
-   NOTE: All composition operations (extend, merge, intersect, patch) are
-   designed for map schemas. Non-map inputs are handled gracefully but with
-   limited semantics — see individual function docstrings for details.
+   NOTE: Composition operations are for map schemas. extend, merge, and
+   intersect return schema1 unchanged for non-map inputs; patch replaces
+   non-map targets with schema2.
 
    ## Quick Start
 
    (require '[schemallic.core :as s]
             '[schemallic.ops :as o])
 
-   ;; Define schemas via s/def or as direct maps - both work the same way
+   ;; Compare like with like: raw maps here, s/def schemas elsewhere
    (s/def User {:id s/Int :name s/Str :email s/Str})
+   (s/def UserCopy {:id s/Int :name s/Str :email s/Str})
    (def UserMap {:id s/Int :name s/Str :email s/Str})
 
-   (o/equal User UserMap)            ; => true
-   (o/extend User {:age s/Int})      ; => [:map [:id :int] ... [:age :int]]
-   (o/merge UserMap {:id s/Str})     ; => [:map [:id :string] ...]
+   (o/equal User UserCopy)            ; => true
+   (o/extend User {:age s/Int})       ; => [:map {:closed true} [:id [:int]] ... [:age [:int]]]
+   (o/merge UserMap {:id s/Str})      ; => [:map {:closed true} [:id :string] ...]
 
    ## Functions
 
@@ -56,11 +58,13 @@
    Compares converted Malli forms for exact match - same fields, types, and structure.
    Order-independent for maps. Handles closed/open map metadata.
    Ensures schemas are normalized before comparison for consistent results.
+   s/def registers wrapped primitive forms, so compare like with like.
 
    ## Examples:
 
    (s/def User {:id s/Int :name s/Str :email s/Str})
-   (o/equal User {:id s/Int :name s/Str :email s/Str})  ; => true
+   (s/def UserCopy {:id s/Int :name s/Str :email s/Str})
+   (o/equal User UserCopy)                              ; => true
    (o/equal User {:id s/Str :name s/Str :email s/Str})  ; => false
 
    Args: schema1, schema2
@@ -74,13 +78,17 @@
   "Schema compatibility checking.
     
     Returns true if schema1 is compatible with schema2.
-    schema2 may have extra fields (subset relationship).
+    Either schema may have extra fields; shared fields must match.
+    s/def registers wrapped primitive forms, so compare like with like.
 
     ## Examples:
 
     (s/def User {:id s/Int :name s/Str :email s/Str})
-    (o/equiv User {:id s/Int :name s/Str :email s/Str :age s/Int})  ; => true
-    (o/equiv User {:id s/Int :name s/Str})                          ; => false
+    (s/def UserWithAge {:id s/Int :name s/Str :email s/Str :age s/Int})
+    (s/def BadId {:id s/Str :name s/Str :email s/Str})
+    (o/equiv User UserWithAge)  ; => true
+    (o/equiv UserWithAge User)  ; => true
+    (o/equiv User BadId)        ; => false
 
     Args: schema1, schema2
     Returns: Boolean"
@@ -102,10 +110,10 @@
 
    (s/def User {:id s/Int :name s/Str})
    (o/extend User {:age s/Int})
-   ;; => [:map [:id :int] [:name :string] [:age :int]]
+   ;; => [:map {:closed true} [:id [:int]] [:name [:string]] [:age [:int]]]
 
    (o/extend User {:name s/Bool :age s/Int})  ; :name conflict ignored
-   ;; => [:map [:id :int] [:name :string] [:age :int]]
+   ;; => [:map {:closed true} [:id [:int]] [:name [:string]] [:age [:int]]]
 
    Args: base-schema, extension-schema
    Returns: New schema with added fields"
@@ -124,7 +132,7 @@
 
    (s/def User {:id s/Int :name s/Str})
    (o/merge User {:id s/Str :age s/Int})
-   ;; => [:map [:id :string] [:name :string] [:age :int]]
+   ;; => [:map {:closed true} [:id :string] [:name :string] [:email :string] [:age :int]]
 
    Args: schema1, schema2
    Returns: New schema with merged fields"
@@ -136,14 +144,14 @@
 (s/defn intersect :- MObject
   "Structural intersection of two schemas.
    
-   Keeps only fields shared between both schemas, with types from schema2.
+   Keeps only fields shared between both schemas, with types from schema1.
    Returns schema1 unchanged for non-map inputs.
 
    ## Examples:
 
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (o/intersect User {:id s/Str :age s/Int})
-   ;; => [:map [:id :string]]
+   ;; => [:map {:closed true} [:id [:int]]]
 
    Args: schema1, schema2
    Returns: New schema with only shared fields"
@@ -155,9 +163,9 @@
 (s/defn patch :- MObject
   "Recursively patches schema1 with the structure and keys from schema2.
    
-   Like merge, but works recursively into nested maps.
+   Like merge, but works recursively into nested maps and :map-of values.
    Also accepts raw Clojure data (maps, vectors, sets, scalars) as schema2.
-   Recurses through schema combinators (:and, :or, :maybe) to reach inner maps.
+   Other schema forms are replaced by schema2, including non-map targets.
 
    ## Examples:
 
@@ -165,11 +173,11 @@
 
    ;; Patch with another schema
    (o/patch User {:id s/Str :age s/Int})
-   ;; => [:map [:id :string] [:name :string] [:email :string] [:age :int]]
+   ;; => [:map {:closed true} [:id [:string]] [:name [:string]] [:email [:string]] [:age [:int]]]
 
    ;; Patch with raw data
    (o/patch User {:id 42 :role :admin})
-   ;; => [:map [:id [:= 42]] [:name :string] [:email :string] [:role [:= :admin]]]
+   ;; => [:map {:closed true} [:id [:= 42]] [:name [:string]] [:email [:string]] [:role [:= :admin]]]
 
    Args: schema1, schema2
    Returns: New schema with schema1 patched by schema2"
@@ -189,7 +197,7 @@
 
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (o/info User)
-   ;; => {:schema {:valid? true, :closed? false}, ...}
+   ;; => {:schema {:valid? true, :closed? true}, ...}
 
    Args: schema
    Returns: Map with type info and nested structure"

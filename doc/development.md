@@ -1,33 +1,35 @@
 # Development
 
-## Source (/src)
+## Source (src/)
 
 ### Protocols
 
-Schemallic uses two protocols to decouple interface from implementation:
+Schemallic uses three protocols to decouple interface from implementation:
 
 | Protocol | Namespace | Purpose |
 |----------|-----------|---------|
 | `SchemallicConverter` | `schemallic.converter.protocol` | Schema -> Malli conversion |
-| `SchemallicRegistry` | `internals.def-macro.protocol` | Macro-time schema storage |
+| `SchemallicRegistry` | `schemallic.internals.def-macro.protocol` | Macro-time schema storage |
+| `CoercionTransformer` | `schemallic.transforms.coercion` | Malli encode/decode/coerce transformer |
 
 **Why protocols?**
 
-Both protocols solve the same problem: internals depend on the interface, not on the concrete implementation. This prevents circular dependencies (`converter.core` implements `SchemallicConverter`, `internals` consumes it - neither depends on the other) and enables custom backends without modifying the library.
+All three protocols decouple interface from implementation. `schemallic.converter.core` implements `SchemallicConverter` and `schemallic.internals.*` consumes it; the internals depend on the protocol, not the concrete implementation. `SchemallicRegistry` keeps macro-time storage behind an interface.
 
 - `SchemallicConverter` - swap conversion strategies (e.g., stricter validation, logging)
-- `SchemallicRegistry` - swap storage backends (file-backed for AOT, in-memory for dev, distributed for multi-node)
+- `SchemallicRegistry` - swap storage backends (default atom registry today; custom backends are possible)
+- `CoercionTransformer` - swap the transformer used for encoding, decoding and coercion
 
-Each protocol ships with a default implementation (`default-converter`, `default-registry`) and thin wrapper functions (`schema->malli`, `store-schema`, `lookup-schema`) that operate on the default instance. Users interact through the wrappers; the protocol is there for extensibility.
+Each protocol ships with a default implementation (`default-converter`, `default-registry`, `default-coercion-transformer`) and thin wrapper functions (`convert`, `store-schema`, `lookup-schema`, `build-coercion-transformer`) that operate on the default instance. Users interact through the wrappers; the protocols are there for extensibility.
 
 ## Functions Convention
 
-| Suffix | Meaning | Usage in lib | Examples |
-|--------|---------|-------------|---------|
-| `?`   | Predicate — returns boolean | type checks, shape detection, equality predicates | `malli-schema?`, `map-of-schema?`, `literal-value?` |
-| `*`   | Internal helper — not part of public API | 21 — handler dispatchers, tree collectors, depth counters | `handle-map*`, `collect-leaf-types*`, `count-max-depth*` |
-| `->`  | Conversion — transforms A to B | 10 — schema converters, key/depth resolvers, type mappers | `schema->malli`, `key->depth`, `literal->malli` |
-| `!`   | Mutation — side-effectful/destructive variant | 0 — no mutation needed (pure functions throughout) | (not used in this lib) |
+| Suffix | Meaning | Examples |
+|--------|---------|----------|
+| `?`   | Predicate — returns boolean | `malli-schema?`, `map-of-schema?`, `literal-value?` |
+| `*`   | Internal helper — not part of public API | `handle-map*`, `collect-leaf-types*`, `count-max-depth*` |
+| `->`  | Conversion — transforms A to B | `schema->malli`, `key->depth`, `literal->malli` |
+| `!`   | Mutation — side-effectful/destructive variant | `store!` in `converter/cache.clj` (cache-only mutation) |
 
 ### Folders Naming Convention
 
@@ -49,19 +51,33 @@ Not every `?` function belongs in `checks/`. Domain decides placement:
 
 `checks/` is organized by domain (`schema.clj`, `malli.clj`, `base.clj`) — predicates live there by what they check, not by how many consumers they have. Modules are free to define their own internal predicates for module-specific logic.
 
-## Testing (/test)
+## Testing (test/)
+
+### Test conventions
+
+- Namespace says what it is: `schemallic.unit.*` = unit, `schemallic.integration.schemallic.*` = integration, `schemallic.performance.*` = performance. Selectors key off it.
+- Files: `<topic>_test.clj`. Performance: `<module>_bench_test.clj`. Helpers go in `aux/` or `helpers/`.
+- `deftest` names end in `-test`. Integration test names start with the module: `core-`, `gen-`, `malli-`, `ops-`. Property specs end `-prop-test`. Performance tests end `-perf-test`.
+- Property specs pin `:num-tests` and `:seed`. Use `silent-fixture`.
+- A fixture law is one vector row in a `delay` named `<family>-sample`. Label first. Column order is the contract.
+- Drive tests with `doseq`. One `testing` block per label. Assert both sides: valid passes, invalid fails, form matches, overrides win.
+- Mark skipped cases in place: `;; N/A [scope]: why`. Scopes: `form`, `macro`, `runtime`, `ops`, `fail`.
+- `Cnn` tags mark coverage groups. Fixture aliases: `s` schema, `m` malli, `v` valid, `i` invalid, `f` function, `d` data.
+- Integration assertions compare values directly: `(= nil x)`, `(= false x)`.
+- Keep fixture data fixed: fixed instants, UUIDs and seeds.
 
 ### Testing Structure
 
 | Directory | Type | Contents |
 |-----------|------|----------|
-| `unit/` | Module tests | 7 subdirs — checks, comparator, converter, generator, internals, operator, transforms |
+| `unit/` | Module tests | 9 subdirs — aux, checks, comparator, converter, error, generator, internals, operator, transforms |
 | `integration/` | End-to-end | 4 subdirs — core, gen, malli, ops (mirrors src/) |
-| `fixtures/models_*` | Schema variants | 7 plural-named dirs — constraint, data, failed, operated, transform, valued |
+| `performance/` | Performance tests | aux and perf suites |
+| `fixtures/` | Test data | models*, functions*, fn_schemas, helpers |
 
 ### Test Selectors
 
-Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>` or directly as `lein <selector>` (e.g. `lein generator`, `lein core`, `lein unit`):
+Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>` or directly as `lein <selector>` (e.g. `lein generator`, `lein core`, `lein unit`, `lein performance`):
 
 **Unit**
 
@@ -76,7 +92,7 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | `operator` | `unit.operator` | `src/operator` | Operator module |
 | `unit` | `schemallic.unit` | all above | *(all)* |
 
-**Integration**
+**Integration / Performance**
 
 | Selector | Namespace filter | Mirrors src | Role |
 |----------|-----------------|-------------|------|
@@ -85,3 +101,4 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | `malli` | `integration.schemallic.malli` | `src/malli` | Malli output e2e |
 | `ops` | `integration.schemallic.ops` | `src/ops` | Operator e2e |
 | `integration` | `schemallic.integration` | all above | *(all)* |
+| `performance` | `schemallic.performance` | N/A | Performance tests |

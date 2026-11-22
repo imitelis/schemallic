@@ -13,10 +13,10 @@
    [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn? malli-valid?]]
    [schemallic.error.core :refer [raise]]
    [schemallic.operator.collect :refer [collect-all-types* collect-custom-fns*
-                                         collect-leaf-types*
-                                         collect-optional-keys*
-                                         collect-required-keys*
-                                         collect-type-counts*]]
+                                        collect-leaf-types*
+                                        collect-optional-keys*
+                                        collect-required-keys*
+                                        collect-type-counts*]]
    [schemallic.operator.count :refer [count-max-depth* count-nested-maps*
                                       count-total-nodes*]]
    [schemallic.operator.guard :refer [check-not-nil]]

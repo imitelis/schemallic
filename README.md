@@ -1,23 +1,23 @@
 # schemallic
-#### /SKEE-muh-lik/
+*/SKEE-muh-lik/*
 
-[![Version](https://img.shields.io/badge/version-0.9.1-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.1)
+[![Version](https://img.shields.io/badge/version-0.9.2-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.2)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
 
-*Schema.core* syntax for *Malli* schemas, data generation and ecosystem with Pydantic-like validations. A semantic bridge between [Schema](https://github.com/plumatic/schema) and [Malli](https://github.com/metosin/malli), and a seamless integration between these two Clojure libraries.
+Schema syntax in, Malli validation, coercion, generation, and ops out. Pydantic-style props for Schema/Malli workflows.
 
 ## Installation
 
 Leiningen:
 
 ```clojure
-[imitelis/schemallic "0.9.1"]
+[imitelis/schemallic "0.9.2"]
 ```
 
 `deps.edn`:
 
 ```clojure
-imitelis/schemallic {:mvn/version "0.9.1"}
+imitelis/schemallic {:mvn/version "0.9.2"}
 ```
 
 ## Documentation

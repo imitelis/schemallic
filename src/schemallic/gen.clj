@@ -55,9 +55,9 @@
 
    ;; Default schema generation
    (g/gen-schema)
-   ;; => {:e0u0vz8 s/Int, :l3r6d5v s/Str, {:k :sdvup} s/Any, ...}
-   ;;                                      ^^^^^^^^^^
-   ;;                                      same as (s/optional-key :sdvup)
+   ;; => {:e0u0vz8 s/Int, :l3r6d5v s/Str, #schema.core.OptionalKey{:k :sdvup} s/Any, ...}
+   ;;                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ;;                                     from (s/optional-key :sdvup)
 
    ;; Custom number of keys and depth
    (g/gen-schema 3 1)
@@ -92,7 +92,7 @@
 
    ;; Custom number of keys and depth
    (g/gen-edn 2 1)
-   ;; => {:D2t3MN7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"}, 
+   ;; => {:d2t3mn7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"},
          :rm0zg :ylpd8ls}
    
    Args:
@@ -114,15 +114,18 @@
    This is a thin wrapper around `random-data`, provided for consistency
    with other generators such as `gen-schema` and `gen-edn`.
 
+   With no args, generates from `any?`; Malli may have no generator for the
+   resulting form and throw. Pass a schema for reliable generation.
+
    ## Examples:
 
    ;; Generate data for a predefined schema
    (g/gen-data User)
-   ;; => {:id 20504835, :email \"1q5P80svB147DfTcS3123EG\", :name \"dgOn7HL384\"}
+   ;; => {:id 20504835, :name \"dgOn7HL384\"}
 
    ;; Generate data with seed values
    (g/gen-data User {:id 99})
-   ;; => {:id 99, :email \"voT3Lv5E7UrBf3A5HS9\", :name \"QYeD6y96j0\"}
+   ;; => {:id 99, :name \"QYeD6y96j0\"}
 
    ;; Generate data deterministically (same value every run)
    (g/gen-data User 42)

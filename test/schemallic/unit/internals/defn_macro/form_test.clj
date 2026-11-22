@@ -2,14 +2,14 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.internals.defn-macro.form :refer [apply-optional-recursive
-                                                  argument-validation-check-form
-                                                  arg-validation-form
-                                                  destructure-let-form
-                                                  nested-destructuring-for-key
-                                                  normalize-arities-form
-                                                  or-keys-from-destructuring
-                                                  rest-argument-value-form
-                                                  return-validation-form]]
+                                                 arg-validation-form
+                                                 argument-validation-check-form
+                                                 destructure-let-form
+                                                 nested-destructuring-for-key
+                                                 normalize-arities-form
+                                                 or-keys-from-destructuring
+                                                 rest-argument-value-form
+                                                 return-validation-form]]
    [schemallic.unit.internals.aux.defn-macro.form :refer [assert-keys-in-form
                                                           contains-node?]]))
 

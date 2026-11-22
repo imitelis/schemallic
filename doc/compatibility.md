@@ -14,15 +14,15 @@
 | `s/cond-pre` | `[:or ...]` | `(s/cond-pre odd? s/Int even? s/Str)` |
 | `s/constrained` | `[:and ...]` | `(s/constrained s/Int pos? even?)` |
 | `s/pred` | `[:fn ...]` | `(s/pred pos?)` -> `[:fn pos?]` |
-| `s/=>` / `s/defn` return types | `[:-> ...]` or `[:function ...]` | `(s/defn f [x :- s/Int] :- s/Str ...)` |
+| `s/=>` / `s/defn` return types | `[:-> ...]` or `[:function ...]` | `(s/defn f :- s/Str [x :- s/Int] ...)` |
 | Map destructuring | Validates whole map arg | `(s/defn f [{:keys [n]} :- {:n s/Int}] ...)` |
 | Vector destructuring | Validates vector arg | `(s/defn f [[x y] :- [s/Int s/Int]] ...)` |
 | Nested destructuring | Recursive validation | `(s/defn f [{:keys [a] {:keys [b]} :inner} :- ...] ...)` |
 | Rest args (`&`) | Seq-to-map/vec conversion + validation | `(s/defn f [x :- s/Int & {:keys [y]} :- ...] ...)` |
 | `:or` defaults | `{:optional true}` on defaulted keys | `(s/defn f [{:keys [n] :or {n 0}} :- {:n s/Int}] ...)` |
 | `:syms` destructuring | Schema keys as quoted symbols | `(s/defn f [{x 'x} :- {'x s/Int}] ...)` |
-| Maps | `[:map ...]` | `{:name s/Str}` -> `[:map [:name [:string]]]` |
-| Nested maps | `[:map ...]` (recursive) | `{:user {:id s/Int}}` |
+| Maps | `[:map {:closed true} ...]` | `{:name s/Str}` -> `[:map {:closed true} [:name [:string]]]` |
+| Nested maps | `[:map {:closed true} ...]` (recursive) | `{:user {:id s/Int}}` -> `[:map {:closed true} [:user [:map {:closed true} [:id [:int]]]]]` |
 | Vectors | `[:vector ...]` or `[:tuple ...]` | `[s/Int]` -> `[:vector [:int]]` |
 | Sets | `[:set ...]` | `#{s/Int}` -> `[:set [:int]]` |
 | `s/map-of` | `[:map-of ...]` | `{s/Int s/Str}` -> `[:map-of [:int] [:string]]` |
@@ -32,9 +32,9 @@
 | `s/recursive` | `[:schema {:registry ...}]` with `[:ref ...]` | `(s/def Tree {:value s/Int :children [(s/recursive #'Tree)]})` |
 | `^{:min 1}` metadata | `[:int {:min 1}]` | Pydantic-style validation |
 
-**Note:** `s/either` and `s/both` are deprecated in *Schema.core* (replaced by `s/conditional` and `s/constrained`), but *Schemallic* supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
+**Note:** `s/either` and `s/both` are deprecated in `schema.core` (replace `s/either` with `s/conditional` or `s/cond-pre`; replace `s/both` with `s/conditional` with one condition), but Schemallic supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
 
-### Conditional Schemas (`cond-pre`, `conditional`)
+### Conditional Schemas (`s/cond-pre`, `s/conditional`)
 
 `s/cond-pre` and `s/conditional` both convert to `[:or ...]` with each branch wrapped in `[:and [:fn pred] schema]`:
 
@@ -69,7 +69,7 @@ If you need value-based branching inside a schema field, use `s/constrained` ins
 
 ### Recursive Schemas (`s/recursive`)
 
-`s/recursive` self-references (tree structures, linked lists, etc.) convert to a self-contained *Malli* `[:schema {:registry ...}]` form. The first occurrence of a recursive var wraps its converted body in a registry; self-references inside the body become `[:ref key]`:
+`s/recursive` self-references (tree structures, linked lists, etc.) convert to a self-contained Malli `[:schema {:registry ...}]` form. The first occurrence of a recursive var wraps its converted body in a registry; self-references inside the body become `[:ref key]`:
 
 ```clojure
 ;; Prismatic
@@ -92,14 +92,14 @@ The registry key is derived from the referenced var's namespace and name, so rec
 
 ### Custom Malli Types
 
-*Schema.core's* `s/Inst` and `s/Num` have no built-in *Malli.core* equivalent, so Schemallic registers `:inst` and `:number` as custom types on top of Malli's default registry:
+Schema `s/Inst` and `s/Num` have no built-in Malli equivalent, so Schemallic registers `:inst` and `:number` as custom types on top of Malli's default registry:
 
 | Schema | Malli | Registered? |
 |---|---|---|
 | `s/Inst` | `:inst` | yes (custom) |
 | `s/Num` | `:number` | yes (custom) |
 
-`schemallic.types.registry` exposes `default-malli-registry`, a live composite built with `malli.registry/composite-registry` over Malli's current default registry (which is dereferenced on every lookup, so it never goes stale). It does **not** mutate Malli's global registry — pass it explicitly as the `{:registry ...}` option to `m/validate`, `m/explain`, and `malli.generator/generator`. If you prefer to keep these types out of your registry entirely, build your own composite:
+`schemallic.malli` uses `default-malli-registry` automatically. Pass it explicitly only for raw Malli APIs such as `m/validate`, `m/explain`, and `malli.generator/generator`. If you prefer to keep these types out of your registry, build your own composite:
 
 ```clojure
 (require '[malli.core :as m]
@@ -114,9 +114,9 @@ The registry key is derived from the referenced var's namespace and name, so rec
 (m/validate [:map [:x :number]] {:x 1} {:registry my-registry})
 ```
 
-### What We Ignore
+## What We Ignore
 
-These *Schema.core* features are **not converted** and will throw:
+These `schema.core` features are **not converted** and will throw:
 
 | Feature | Reason |
 |---------|--------|
@@ -127,4 +127,4 @@ These *Schema.core* features are **not converted** and will throw:
 | Mixed sets (`#{s/Bool s/Uuid s/Inst}`) | Use `:or` instead |
 | Mixed vectors with literals (`[s/Str "foo" 42]`) | Use `:tuple` or `:or` |
 | Custom `reify` schemas | No Malli equivalent |
-| `s/Coercion` | Schemallic doesn't do coercion |
+| `schema.core` coercion matchers | Not supported; use Malli-backed `schemallic.malli` coercion instead |

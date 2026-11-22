@@ -38,9 +38,9 @@
    Once schemas are defined here, the rest of the ecosystem operates on them:
 
    schemallic.malli - Validate data and introspect schemas
-   (m/validate User {:id 1 :name \"Alice\"})   ; => true
+   (m/validate User {:id 1 :name \"Alice\" :email \"alice@example.com\"}) ; => true
    (m/explain User {:id \"bad\"})              ; => error details
-   (m/form User)                               ; => [:map [:id :int] ...]
+   (m/form User)                               ; => [:map {:closed true} [:id :int] ...]
 
    schemallic.ops - Compare and combine schemas
    (o/equal User CreateUserRequest)           ; => false
@@ -264,17 +264,14 @@
   s/enum)
 
 (def cond-pre
-  "Conditional schema that selects a branch based on each schema's precondition.
+  "Conditional schema with explicit predicate/schema pairs.
 
-   Tests each schema's precondition in order - the first match is used and
-   validated against. Unlike either, there is no backtracking on failure.
-
-   Only suitable for mutually exclusive types (e.g. Int vs Str).
-   For overlapping shapes (e.g. two maps), use conditional with explicit predicates.
+   Converts each pair to [:and [:fn pred] schema] under [:or ...]; a value
+   passes when any branch matches. No greedy first-match behavior.
 
    ## Examples:
 
-   (s/def NumOrStr (s/cond-pre s/Int s/Str))
+   (s/def NumOrStr (s/cond-pre integer? s/Int string? s/Str))
    (m/validate NumOrStr 42)    ; => true
    (m/validate NumOrStr \"hi\") ; => true"
   s/cond-pre)
@@ -296,9 +293,8 @@
 (def conditional
   "Conditional schema with explicit predicates, like cond for schemas.
 
-   Takes pairs of (pred schema), validates against the first schema whose
-   pred returns true. Throws if no condition matches. Use :else as a fallback.
-   More efficient than either - only one schema is checked.
+   Takes pairs of (pred schema). Converts to [:or ...] of
+   [:and [:fn pred] schema] branches. No match returns false unless :else exists.
 
    ## Examples:
 

@@ -3,10 +3,10 @@
    [clojure.test :refer [deftest is testing use-fixtures]]
    [schema.core :as s]
    [schemallic.internals.defn-macro.parse :refer [parse-args-type
-                                                   parse-defn-args
-                                                   parse-return-type
-                                                   rest-arg-spec
-                                                   typed-arg-spec]]
+                                                  parse-defn-args
+                                                  parse-return-type
+                                                  rest-arg-spec
+                                                  typed-arg-spec]]
    [schemallic.types.schema :refer [DefnArgs]]))
 
 (use-fixtures :once (fn [f]

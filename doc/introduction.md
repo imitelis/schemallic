@@ -1,14 +1,14 @@
-#  Introduction
+# Introduction
 
 ## Why Schemallic?
 
-Schemallic started as a way to keep *Schema.core* syntax while using Reitit's Malli ecosystem. It grew into a full Schema toolbox.
+Schemallic started as a way to keep schema.core syntax while using Reitit's Malli ecosystem. It grew into a full Schema toolbox.
 
 Schemallic can be used for:
 
 - Schema validation and detailed error messages through Malli
 - Schema coercion, encoding and decoding for HTTP params, JSON and config data
-- Pydantic-like props on individual schema values
+- Pydantic-style props on individual schema values
 - Reitit routes, JSON Schema and OpenAPI integration
 - Registry-backed named and recursive schemas
 - Data generation and random schema generation
@@ -23,15 +23,15 @@ The point is not "Schema vs Malli". The point is: use everything from Malli (and
 
 Schemallic converts one way: `schema.core` forms -> Malli forms. There is no reverse conversion.
 
-The center is `SchemallicConverter` (`src/schemallic/converter/protocol.clj`). Its default implementation lives in `converter/core.clj`. `p/convert` delegates to a `resolve-type` multimethod: primitive, predicate, combinator, fn schema, regex, map/vector/set, recursive, or literal fallback. Handlers in `converter/handlers.clj` call the same dispatch for nested values, so conversion recurses through the whole schema. Maps become closed `[:map {:closed true} ...]` unless metadata opts out. Results are cached by object identity.
+The center is `SchemallicConverter` (`src/schemallic/converter/protocol.clj`). Its default implementation lives in `converter/core.clj`. `p/convert` delegates to an `s->m` multimethod dispatched by `resolve-type`: primitive, predicate, combinator, fn schema, regex, map/vector/set, recursive, or literal fallback. Handlers in `converter/handlers.clj` call the same dispatch for nested values, so conversion recurses through the whole schema. Maps become closed `[:map {:closed true} ...]` unless metadata opts out. Results are cached by object identity.
 
-`s/def` captures reader metadata at macro time when needed, stores named schemas in the protocol-backed def-macro registry, and attaches the converted Malli form to the var. Props are split into Malli-native props, native `[:re]` schemas, `[:and ...]` constraints and gen-only hints. `s/recursive #'Name` produces `[:schema {:registry ...} key]`; self-references become `[:ref key]`. Custom `:inst` and `:number` live in a separate Malli registry passed as `{:registry ...}`.
+`s/def` captures reader metadata at macro time when needed, stores named schemas in the protocol-backed def-macro registry, and attaches the converted Malli form to the var. Props are split into Malli-native props, native `[:re]` schemas, `[:and ...]` constraints and gen-only hints. `s/recursive #'Name` produces `[:schema {:registry ...} key]`; self-references become `[:ref key]`. Custom `:inst` and `:number` live on `default-malli-registry`, which `schemallic.malli` uses automatically; pass it explicitly only for raw Malli calls.
 
 `malli`, `gen` and `ops` all consume converted forms. Validation/coercion/introspection go through Malli with `CoercionTransformer` for encode/decode/coerce. `gen-data` builds data from the converted schema and retries generation failures; ops compare or compose Malli forms. Errors are `ex-info` with a machine-readable `:code`, and converter failures carry a trail through the schema tree.
 
 ### Basic usage
 
-Schemallic re-exports everything you need from *Schema.core* -- you can use it without requiring *Schema.core* directly:
+Schemallic re-exports everything you need from schema.core -- you can use it without requiring schema.core directly:
 
 ```clojure
 (require '[schemallic.core :as s]
@@ -53,7 +53,7 @@ Schemallic re-exports everything you need from *Schema.core* -- you can use it w
 (m/validate User {:id 1 :name "Alice"})  ;; => true
 ```
 
-All *Schema.core* types (`Int`, `Str`, `Bool`, etc.) and macros (`def`, `defn`, `optional-key`, etc.) are available under the `s/` alias.
+All schema.core types (`Int`, `Str`, `Bool`, etc.) and macros (`def`, `defn`, `optional-key`, etc.) are available under the `s/` alias.
 
 ### Across the ecosystem
 
@@ -70,10 +70,11 @@ The same schema then works across the rest of the ecosystem:
 (m/validate User {:id 1 :name "Alice"})        ; => true
 (m/coerce User {:id "42" :name "Bob"})         ; => {:id 42 :name "Bob"}
 (m/explain User {:id "bad" :name "Bob"})       ; => error details
-(m/form User)                                  ; => [:map [:id :int] ...]
+(m/form User)                                  ; => [:map {:closed true} [:id :int] ...]
 
+(s/def UserCopy {:id s/Int :name s/Str})
 (g/gen-data User)                              ; => generated matching data
-(o/equal User {:id s/Int :name s/Str})         ; => true
+(o/equal User UserCopy)                        ; => true
 ```
 
 ### Reitit integration
@@ -81,12 +82,16 @@ The same schema then works across the rest of the ecosystem:
 Schemallic schemas can be used directly in Reitit route `:parameters` and `:responses` with Malli coercion.
 
 ```clojure
-(require '[reitit.ring :as ring]
+(require '[schemallic.core :as s]
+         '[reitit.ring :as ring]
          '[reitit.coercion.malli :as malli-coercion]
          '[reitit.ring.coercion :as coercion])
 
 (s/def CreateUserRequest {:name s/Str :email s/Str})
 (s/def UserResponse {:id s/Int :name s/Str :email s/Str})
+
+(defn create-user-handler [{{:keys [name email]} :body}]
+  {:status 201 :body {:id 1 :name name :email email}})
 
 (def router
   (ring/router
@@ -116,15 +121,6 @@ Schemallic schemas can be used directly in Reitit route `:parameters` and `:resp
 - Use `m/json-schema` for API documentation and client generation.
 - Use `m/form` for runtime schema introspection.
 
-### Use cases
-
-- Property-based testing with `g/gen-data`.
-- API fuzzing with generated requests.
-- Development sample data.
-- Request/response compatibility checks.
-- Schema migration and API evolution checks.
-- Testing schema relationships with `o/equal` and `o/equiv`.
-
 ## Features
 
 ### Closed Maps by Default
@@ -151,7 +147,7 @@ Maps default to closed (`:closed true`) — extra keys are rejected unless expli
 
 Nested maps are individually closed as well — the `handle-map*` converter enforces this at every level.
 
-### Pydantic-like Validation
+### Pydantic-style Validation
 
 Reader metadata on schema entry values becomes inline validation, similar to Python's Pydantic `Field(...)`:
 
@@ -167,36 +163,25 @@ Reader metadata on schema entry values becomes inline validation, similar to Pyt
 
 ### Supported Metadata Props
 
-| Prop | Types | Description | Example |
-|------|-------|-------------|---------|
-| `:min` | Numeric | Minimum value (Malli native) | `^{:min 0} s/Int` |
-| `:max` | Numeric | Maximum value (Malli native) | `^{:max 100} s/Int` |
-| `:gt` | Numeric | Greater than | `^{:gt 0} s/Int` |
-| `:lt` | Numeric | Less than | `^{:lt 100} s/Int` |
-| `:multiple-of` | Numeric | Must be a multiple of | `^{:multiple-of 5} s/Int` |
-| `:positive` | Numeric | Must be positive | `^{:positive true} s/Int` |
-| `:negative` | Numeric | Must be negative | `^{:negative true} s/Int` |
-| `:even` | Numeric | Must be even | `^{:even true} s/Int` |
-| `:odd` | Numeric | Must be odd | `^{:odd true} s/Int` |
-| `:min-length` | String | Minimum character count | `^{:min-length 3} s/Str` |
-| `:max-length` | String | Maximum character count | `^{:max-length 50} s/Str` |
-| `:re` | String | Regex pattern match | `^{:re #"^[A-Z]"} s/Str` |
-| `:starts-with` | String | Prefix match | `^{:starts-with "AB-"} s/Str` |
-| `:ends-with` | String | Suffix match | `^{:ends-with ".clj"} s/Str` |
-| `:lower-case` | String | Must be lowercase | `^{:lower-case true} s/Str` |
-| `:upper-case` | String | Must be uppercase | `^{:upper-case true} s/Str` |
-| `:non-blank` | String | Must not be blank | `^{:non-blank true} s/Str` |
-| `:min-count` | Collection | Minimum element count | `^{:min-count 1} [s/Int]` |
-| `:max-count` | Collection | Maximum element count | `^{:max-count 5} [s/Keyword]` |
-| `:non-empty` | String, Collection | Must have elements | `^{:non-empty true} [s/Int]` |
-| `:empty` | String, Collection | Must be empty | `^{:empty true} s/Str` |
-| `:distinct` | Collection | Must have distinct elements | `^{:distinct true} [s/Int]` |
-| `:sorted` | Collection | Must be sorted ascending | `^{:sorted true} [s/Int]` |
-| `:sorted-desc` | Collection | Must be sorted descending | `^{:sorted-desc true} [s/Int]` |
-| `:contains` | String, Collection | Substring (string) or element (collection) | `^{:contains "admin"} s/Str` |
-| `:pred` | Any | Custom predicate | `^{:pred odd?} s/Int` |
+| Prop | Types | Description |
+|------|-------|-------------|
+| `:min`, `:max` | Numeric | Malli-native bounds |
+| `:gt`, `:lt`, `:ge`, `:le` | Numeric | Greater/less than, including inclusive forms |
+| `:multiple-of` | Numeric | Multiple of a number |
+| `:positive`, `:negative` | Numeric | Sign constraints |
+| `:even`, `:odd` | Numeric | Parity |
+| `:min-digits`, `:max-digits`, `:decimal-places`, `:divisor-of`, `:finite` | Numeric | Numeric shape constraints |
+| `:min-length`, `:max-length` | String | Length bounds |
+| `:re`, `:pattern` | String | Regex match |
+| `:starts-with`, `:ends-with`, `:contains`, `:not-contains` | String, Collection | Prefix, suffix and containment constraints |
+| `:lower-case`, `:upper-case`, `:non-blank`, `:blank`, `:format` | String | Text shape constraints |
+| `:min-count`, `:max-count` | Collection | Element count bounds |
+| `:non-empty`, `:empty` | String, Collection | Emptiness |
+| `:distinct`, `:unique-items`, `:unique` | Collection | Distinct elements |
+| `:sorted`, `:sorted-desc` | Collection | Sorted order |
+| `:pred`, `:fn` | Any | Custom predicate |
 
-**Note:** `:min`/`:max` are *Malli* native props applied directly to the type node. String constraints (`:starts-with`, `:ends-with`, `:contains`) on string types become *Malli* `[:re]` schemas (single validation, generation-friendly, with a custom error message). All other props become `[:fn]` constraints with custom error messages.
+**Note:** `:min`/`:max` are Malli-native. String regex, prefix/suffix, case, blank, containment and format props become native `[:re]` schemas. Numeric, collection and custom-predicate props become `[:fn]` constraints with custom messages. Some collection props also add gen-only hints so generation produces valid data directly.
 
 ### Bare Predicates
 
@@ -206,13 +191,13 @@ Schemallic accepts bare predicate fns anywhere a schema is expected. They become
 (s/def GameCharacterSettings {:id uuid?})   ;; -> [:map [:id [:fn uuid?]]]
 ```
 
-When a native *Schema.core* type exists, prefer it — it maps to a first-class *Malli* type with richer error messages and coercion support:
+When a native schema.core type exists, prefer it — it maps to a first-class Malli type with richer error messages and coercion support:
 
 ```clojure
 (s/def GameCharacterSettings {:id s/Uuid})  ;; -> [:map [:id :uuid]]
 ```
 
-This applies inside `s/def`/`s/defn` annotations. (If you define schemas with *Schema.core's* own `s/def` instead, bare predicates are rejected by *Schema.core* itself — use `s/Uuid` there.)
+This applies inside `s/def`/`s/defn` annotations. (If you define schemas with schema.core's own `s/def` instead, bare predicates are rejected by schema.core itself — use `s/Uuid` there.)
 
 ### Metadata Placement
 
@@ -224,7 +209,7 @@ Schema definitions and validated variables handle metadata differently:
 | `(s/def Name ^{:closed true} schema)` | Schema value | `[:map {:closed true} ...]` |
 | `(s/def name :- schema value)` | Symbol (var) | Preserved as Clojure var metadata |
 
-*Schema* metadata (on the value) -> *Malli* properties via `apply-meta`:
+Schema metadata (on the value) -> Malli properties via `apply-meta`:
 ```clojure
 (s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})
 ;; => [:map {:closed true} [:id :int] [:name :string]]
@@ -236,7 +221,7 @@ Var metadata (on the symbol) -> Clojure tooling (`meta`, `doc`):
 ;; (doc #'user) => {:summary "A user"}
 ```
 
-`:doc`, `:author`, `:version` on a schema definition are stripped from the *Malli* form
+`:doc`, `:author`, `:version` on a schema definition are stripped from the Malli form
 (they belong on the var, not in the schema). Use a schema definition with metadata on
 the schema value, then reference it in a validated variable to get both.
 
@@ -249,6 +234,17 @@ Element-level metadata also works on values inside vectors and sets:
 Each element's `^{}` is applied to that element's type at conversion time — including
 nested containers (`[[^{:gt 0} s/Int]]`), set elements (`#{^{:min 1} s/Int}`), and
 tuples (`[^{:gt 0} s/Int s/Str]`).
+
+#### How it flows
+
+| Source | Malli |
+|--------|-------|
+| `^{:min 18} s/Int` | `[:int {:min 18}]` |
+| `^{:positive true} s/Int` | `[:and :int [:fn pos?]]` |
+| `^{:re #"^[A-Z]"} s/Str` | `[:re #"^[A-Z]"]` |
+| `^{:doc "A name"} s/Str` | `[:string {:doc "A name"}]` |
+
+`^{:doc ...}`, `^{:author ...}` and `^{:version ...}` on a whole schema definition stay on the var. On an individual entry, `:doc` stays with that Malli entry.
 
 ### Data Generation
 
@@ -272,21 +268,11 @@ Use the `^{:prop value}` reader macro to attach metadata to schema entries:
 ;; => {:id 99, :name "xyz", :email "test@domain.com"}
 ```
 
-**How it flows:**
-
-The conversion from Schema map to Malli:
-| Source | -> | Malli |
-|--------|---|-------|
-| `^{:min 18} s/Int` | -> | `[:int {:min 18}]` |
-| `^{:positive true :even true} s/Int` | -> | `[:and :int [:fn pos?] [:fn even?]]` |
-| `^{:min 1 :max 50 :re #"^[A-Z]"} s/Str` | -> | `[:and :string {:min 1 :max 50} [:fn #"^[A-Z]"]]` |
-| `^{:doc "A name"} s/Str` | -> | `[:string {:doc "A name"}]` |
-
 ### Function Schema (`=>`)
 
-`s/=>` produces *Malli* `[:-> ...]` schemas directly — no Prismatic `FnSchema` pass-through. Two ways to use it:
+`s/=>` produces Malli `[:-> ...]` schemas directly — no Prismatic `FnSchema` pass-through. Two ways to use it:
 
-### Standalone function schemas
+#### Standalone function schemas
 
 Define a function contract without defining a function:
 
@@ -306,7 +292,7 @@ Define a function contract without defining a function:
                          (=> s/Str s/Str s/Int)))
 ```
 
-### In `s/defn` definitions
+#### In `s/defn` definitions
 
 `s/defn` attaches `:malli/schema` var metadata using `=>` under the hood:
 
@@ -330,12 +316,12 @@ Define a function contract without defining a function:
 
 Primitives (`s/Int`, `s/Str`, etc.) are resolved at macro time. Complex types emit runtime `(schemallic.converter.protocol/convert ...)` forms.
 
-### Limitations
+#### Limitations
 
 - Return schema must be on the function name, not the arg vector
 - Schema metadata only processed on top-level arguments
 
-### Destructuring
+#### Destructuring
 
 `s/defn` supports destructuring in arg vectors — map, vector, mixed, nested, and rest args — with full validation at every level.
 
@@ -383,7 +369,7 @@ Rest args receive raw sequences at runtime — schemallic converts them to maps/
 
 **`:or` defaults:**
 
-Keys listed in `:or` are automatically marked `{:optional true}` in the *Malli* schema, so omitted keys use their default value without failing validation:
+Keys listed in `:or` are automatically marked `{:optional true}` in the Malli schema, so omitted keys use their default value without failing validation:
 
 ```clojure
 (s/defn greet :- s/Str

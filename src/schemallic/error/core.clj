@@ -1,5 +1,5 @@
 (ns ^:no-doc schemallic.error.core
-  "Public error contract for Schemallic.
+  "Internal error contract for Schemallic.
 
    Every error thrown by the library uses `raise`, which guarantees the
    exception's ex-data is a keyword map that always contains a

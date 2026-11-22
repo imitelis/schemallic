@@ -1,4 +1,4 @@
-(defproject schemallic "0.9.1"
+(defproject schemallic "0.9.2"
   :description "A semantic bridge between schema.core and malli.core."
   :url "https://github.com/imitelis/schemallic"
   :scm {:url "https://github.com/imitelis/schemallic"}

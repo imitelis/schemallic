@@ -3,9 +3,8 @@
    sampling and can fail nondeterministically even when the schema is
    structurally generatable. This namespace provides a retry wrapper.
 
-   Each outer retry represents a fresh batch of Malli's internal such-that
-   attempts (default 100). A maximum retry limit prevents infinite loops
-   on schemas with zero or near-zero probability."
+   Each attempt is a fresh batch of Malli's internal such-that tries (default 100).
+   With 100 retries, that is up to 101 batches before giving up."
   (:require
    [clojure.test.check.generators :refer [generate]]
    [schema.core :as s]
@@ -16,10 +15,10 @@
    Only retries on `:malli.generator/such-that-failure` -- any other
    exception propagates immediately.
 
-   After `max-retries` consecutive failures, throws ExceptionInfo with
-   :attempts, :max-retries, :error-type, and :last-exception-data. Default
-   is 100 retries (effectively 10,000 total generation attempts since
-   Malli's such-that retries 100 times internally per batch).
+   After the initial attempt plus `max-retries` retries fail, throws ExceptionInfo
+   with :attempts, :max-retries, :error-type, and :last-exception-data. :attempts
+   counts retries exhausted, not the initial batch. Default is 100 retries
+   (up to 101 batches, or 10,100 internal such-that tries).
 
    If `rand-seed` is provided, each attempt draws from a deterministic
    seed (`rand-seed` + attempt), making success/failure reproducible

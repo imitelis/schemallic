@@ -1,7 +1,9 @@
-# Change Log
+# Changelog
 All notable changes to this project will be documented in this file. This change log follows the conventions of [keepachangelog.com](http://keepachangelog.com/).
 
 ## [Unreleased]
+
+## [0.9.2] - 2026-11-22
 ### Added
 - Clojars deploy workflow for published GitHub releases.
 - Library jar packaging in CI.
@@ -9,6 +11,10 @@ All notable changes to this project will be documented in this file. This change
 ### Changed
 - Split complex internal helpers across focused namespaces without changing behavior.
 - Expanded focused unit coverage for argument parsing/validation, destructuring, collection generation, and schema operations.
+- Documented test/fixture conventions and corrected public docstring examples.
+
+### Fixed
+- Fixed lingering lint formatting issues.
 
 ## [0.9.1] - 2026-11-21
 ### Added
@@ -83,7 +89,7 @@ All tagged releases.
 | `v0.7.2` | [`668df16`](https://github.com/imitelis/schemallic/commit/668df168701b249715f755b37a7ea82d70971c26) | 2026-07-11 | AtomRegistry protocol |
 | `v0.7.3` | [`d91759d`](https://github.com/imitelis/schemallic/commit/d91759d8ba8fda76227452a5482d87f4c449265e) | 2026-07-13 | fn-schema for s/=> |
 | `v0.7.4` | [`6d2dc21`](https://github.com/imitelis/schemallic/commit/6d2dc214d00043ffddb4873dd99eb1275060afdc) | 2026-07-16 | Malli humanize support |
-| `v0.7.5` | [`123af4e`](https://github.com/imitelis/schemallic/commit/123af4ebae9b2dee17fe7e3f23d1d47440a54d35) | 2026-07-19 | Full *Schema.core* macro compatibility |
+| `v0.7.5` | [`123af4e`](https://github.com/imitelis/schemallic/commit/123af4ebae9b2dee17fe7e3f23d1d47440a54d35) | 2026-07-19 | Full schema.core macro compatibility |
 | `v0.7.6` | [`da8f595`](https://github.com/imitelis/schemallic/commit/da8f5951144029f5d07671e49932cba8cf17dc8c) | 2026-07-20 | Props module |
 | `v0.7.7` | [`4ba417c`](https://github.com/imitelis/schemallic/commit/4ba417cfd0498f2f13d0812e58a9443af75e5298) | 2026-07-24 | Defn destructuring support |
 | `v0.7.8` | [`868c5e1`](https://github.com/imitelis/schemallic/commit/868c5e1f740eb3d3e5b9b4adca98d81d35abaa3b) | 2026-07-25 | Single public registry |
@@ -104,11 +110,9 @@ All tagged releases.
 
 ### 0.9.x
 
-| Tag | Commit | Date | Scope |
-|---|---|---|---|
-| `v0.9.0` | [`7f42075`](https://github.com/imitelis/schemallic/commit/7f42075b2153c62742ad0888bbdf56de04a595ad) | 2026-08-22 | Arrow-schema integration coverage |
-| `v0.9.1` | [`04e93d4`](https://github.com/imitelis/schemallic/commit/04e93d4b07ef31b28b35abedb0cdb2e5419e2b95) | 2026-11-21 | Test and fixture hardening |
+See detailed sections above: [0.9.2](#092---2026-11-22), [0.9.1](#091---2026-11-21), [0.9.0](#090---2026-08-22).
 
-[Unreleased]: https://github.com/imitelis/schemallic/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/imitelis/schemallic/compare/v0.9.2...HEAD
+[0.9.2]: https://github.com/imitelis/schemallic/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/imitelis/schemallic/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/imitelis/schemallic/releases/tag/v0.9.0

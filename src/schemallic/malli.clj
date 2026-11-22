@@ -25,11 +25,11 @@
    (m/validate User (g/gen-data User))        ; => true
 
    ;; Introspect schemas
-   (m/form User)   ; => [:map [:id :int] [:name :string]]
+   (m/form User)   ; => [:map {:closed true} [:id :int] [:name :string]]
    (m/type User)   ; => :map
 
    ;; Encode/decode for external representation (JSON, query params)
-   (m/encode User {:id 42 :name \"Bob\"})       ; => {\"id\" 42 \"name\" \"Bob\"}
+   (m/encode User {:id 42 :name \"Bob\"})       ; => {:id \"42\" :name \"Bob\"}
    (m/decode User {:id \"42\" :name \"Bob\"})   ; => {:id 42 :name \"Bob\"}
 
    ;; Reusable functions for high-throughput paths
@@ -113,7 +113,7 @@
    (m/explain (p/convert schema) value {:registry (or reg registry/default-malli-registry)})))
 
 (s/defn humanize :- (s/maybe {s/Any [s/Str]})
-  "Returns human-readable error messages grouped by path.
+  "Returns human-readable error messages as a path -> messages map.
     Uses the same message generator as valued schemas (s/def :-).
 
     ## Examples:
@@ -123,12 +123,12 @@
     (m/humanize User {:id \"x\" :name \"John\"})
     ;; => {:id [\"should be an integer\"]}
 
-    (s/def PositiveInt ^{:positive true} s/Int)
-    (m/humanize PositiveInt -5)
-    ;; => [\"must be positive\"]
+    (s/def PositiveAge {:age ^{:positive true} s/Int})
+    (m/humanize PositiveAge {:age -5})
+    ;; => {:age [\"must be positive\"]}
 
     Args: schema, value, (optional) registry
-    Returns: nil if valid, map of path -> [message] if invalid"
+    Returns: nil if valid, map of entry path -> [message] values if invalid"
   ([schema :- SObject
     value :- s/Any]
    (humanize schema value registry/default-malli-registry))
@@ -147,7 +147,7 @@
 
     (s/def User {:id s/Int :name s/Str})
     (m/encode User {:id 42 :name \"Bob\"})
-    ;; => {\"id\" 42 \"name\" \"Bob\"}
+    ;; => {:id \"42\" :name \"Bob\"}
 
     Args: schema, value, (optional) registry
     Returns: Encoded value"
@@ -168,7 +168,7 @@
     ## Examples:
 
     (def encode-user (m/encoder User))
-    (encode-user {:id 42 :name \"Bob\"})  ;; => {\"id\" 42 \"name\" \"Bob\"}
+    (encode-user {:id 42 :name \"Bob\"})  ;; => {:id \"42\" :name \"Bob\"}
 
     Args: schema, (optional) registry
     Returns: Function [value] -> encoded-value"
@@ -214,7 +214,7 @@
     ## Examples:
 
     (def decode-user (m/decoder User))
-    (decode-user {\"id\" \"42\" :name \"Bob\"})  ;; => {:id 42 :name \"Bob\"}
+    (decode-user {:id \"42\" :name \"Bob\"})  ;; => {:id 42 :name \"Bob\"}
 
     Args: schema, (optional) registry
     Returns: Function [value] -> decoded-value"
@@ -285,7 +285,7 @@
    
    (s/def User {:id s/Int :name s/Str})
    (m/form User)
-   ;; => [:map [:id :int] [:name :string]]
+   ;; => [:map {:closed true} [:id :int] [:name :string]]
    
    Args: schema, (optional) registry
    Returns: Malli form vector"
