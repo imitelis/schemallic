@@ -124,7 +124,7 @@
   "Build a Malli [:-> ...] schema from return type and arg types.
 
    Converts schema.core primitives to Malli keywords:
-   :int → :int, :str → :string, :num → :number, :bool → :boolean, etc.
+   :int -> :int, :str -> :string, :num -> :number, :bool -> :boolean, etc.
 
    Non-primitive types (s/Any, custom schemas) are passed through as-is."
   [return-type arg-types]
@@ -141,9 +141,9 @@
 (defn- parse-fn-schema-args
   "Parse s/=> macro arguments into a structured map.
 
-   Single arity:  (=> Ret Arg1 Arg2 ...)  →  {:kind :single-arity :return-type Ret :arg-types [Arg1 Arg2 ...]}
+   Single arity:  (=> Ret Arg1 Arg2 ...)  ->  {:kind :single-arity :return-type Ret :arg-types [Arg1 Arg2 ...]}
    Multi-arity:   (=> (=> Ret1 Arg1) (=> Ret2 Arg2 Arg3))
-                 → {:kind :multi-arity :arities [{:return-type Ret1 :arg-types [Arg1]}
+                 -> {:kind :multi-arity :arities [{:return-type Ret1 :arg-types [Arg1]}
                                                  {:return-type Ret2 :arg-types [Arg2 Arg3]}]}"
   [args]
   (let [meaningful (filter meaningful? args)]
@@ -164,8 +164,8 @@
   "Expand s/=> to show the Malli schema form it produces.
 
    This lets clj-kondo (and IDEs) understand what schema s/=> generates:
-   - (s/=> s/Int s/Int s/Int)           → [:-> :int :int :int]
-   - (s/=> (=> s/Str s/Str) ...)        → [:function [:-> :string :string] ...]
+   - (s/=> s/Int s/Int s/Int)           -> [:-> :int :int :int]
+   - (s/=> (=> s/Str s/Str) ...)        -> [:function [:-> :string :string] ...]
 
    Called during :analyze-call phase via config.edn."
   [{:keys [node]}]

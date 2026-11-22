@@ -132,13 +132,13 @@ Schema definitions and validated variables handle metadata differently:
 | `(s/def Name ^{:closed true} schema)` | Schema value | `[:map {:closed true} ...]` |
 | `(s/def name :- schema value)` | Symbol (var) | Preserved as Clojure var metadata |
 
-Schema metadata (on the value) → Malli properties via `apply-meta`:
+Schema metadata (on the value) -> Malli properties via `apply-meta`:
 ```clojure
 (s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})
 ;; => [:map {:closed true} [:id :int] [:name :string]]
 ```
 
-Var metadata (on the symbol) → Clojure tooling (`meta`, `doc`):
+Var metadata (on the symbol) -> Clojure tooling (`meta`, `doc`):
 ```clojure
 (s/def ^{:doc {:summary "A user"}} user :- StrictUser {:id 1 :name "Alice"})
 ;; (doc #'user) => {:summary "A user"}
@@ -183,12 +183,12 @@ Use the `^{:prop value}` reader macro to attach metadata to schema entries:
 **How it flows:**
 
 The conversion from Schema map to Malli:
-| Source | → | Malli |
+| Source | -> | Malli |
 |--------|---|-------|
-| `^{:min 18} s/Int` | → | `[:int {:min 18}]` |
-| `^{:positive true :even true} s/Int` | → | `[:and :int [:fn pos?] [:fn even?]]` |
-| `^{:min 1 :max 50 :re #"^[A-Z]"} s/Str` | → | `[:and :string {:min 1 :max 50} [:fn #"^[A-Z]"]]` |
-| `^{:doc "A name"} s/Str` | → | `[:string {:doc "A name"}]` |
+| `^{:min 18} s/Int` | -> | `[:int {:min 18}]` |
+| `^{:positive true :even true} s/Int` | -> | `[:and :int [:fn pos?] [:fn even?]]` |
+| `^{:min 1 :max 50 :re #"^[A-Z]"} s/Str` | -> | `[:and :string {:min 1 :max 50} [:fn #"^[A-Z]"]]` |
+| `^{:doc "A name"} s/Str` | -> | `[:string {:doc "A name"}]` |
 
 ## Function Schema (`=>`)
 
@@ -338,7 +338,7 @@ Any map form in arg position triggers map destructuring; any vector form trigger
 
 | Form | Kind | Behavior |
 |------|------|----------|
-| `(s/def Name schema)` | Schema definition | Registers a reusable schema; value metadata → Malli properties |
+| `(s/def Name schema)` | Schema definition | Registers a reusable schema; value metadata -> Malli properties |
 | `(s/def name :- Schema value)` | Validated variable | Validates `value` against `Schema` at definition time; throws on failure |
 | `(s/def name value)` | Regular variable | Plain `def`, no validation |
 

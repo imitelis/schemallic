@@ -22,23 +22,23 @@
 
 (s/defn binding->schema-key :- (s/maybe {s/Str s/Any})
   "Extracts the mapping from destructuring binding names to schema keys.
-   Returns a map of binding-name → schema-key.
-   For :keys: name → :name
-   For :syms: syms-name → 'name
-   For :strs: name → \"name\"
-   For explicit bindings: {sym key} → sym → key"
+   Returns a map of binding-name -> schema-key.
+   For :keys: name -> :name
+   For :syms: syms-name -> 'name
+   For :strs: name -> \"name\"
+   For explicit bindings: {sym key} -> sym -> key"
   [destructuring-form :- s/Any]
   (when (map? destructuring-form)
-    (let [;; :keys [a b c] → {a :a, b :b, c :c}
+    (let [;; :keys [a b c] -> {a :a, b :b, c :c}
           keys-map (when-let [ks (:keys destructuring-form)]
                      (into {} (map (fn [k] [(name k) (keyword k)]) ks)))
-          ;; :strs [a b c] → {a "a", b "b", c "c"}
+          ;; :strs [a b c] -> {a "a", b "b", c "c"}
           strs-map (when-let [ss (:strs destructuring-form)]
                      (into {} (map (fn [s] [(name s) (name s)]) ss)))
-          ;; :syms [a b c] → {a 'a, b 'b, c 'c}
+          ;; :syms [a b c] -> {a 'a, b 'b, c 'c}
           syms-map (when-let [ss (:syms destructuring-form)]
                      (into {} (map (fn [s] [(name s) s]) ss)))
-          ;; explicit bindings: {x :foo} → {"x" :foo}
+          ;; explicit bindings: {x :foo} -> {"x" :foo}
           explicit-bindings (into {}
                                   (filter (fn [[k _]] (not (keyword? k)))
                                           (dissoc destructuring-form :keys :strs :syms :or :as :when :while)))]

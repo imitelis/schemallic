@@ -94,7 +94,7 @@
                 (let [info (malli-info m)]
                   (map? (:schema info)))))
 
-;; Pipeline tests: extend → merge → patch
+;; Pipeline tests: extend -> merge -> patch
 
 (defspec pipeline-extend-then-merge-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m1 map-schema-gen

@@ -21,10 +21,10 @@
    a code form that evaluates to the Malli schema at runtime (complex types).
 
    Handles:
-   - Resolved primitives (s/Int, s/Str, etc.) → keywords
-   - Symbols (s/Int inside quoted forms) → resolved then checked
-   - Resolved complex types (maps, vectors, etc.) → (convert ...) code
-   - Quoted forms ('s/Int, '{:id s/Int}) → unwrapped then resolved"
+   - Resolved primitives (s/Int, s/Str, etc.) -> keywords
+   - Symbols (s/Int inside quoted forms) -> resolved then checked
+   - Resolved complex types (maps, vectors, etc.) -> (convert ...) code
+   - Quoted forms ('s/Int, '{:id s/Int}) -> unwrapped then resolved"
   [schema-form :- s/Any]
   (let [form (if (and (seq? schema-form) (= 'quote (first schema-form)))
                (second schema-form)
