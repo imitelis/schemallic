@@ -108,6 +108,29 @@
     :else
     [forms]))
 
+(s/defn rest-argument-value-form :- s/Any
+  "Builds the form that normalizes a rest-argument sequence before validation."
+  [spec :- STypedArg
+   sym :- s/Symbol]
+  (if (and (:destructuring spec) (map? (:destructuring spec)))
+    `(apply hash-map ~sym)
+    `(vec ~sym)))
+
+(s/defn argument-validation-check-form :- ISeq
+  "Builds a Malli validation form for one argument value."
+  [malli-schema :- s/Any
+   value-form :- s/Any
+   sym :- s/Symbol
+   effective-schema :- s/Any]
+  `(when-not (m/validate ~malli-schema ~value-form {:registry registry/default-malli-registry})
+     (raise :defn-macro/argument-validation
+            (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
+            {:argument '~sym
+             :value ~value-form
+             :expected-type '~effective-schema
+             :malli-schema ~malli-schema
+             :explanation (m/explain ~malli-schema ~value-form {:registry registry/default-malli-registry})})))
+
 (s/defn arg-validation-form :- ISeq
   "Generates a runtime Malli validation form for a single function argument.
    For destructured args (has :destructuring), validates the temp-sym (raw value).
@@ -124,33 +147,12 @@
                              schema)
           malli-schema (schema->form effective-schema)]
       (if (:rest spec)
-        ;; Rest args: raw value is a sequence - validate only when non-nil
-        (let [validate-sym (cond
-                             ;; Map destructuring: convert seq to map
-                             (and (:destructuring spec) (map? (:destructuring spec)))
-                             `(apply hash-map ~sym)
-
-                             ;; Vector destructuring or plain & sym: convert seq to vector
-                             :else
-                             `(vec ~sym))]
-          `(when ~sym
-             (when-not (m/validate ~malli-schema ~validate-sym {:registry registry/default-malli-registry})
-               (raise :defn-macro/argument-validation
-                      (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
-                      {:argument '~sym
-                       :value ~validate-sym
-                       :expected-type '~effective-schema
-                       :malli-schema ~malli-schema
-                       :explanation (m/explain ~malli-schema ~validate-sym {:registry registry/default-malli-registry})}))))
-        ;; Regular args: validate directly
-        `(when-not (m/validate ~malli-schema ~sym {:registry registry/default-malli-registry})
-           (raise :defn-macro/argument-validation
-                  (str "Argument validation failed: " '~sym " is not a valid " '~effective-schema)
-                  {:argument '~sym
-                   :value ~sym
-                   :expected-type '~effective-schema
-                   :malli-schema ~malli-schema
-                   :explanation (m/explain ~malli-schema ~sym {:registry registry/default-malli-registry})}))))))
+        `(when ~sym
+           ~(argument-validation-check-form malli-schema
+                                            (rest-argument-value-form spec sym)
+                                            sym
+                                            effective-schema))
+        (argument-validation-check-form malli-schema sym sym effective-schema)))))
 
 (s/defn return-validation-form :- ISeq
   "Generates a runtime Malli validation form for a function's return value."

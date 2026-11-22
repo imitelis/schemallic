@@ -2,12 +2,14 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.internals.defn-macro.form :refer [apply-optional-recursive
-                                                 arg-validation-form
-                                                 destructure-let-form
-                                                 nested-destructuring-for-key
-                                                 normalize-arities-form
-                                                 or-keys-from-destructuring
-                                                 return-validation-form]]
+                                                  argument-validation-check-form
+                                                  arg-validation-form
+                                                  destructure-let-form
+                                                  nested-destructuring-for-key
+                                                  normalize-arities-form
+                                                  or-keys-from-destructuring
+                                                  rest-argument-value-form
+                                                  return-validation-form]]
    [schemallic.unit.internals.aux.defn-macro.form :refer [assert-keys-in-form
                                                           contains-node?]]))
 
@@ -162,6 +164,46 @@
   (testing "mixed list and vector forms are wrapped"
     (is (= ['(([a] (inc a)) [b] (inc b))]
            (normalize-arities-form '(([a] (inc a)) [b] (inc b)))))))
+
+(deftest rest-argument-value-form-test
+  (testing "map destructuring normalizes rest values to a map"
+    (is (= '(clojure.core/apply clojure.core/hash-map xs)
+           (rest-argument-value-form {:destructuring '{:keys [a]}} 'xs))))
+
+  (testing "vector destructuring normalizes rest values to a vector"
+    (is (= '(clojure.core/vec xs)
+           (rest-argument-value-form {:destructuring '[a b]} 'xs)))))
+
+(deftest rest-argument-value-form-edge-test
+  (testing "plain rest args normalize to a vector"
+    (is (= '(clojure.core/vec xs)
+           (rest-argument-value-form {} 'xs))))
+
+  (testing "non-map destructuring normalizes to a vector"
+    (is (= '(clojure.core/vec xs)
+           (rest-argument-value-form {:destructuring 'foo} 'xs)))))
+
+(deftest argument-validation-check-form-test
+  (let [form (argument-validation-check-form 'MySchema 'x 'x 'MySchema)]
+    (testing "basic structure"
+      (is (= 'clojure.core/when-not (first form)))
+      (doseq [sym ['malli.core/validate 'malli.core/explain 'schemallic.error.core/raise]]
+        (is (contains-node? form sym))))
+
+    (testing "argument and error metadata"
+      (is (contains-node? form 'x))
+      (is (contains-node? form 'MySchema))
+      (assert-keys-in-form form [:argument :value :expected-type :malli-schema :explanation]))))
+
+(deftest argument-validation-check-form-normalized-value-test
+  (let [form (argument-validation-check-form 'MySchema '(clojure.core/vec ys) 'xs 'MySchema)]
+    (testing "uses the supplied value form"
+      (is (contains-node? form 'clojure.core/vec))
+      (is (contains-node? form 'ys)))
+
+    (testing "keeps the original argument symbol in error metadata"
+      (is (contains-node? form 'xs))
+      (assert-keys-in-form form [:argument :value :expected-type :malli-schema :explanation]))))
 
 (deftest arg-validation-form-test
   (let [form (arg-validation-form {:sym 'x :schema 'MySchema})]
