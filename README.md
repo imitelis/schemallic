@@ -4,7 +4,21 @@
 [![Version](https://img.shields.io/badge/version-0.9.1-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.1)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
 
-Schema typed models, functions, data generation and operations for Clojure. Schema.core syntax in, Malli ecosystem out. And a semantic bridge between [Schema](https://github.com/plumatic/schema) and [Malli](https://github.com/metosin/malli), seamless migration between these validation libraries.
+Schema.core syntax with Pydantic like parsers but also data generation and operations in Malli.core ecosystem. Schema syntax in, Malli wiring out. A semantic bridge between [Schema](https://github.com/plumatic/schema) and [Malli](https://github.com/metosin/malli), and a seamless migration between these two Clojure validation libraries.
+
+## Installation
+
+Leiningen:
+
+```clojure
+[imitelis/schemallic "0.9.1"]
+```
+
+`deps.edn`:
+
+```clojure
+imitelis/schemallic {:mvn/version "0.9.1"}
+```
 
 ## Descriptions
 
@@ -131,6 +145,7 @@ Current version: `0.9.1`.
 |---|---|---|---|
 | `v0.9.0` | [`7f42075`](https://github.com/imitelis/schemallic/commit/7f42075b2153c62742ad0888bbdf56de04a595ad) | 2026-08-22 | Arrow-schema integration coverage |
 | `v0.9.1` | [`04e93d4`](https://github.com/imitelis/schemallic/commit/04e93d4b07ef31b28b35abedb0cdb2e5419e2b95) | 2026-11-21 | Test and fixture hardening |
+
 
 ## Features
 
@@ -581,10 +596,6 @@ These Schema.core features are **not converted** and will throw:
 
 Forgetting the `:-` is easy when migrating from an un-annotated `def`; it fails **silently** (you get a plain var instead of a validation error), so check the arg shape when a validated variable doesn't seem to be enforcing anything.
 
-## General map
-
-
-
 ## Usage
 
 Schemallic re-exports everything you need from schema.core -- you can use it without requiring schema.core directly:
@@ -664,11 +675,11 @@ Not every `?` function belongs in `checks/`. Domain decides placement:
 
 ### Testing Structure
 
-| Directory | Type | Contents | Assertions |
-|-----------|------|----------|-----------|
-| `unit/` | Module tests | 7 subdirs — checks, comparator, converter, generator, internals, operator, transforms | 2,998 |
-| `integration/` | End-to-end | 4 subdirs — core, gen, malli, ops (mirrors src/) | 25,013 |
-| `fixtures/models_*` | Schema variants | 7 plural-named dirs — constraint, data, failed, operated, transform, valued | — |
+| Directory | Type | Contents |
+|-----------|------|----------|
+| `unit/` | Module tests | 7 subdirs — checks, comparator, converter, generator, internals, operator, transforms |
+| `integration/` | End-to-end | 4 subdirs — core, gen, malli, ops (mirrors src/) |
+| `fixtures/models_*` | Schema variants | 7 plural-named dirs — constraint, data, failed, operated, transform, valued |
 
 ### Test Selectors
 
@@ -676,26 +687,26 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 
 **Unit**
 
-| Selector | Namespace filter | Source module | Role | Assertions |
-|----------|-----------------|---------------|------|-----------|
-| `checks` | `unit.checks` | `src/checks` | Predicate / shape detection | — |
-| `internals` | `unit.internals` | `src/internals` | Internal helpers | — |
-| `transforms` | `unit.transforms` | `src/transforms` | Data transformation | — |
-| `comparator` | `unit.comparator` | `src/comparator` | Comparison module | — |
-| `converter` | `unit.converter` | `src/converter` | Conversion module | — |
-| `generator` | `unit.generator` | `src/generator` | Generator module | — |
-| `operator` | `unit.operator` | `src/operator` | Operator module | — |
-| `unit` *(all)* | `schemallic.unit` | all above | Full unit suite | **2,998** |
+| Selector | Namespace filter | Source module | Role |
+|----------|-----------------|---------------|------|
+| `checks` | `unit.checks` | `src/checks` | Predicate / shape detection |
+| `internals` | `unit.internals` | `src/internals` | Internal helpers |
+| `transforms` | `unit.transforms` | `src/transforms` | Data transformation |
+| `comparator` | `unit.comparator` | `src/comparator` | Comparison module |
+| `converter` | `unit.converter` | `src/converter` | Conversion module |
+| `generator` | `unit.generator` | `src/generator` | Generator module |
+| `operator` | `unit.operator` | `src/operator` | Operator module |
+| `unit` | `schemallic.unit` | all above | *(all)* |
 
 **Integration**
 
-| Selector | Namespace filter | Mirrors src | Role | Assertions |
-|----------|-----------------|-------------|------|-----------|
-| `core` | `integration.schemallic.core` | `src/core` | Core e2e | — |
-| `gen` | `integration.schemallic.gen` | `src/gen` | Generator e2e | — |
-| `malli` | `integration.schemallic.malli` | `src/malli` | Malli output e2e | — |
-| `ops` | `integration.schemallic.ops` | `src/ops` | Operator e2e | — |
-| `integration` *(all)* | `schemallic.integration` | all above | Full integration suite | **25,013** |
+| Selector | Namespace filter | Mirrors src | Role |
+|----------|-----------------|-------------|------|
+| `core` | `integration.schemallic.core` | `src/core` | Core e2e |
+| `gen` | `integration.schemallic.gen` | `src/gen` | Generator e2e |
+| `malli` | `integration.schemallic.malli` | `src/malli` | Malli output e2e |
+| `ops` | `integration.schemallic.ops` | `src/ops` | Operator e2e |
+| `integration` | `schemallic.integration` | all above | *(all)* |
 
 ## Guidelines
 

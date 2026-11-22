@@ -2,23 +2,22 @@
 All notable changes to this project will be documented in this file. This change log follows the conventions of [keepachangelog.com](http://keepachangelog.com/).
 
 ## [Unreleased]
-### Changed
-- Add a new arity to `make-widget-async` to provide a different widget shape.
-
-## [0.1.1] - 2025-11-02
-### Changed
-- Documentation on how to make the widgets.
-
-### Removed
-- `make-widget-sync` - we're all async, all the time.
-
-### Fixed
-- Fixed widget maker to keep working when daylight savings switches over.
-
-## 0.1.0 - 2025-11-02
 ### Added
-- Files from the new template.
-- Widget maker public API - `make-widget-sync`.
+- Clojars deploy workflow for published GitHub releases.
+- Library jar packaging in CI.
 
-[Unreleased]: https://sourcehost.site/your-name/schemallic/compare/0.1.1...HEAD
-[0.1.1]: https://sourcehost.site/your-name/schemallic/compare/0.1.0...0.1.1
+### Changed
+- Split complex internal helpers across focused namespaces without changing behavior.
+- Expanded focused unit coverage for argument parsing/validation, destructuring, collection generation, and schema operations.
+
+## [0.9.1] - 2026-11-21
+### Added
+- Test and fixture hardening across comparator, converter, generator, and operator suites.
+
+## [0.9.0] - 2026-08-22
+### Added
+- Arrow-schema integration coverage.
+
+[Unreleased]: https://github.com/imitelis/schemallic/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/imitelis/schemallic/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/imitelis/schemallic/releases/tag/v0.9.0

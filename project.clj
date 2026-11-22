@@ -7,11 +7,14 @@
   :dependencies [[org.clojure/clojure "1.12.4"]
                  [prismatic/schema    "1.4.1"]
                   [metosin/malli       "0.20.0"]
-                  [org.clojure/test.check "1.1.1"]
-                  [com.gfredericks/test.chuck "0.2.15"]]
+                   [org.clojure/test.check "1.1.1"]
+                   [com.gfredericks/test.chuck "0.2.15"]]
   ;; :main schemallic.core
   ;; :aot :all
   :target-path "target/%s"
+  :deploy-repositories [["clojars" {:url "https://clojars.org/repo"
+                                    :username :env/CLOJARS_USERNAME
+                                    :password :env/CLOJARS_PASSWORD}]]
   :uberjar-name "schemallic.jar"
   :repl-options {:init-ns schemallic.core}
   :aliases {"lint"        ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]

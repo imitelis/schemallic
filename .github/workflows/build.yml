@@ -27,5 +27,7 @@ jobs:
           chmod +x lein
           sudo mv lein /usr/local/bin/
 
-      - name: Build code
-        run: lein uberjar
+      - name: Build library jar
+        run: |
+          lein pom
+          lein jar

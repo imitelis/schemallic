@@ -27,8 +27,5 @@ jobs:
           chmod +x lein
           sudo mv lein /usr/local/bin/
 
-      - name: Set CONFIG_PATH for the rest of the job
-        run: echo "CONFIG_PATH=resources/config.edn" >> $GITHUB_ENV
-
       - name: Test code
         run: lein test

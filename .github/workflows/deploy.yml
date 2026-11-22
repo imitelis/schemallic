@@ -1,0 +1,47 @@
+name: deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clojars:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+
+      - name: Install Leiningen
+        run: |
+          curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
+          chmod +x lein
+          sudo mv lein /usr/local/bin/
+
+      - name: Verify release version
+        if: github.event_name == 'release'
+        run: |
+          PROJECT_VERSION=$(lein pprint :version | tr -d '"')
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          test "$PROJECT_VERSION" = "$TAG_VERSION"
+
+      - name: Deploy to Clojars
+        env:
+          CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
+          CLOJARS_PASSWORD: ${{ secrets.CLOJARS_PASSWORD }}
+        run: |
+          lein pom
+          lein jar
+          lein deploy clojars
