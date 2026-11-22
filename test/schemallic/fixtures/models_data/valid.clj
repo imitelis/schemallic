@@ -11,6 +11,7 @@
 (def prim-keyword :my-keyword)
 (def prim-symbol 'my-symbol)
 (def prim-uuid (h/uuid 1))
+(def prim-inst (h/instant))
 ;; (def prim-any "anything goes")
 
 ;; Basic predicates
@@ -115,6 +116,120 @@
    :status :completed
    :notes ["Payment received" "Processed"]})
 
+;; Basic optional-key
+(def opt-user {:name "Alice"
+               :age 30
+               :email "alice@example.com"})
+
+(def opt-product {:id 1
+                  :name "Widget"
+                  :description "A fine widget"
+                  :price 29.99
+                  :tags #{:new :featured}})
+
+;; Nested optional-key
+(def opt-user-profile {:username "alice"
+                       :age 25
+                       :email "alice@example.com"
+                       :address {:street "123 Main St"
+                                 :city "Springfield"
+                                 :zip 12345}})
+
+(def opt-api-endpoint {:path "/api/users"
+                       :method :get
+                       :handler identity
+                       :middleware [identity]
+                       :auth true})
+
+(def opt-game-character {:id (h/uuid 15)
+                         :stats {:level 45
+                                 :experience 125000
+                                 :health 85}
+                         :inventory {:weapon {:damage 10}
+                                     :potion {:effect "healing"}}})
+
+(def opt-order-item {:product "Widget A"
+                     :quantity 3
+                     :price 29.99
+                     :discount 0.15
+                     :tags ["electronics" "sale"]
+                     :metadata {:created_at (h/instant)
+                                :updated_at (h/instant)
+                                :notes ["First order" "Priority"]}})
+
+;; Complex optional-key
+(def opt-user-settings {:username "alice"
+                        :age 25
+                        :email "alice@example.com"
+                        :phone "555-1234"
+                        :roles [:admin :user]
+                        :preferences {:theme :dark
+                                      :notifications true
+                                      :languages ["en" "es"]
+                                      :privacy {:share-email true
+                                                :share-phone false}}
+                        :friends [{:username "bob"
+                                   :age 30
+                                   :email "bob@example.com"
+                                   :address {:street "456 Oak Ave"
+                                             :city "Portland"
+                                             :zip 97201}}]
+                        :history [{:login-at (h/instant)
+                                   :ip "192.168.1.1"
+                                   :actions ["login" "view-profile"]}]
+                        :metadata {:created-at (h/instant)
+                                   :updated-at (h/instant)}})
+
+(def opt-api-route {:endpoint {:url "/api/users"
+                               :method :get
+                               :handler identity}
+                    :security {:authenticated true
+                               :roles [:admin :user]
+                               :oauth {:provider "google"
+                                       :token "abc123"}}
+                    :rate-limit {:requests 100
+                                 :per-seconds 60
+                                 :burst 20
+                                 :whitelist [:admin :service]}
+                    :tags ["v1" "public"]})
+
+(def opt-game-character-settings {:id (h/uuid 16)
+                                  :stats {:level 45
+                                          :experience 125000
+                                          :health 85
+                                          :mana 200
+                                          :stamina 150
+                                          :buffs ['strength 'speed]}
+                                  :inventory {:weapon {:type :sword}
+                                              :armor {:type :plate}}
+                                  :skills {:fireball {:level 5
+                                                      :cooldown 3.0}
+                                           :heal {:level 3
+                                                  :cooldown 5.0}}
+                                  :status-effects [:poisoned :haste]
+                                  :party [:ally :neutral]
+                                  :alignment :good
+                                  :achievements [{:title "First Blood"
+                                                  :date (h/instant)
+                                                  :rewards ["gold" "xp"]}]})
+
+(def opt-order-entry {:product {:id "P1"
+                                :price 9.99
+                                :quantity 1
+                                :variant "Deluxe"
+                                :total-units 5}
+                      :discount 0.2
+                      :tags ["electronics" "sale"]
+                      :promotion {:code "SUMMER2024"
+                                  :expires (h/instant)
+                                  :type :seasonal}
+                      :metadata {:created_at (h/instant)
+                                 :updated_at (h/instant)
+                                 :notes ["Promo applied" "Bulk discount"]
+                                 :extra {:gift-wrapped true
+                                         :coupon "SAVE10"
+                                         :promos [:summer :clearance]}}})
+
 ;; Literal schemas
 (def lit-string "exact-match")
 (def lit-number 42)
@@ -138,6 +253,10 @@
 (def lit-mixed-vector [1 s/Str :world true])
 (def lit-mixed-set #{:admin s/Keyword :guest})
 (def lit-mixed-tuple ["user" 42 s/Bool])
+(def lit-mixed-nested
+  {:user {:name "Alice" :age s/Int}
+   :settings {:theme :dark :notifications true}
+   :tags #{:admin :editor}})
 
 ;; Nested literals
 (def lit-config
@@ -237,6 +356,8 @@
 (def eq-val "hello")
 (def enum-val :a)
 (def maybe-val "some string")
+(def either-val 42)
+(def both-val 42)
 (def conditional-val "string value")
 (def fn-val #(println "hello"))
 (def regex-val "abc")
@@ -552,120 +673,6 @@
                                                 :p_value 0.03}}]
                          :visualizations {:chart1 {:type :graph
                                                    :data_points 1000}}}}})
-
-;; Basic optional-key
-(def opt-user {:name "Alice"
-               :age 30
-               :email "alice@example.com"})
-
-(def opt-product {:id 1
-                  :name "Widget"
-                  :description "A fine widget"
-                  :price 29.99
-                  :tags #{:new :featured}})
-
-;; Nested optional-key
-(def opt-user-profile {:username "alice"
-                       :age 25
-                       :email "alice@example.com"
-                       :address {:street "123 Main St"
-                                 :city "Springfield"
-                                 :zip 12345}})
-
-(def opt-api-endpoint {:path "/api/users"
-                       :method :get
-                       :handler identity
-                       :middleware [identity]
-                       :auth true})
-
-(def opt-game-character {:id (h/uuid 15)
-                         :stats {:level 45
-                                 :experience 125000
-                                 :health 85}
-                         :inventory {:weapon {:damage 10}
-                                     :potion {:effect "healing"}}})
-
-(def opt-order-item {:product "Widget A"
-                     :quantity 3
-                     :price 29.99
-                     :discount 0.15
-                     :tags ["electronics" "sale"]
-                     :metadata {:created_at (h/instant)
-                                :updated_at (h/instant)
-                                :notes ["First order" "Priority"]}})
-
-;; Complex optional-key
-(def opt-user-settings {:username "alice"
-                        :age 25
-                        :email "alice@example.com"
-                        :phone "555-1234"
-                        :roles [:admin :user]
-                        :preferences {:theme :dark
-                                      :notifications true
-                                      :languages ["en" "es"]
-                                      :privacy {:share-email true
-                                                :share-phone false}}
-                        :friends [{:username "bob"
-                                   :age 30
-                                   :email "bob@example.com"
-                                   :address {:street "456 Oak Ave"
-                                             :city "Portland"
-                                             :zip 97201}}]
-                        :history [{:login-at (h/instant)
-                                   :ip "192.168.1.1"
-                                   :actions ["login" "view-profile"]}]
-                        :metadata {:created-at (h/instant)
-                                   :updated-at (h/instant)}})
-
-(def opt-api-route {:endpoint {:url "/api/users"
-                               :method :get
-                               :handler identity}
-                    :security {:authenticated true
-                               :roles [:admin :user]
-                               :oauth {:provider "google"
-                                       :token "abc123"}}
-                    :rate-limit {:requests 100
-                                 :per-seconds 60
-                                 :burst 20
-                                 :whitelist [:admin :service]}
-                    :tags ["v1" "public"]})
-
-(def opt-game-character-settings {:id (h/uuid 16)
-                                  :stats {:level 45
-                                          :experience 125000
-                                          :health 85
-                                          :mana 200
-                                          :stamina 150
-                                          :buffs ['strength 'speed]}
-                                  :inventory {:weapon {:type :sword}
-                                              :armor {:type :plate}}
-                                  :skills {:fireball {:level 5
-                                                      :cooldown 3.0}
-                                           :heal {:level 3
-                                                  :cooldown 5.0}}
-                                  :status-effects [:poisoned :haste]
-                                  :party [:ally :neutral]
-                                  :alignment :good
-                                  :achievements [{:title "First Blood"
-                                                  :date (h/instant)
-                                                  :rewards ["gold" "xp"]}]})
-
-(def opt-order-entry {:product {:id "P1"
-                                :price 9.99
-                                :quantity 1
-                                :variant "Deluxe"
-                                :total-units 5}
-                      :discount 0.2
-                      :tags ["electronics" "sale"]
-                      :promotion {:code "SUMMER2024"
-                                  :expires (h/instant)
-                                  :type :seasonal}
-                      :metadata {:created_at (h/instant)
-                                 :updated_at (h/instant)
-                                 :notes ["Promo applied" "Bulk discount"]
-                                 :extra {:gift-wrapped true
-                                         :coupon "SAVE10"
-                                         :promos [:summer :clearance]}}})
 
 ;; Recursive schemas
 (def recursive-tree

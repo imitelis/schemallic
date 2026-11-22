@@ -72,6 +72,18 @@
                :meta {:active false
                       :created #inst "2025-02-01T12:00:00.000-00:00"}}))
 
+(def doc-student
+  (mk-def-doc 'doc-student
+              "Student with documentation"
+              m/Student
+              {:id 321
+               :info {:name "Erin Davis"
+                      :email "erin@example.com"
+                      :year 4}
+               :courses {"PHY101" {:code "PHY101" :title "Physics I" :credits 4 :instructor "Dr. Brown"}}
+               :grades {"PHY101" 91.0}
+               :gpa 3.65}))
+
 (def doc-employee
   (mk-def-doc 'doc-employee
               "Employee data"
@@ -109,7 +121,32 @@
                 :meta {:active true
                        :created #inst "2025-03-10T15:00:00.000-00:00"}}))
 
+(def meta-employee
+  (mk-def-meta 'meta-employee
+               {:doc {:description "Employee record with metadata"}}
+               m/Employee
+               {:id #uuid "223e4567-e89b-12d3-a456-426614174000"
+                :personal {:name "Charlie Brown"
+                           :email "charlie@company.com"
+                           :address {:street "789 Oak St"
+                                     :city "Gotham"
+                                     :zipcode "11111"}}
+                :role :designer
+                :skills #{:figma :css :html}
+                :salary 7800.0}))
+
 ;; Referenced doc+meta
+(def doc-meta-pred-user-profile
+  (mk-def-doc-meta 'doc-meta-pred-user-profile
+                   {:doc {:description "PredUserProfile with doc and metadata"}}
+                   "Documented and meta-annotated user profile"
+                   m/PredUserProfile
+                   {:user {:age 55
+                           :email "docmeta@example.com"
+                           :scores [60 70 80 90]}
+                    :meta {:active true
+                           :created #inst "2026-01-01T00:00:00.000-00:00"}}))
+
 (def doc-meta-student
   (mk-def-doc-meta 'doc-meta-student
                    {:doc {:description "Doc+meta student"}}
@@ -122,6 +159,21 @@
                     :courses {"CS101" {:code "CS101" :title "Intro CS" :credits 4 :instructor "Prof. Lee"}}
                     :grades {"CS101" 92.0}
                     :gpa 3.8}))
+
+(def doc-meta-employee
+  (mk-def-doc-meta 'doc-meta-employee
+                   {:doc {:description "Employee with doc and metadata"}}
+                   "Documented and meta-annotated employee"
+                   m/Employee
+                   {:id #uuid "323e4567-e89b-12d3-a456-426614174000"
+                    :personal {:name "Diana Prince"
+                               :email "diana@company.com"
+                               :address {:street "321 Wonder Ave"
+                                         :city "Metropolis"
+                                         :zipcode "22222"}}
+                    :role :manager
+                    :skills #{:clojure :leadership}
+                    :salary 10500.0}))
 
 ;; Closed schemas
 (def closed-user
@@ -160,7 +212,30 @@
                            {:id 2 :name "Bob" :role :designer}]
                :headquarters {:city "New York" :country "USA"}}))
 
+(def doc-closed-config
+  (mk-def-doc 'doc-closed-config
+              "Closed configuration documentation"
+              m/ClosedConfig
+              {:database {:host "db.example.com" :port 5433}
+               :api {:version "v3.0" :timeout 45}
+               :features #{:auth :logging}}))
+
 ;; Closed metadata
+(def meta-closed-user
+  (mk-def-meta 'meta-closed-user
+               {:doc {:description "Closed user with metadata"}}
+               m/ClosedUser
+               {:name "Grace" :age 35}))
+
+(def meta-closed-company
+  (mk-def-meta 'meta-closed-company
+               {:doc {:description "Closed company with metadata"}}
+               m/ClosedCompany
+               {:name "MetaCorp"
+                :employees [{:id 3 :name "Eve" :role :manager}
+                            {:id 4 :name "Frank" :role :analyst}]
+                :headquarters {:city "Chicago" :country "USA"}}))
+
 (def meta-closed-config
   (mk-def-meta 'meta-closed-config
                {:doc {:description "Closed configuration with DB, API, features"}}
@@ -176,6 +251,24 @@
                    "Closed user with doc+meta"
                    m/ClosedUser
                    {:name "Frank" :age 55}))
+
+(def doc-meta-closed-company
+  (mk-def-doc-meta 'doc-meta-closed-company
+                   {:doc {:description "Closed company with doc+meta"}}
+                   "Closed company documented and meta-annotated"
+                   m/ClosedCompany
+                   {:name "DocMetaCorp"
+                    :employees [{:id 5 :name "Grace" :role :engineer}]
+                    :headquarters {:city "Boston" :country "USA"}}))
+
+(def doc-meta-closed-config
+  (mk-def-doc-meta 'doc-meta-closed-config
+                   {:doc {:description "Closed config with doc+meta"}}
+                   "Closed config documented and meta-annotated"
+                   m/ClosedConfig
+                   {:database {:host "localhost" :port 5434}
+                    :api {:version "v4.0" :timeout 90}
+                    :features #{:metrics :monitoring}}))
 
 ;; Open schemas
 (def open-user
@@ -229,7 +322,38 @@
                :tags #{:web :priority}
                :extra-metadata {:created-by "admin"}}))
 
+(def doc-open-order
+  (mk-def-doc 'doc-open-order
+              "Open order with documentation"
+              m/OpenOrder
+              {:order_id "ORD-DOC-001"
+               :customer {:name "Documented Customer"}
+               :items [{:product "Book" :price 12.99}]
+               :shipping_address {:street "111 Reader St" :city "Boston"}
+               :payment_method :credit_card
+               :promotional_code "READ10"
+               :notes "Gift wrap requested"}))
+
 ;; Open metadata
+(def meta-open-user
+  (mk-def-meta 'meta-open-user
+               {:doc {:description "Open user with metadata"}}
+               m/OpenUser
+               {:name "Heidi" :email "heidi@example.com" :age 31
+                :location "Denver" :preferences {:theme :dark :language :en}}))
+
+(def meta-open-project
+  (mk-def-meta 'meta-open-project
+               {:doc {:description "Open project with metadata"}}
+               m/OpenProject
+               {:id 104
+                :name "Data Pipeline"
+                :team {:lead "Olivia" :members ["Ethan" "Ava"]}
+                :budget 90000
+                :deadline "2026-10-01"
+                :tags #{:data :analytics}
+                :extra-metadata {:created-by "analyst"}}))
+
 (def meta-open-order
   (mk-def-meta 'meta-open-order
                {:doc {:description "Open order with extended fields"}}
@@ -243,6 +367,14 @@
                 :notes "Leave at reception"}))
 
 ;; Open doc+meta
+(def doc-meta-open-user
+  (mk-def-doc-meta 'doc-meta-open-user
+                   {:doc {:description "Open user with doc+meta"}}
+                   "Open user documented and meta-annotated"
+                   m/OpenUser
+                   {:name "Ivan" :email "ivan@example.com" :age 27
+                    :location "Austin" :preferences {:theme :light}}))
+
 (def doc-meta-open-project
   (mk-def-doc-meta 'doc-meta-open-project
                    {:doc {:description "Doc+meta open project"}}
@@ -255,3 +387,17 @@
                     :deadline "2024-09-01"
                     :tags #{:api :priority}
                     :extra-metadata {:created-by "sysadmin"}}))
+
+(def doc-meta-open-order
+  (mk-def-doc-meta 'doc-meta-open-order
+                   {:doc {:description "Open order with doc+meta"}}
+                   "Open order documented and meta-annotated"
+                   m/OpenOrder
+                   {:order_id "ORD-DM-002"
+                    :customer {:name "DocMeta Customer"}
+                    :items [{:product "Pen" :price 2.99}
+                            {:product "Notebook" :price 9.99}]
+                    :shipping_address {:street "222 Writer Ave" :city "Seattle"}
+                    :payment_method :paypal
+                    :promotional_code "WRITE5"
+                    :notes "Leave with neighbor"}))

@@ -11,6 +11,7 @@
 (def PrimSymbol [:symbol])
 (def PrimKeyword [:keyword])
 (def PrimUuid [:uuid])
+(def PrimInst [:inst])
 (def PrimAny [:any])
 
 ;; Basic predicates
@@ -599,6 +600,8 @@
 (def EqVal [:= "hello"])
 (def EnumVal [:enum :c :b :a])
 (def MaybeVal [:maybe [:string]])
+(def EitherVal [:or [:int] [:string]])
+(def BothVal [:and [:int] [:fn pos?]])
 (def ConditionalVal [:or [:and [:fn string?] [:string]] [:and [:fn number?] [:int]]])
 (def FnVal [:fn fn?])
 (def RegexVal [:re #"[a-z]+"])

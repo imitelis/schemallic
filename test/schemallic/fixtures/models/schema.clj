@@ -11,6 +11,7 @@
 (s/def PrimSymbol s/Symbol)
 (s/def PrimKeyword s/Keyword)
 (s/def PrimUuid s/Uuid)
+(s/def PrimInst s/Inst)
 (s/def PrimAny s/Any)
 
 ;; Basic predicates
@@ -305,9 +306,9 @@
 (s/def LitMixedVector (s/eq [1 s/Str :world true]))
 (s/def LitMixedSet (s/eq #{:admin s/Keyword :guest}))
 (s/def LitMixedTuple (s/eq ["user" 42 s/Bool]))
-(s/def LitMixedNested (s/eq {:user {:user {:name "Alice" :age s/Int}
-                                    :settings {:theme :dark :notifications true}
-                                    :tags #{:admin :editor}}}))
+(s/def LitMixedNested (s/eq {:user {:name "Alice" :age s/Int}
+                             :settings {:theme :dark :notifications true}
+                             :tags #{:admin :editor}}))
 
 ;; Nested literals
 (s/def LitConfig
@@ -504,6 +505,8 @@
 (s/def EqVal (s/eq "hello"))
 (s/def EnumVal (s/enum :a :b :c))
 (s/def MaybeVal (s/maybe PrimStr))
+(s/def EitherVal (s/either s/Int s/Str))
+(s/def BothVal (s/both s/Int (s/pred pos?)))
 (s/def ConditionalVal (s/conditional string? PrimStr number? PrimInt))
 (s/def FnVal fn?)
 (s/def RegexVal #"[a-z]+")
@@ -812,7 +815,7 @@
                                             :bonus (s/maybe s/Num)
                                             :equity #{s/Keyword}})}]}})
 
-(s/def CompanyFinancial
+(s/def CompanyFinancials
   {:quarters {s/Int {:revenue s/Num
                      :expenses {s/Keyword s/Num}
                      :investments [(s/conditional
@@ -827,7 +830,7 @@
 (s/def Company
   {:headquarters CompanyHeadquarters
    :departments CompanyDepartments
-   :financial CompanyFinancial})
+   :financial CompanyFinancials})
 
 (s/def ExperimentMetadata
   {:title s/Str

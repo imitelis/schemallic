@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.models-constraint.invalid
+(ns schemallic.fixtures.models-constrained.invalid
   "Invalid data samples for every constraint model.
    Each sample violates a constraint prop (not just a type mismatch).")
 
@@ -11,6 +11,24 @@
 
 (def simple-numeric
   {:temp 150 :offset 5 :count 7 :luck 8 :counter 5})
+
+(def simple-bounds
+  {:lower 5 :upper 95})
+
+(def simple-digits
+  {:divisor 5
+   :min-digits 999
+   :max-digits 1234
+   :decimal-places 12.345
+   :finite ##Inf})
+
+(def simple-formats
+  {:code "ab12"
+   :date "01-01-2024"
+   :request-id "not-a-uuid"
+   :blank "x"
+   :forbidden "latest"
+   :label "abc"})
 
 ;; Medium
 (def medium-product
@@ -32,6 +50,22 @@
    :ranking {:a 1 :b 2}
    :pairs   [2 1]
    :tags    (sorted-set :a :b :c)})
+
+(def medium-uniqueness
+  {:ids [:a :a]
+   :roles [:admin :admin]
+   :allowed [:read]
+   :flags [:read :banned]})
+
+(def medium-tuple-constraints
+  {:ascending [:a :a :c]
+   :descending [1 3]
+   :bounded [:skip :b]})
+
+(def medium-map-constraints
+  {:ascending {:b 2 :a 1}
+   :descending {:a 1 :b 2}
+   :limited {}})
 
 ;; Complex
 (def complex-user-profile

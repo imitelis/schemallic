@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.models-transform.schema
+(ns schemallic.fixtures.models-transformed.schema
   (:require
    [schemallic.core :as s]))
 

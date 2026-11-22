@@ -18,7 +18,7 @@
           [;; Primitive types
            ["boolToString" f/bool-to-string v/boolToStringInput v/boolToStringOutput i/boolToStringInput]
            ["boolToNumber" f/bool-to-number v/boolToNumberInput v/boolToNumberOutput i/boolToNumberInput]
-           ["StringToInteger" f/string-to-integer v/stringToIntegerInput v/stringToIntegerOutput i/stringToIntegerInput]
+           ["stringToInteger" f/string-to-integer v/stringToIntegerInput v/stringToIntegerOutput i/stringToIntegerInput]
            ["stringToBool" f/string-to-bool v/stringToBoolInput v/stringToBoolOutput i/stringToBoolInput]
            ["intToString" f/int-to-string v/intToStringInput v/intToStringOutput i/intToStringInput]
            ["intToBool" f/int-to-bool v/intToBoolInput v/intToBoolOutput i/intToBoolInput]
@@ -26,6 +26,7 @@
            ["keywordToString" f/keyword-to-string v/keywordToStringInput v/keywordToStringOutput i/keywordToStringInput]
            ["symbolToString" f/symbol-to-string v/symbolToStringInput v/symbolToStringOutput i/symbolToStringInput]
            ["uuidToString" f/uuid-to-string v/uuidToStringInput v/uuidToStringOutput i/uuidToStringInput]
+           ["instToString" f/inst-to-string v/instToStringInput v/instToStringOutput i/instToStringInput]
 
      ;; Basic predicates
            ["numberToPositive" f/number-to-positive v/numberToPositiveInput v/numberToPositiveOutput i/numberToPositiveInput]
@@ -41,29 +42,70 @@
            ["generatePredVectorBoundedInts" f/generate-pred-vector-bounded-ints v/generatePredVectorBoundedIntsInput v/generatePredVectorBoundedIntsOutput i/generatePredVectorBoundedIntsInput]
            ["generatePredProduct" f/generate-pred-product v/generatePredProductInputs v/generatePredProductOutput i/generatePredProductInputs]
 
-     ;; Complex predicates
+      ;; Complex predicates
            ["passwordToStrong" f/password-to-strong v/passwordToStrongInput v/passwordToStrongOutput i/passwordToStrongInput]
+           ["predUserProfile" f/create-pred-user-profile v/predUserProfileInput v/predUserProfileOutput i/predUserProfileInput]
+           ["predGameCharacter" f/create-pred-game-character v/predGameCharacterInput v/predGameCharacterOutput i/predGameCharacterInput]
+           ["predApiEndpoint" f/create-pred-api-endpoint v/predApiEndpointInput v/predApiEndpointOutput i/predApiEndpointInput]
+           ["predOrderItem" f/create-pred-order-item v/predOrderItemInput v/predOrderItemOutput i/predOrderItemInput]
+           ["predComplexOrder" f/create-pred-complex-order v/predComplexOrderInput v/predComplexOrderOutput i/predComplexOrderInput]
 
-     ;; Function predicates
-           ["createCustomFunctionPredicate" f/create-custom-function-predicate v/createCustomFunctionPredicateInput v/createCustomFunctionPredicateOutput i/createCustomFunctionPredicateInput]
-           ["createFunctionNumber" f/create-function-number v/createFunctionNumberInput v/createFunctionNumberOutput i/createFunctionNumberInput]
-           ["createFunctionCollection" f/create-function-collection v/createFunctionCollectionInput v/createFunctionCollectionOutput i/createFunctionCollectionInput]
+      ;; Basic cond-pre
+           ["createCondPreIntOrC" f/create-cond-pre-int-or-c v/createCondPreIntOrCInput v/createCondPreIntOrCOutput i/createCondPreIntOrCInput]
+           ["createCondPreAMapOrCMap" f/create-cond-pre-a-map-or-c-map v/createCondPreAMapOrCMapInput v/createCondPreAMapOrCMapOutput i/createCondPreAMapOrCMapInput]
 
-     ;; Literal schemas
+      ;; Nested cond-pre
+           ["createCondPreIdk" f/create-cond-pre-idk v/createCondPreIdkInputs v/createCondPreIdkOutput i/createCondPreIdkInputs]
+           ["createCondPreUsername" f/create-cond-pre-username v/createCondPreUsernameInputs v/createCondPreUsernameOutput i/createCondPreUsernameInputs]
+           ["createCondPrePet" f/create-cond-pre-pet v/createCondPrePetInputs v/createCondPrePetOutput i/createCondPrePetInputs]
+           ["createCondPreMixed" f/create-cond-pre-mixed v/createCondPreMixedInputs v/createCondPreMixedOutput i/createCondPreMixedInputs]
+           ["createCondPreProfile" f/create-cond-pre-profile v/createCondPreProfileInputs v/createCondPreProfileOutput i/createCondPreProfileInputs]
+
+      ;; Complex cond-pre
+           ["createCondPreUserSettings" f/create-cond-pre-user-settings v/createCondPreUserSettingsInputs v/createCondPreUserSettingsOutput i/createCondPreUserSettingsInputs]
+           ["createCondPreGameStats" f/create-cond-pre-game-stats v/createCondPreGameStatsInputs v/createCondPreGameStatsOutput i/createCondPreGameStatsInputs]
+           ["createCondPreApiRoute" f/create-cond-pre-api-route v/createCondPreApiRouteInputs v/createCondPreApiRouteOutput i/createCondPreApiRouteInputs]
+           ["createCondPreOrderEntry" f/create-cond-pre-order-entry v/createCondPreOrderEntryInputs v/createCondPreOrderEntryOutput i/createCondPreOrderEntryInputs]
+           ["createCondPreTransactionRecord" f/create-cond-pre-transaction-record v/createCondPreTransactionRecordInputs v/createCondPreTransactionRecordOutput i/createCondPreTransactionRecordInputs]
+
+      ;; Optional-key schemas
+           ["optUser" f/create-opt-user v/optUserInput v/optUserOutput i/optUserInput]
+           ["optProduct" f/create-opt-product v/optProductInput v/optProductOutput i/optProductInput]
+           ["optUserProfile" f/create-opt-user-profile v/optUserProfileInput v/optUserProfileOutput i/optUserProfileInput]
+           ["optApiEndpoint" f/create-opt-api-endpoint v/optApiEndpointInput v/optApiEndpointOutput i/optApiEndpointInput]
+           ["optGameCharacter" f/create-opt-game-character v/optGameCharacterInput v/optGameCharacterOutput i/optGameCharacterInput]
+           ["optOrderItem" f/create-opt-order-item v/optOrderItemInput v/optOrderItemOutput i/optOrderItemInput]
+           ["optUserSettings" f/create-opt-user-settings v/optUserSettingsInput v/optUserSettingsOutput i/optUserSettingsInput]
+           ["optApiRoute" f/create-opt-api-route v/optApiRouteInput v/optApiRouteOutput i/optApiRouteInput]
+           ["optGameCharacterSettings" f/create-opt-game-character-settings v/optGameCharacterSettingsInput v/optGameCharacterSettingsOutput i/optGameCharacterSettingsInput]
+           ["optOrderEntry" f/create-opt-order-entry v/optOrderEntryInput v/optOrderEntryOutput i/optOrderEntryInput]
+
+      ;; Literal schemas
            ["createLiteralString" f/create-literal-string v/createLiteralStringInput v/createLiteralStringOutput i/createLiteralStringInput]
            ["createLiteralNumber" f/create-literal-number v/createLiteralNumberInput v/createLiteralNumberOutput i/createLiteralNumberInput]
            ["createLiteralBoolean" f/create-literal-boolean v/createLiteralBooleanInput v/createLiteralBooleanOutput i/createLiteralBooleanInput]
            ["createLiteralKeyword" f/create-literal-keyword v/createLiteralKeywordInput v/createLiteralKeywordOutput i/createLiteralKeywordInput]
            ["createLiteralVector" f/create-literal-vector v/createLiteralVectorInput v/createLiteralVectorOutput i/createLiteralVectorInput]
            ["createLiteralMap" f/create-literal-map v/createLiteralMapInput v/createLiteralMapOutput i/createLiteralMapInput]
+           ["literalSymbol" f/create-literal-symbol v/literalSymbolInput v/literalSymbolOutput i/literalSymbolInput]
+           ["literalUuid" f/create-literal-uuid v/literalUuidInput v/literalUuidOutput i/literalUuidInput]
+           ["literalInstant" f/create-literal-instant v/literalInstantInput v/literalInstantOutput i/literalInstantInput]
+           ["literalDate" f/create-literal-date v/literalDateInput v/literalDateOutput i/literalDateInput]
+           ["literalDateTime" f/create-literal-date-time v/literalDateTimeInput v/literalDateTimeOutput i/literalDateTimeInput]
+           ["literalNil" f/create-literal-nil v/literalNilInput v/literalNilOutput i/literalNilInput]
+           ["literalSet" f/create-literal-set v/literalSetInput v/literalSetOutput i/literalSetInput]
+           ["literalEmptyVector" f/create-literal-empty-vector v/literalEmptyVectorInput v/literalEmptyVectorOutput i/literalEmptyVectorInput]
+           ["literalEmptySet" f/create-literal-empty-set v/literalEmptySetInput v/literalEmptySetOutput i/literalEmptySetInput]
+           ["literalEmptyMap" f/create-literal-empty-map v/literalEmptyMapInput v/literalEmptyMapOutput i/literalEmptyMapInput]
 
-     ;; Mixed literals 
+      ;; Mixed literals
            ["createLiteralMixedMap" f/create-literal-mixed-map v/createLiteralMixedMapInputs v/createLiteralMixedMapOutput i/createLiteralMixedMapInputs]
            ["createLiteralMixedVector" f/create-literal-mixed-vector v/createLiteralMixedVectorInput v/createLiteralMixedVectorOutput i/createLiteralMixedVectorInput]
            ["createLiteralMixedSet" f/create-literal-mixed-set v/createLiteralMixedSetInputs v/createLiteralMixedSetOutput i/createLiteralMixedSetInputs]
            ["createLiteralMixedTuple" f/create-literal-mixed-tuple v/createLiteralMixedTupleInputs v/createLiteralMixedTupleOutput i/createLiteralMixedTupleInputs]
+           ["literalMixedNested" f/create-literal-mixed-nested v/literalMixedNestedInput v/literalMixedNestedOutput i/literalMixedNestedInput]
 
-     ;; Nested literals
+      ;; Nested literals
            ["createLiteralConfig" f/create-literal-config v/createLiteralConfigInputs v/createLiteralConfigOutput i/createLiteralConfigInputs]
            ["createLiteralDbConnection" f/create-literal-db-connection v/createLiteralDbConnectionInputs v/createLiteralDbConnectionOutput i/createLiteralDbConnectionInputs]
            ["createLiteralJsonLike" f/create-literal-json-like v/createLiteralJsonLikeInputs v/createLiteralJsonLikeOutput i/createLiteralJsonLikeInputs]
@@ -71,17 +113,27 @@
      ;; Definite basic
            ["createUserRole" f/create-user-role v/createUserRoleInputs v/createUserRoleOutput i/createUserRoleInputs]
            ["createApiConfig" f/create-api-config v/createApiConfigInputs v/createApiConfigOutput i/createApiConfigInputs]
+           ["databaseConnection" f/create-database-connection v/databaseConnectionInput v/databaseConnectionOutput i/databaseConnectionInput]
+           ["gameSettings" f/create-game-settings v/gameSettingsInput v/gameSettingsOutput i/gameSettingsInput]
+           ["paymentMethod" f/create-payment-method v/paymentMethodInput v/paymentMethodOutput i/paymentMethodInput]
 
-     ;; Definite nested 
+      ;; Definite nested
            ["createDockerConfig" f/create-docker-config v/createDockerConfigInputs v/createDockerConfigOutput i/createDockerConfigInputs]
            ["createCloudFunction" f/create-cloud-function v/createCloudFunctionInputs v/createCloudFunctionOutput i/createCloudFunctionInputs]
            ["createKubernetesDeployment" f/create-kubernetes-deployment v/createKubernetesDeploymentInputs v/createKubernetesDeploymentOutput i/createKubernetesDeploymentInputs]
 
-     ;; Basic constrained 
+      ;; Function predicates
+           ["createCustomFunctionPredicate" f/create-custom-function-predicate v/createCustomFunctionPredicateInput v/createCustomFunctionPredicateOutput i/createCustomFunctionPredicateInput]
+           ["createFunctionNumber" f/create-function-number v/createFunctionNumberInput v/createFunctionNumberOutput i/createFunctionNumberInput]
+           ["createFunctionCollection" f/create-function-collection v/createFunctionCollectionInput v/createFunctionCollectionOutput i/createFunctionCollectionInput]
+
+      ;; Basic constrained
            ["createConstrainedUser" f/create-constrained-user v/createConstrainedUserInputs v/createConstrainedUserOutput i/createConstrainedUserInputs]
            ["createConstrainedProductPositivePrice" f/create-constrained-product-positive-price v/createConstrainedProductPositivePriceInputs v/createConstrainedProductPositivePriceOutput i/createConstrainedProductPositivePriceInputs]
+           ["longString" f/create-long-string v/longStringInput v/longStringOutput i/longStringInput]
+           ["constrainedMaybeString" f/create-constrained-maybe-string v/constrainedMaybeStringInput v/constrainedMaybeStringOutput i/constrainedMaybeStringInput]
 
-     ;; Nested constrained 
+      ;; Nested constrained
            ["createConstrainedVectorPositiveInts" f/create-constrained-vector-positive-ints v/createConstrainedVectorPositiveIntsInput v/createConstrainedVectorPositiveIntsOutput i/createConstrainedVectorPositiveIntsInput]
            ["createConstrainedStrictIncreasing" f/create-constrained-strict-increasing v/createConstrainedStrictIncreasingInput v/createConstrainedStrictIncreasingOutput i/createConstrainedStrictIncreasingInput]
            ["createConstrainedCoordinate" f/create-constrained-coordinate v/createConstrainedCoordinateInputs v/createConstrainedCoordinateOutput i/createConstrainedCoordinateInputs]
@@ -113,53 +165,35 @@
            ["createVectorOfInts" f/create-vector-of-ints v/createVectorOfIntsInput v/createVectorOfIntsOutput i/createVectorOfIntsInput]
            ["createStringToIntMap" f/create-string-to-int-map v/createStringToIntMapInputs v/createStringToIntMapOutput i/createStringToIntMapInputs]
 
-     ;; Basic cond-pre 
-           ["createCondPreIntOrC" f/create-cond-pre-int-or-c v/createCondPreIntOrCInput v/createCondPreIntOrCOutput i/createCondPreIntOrCInput]
-           ["createCondPreAMapOrCMap" f/create-cond-pre-a-map-or-c-map v/createCondPreAMapOrCMapInput v/createCondPreAMapOrCMapOutput i/createCondPreAMapOrCMapInput]
-
-     ;; Nested cond-pre 
-           ["createCondPreIdk" f/create-cond-pre-idk v/createCondPreIdkInputs v/createCondPreIdkOutput i/createCondPreIdkInputs]
-           ["createCondPreUsername" f/create-cond-pre-username v/createCondPreUsernameInputs v/createCondPreUsernameOutput i/createCondPreUsernameInputs]
-           ["createCondPrePet" f/create-cond-pre-pet v/createCondPrePetInputs v/createCondPrePetOutput i/createCondPrePetInputs]
-           ["createCondPreMixed" f/create-cond-pre-mixed v/createCondPreMixedInputs v/createCondPreMixedOutput i/createCondPreMixedInputs]
-           ["createCondPreProfile" f/create-cond-pre-profile v/createCondPreProfileInputs v/createCondPreProfileOutput i/createCondPreProfileInputs]
-
-     ;; Complex cond-pre 
-           ["createCondPreUserSettings" f/create-cond-pre-user-settings v/createCondPreUserSettingsInputs v/createCondPreUserSettingsOutput i/createCondPreUserSettingsInputs]
-           ["createCondPreGameStats" f/create-cond-pre-game-stats v/createCondPreGameStatsInputs v/createCondPreGameStatsOutput i/createCondPreGameStatsInputs]
-           ["createCondPreApiRoute" f/create-cond-pre-api-route v/createCondPreApiRouteInputs v/createCondPreApiRouteOutput i/createCondPreApiRouteInputs]
-           ["createCondPreOrderEntry" f/create-cond-pre-order-entry v/createCondPreOrderEntryInputs v/createCondPreOrderEntryOutput i/createCondPreOrderEntryInputs]
-           ["createCondPreTransactionRecord" f/create-cond-pre-transaction-record v/createCondPreTransactionRecordInputs v/createCondPreTransactionRecordOutput i/createCondPreTransactionRecordInputs]
-
-     ;; Custom primitives
-           ["createPrimitiveString" f/create-primitive-string v/createPrimitiveStringInput v/createPrimitiveStringOutput i/createPrimitiveStringInput]
-           ["createPrimitiveInt" f/create-primitive-int v/createPrimitiveIntInput v/createPrimitiveIntOutput i/createPrimitiveIntInput]
-           ["createPrimitiveBool" f/create-primitive-bool v/createPrimitiveBoolInput v/createPrimitiveBoolOutput i/createPrimitiveBoolInput]
-
-     ;; Nested schemas 
-           ["createProduct" f/create-product v/createProductInputs v/createProductOutput i/createProductInputs]
+            ;; Named nested schemas
            ["createEmployee" f/create-employee v/createEmployeeInputs v/createEmployeeOutput i/createEmployeeInputs]
            ["createOrder" f/create-order v/createOrderInputs v/createOrderOutput i/createOrderInputs]
            ["createAnimal" f/create-animal v/createAnimalInputs v/createAnimalOutput i/createAnimalInputs]
            ["createStudent" f/create-student v/createStudentInputs v/createStudentOutput i/createStudentInputs]
            ["createCourse" f/create-course v/createCourseInputs v/createCourseOutput i/createCourseInputs]
+           ["personAge" f/create-person-age v/personAgeInput v/personAgeOutput i/personAgeInput]
+           ["orderItem" f/create-order-item v/orderItemInput v/orderItemOutput i/orderItemInput]
+           ["project" f/create-project v/projectInput v/projectOutput i/projectInput]
+           ["grade" f/create-grade v/gradeInput v/gradeOutput i/gradeInput]
 
-     ;; Function complex
+      ;; Function complex
            ["createConfigValidator" f/create-config-validator v/createConfigValidatorInputs v/createConfigValidatorOutput i/createConfigValidatorInputs]
            ["createUserProfile" f/create-user-profile v/createUserProfileInputs v/createUserProfileOutput i/createUserProfileInputs]
            ["createApiEndpoint" f/create-api-endpoint v/createApiEndpointInputs v/createApiEndpointOutput i/createApiEndpointInputs]
            ["createGameEntity" f/create-game-entity v/createGameEntityInputs v/createGameEntityOutput i/createGameEntityInputs]
            ["createWorkflowStep" f/create-workflow-step v/createWorkflowStepInputs v/createWorkflowStepOutput i/createWorkflowStepInputs]
 
-     ;; Medium complex
-           ["createCompany" f/create-company v/createCompanyInputs v/createCompanyOutput i/createCompanyInputs]
+      ;; Medium complex
+           ["createProduct" f/create-product v/createProductInputs v/createProductOutput i/createProductInputs]
            ["createPost" f/create-post v/createPostInputs v/createPostOutput i/createPostInputs]
            ["createLeaderboard" f/create-leaderboard v/createLeaderboardInputs v/createLeaderboardOutput i/createLeaderboardInputs]
+           ["createIotDevice" f/create-iot-device v/createIotDeviceInputs v/createIotDeviceOutput i/createIotDeviceInputs]
+           ["apiConfigComplex" f/create-api-config-complex v/apiConfigComplexInput v/apiConfigComplexOutput i/apiConfigComplexInput]
 
-     ;; Ultra complex
+      ;; Ultra complex
            ["createGameCharacter" f/create-game-character v/createGameCharacterInputs v/createGameCharacterOutput i/createGameCharacterInputs]
            ["createExperiment" f/create-experiment v/createExperimentInputs v/createExperimentOutput i/createExperimentInputs]
-           ["createIotDevice" f/create-iot-device v/createIotDeviceInputs v/createIotDeviceOutput i/createIotDeviceInputs]
+           ["createCompany" f/create-company v/createCompanyInputs v/createCompanyOutput i/createCompanyInputs]
 
      ;; Parameter types
            ["intParamToString" f/int-param-to-string v/intParamToStringInput v/intParamToStringOutput i/intParamToStringInput]
@@ -175,7 +209,12 @@
            ["createVectorValue" f/create-vector-value v/createVectorValueInput v/createVectorValueOutput i/createVectorValueInput]
            ["createSetValue" f/create-set-value v/createSetValueInput v/createSetValueOutput i/createSetValueInput]
 
-     ;; Multi-arity simple
+      ;; Custom primitives
+           ["createPrimitiveString" f/create-primitive-string v/createPrimitiveStringInput v/createPrimitiveStringOutput i/createPrimitiveStringInput]
+           ["createPrimitiveInt" f/create-primitive-int v/createPrimitiveIntInput v/createPrimitiveIntOutput i/createPrimitiveIntInput]
+           ["createPrimitiveBool" f/create-primitive-bool v/createPrimitiveBoolInput v/createPrimitiveBoolOutput i/createPrimitiveBoolInput]
+
+      ;; Multi-arity simple
            ["multiPrintGreet1" f/multi-print-greet v/multiPrintGreetInput1 v/multiPrintGreetOutput1 i/multiPrintGreetInput1 i/multiPrintGreetInput2]
            ["multiPrintGreet2" f/multi-print-greet v/multiPrintGreetInput2 v/multiPrintGreetOutput2 i/multiPrintGreetInput1 i/multiPrintGreetInput2]
            ["multiPrintBool1" f/multi-print-bool v/multiPrintBoolInput1 v/multiPrintBoolOutput1 i/multiPrintBoolInput1]
@@ -253,4 +292,51 @@
            ["docMetaCreateAnimal1" f/doc-meta-create-animal v/docMetaCreateAnimalInput1 v/docMetaCreateAnimalOutput1 i/docMetaCreateAnimalInput1]
            ["docMetaCreateAnimal2" f/doc-meta-create-animal v/docMetaCreateAnimalInput2 v/docMetaCreateAnimalOutput2 i/docMetaCreateAnimalInput2]
            ["docMetaCreatePredUserProfile1" f/doc-meta-create-pred-user-profile v/docMetaCreatePredUserProfileInput1 v/docMetaCreatePredUserProfileOutput1 i/docMetaCreatePredUserProfileInput1]
-           ["docMetaCreatePredUserProfile2" f/doc-meta-create-pred-user-profile v/docMetaCreatePredUserProfileInput2 v/docMetaCreatePredUserProfileOutput2 i/docMetaCreatePredUserProfileInput2]])))
+           ["docMetaCreatePredUserProfile2" f/doc-meta-create-pred-user-profile v/docMetaCreatePredUserProfileInput2 v/docMetaCreatePredUserProfileOutput2 i/docMetaCreatePredUserProfileInput2]
+
+                 ;; Destruct: map
+           ["destructMapKeys" f/destruct-map-keys v/destructMapKeysInput v/destructMapKeysOutput i/destructMapKeysInput]
+           ["destructMapMixedWithSimple" f/destruct-map-mixed-with-simple v/destructMapMixedWithSimpleInput v/destructMapMixedWithSimpleOutput i/destructMapMixedWithSimpleInput]
+           ["destructMapJustAs" f/destruct-map-just-as v/destructMapJustAsInput v/destructMapJustAsOutput i/destructMapJustAsInput]
+
+                 ;; Destruct: vector
+           ["destructVectorSum" f/destruct-vector-sum v/destructVectorSumInput v/destructVectorSumOutput i/destructVectorSumInput]
+           ["destructVectorMixedWithSimple" f/destruct-vector-mixed-with-simple v/destructVectorMixedWithSimpleInput v/destructVectorMixedWithSimpleOutput i/destructVectorMixedWithSimpleInput]
+           ["destructVectorWithMap" f/destruct-vector-with-map v/destructVectorWithMapInput v/destructVectorWithMapOutput i/destructVectorWithMapInput]
+
+                 ;; Destruct: multi-arity
+           ["destructMultiArity1" f/destruct-multi-arity v/destructMultiArityInput1 v/destructMultiArityOutput1 i/destructMultiArityInput1]
+           ["destructMultiArity2" f/destruct-multi-arity v/destructMultiArityInput2 v/destructMultiArityOutput2 i/destructMultiArityInput2]
+           ["destructMultiArityThree1" f/destruct-multi-arity-three v/destructMultiArityThreeInput1 v/destructMultiArityThreeOutput1 i/destructMultiArityThreeInput1]
+           ["destructMultiArityThree2" f/destruct-multi-arity-three v/destructMultiArityThreeInput2 v/destructMultiArityThreeOutput2 i/destructMultiArityThreeInput2]
+           ["destructMultiArityThree3" f/destruct-multi-arity-three v/destructMultiArityThreeInput3 v/destructMultiArityThreeOutput3 i/destructMultiArityThreeInput3]
+           ["destructMultiArityMixed1" f/destruct-multi-arity-mixed v/destructMultiArityMixedInput1 v/destructMultiArityMixedOutput1 i/destructMultiArityMixedInput1]
+           ["destructMultiArityMixed2" f/destruct-multi-arity-mixed v/destructMultiArityMixedInput2 v/destructMultiArityMixedOutput2 i/destructMultiArityMixedInput2]
+
+                 ;; Destruct: plain args
+           ["destructNoDestrSimple" f/destruct-no-destr-simple v/destructNoDestrSimpleInput v/destructNoDestrSimpleOutput i/destructNoDestrSimpleInput]
+           ["destructNoDestrThree" f/destruct-no-destr-three v/destructNoDestrThreeInput v/destructNoDestrThreeOutput i/destructNoDestrThreeInput]
+           ["destructNoDestrReturn" f/destruct-no-destr-return v/destructNoDestrReturnInput v/destructNoDestrReturnOutput i/destructNoDestrReturnInput]
+
+                 ;; Destruct: rest args
+           ["destructRestMap" f/destruct-rest-map v/destructRestMapInput v/destructRestMapOutput i/destructRestMapInput]
+           ["destructRestVector" f/destruct-rest-vector v/destructRestVectorInput v/destructRestVectorOutput i/destructRestVectorInput]
+           ["destructRestMixed" f/destruct-rest-mixed v/destructRestMixedInput v/destructRestMixedOutput i/destructRestMixedInput]
+
+                 ;; Destruct: nested
+           ["destructNestedMap" f/destruct-nested-map v/destructNestedMapInput v/destructNestedMapOutput i/destructNestedMapInput]
+           ["destructNestedVector" f/destruct-nested-vector v/destructNestedVectorInput v/destructNestedVectorOutput i/destructNestedVectorInput]
+           ["destructNestedMixed" f/destruct-nested-mixed v/destructNestedMixedInput v/destructNestedMixedOutput i/destructNestedMixedInput]
+           ["destructNestedDeepMap" f/destruct-nested-deep-map v/destructNestedDeepMapInput v/destructNestedDeepMapOutput i/destructNestedDeepMapInput]
+           ["destructNestedDeepVector" f/destruct-nested-deep-vector v/destructNestedDeepVectorInput v/destructNestedDeepVectorOutput i/destructNestedDeepVectorInput]
+           ["destructNestedDeepMixed" f/destruct-nested-deep-mixed v/destructNestedDeepMixedInput v/destructNestedDeepMixedOutput i/destructNestedDeepMixedInput]
+
+                 ;; Destruct: :or
+           ["destructOrBasic" f/destruct-or-basic v/destructOrBasicInput v/destructOrBasicOutput i/destructOrBasicInput]
+           ["destructOrNested" f/destruct-or-nested v/destructOrNestedInput v/destructOrNestedOutput i/destructOrNestedInput]
+           ["destructOrRest" f/destruct-or-rest v/destructOrRestInput v/destructOrRestOutput i/destructOrRestInput]
+
+                 ;; Destruct: :syms
+           ["destructSyms" f/destruct-syms v/destructSymsInput v/destructSymsOutput i/destructSymsInput]
+           ["destructSymsOr" f/destruct-syms-or v/destructSymsOrInput v/destructSymsOrOutput i/destructSymsOrInput]
+           ["destructSymsMixed" f/destruct-syms-mixed v/destructSymsMixedInput v/destructSymsMixedOutput i/destructSymsMixedInput]])))

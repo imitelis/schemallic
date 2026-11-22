@@ -1,9 +1,9 @@
-(ns schemallic.fixtures.models-transform.core
+(ns schemallic.fixtures.models-transformed.core
   (:require
-   [schemallic.fixtures.models-transform.data :as d]
-   [schemallic.fixtures.models-transform.schema :as s]))
+   [schemallic.fixtures.models-transformed.data :as d]
+   [schemallic.fixtures.models-transformed.schema :as s]))
 
-(def models-transform-sample
+(def models-transformed-sample
   (delay
     [;; Primitive types
      ["PrimStr" s/PrimStr d/prim-str]
@@ -13,8 +13,9 @@
      ["PrimKeyword" s/PrimKeyword d/prim-keyword]
      ["PrimUuid" s/PrimUuid d/prim-uuid]
      ["PrimInst" s/PrimInst d/prim-inst]
+     ;; N/A [runtime]: PrimAny
 
-     ;; Constrained types
+     ;; Constrained schemas (C13)
      ["ConstPositiveInt" s/ConstPositiveInt d/const-positive-int]
      ["ConstNonEmptyString" s/ConstNonEmptyString d/const-non-empty-string]
      ["ConstEmail" s/ConstEmail d/const-email]
@@ -38,10 +39,16 @@
      ["NestedTuple" s/NestedTuple d/nested-tuple]
      ["VecMaps" s/VecMaps d/vec-maps]
 
-     ;; Schema combinators
-     ["StatusEnum" s/StatusEnum d/status-enum]
+     ;; cond-pre (C05)
+     ["CondPreStrOrInt" s/CondPreStrOrInt d/cond-pre-str-or-int]
+
+     ;; Literal schemas (C07)
      ["LitKeyword" s/LitKeyword d/lit-keyword]
      ["LitInt" s/LitInt d/lit-int]
+
+     ;; Core combinators (C14)
+     ["StatusEnum" s/StatusEnum d/status-enum]
      ["MaybeNum" s/MaybeNum d/maybe-num]
-     ["CondPreStrOrInt" s/CondPreStrOrInt d/cond-pre-str-or-int]
+
+     ;; Recursive schemas (C22)
      ["RecursiveList" s/RecursiveList d/recursive-list]]))

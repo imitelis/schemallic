@@ -14,6 +14,7 @@
      ["PrimSymbol" s/PrimSymbol v/prim-symbol i/prim-symbol]
      ["PrimKeyword" s/PrimKeyword v/prim-keyword i/prim-keyword]
      ["PrimUuid" s/PrimUuid v/prim-uuid i/prim-uuid]
+     ["PrimInst" s/PrimInst v/prim-inst i/prim-inst]
      ;; ["PrimAny" s/PrimAny v/prim-any i/prim-any] ;; <- cannot invalidate any!
 
      ;; Basic predicates
@@ -94,6 +95,7 @@
      ["LitMixedVector" s/LitMixedVector v/lit-mixed-vector i/lit-mixed-vector]
      ["LitMixedSet" s/LitMixedSet v/lit-mixed-set i/lit-mixed-set]
      ["LitMixedTuple" s/LitMixedTuple v/lit-mixed-tuple i/lit-mixed-tuple]
+     ["LitMixedNested" s/LitMixedNested v/lit-mixed-nested i/lit-mixed-nested]
 
      ;; Nested literals 
      ["LitConfig" s/LitConfig v/lit-config i/lit-config]
@@ -135,16 +137,20 @@
      ["ConstOptionalProfile" s/ConstOptionalProfile v/const-optional-profile i/const-optional-profile]
      ["ConstProfileWithTuples" s/ConstProfileWithTuples v/const-profile-with-tuples i/const-profile-with-tuples]
 
-     ;; Basic schemas
+     ;; Core combinators (C14)
      ["PredVal" s/PredVal v/pred-val i/pred-val]
      ["CondPreVal" s/CondPreVal v/cond-pre-val i/cond-pre-val]
      ["ConstrainedVal" s/ConstrainedVal v/constrained-val i/constrained-val]
      ["EqVal" s/EqVal v/eq-val i/eq-val]
      ["EnumVal" s/EnumVal v/enum-val i/enum-val]
      ["MaybeVal" s/MaybeVal v/maybe-val i/maybe-val]
+     ["EitherVal" s/EitherVal v/either-val i/either-val]
+     ["BothVal" s/BothVal v/both-val i/both-val]
      ["ConditionalVal" s/ConditionalVal v/conditional-val i/conditional-val]
      ["FnVal" s/FnVal v/fn-val i/fn-val]
      ["RegexVal" s/RegexVal v/regex-val i/regex-val]
+
+     ;; Collection & map schemas (C15)
      ["SetVal" s/SetVal v/set-val i/set-val]
      ["NestedSetVal" s/NestedSetVal v/nested-set-val i/nested-set-val]
      ["VectorVal" s/VectorVal v/vector-val i/vector-val]
@@ -185,6 +191,8 @@
      ["GameCharacter" s/GameCharacter v/game-character i/game-character]
      ["Company" s/Company v/company i/company]
      ["Experiment" s/Experiment v/experiment i/experiment]
+
+     ;; N/A [form]: Closed/Open, MetaSchema*, MetaVar*, WithMeta*, Doc*, DocMeta*, DocWithMeta* — form-level only (see models and models-valued)
 
      ;; Recursive schemas
      ["RecursiveTree" s/RecursiveTree v/recursive-tree i/recursive-tree]

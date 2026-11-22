@@ -55,6 +55,11 @@
      [u :- s/Uuid]
      42.5))
 
+(def inst-to-string
+  '(s/defn inst-to-string :- s/Str
+     [i :- s/Inst]
+     123))
+
 ;; Basic predicates
 (def number-to-positive
   '(s/defn number-to-positive :- (s/pred pos?)
@@ -1133,7 +1138,7 @@
 
 (def destruct-nested-deep-vector
   '(s/defn destruct-nested-deep-vector :- s/Str
-     [[[x y] z] :- [s/Int [s/Int s/Int]]]
+     [[[x y] z] :- [[s/Int s/Int] s/Int]]
      (+ x y z)))
 
 (def destruct-nested-deep-mixed
@@ -1175,3 +1180,183 @@
      [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}
       prefix :- s/Str]
      prefix))
+
+(def create-pred-user-profile
+  '(s/defn create-pred-user-profile :- m/PredUserProfile
+     [value :- m/PredUserProfile]
+     "invalid"))
+
+(def create-pred-game-character
+  '(s/defn create-pred-game-character :- m/PredGameCharacter
+     [value :- m/PredGameCharacter]
+     "invalid"))
+
+(def create-pred-api-endpoint
+  '(s/defn create-pred-api-endpoint :- m/PredApiEndpoint
+     [value :- m/PredApiEndpoint]
+     "invalid"))
+
+(def create-pred-order-item
+  '(s/defn create-pred-order-item :- m/PredOrderItem
+     [value :- m/PredOrderItem]
+     "invalid"))
+
+(def create-pred-complex-order
+  '(s/defn create-pred-complex-order :- m/PredComplexOrder
+     [value :- m/PredComplexOrder]
+     "invalid"))
+
+(def create-opt-user
+  '(s/defn create-opt-user :- m/OptUser
+     [value :- m/OptUser]
+     "invalid"))
+
+(def create-opt-product
+  '(s/defn create-opt-product :- m/OptProduct
+     [value :- m/OptProduct]
+     "invalid"))
+
+(def create-opt-user-profile
+  '(s/defn create-opt-user-profile :- m/OptUserProfile
+     [value :- m/OptUserProfile]
+     "invalid"))
+
+(def create-opt-api-endpoint
+  '(s/defn create-opt-api-endpoint :- m/OptApiEndpoint
+     [value :- m/OptApiEndpoint]
+     "invalid"))
+
+(def create-opt-game-character
+  '(s/defn create-opt-game-character :- m/OptGameCharacter
+     [value :- m/OptGameCharacter]
+     "invalid"))
+
+(def create-opt-order-item
+  '(s/defn create-opt-order-item :- m/OptOrderItem
+     [value :- m/OptOrderItem]
+     "invalid"))
+
+(def create-opt-user-settings
+  '(s/defn create-opt-user-settings :- m/OptUserSettings
+     [value :- m/OptUserSettings]
+     "invalid"))
+
+(def create-opt-api-route
+  '(s/defn create-opt-api-route :- m/OptApiRoute
+     [value :- m/OptApiRoute]
+     "invalid"))
+
+(def create-opt-game-character-settings
+  '(s/defn create-opt-game-character-settings :- m/OptGameCharacterSettings
+     [value :- m/OptGameCharacterSettings]
+     "invalid"))
+
+(def create-opt-order-entry
+  '(s/defn create-opt-order-entry :- m/OptOrderEntry
+     [value :- m/OptOrderEntry]
+     "invalid"))
+
+(def create-literal-symbol
+  '(s/defn create-literal-symbol :- m/LitSymbol
+     [value :- m/LitSymbol]
+     :not-symbol))
+
+(def create-literal-uuid
+  '(s/defn create-literal-uuid :- m/LitUuid
+     [value :- m/LitUuid]
+     "not-uuid"))
+
+(def create-literal-instant
+  '(s/defn create-literal-instant :- m/LitInst
+     [value :- m/LitInst]
+     "not-inst"))
+
+(def create-literal-date
+  '(s/defn create-literal-date :- m/LitInstDate
+     [value :- m/LitInstDate]
+     "not-date"))
+
+(def create-literal-date-time
+  '(s/defn create-literal-date-time :- m/LitInstDateTime
+     [value :- m/LitInstDateTime]
+     "not-date-time"))
+
+(def create-literal-nil
+  '(s/defn create-literal-nil :- m/LitNil
+     [value :- m/LitNil]
+     "not-nil"))
+
+(def create-literal-set
+  '(s/defn create-literal-set :- m/LitSet
+     [value :- m/LitSet]
+     :not-set))
+
+(def create-literal-empty-vector
+  '(s/defn create-literal-empty-vector :- m/LitEmptyVector
+     [value :- m/LitEmptyVector]
+     "not-empty-vector"))
+
+(def create-literal-empty-set
+  '(s/defn create-literal-empty-set :- m/LitEmptySet
+     [value :- m/LitEmptySet]
+     "not-empty-set"))
+
+(def create-literal-empty-map
+  '(s/defn create-literal-empty-map :- m/LitEmptyMap
+     [value :- m/LitEmptyMap]
+     "not-empty-map"))
+
+(def create-literal-mixed-nested
+  '(s/defn create-literal-mixed-nested :- m/LitMixedNested
+     [value :- m/LitMixedNested]
+     "not-map"))
+
+(def create-database-connection
+  '(s/defn create-database-connection :- m/DefDatabaseConnection
+     [value :- m/DefDatabaseConnection]
+     "not-map"))
+
+(def create-game-settings
+  '(s/defn create-game-settings :- m/DefGameSettings
+     [value :- m/DefGameSettings]
+     "not-map"))
+
+(def create-payment-method
+  '(s/defn create-payment-method :- m/DefPaymentMethod
+     [value :- m/DefPaymentMethod]
+     "not-map"))
+
+(def create-long-string
+  '(s/defn create-long-string :- m/ConstLongString
+     [value :- m/ConstLongString]
+     "short"))
+
+(def create-constrained-maybe-string
+  '(s/defn create-constrained-maybe-string :- m/ConstMaybeString
+     [value :- m/ConstMaybeString]
+     42))
+
+(def create-person-age
+  '(s/defn create-person-age :- m/PersonAge
+     [value :- m/PersonAge]
+     :invalid))
+
+(def create-order-item
+  '(s/defn create-order-item :- m/OrderItem
+     [value :- m/OrderItem]
+     "not-tuple"))
+
+(def create-project
+  '(s/defn create-project :- m/Project
+     [value :- m/Project]
+     "not-map"))
+
+(def create-grade
+  '(s/defn create-grade :- m/Grade
+     [value :- m/Grade]
+     :invalid))
+
+(def create-api-config-complex
+  '(s/defn create-api-config-complex :- m/APIConfig
+     [value :- m/APIConfig]
+     "not-map"))

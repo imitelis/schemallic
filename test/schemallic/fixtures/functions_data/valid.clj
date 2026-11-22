@@ -34,6 +34,9 @@
 (def uuidToStringInput #uuid "550e8400-e29b-41d4-a716-446655440000")
 (def uuidToStringOutput "550e8400-e29b-41d4-a716-446655440000")
 
+(def instToStringInput #inst "2024-01-01T00:00:00.000-00:00")
+(def instToStringOutput "inst")
+
 ;; Basic predicates
 (def numberToPositiveInput 0.0)
 (def numberToPositiveOutput 42)
@@ -1180,3 +1183,304 @@
 (def docMetaCreatePredUserProfileOutput2
   {:user {:age 30 :email "b@test.com" :scores [90 95]}
    :meta {:active false :created #inst "2026-01-25T19:03:23.236-00:00"}})
+;; Destruct: map
+(def destructMapKeysInput {:id 1 :name "Alice" :age 30})
+(def destructMapKeysOutput "Alice (age 30)")
+
+(def destructMapMixedWithSimpleInput [{:id 2 :name "Bob" :age 25} "User"])
+(def destructMapMixedWithSimpleOutput "User #2 Bob")
+
+(def destructMapJustAsInput {:id 3 :name "Carol" :age 40})
+(def destructMapJustAsOutput "Carol is 40")
+
+;; Destruct: vector
+(def destructVectorSumInput [[1 2 3]])
+(def destructVectorSumOutput 6)
+
+(def destructVectorMixedWithSimpleInput [[1 2] "Point"])
+(def destructVectorMixedWithSimpleOutput "Point: (1, 2)")
+
+(def destructVectorWithMapInput [[1 2] {:label "P" :color :red}])
+(def destructVectorWithMapOutput "P (1,2) red")
+
+;; Destruct: multi-arity
+(def destructMultiArityInput1 {:id 1 :name "Alice" :age 30})
+(def destructMultiArityOutput1 "Hello, Alice")
+(def destructMultiArityInput2 [{:id 1 :name "Alice" :age 30} "Hi"])
+(def destructMultiArityOutput2 "Hi, Alice (age 30)")
+
+(def destructMultiArityThreeInput1 [1])
+(def destructMultiArityThreeOutput1 "single: 1")
+(def destructMultiArityThreeInput2 [1 2])
+(def destructMultiArityThreeOutput2 "double: 1+2")
+(def destructMultiArityThreeInput3 [1 2 3])
+(def destructMultiArityThreeOutput3 "triple: 1+2+3")
+
+(def destructMultiArityMixedInput1 {:a 1 :b 2})
+(def destructMultiArityMixedOutput1 3)
+(def destructMultiArityMixedInput2 [1 2])
+(def destructMultiArityMixedOutput2 3)
+
+;; Destruct: plain args
+(def destructNoDestrSimpleInput [1 2])
+(def destructNoDestrSimpleOutput 3)
+
+(def destructNoDestrThreeInput ["a" "b" "c"])
+(def destructNoDestrThreeOutput "abc")
+
+(def destructNoDestrReturnInput 5)
+(def destructNoDestrReturnOutput 25)
+
+;; Destruct: rest args
+(def destructRestMapInput ["Alice" :age 30 :city "NY"])
+(def destructRestMapOutput "Alice age=30 city=NY")
+
+(def destructRestVectorInput [1 2 3 4])
+(def destructRestVectorOutput 10)
+
+(def destructRestMixedInput ["Item" {:label "A"} :color "red" :size 10])
+(def destructRestMixedOutput "Item A red 10")
+
+;; Destruct: nested
+(def destructNestedMapInput {:name "Alice" :address {:street "Main" :city "NY"}})
+(def destructNestedMapOutput "Alice lives at Main, NY")
+
+(def destructNestedVectorInput [[1 [2 3]]])
+(def destructNestedVectorOutput 6)
+
+(def destructNestedMixedInput {:name "Bob" :coords [1 2]})
+(def destructNestedMixedOutput "Bob at (1,2)")
+
+(def destructNestedDeepMapInput {:a "1" :outer {:b "2" :inner {:c "3"}}})
+(def destructNestedDeepMapOutput "123")
+
+(def destructNestedDeepVectorInput [[[1 2] 3]])
+(def destructNestedDeepVectorOutput 6)
+
+(def destructNestedDeepMixedInput {:user "Eve" :addresses [{:street "A" :city "B"}]})
+(def destructNestedDeepMixedOutput "Eve lives at A, B")
+
+;; Destruct: :or
+(def destructOrBasicInput {:name "Tom" :greeting "Hi"})
+(def destructOrBasicOutput "Hi, Tom")
+
+(def destructOrNestedInput {:name "Tom" :address {:street "S" :city "C" :zip "12345"}})
+(def destructOrNestedOutput "Tom at S, C 12345")
+
+(def destructOrRestInput ["Tom" :greeting "Yo" :prefix "Dr."])
+(def destructOrRestOutput "Dr. Tom, Yo")
+
+;; Destruct: :syms
+(def destructSymsInput {'name "A" 'age 20})
+(def destructSymsOutput "A is 20")
+
+(def destructSymsOrInput {'name "A" 'role "admin"})
+(def destructSymsOrOutput "A [admin]")
+
+(def destructSymsMixedInput [{'name "A" 'age 20} "User"])
+(def destructSymsMixedOutput "User A is 20")
+
+(def predUserProfileInput
+  {:user {:age 25 :email "john@example.com" :scores [85 92 78 95]}
+   :meta {:active true :created #inst "2023-06-15T14:45:30.123Z"}})
+(def predUserProfileOutput predUserProfileInput)
+
+(def predGameCharacterInput
+  {:id #uuid "550e8400-e29b-41d4-a716-446655440001"
+   :stats {:level 45 :experience 125000 :health 85}
+   :inventory {:weapon {:type :sword} :potion {:effect "healing"}}})
+(def predGameCharacterOutput predGameCharacterInput)
+
+(def predApiEndpointInput
+  {:path "/api/users"
+   :method :get
+   :handler identity
+   :middleware [identity string?]
+   :auth true})
+(def predApiEndpointOutput predApiEndpointInput)
+
+(def predOrderItemInput
+  {:product "Widget A" :quantity 3 :price 29.99 :discount 0.15})
+(def predOrderItemOutput predOrderItemInput)
+
+(def predComplexOrderInput
+  {:id "ORD-12345"
+   :customer {:name "John Smith" :email "john@example.com"}
+   :items [{:product "Item A" :quantity 2}]
+   :total 59.98
+   :status :processing})
+(def predComplexOrderOutput predComplexOrderInput)
+
+(def optUserInput {:name "Alice" :age 30 :email "alice@example.com"})
+(def optUserOutput optUserInput)
+
+(def optProductInput
+  {:id 1 :name "Widget" :description "A fine widget" :price 29.99 :tags #{:new :featured}})
+(def optProductOutput optProductInput)
+
+(def optUserProfileInput
+  {:username "alice"
+   :age 25
+   :email "alice@example.com"
+   :address {:street "123 Main St" :city "Springfield" :zip 12345}})
+(def optUserProfileOutput optUserProfileInput)
+
+(def optApiEndpointInput
+  {:path "/api/users" :method :get :handler identity :middleware [identity] :auth true})
+(def optApiEndpointOutput optApiEndpointInput)
+
+(def optGameCharacterInput
+  {:id #uuid "550e8400-e29b-41d4-a716-446655440002"
+   :stats {:level 45 :experience 125000 :health 85}
+   :inventory {:weapon {:damage 10} :potion {:effect "healing"}}})
+(def optGameCharacterOutput optGameCharacterInput)
+
+(def optOrderItemInput
+  {:product "Widget A"
+   :quantity 3
+   :price 29.99
+   :discount 0.15
+   :tags ["electronics" "sale"]
+   :metadata {:created_at #inst "2024-01-01T00:00:00Z"
+              :updated_at #inst "2024-01-02T00:00:00Z"
+              :notes ["First order" "Priority"]}})
+(def optOrderItemOutput optOrderItemInput)
+
+(def optUserSettingsInput
+  {:username "alice"
+   :age 25
+   :email "alice@example.com"
+   :phone "555-1234"
+   :roles [:admin :user]
+   :preferences {:theme :dark
+                 :notifications true
+                 :languages ["en" "es"]
+                 :privacy {:share-email true :share-phone false}}
+   :friends [{:username "bob"
+              :age 30
+              :email "bob@example.com"
+              :address {:street "456 Oak Ave" :city "Portland" :zip 97201}}]
+   :history [{:login-at #inst "2024-01-03T00:00:00Z"
+              :ip "192.168.1.1"
+              :actions ["login" "view-profile"]}]
+   :metadata {:created-at #inst "2024-01-01T00:00:00Z"
+              :updated-at #inst "2024-01-02T00:00:00Z"}})
+(def optUserSettingsOutput optUserSettingsInput)
+
+(def optApiRouteInput
+  {:endpoint {:url "/api/users" :method :get :handler identity}
+   :security {:authenticated true
+              :roles [:admin :user]
+              :oauth {:provider "google" :token "abc123"}}
+   :rate-limit {:requests 100 :per-seconds 60 :burst 20 :whitelist [:admin :service]}
+   :tags ["v1" "public"]})
+(def optApiRouteOutput optApiRouteInput)
+
+(def optGameCharacterSettingsInput
+  {:id #uuid "550e8400-e29b-41d4-a716-446655440003"
+   :stats {:level 45 :experience 125000 :health 85 :mana 200 :stamina 150 :buffs ['strength 'speed]}
+   :inventory {:weapon {:type :sword} :armor {:type :plate}}
+   :skills {:fireball {:level 5 :cooldown 3.0} :heal {:level 3 :cooldown 5.0}}
+   :status-effects [:poisoned :haste]
+   :party [:ally :neutral]
+   :alignment :good
+   :achievements [{:title "First Blood"
+                   :date #inst "2024-01-04T00:00:00Z"
+                   :rewards ["gold" "xp"]}]})
+(def optGameCharacterSettingsOutput optGameCharacterSettingsInput)
+
+(def optOrderEntryInput
+  {:product {:id "P1" :price 9.99 :quantity 1 :variant "Deluxe" :total-units 5}
+   :discount 0.2
+   :tags ["electronics" "sale"]
+   :promotion {:code "SUMMER2024" :expires #inst "2024-08-31T00:00:00Z" :type :seasonal}
+   :metadata {:created_at #inst "2024-01-01T00:00:00Z"
+              :updated_at #inst "2024-01-02T00:00:00Z"
+              :notes ["Promo applied" "Bulk discount"]
+              :extra {:gift-wrapped true :coupon "SAVE10" :promos [:summer :clearance]}}})
+(def optOrderEntryOutput optOrderEntryInput)
+
+(def literalSymbolInput 'exact-symbol)
+(def literalSymbolOutput literalSymbolInput)
+
+(def literalUuidInput #uuid "550e8400-e29b-41d4-a716-446655440000")
+(def literalUuidOutput literalUuidInput)
+
+(def literalInstantInput #inst "2024-01-15T10:30:00Z")
+(def literalInstantOutput literalInstantInput)
+
+(def literalDateInput #inst "2024-12-25")
+(def literalDateOutput literalDateInput)
+
+(def literalDateTimeInput #inst "2023-06-15T14:45:30.123Z")
+(def literalDateTimeOutput literalDateTimeInput)
+
+(def literalNilInput nil)
+(def literalNilOutput literalNilInput)
+
+(def literalSetInput #{:a :b :c})
+(def literalSetOutput literalSetInput)
+
+(def literalEmptyVectorInput [[]])
+(def literalEmptyVectorOutput [])
+
+(def literalEmptySetInput #{})
+(def literalEmptySetOutput literalEmptySetInput)
+
+(def literalEmptyMapInput {})
+(def literalEmptyMapOutput literalEmptyMapInput)
+
+(def literalMixedNestedInput
+  {:user {:name "Alice" :age s/Int}
+   :settings {:theme :dark :notifications true}
+   :tags #{:admin :editor}})
+(def literalMixedNestedOutput literalMixedNestedInput)
+
+(def databaseConnectionInput
+  {:driver :postgresql :host "0.0.0.0" :port 5432 :database "xtdb"
+   :ssl_mode :require :pool_size 10 :connection_timeout 30})
+(def databaseConnectionOutput databaseConnectionInput)
+
+(def gameSettingsInput
+  {:game_mode :battle_royale :max_players 100 :map_name "Kings Canyon"
+   :round_time 1800 :friendly_fire false :respawn_enabled true :server_region "east-us"})
+(def gameSettingsOutput gameSettingsInput)
+
+(def paymentMethodInput
+  {:provider "stripe" :currency "USD" :fee_percentage 2.9
+   :supported_cards ["visa" "mastercard" "amex"]
+   :webhook_url "https://payments.com/webhook" :test_mode false})
+(def paymentMethodOutput paymentMethodInput)
+
+(def longStringInput "this is a very long string with more than 10 characters")
+(def longStringOutput longStringInput)
+
+(def constrainedMaybeStringInput "valid string")
+(def constrainedMaybeStringOutput constrainedMaybeStringInput)
+
+(def personAgeInput :adult)
+(def personAgeOutput personAgeInput)
+
+(def orderItemInput [["Widget A" 3 29.99]])
+(def orderItemOutput ["Widget A" 3 29.99])
+
+(def projectInput
+  {:name "E-commerce Platform"
+   :type {:framework :react :backend :node}
+   :team #{"alice" "bob" "charlie"}
+   :deadline #inst "2024-01-01T00:00:00Z"})
+(def projectOutput projectInput)
+
+(def gradeInput 85.5)
+(def gradeOutput gradeInput)
+
+(def apiConfigComplexInput
+  {:service_name "user-service"
+   :version "v1.2.3"
+   :endpoints {:users {:method :GET :path "/users" :auth_required true :rate_limit 100 :validator_fn nil}
+               :login {:method :POST :path "/login" :auth_required false :rate_limit nil :validator_fn nil}}
+   :databases [{:host "db1.example.com" :port 5432 :ssl_mode :require}
+               {:host "redis.example.com" :port 6379 :cluster true}]
+   :features #{:logging :metrics :tracing}
+   :environment :production})
+(def apiConfigComplexOutput apiConfigComplexInput)

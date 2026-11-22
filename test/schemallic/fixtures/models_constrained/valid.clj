@@ -1,5 +1,6 @@
-(ns schemallic.fixtures.models-constraint.valid
-  "Valid data samples for every constraint model.")
+(ns schemallic.fixtures.models-constrained.valid
+  "Valid data samples for every constraint model."
+  (:require [schemallic.fixtures.helpers.models :as models]))
 
 ;; Simple
 (def simple-age
@@ -10,6 +11,24 @@
 
 (def simple-numeric
   {:temp 20 :offset -5 :count 30 :luck 7 :counter 4})
+
+(def simple-bounds
+  {:lower 25 :upper 75})
+
+(def simple-digits
+  {:divisor 8
+   :min-digits 1234
+   :max-digits 987
+   :decimal-places 12.34
+   :finite 1.5})
+
+(def simple-formats
+  {:code "AB12"
+   :date "2024-01-01"
+   :request-id (str (models/uuid 3))
+   :blank ""
+   :forbidden "production"
+   :label "abcdef"})
 
 ;; Medium
 (def medium-product
@@ -31,6 +50,22 @@
    :ranking {:z 3 :y 2 :x 1}
    :pairs   [1 2]
    :tags    (sorted-set-by #(compare %2 %1) :z :y :x)})
+
+(def medium-uniqueness
+  {:ids [:a :b]
+   :roles [:admin :editor]
+   :allowed [:ok :read]
+   :flags [:read :write]})
+
+(def medium-tuple-constraints
+  {:ascending [:a :b :c]
+   :descending [3 1]
+   :bounded [:a :b]})
+
+(def medium-map-constraints
+  {:ascending {:a 1 :b 2}
+   :descending {:z 3 :y 2}
+   :limited {:a 1 :b 2}})
 
 ;; Complex
 (def complex-user-profile

@@ -4,7 +4,7 @@
 
 (def failed-sample
   (delay
-    [;; Failed basic
+    [;; Failed basic (C24)
      ["JavaColorVal" f/JavaColorVal]
      ["JavaFileVal" f/JavaFileVal]
      ["JavaThreadVal" f/JavaThreadVal]
@@ -17,4 +17,6 @@
      ["MixedVectorValMore" f/MixedVectorValMore]
      ;; Failed others
      ["CustomSchemaVal" f/CustomSchemaVal]
-     ["ProtocolSchemaVal" f/ProtocolSchemaVal]]))
+     ["ProtocolSchemaVal" f/ProtocolSchemaVal]
+     ;; N/A [fail]: supported vocabulary — adding it would remove failure semantics
+     ]))

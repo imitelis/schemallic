@@ -1,13 +1,13 @@
 (ns schemallic.fixtures.models-operated.equal
-  (:require
-   [schemallic.core :as s]))
+  (:require [schemallic.core :as s]))
 
 (s/def OpsUser    {:id s/Int :name s/Str :email s/Str})
 (s/def OpsAddress {:street s/Str :city s/Str :country s/Str})
 
 (def equal-sample
   (delay
-    [["identical flat schemas"
+    [;; Basic map equality
+     ["identical flat schemas"
       {:id s/Int :name s/Str :email s/Str}
       {:id s/Int :name s/Str :email s/Str}
       true]
@@ -20,6 +20,7 @@
       OpsUser {:id s/Int :name s/Str :email s/Str}
       true]
 
+     ;; Mismatch cases
      ["different value types"
       {:id s/Int :name s/Str}
       {:id s/Str :name s/Str}
@@ -35,6 +36,7 @@
       {:id s/Int :name s/Str}
       false]
 
+     ;; Nested map schemas
      ["nested equal schemas"
       {:user {:id s/Int :name s/Str} :active s/Bool}
       {:user {:id s/Int :name s/Str} :active s/Bool}
@@ -45,6 +47,7 @@
       {:user {:id s/Str :name s/Str}}
       false]
 
+     ;; Collection schemas
      ["with sets - equal"
       {:id s/Int :tags #{s/Keyword}}
       {:id s/Int :tags #{s/Keyword}}
@@ -55,6 +58,7 @@
       {:id s/Int :items [s/Str]}
       true]
 
+     ;; Optional and maybe schemas
      ["with optional key - equal"
       {:id s/Int :name s/Str (s/optional-key :age) s/Int}
       {:id s/Int :name s/Str (s/optional-key :age) s/Int}
@@ -65,11 +69,26 @@
       {:id s/Int :nickname (s/maybe s/Str)}
       true]
 
+     ;; Enum schemas
      ["with enum - equal"
       {:id s/Int :status (s/enum :active :inactive :pending)}
       {:id s/Int :status (s/enum :active :inactive :pending)}
       true]
 
+     ;; Regex schemas
+     ["same regex pattern both sides"
+      #"^a" #"^a"
+      true]
+
+     ["different regex patterns"
+      #"^a" #"^b"
+      false]
+
+     ["regex pattern and regex schema - equal"
+      #"^a" [:re #"^a"]
+      true]
+
+     ;; Deeply nested schemas
      ["deeply nested equal"
       {:a {:b {:c {:d s/Int}}}}
       {:a {:b {:c {:d s/Int}}}}
@@ -80,10 +99,12 @@
       {:a {:b {:c {:d s/Str}}}}
       false]
 
+     ;; Non-overlapping schemas
      ["completely different schemas"
       OpsUser OpsAddress
       false]
 
+     ;; Empty schemas
      ["empty maps equal"
       {} {}
       true]
@@ -92,6 +113,7 @@
       {} {:id s/Int}
       false]
 
+     ;; Predicate schemas
      ["same predicate both sides"
       {:n (s/pred pos?)}
       {:n (s/pred pos?)}
@@ -115,4 +137,17 @@
      ["different constrained predicates"
       {:n (s/constrained s/Int pos?)}
       {:n (s/constrained s/Int neg?)}
-      false]]))
+      false]
+
+     ["anonymous predicate matches named predicate"
+      {:n (s/pred #(> % 0))}
+      {:n (s/pred neg?)}
+      true]
+
+     ["anonymous predicates are permissive"
+      {:n (s/pred #(> % 0))}
+      {:n (s/pred #(< % 0))}
+      true]
+
+      ;; N/A [ops]: non-map top-level schemas — operators require keyed maps
+     ]))

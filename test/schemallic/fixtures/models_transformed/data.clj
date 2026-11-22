@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.models-transform.data)
+(ns schemallic.fixtures.models-transformed.data)
 
 ;; Primitive types
 (def prim-str

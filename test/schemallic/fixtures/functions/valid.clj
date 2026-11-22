@@ -45,6 +45,10 @@
   [u :- s/Uuid]
   (str u))
 
+(s/defn inst-to-string :- s/Str
+  [i :- s/Inst]
+  "inst")
+
 ;; Basic predicates
 (s/defn number-to-positive :- (s/pred pos?)
   [n :- s/Num]
@@ -99,6 +103,26 @@
            (re-find #"[0-9]" pwd))
     pwd
     "StrongPass1"))
+
+(s/defn create-pred-user-profile :- m/PredUserProfile
+  [value :- m/PredUserProfile]
+  value)
+
+(s/defn create-pred-game-character :- m/PredGameCharacter
+  [value :- m/PredGameCharacter]
+  value)
+
+(s/defn create-pred-api-endpoint :- m/PredApiEndpoint
+  [value :- m/PredApiEndpoint]
+  value)
+
+(s/defn create-pred-order-item :- m/PredOrderItem
+  [value :- m/PredOrderItem]
+  value)
+
+(s/defn create-pred-complex-order :- m/PredComplexOrder
+  [value :- m/PredComplexOrder]
+  value)
 
 ;; Basic cond-pre
 (s/defn create-cond-pre-int-or-c :- m/CondPreIntOrC
@@ -210,6 +234,47 @@
    :status status
    :notes notes})
 
+;; Optional-key schemas
+(s/defn create-opt-user :- m/OptUser
+  [value :- m/OptUser]
+  value)
+
+(s/defn create-opt-product :- m/OptProduct
+  [value :- m/OptProduct]
+  value)
+
+(s/defn create-opt-user-profile :- m/OptUserProfile
+  [value :- m/OptUserProfile]
+  value)
+
+(s/defn create-opt-api-endpoint :- m/OptApiEndpoint
+  [value :- m/OptApiEndpoint]
+  value)
+
+(s/defn create-opt-game-character :- m/OptGameCharacter
+  [value :- m/OptGameCharacter]
+  value)
+
+(s/defn create-opt-order-item :- m/OptOrderItem
+  [value :- m/OptOrderItem]
+  value)
+
+(s/defn create-opt-user-settings :- m/OptUserSettings
+  [value :- m/OptUserSettings]
+  value)
+
+(s/defn create-opt-api-route :- m/OptApiRoute
+  [value :- m/OptApiRoute]
+  value)
+
+(s/defn create-opt-game-character-settings :- m/OptGameCharacterSettings
+  [value :- m/OptGameCharacterSettings]
+  value)
+
+(s/defn create-opt-order-entry :- m/OptOrderEntry
+  [value :- m/OptOrderEntry]
+  value)
+
 ;; Literal schemas
 (s/defn create-literal-string :- m/LitString
   [input :- s/Str]
@@ -235,6 +300,46 @@
   [input :- s/Any]
   {:key input :num 42})
 
+(s/defn create-literal-symbol :- m/LitSymbol
+  [value :- m/LitSymbol]
+  value)
+
+(s/defn create-literal-uuid :- m/LitUuid
+  [value :- m/LitUuid]
+  value)
+
+(s/defn create-literal-instant :- m/LitInst
+  [value :- m/LitInst]
+  value)
+
+(s/defn create-literal-date :- m/LitInstDate
+  [value :- m/LitInstDate]
+  value)
+
+(s/defn create-literal-date-time :- m/LitInstDateTime
+  [value :- m/LitInstDateTime]
+  value)
+
+(s/defn create-literal-nil :- m/LitNil
+  [value :- m/LitNil]
+  value)
+
+(s/defn create-literal-set :- m/LitSet
+  [value :- m/LitSet]
+  value)
+
+(s/defn create-literal-empty-vector :- m/LitEmptyVector
+  [value :- m/LitEmptyVector]
+  value)
+
+(s/defn create-literal-empty-set :- m/LitEmptySet
+  [value :- m/LitEmptySet]
+  value)
+
+(s/defn create-literal-empty-map :- m/LitEmptyMap
+  [value :- m/LitEmptyMap]
+  value)
+
 ;; Mixed literals
 (s/defn create-literal-mixed-map :- m/LitMixedMap
   [user-name :- s/Str active :- s/Bool role :- s/Keyword]
@@ -252,6 +357,10 @@
 (s/defn create-literal-mixed-tuple :- m/LitMixedTuple
   [prefix :- s/Str multiplier :- s/Int]
   [prefix multiplier s/Bool])
+
+(s/defn create-literal-mixed-nested :- m/LitMixedNested
+  [value :- m/LitMixedNested]
+  value)
 
 ;; Nested literals
 (s/defn create-literal-config :- m/LitConfig
@@ -320,6 +429,18 @@
    :ssl_enabled ssl-enabled
    :endpoints endpoints
    :timeout_ms timeout-ms})
+
+(s/defn create-database-connection :- m/DefDatabaseConnection
+  [value :- m/DefDatabaseConnection]
+  value)
+
+(s/defn create-game-settings :- m/DefGameSettings
+  [value :- m/DefGameSettings]
+  value)
+
+(s/defn create-payment-method :- m/DefPaymentMethod
+  [value :- m/DefPaymentMethod]
+  value)
 
 ;; Definite nested
 (s/defn create-docker-config :- m/DefDockerConfig
@@ -404,6 +525,14 @@
                                                       #(> (:price %) 0))
   [prod-name :- s/Str price :- s/Num]
   {:name prod-name :price price})
+
+(s/defn create-long-string :- m/ConstLongString
+  [value :- m/ConstLongString]
+  value)
+
+(s/defn create-constrained-maybe-string :- m/ConstMaybeString
+  [value :- m/ConstMaybeString]
+  value)
 
 ;; Nested constrained
 (s/defn create-constrained-vector-positive-ints :- m/ConstVectorOfPosInts
@@ -647,6 +776,22 @@
    :credits credits
    :instructor instructor})
 
+(s/defn create-person-age :- m/PersonAge
+  [value :- m/PersonAge]
+  value)
+
+(s/defn create-order-item :- m/OrderItem
+  [value :- m/OrderItem]
+  value)
+
+(s/defn create-project :- m/Project
+  [value :- m/Project]
+  value)
+
+(s/defn create-grade :- m/Grade
+  [value :- m/Grade]
+  value)
+
 ;; Function complex
 (s/defn create-config-validator :- m/ConfigValidator
   [port :- pos-int?
@@ -727,7 +872,7 @@
 (s/defn create-company :- m/Company
   [headquarters :- m/CompanyHeadquarters
    departments  :- m/CompanyDepartments
-   financial    :- m/CompanyFinancial]
+   financial    :- m/CompanyFinancials]
   {:headquarters headquarters
    :departments  departments
    :financial    financial})
@@ -791,6 +936,10 @@
               :version version
               :region region
               :mode mode}})
+
+(s/defn create-api-config-complex :- m/APIConfig
+  [value :- m/APIConfig]
+  value)
 
 ;; Ultra complex
 (s/defn create-game-character :- m/GameCharacter
@@ -1360,17 +1509,17 @@
 
 ;; Destructuring map
 (s/defn destruct-map-keys :- s/Str
-  [{:keys [user-name age] :as user} :- m/PredUser]
-  (str user-name " (age " age ")"))
+  [{:keys [name age] :as user} :- m/PredUser]
+  (str name " (age " age ")"))
 
 (s/defn destruct-map-mixed-with-simple :- s/Str
-  [{:keys [id user-name] :as user} :- m/PredUser
+  [{:keys [id name] :as user} :- m/PredUser
    prefix :- s/Str]
-  (str prefix " #" id " " user-name))
+  (str prefix " #" id " " name))
 
 (s/defn destruct-map-just-as :- s/Str
   [{:as user} :- m/PredUser]
-  (str (:user-name user) " is " (:age user)))
+  (str (:name user) " is " (:age user)))
 
 ;; Destructuring vector
 (s/defn destruct-vector-sum :- s/Int
@@ -1389,10 +1538,10 @@
 
 ;; Destructuring multi-arity
 (s/defn destruct-multi-arity :- s/Str
-  ([{:keys [user-name] :as user} :- m/PredUser]
-   (str "Hello, " user-name))
-  ([{:keys [user-name age]} :- m/PredUser greeting :- s/Str]
-   (str greeting ", " user-name " (age " age ")")))
+  ([{:keys [name] :as user} :- m/PredUser]
+   (str "Hello, " name))
+  ([{:keys [name age]} :- m/PredUser greeting :- s/Str]
+   (str greeting ", " name " (age " age ")")))
 
 (s/defn destruct-multi-arity-three :- s/Str
   ([x :- s/Int]
@@ -1436,16 +1585,16 @@
 
 ;; Destructuring nested
 (s/defn destruct-nested-map :- s/Str
-  [{:keys [user-name] {:keys [street city]} :address} :- {:name s/Str :address {:street s/Str :city s/Str}}]
-  (str user-name " lives at " street ", " city))
+  [{:keys [name] {:keys [street city]} :address} :- {:name s/Str :address {:street s/Str :city s/Str}}]
+  (str name " lives at " street ", " city))
 
 (s/defn destruct-nested-vector :- s/Int
   [[x [y z]] :- [s/Int [s/Int s/Int]]]
   (+ x y z))
 
 (s/defn destruct-nested-mixed :- s/Str
-  [{:keys [user-name] [x y] :coords} :- {:name s/Str :coords [s/Int s/Int]}]
-  (str user-name " at (" x "," y ")"))
+  [{:keys [name] [x y] :coords} :- {:name s/Str :coords [s/Int s/Int]}]
+  (str name " at (" x "," y ")"))
 
 (s/defn destruct-nested-deep-map :- s/Str
   [{:keys [a] {:keys [b] {:keys [c]} :inner} :outer}
@@ -1453,7 +1602,7 @@
   (str a b c))
 
 (s/defn destruct-nested-deep-vector :- s/Int
-  [[[x y] z] :- [s/Int [s/Int s/Int]]]
+  [[[x y] z] :- [[s/Int s/Int] s/Int]]
   (+ x y z))
 
 (s/defn destruct-nested-deep-mixed :- s/Str
@@ -1463,13 +1612,13 @@
 
 ;; Destructuring :or
 (s/defn destruct-or-basic :- s/Str
-  [{:keys [user-name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
-  (str greeting ", " user-name))
+  [{:keys [name greeting] :or {greeting "Hello"}} :- {:name s/Str :greeting s/Str}]
+  (str greeting ", " name))
 
 (s/defn destruct-or-nested :- s/Str
-  [{:keys [user-name] {:keys [street city zip] :or {zip "00000"}} :address}
+  [{:keys [name] {:keys [street city zip] :or {zip "00000"}} :address}
    :- {:name s/Str :address {:street s/Str :city s/Str :zip s/Str}}]
-  (str user-name " at " street ", " city " " zip))
+  (str name " at " street ", " city " " zip))
 
 (s/defn destruct-or-rest :- s/Str
   [user-name :- s/Str & {:keys [greeting prefix] :or {greeting "Hello" prefix "Mr."}} :- {:greeting s/Str :prefix s/Str}]

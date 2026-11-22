@@ -69,6 +69,16 @@
       :meta {:active "yes"
              :created "not-a-date"}}))
 
+(def doc-student
+  '(s/def doc-student
+     "Student docstring invalid"
+     :- c/Student
+     {:id "not-an-int"
+      :info {:name 123 :email "bad-email" :year "sophomore"}
+      :courses {"MATH" "not-a-map"}
+      :grades {"MATH" :A}
+      :gpa "high"}))
+
 (def doc-employee
   '(s/def doc-employee
      "Employee data (invalid)"
@@ -97,7 +107,23 @@
      {:user {:age nil :email false :scores "not-vector"}
       :meta {:active 1 :created [2024 01 01]}}))
 
+(def meta-employee
+  '(s/def ^{:doc {:description "Employee metadata invalid"}} meta-employee
+     :- c/Employee
+     {:id 12345
+      :personal {:name "John" :email "bad" :address "not-a-map"}
+      :role :unknown
+      :skills ["clojure" 123]
+      :salary "lots"}))
+
 ;; Referenced doc+meta
+(def doc-meta-pred-user-profile
+  '(s/def ^{:doc {:description "PredUserProfile doc+meta invalid"}} doc-meta-pred-user-profile
+     "PredUserProfile doc+meta invalid"
+     :- c/PredUserProfile
+     {:user {:age "old" :email 123 :scores [1 "two" 3]}
+      :meta {:active "no" :created "yesterday"}}))
+
 (def doc-meta-student
   '(s/def ^{:doc {:description "Doc+meta student invalid"}} doc-meta-student
      "Student with doc+meta (invalid)"
@@ -107,6 +133,16 @@
       :courses {"CS101" "Intro"}
       :grades {"CS101" :A}
       :gpa nil}))
+
+(def doc-meta-employee
+  '(s/def ^{:doc {:description "Employee doc+meta invalid"}} doc-meta-employee
+     "Employee doc+meta invalid"
+     :- c/Employee
+     {:id "bad-uuid"
+      :personal {:name nil :email "bad" :address {:street 123 :city 456 :zipcode 789}}
+      :role :invalid
+      :skills #{:clojure 123}
+      :salary -50}))
 
 ;; Closed schemas
 (def closed-user
@@ -144,7 +180,27 @@
                   {:id 2 :name "Bob" :role :designer :extra true}]
       :headquarters {:city 101}}))
 
+(def doc-closed-config
+  '(s/def doc-closed-config
+     "Closed config invalid"
+     :- c/ClosedConfig
+     {:database {:host 123 :port "5432"}
+      :api {:version 123 :timeout "thirty"}
+      :features [:auth "logging"]}))
+
 ;; Closed metadata
+(def meta-closed-user
+  '(s/def ^{:doc {:description "Closed user metadata invalid"}} meta-closed-user
+     :- c/ClosedUser
+     {:name 123 :age "thirty"}))
+
+(def meta-closed-company
+  '(s/def ^{:doc {:description "Closed company metadata invalid"}} meta-closed-company
+     :- c/ClosedCompany
+     {:name 456
+      :employees [{:id "one" :name "Alice" :role :engineer}]
+      :headquarters {:city 123 :country false}}))
+
 (def meta-closed-config
   '(s/def ^{:doc {:description "Closed config invalid"}} meta-closed-config
      :- c/ClosedConfig
@@ -158,6 +214,22 @@
      "Closed user invalid with doc+meta"
      :- c/ClosedUser
      {:name 999 :age "fifty"}))
+
+(def doc-meta-closed-company
+  '(s/def ^{:doc {:description "Closed company doc+meta invalid"}} doc-meta-closed-company
+     "Closed company doc+meta invalid"
+     :- c/ClosedCompany
+     {:name 789
+      :employees [{:id "x" :name 123 :role "engineer"}]
+      :headquarters "Nowhere"}))
+
+(def doc-meta-closed-config
+  '(s/def ^{:doc {:description "Closed config doc+meta invalid"}} doc-meta-closed-config
+     "Closed config doc+meta invalid"
+     :- c/ClosedConfig
+     {:database "not-a-map"
+      :api {:version "v1" :timeout "slow"}
+      :features [:auth :logging :extra]}))
 
 ;; Open schemas
 (def open-user
@@ -203,7 +275,33 @@
       :deadline 20240601
       :tags [:mobile "priority"]}))
 
+(def doc-open-order
+  '(s/def doc-open-order
+     "Open order docstring invalid"
+     :- c/OpenOrder
+     {:order_id 123
+      :customer "not-a-map"
+      :items [{:product 123 :price "free"}]
+      :shipping_address 456
+      :payment_method :cash}))
+
 ;; Open metadata
+(def meta-open-user
+  '(s/def ^{:doc {:description "Open user metadata invalid"}} meta-open-user
+     :- c/OpenUser
+     {:name 123 :email false :age "old"
+      :preferences [:dark 123]}))
+
+(def meta-open-project
+  '(s/def ^{:doc {:description "Open project metadata invalid"}} meta-open-project
+     :- c/OpenProject
+     {:id "not-an-int"
+      :name 123
+      :team {:lead 456 :members "not-a-vector"}
+      :budget "free"
+      :deadline 20260101
+      :tags [:web 123]}))
+
 (def meta-open-order
   '(s/def ^{:doc {:description "Open order invalid"}} meta-open-order
      :- c/OpenOrder
@@ -214,6 +312,13 @@
       :payment_method :credit_card}))
 
 ;; Open doc+meta
+(def doc-meta-open-user
+  '(s/def ^{:doc {:description "Open user doc+meta invalid"}} doc-meta-open-user
+     "Open user doc+meta invalid"
+     :- c/OpenUser
+     {:name nil :email 123 :age "old"
+      :location 456 :preferences {:theme 789}}))
+
 (def doc-meta-open-project
   '(s/def ^{:doc {:description "Doc+meta open project invalid"}} doc-meta-open-project
      "Open project invalid with doc+meta"
@@ -225,3 +330,13 @@
       :deadline "2024-09-01"
       :tags ["api" :priority]
       :extra-metadata {:created-by 42}}))
+
+(def doc-meta-open-order
+  '(s/def ^{:doc {:description "Open order doc+meta invalid"}} doc-meta-open-order
+     "Open order doc+meta invalid"
+     :- c/OpenOrder
+     {:order_id "ORD-INVALID"
+      :customer {:name 123}
+      :items [{:product "Widget"} {:price "free"}]
+      :shipping_address "not-a-map"
+      :payment_method false}))

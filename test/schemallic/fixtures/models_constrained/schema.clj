@@ -1,10 +1,11 @@
-(ns schemallic.fixtures.models-constraint.schema
+(ns schemallic.fixtures.models-constrained.schema
   "s/def models exercising pydantic-like constraint props end-to-end,
    at increasing complexity (simple, medium, complex).
    Entry metadata (^{:min 18}) is captured at macro time as :schemallic/entry-meta
    and converted to native type props, [:fn] wrappers, or [:re] schemas."
   (:require
-   [schemallic.core :as s]))
+   [schemallic.core :as s]
+   [schemallic.fixtures.helpers.models :as models]))
 
 ;; Simple
 (s/def SimpleAge
@@ -22,6 +23,25 @@
    :count   ^{:multiple-of 10} s/Int
    :luck    ^{:odd true} s/Int
    :counter ^{:pred even?} s/Int})
+
+(s/def SimpleBounds
+  {:lower ^{:min 0 :max 100 :ge 10} s/Int
+   :upper ^{:min 0 :max 100 :le 90} s/Int})
+
+(s/def SimpleDigits
+  {:divisor        ^{:min 1 :max 24 :divisor-of 24} s/Int
+   :min-digits     ^{:min 0 :max 99999 :min-digits 4} s/Int
+   :max-digits     ^{:max-digits 3} s/Int
+   :decimal-places ^{:decimal-places 2} s/Num
+   :finite         ^{:finite true} s/Num})
+
+(s/def SimpleFormats
+  {:code       ^{:pattern "^[A-Z]{2}[0-9]{2}$"} s/Str
+   :date       ^{:format :date} s/Str
+   :request-id ^{:re #"[0-9a-f-]+"} s/Str
+   :blank      ^{:blank true :re #"^$"} s/Str
+   :forbidden  ^{:not-contains "test"} s/Str
+   :label      ^{:fn models/custom-string-fn} s/Str})
 
 ;; Medium
 (s/def MediumProduct
@@ -51,6 +71,22 @@
    :ranking  ^{:sorted-desc true} {s/Keyword s/Int}
    :pairs    ^{:sorted true} [s/Int s/Int]
    :tags     ^{:sorted-desc true} #{s/Keyword}})
+
+(s/def MediumUniqueness
+  {:ids     ^{:unique-items true :min-count 1} [s/Keyword]
+   :roles   ^{:unique true} [s/Keyword]
+   :allowed ^{:contains :ok} [s/Keyword]
+   :flags   ^{:not-contains :banned} [s/Keyword]})
+
+(s/def MediumTupleConstraints
+  {:ascending  ^{:sorted true :unique-items true} [s/Keyword s/Keyword s/Keyword]
+   :descending ^{:sorted-desc true} [s/Int s/Int]
+   :bounded    ^{:min-count 2 :max-count 2 :not-contains :skip} [s/Keyword s/Keyword]})
+
+(s/def MediumMapConstraints
+  {:ascending  ^{:sorted true} {s/Keyword s/Int}
+   :descending ^{:sorted-desc true} {s/Keyword s/Int}
+   :limited    ^{:min-count 1 :max-count 3} {s/Keyword s/Int}})
 
 ;; Complex
 (s/def ComplexUserProfile

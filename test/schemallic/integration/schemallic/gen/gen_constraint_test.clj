@@ -3,13 +3,13 @@
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [schemallic.converter.core :refer [schema->malli]]
-   [schemallic.fixtures.models-constraint.core :refer [models-constraint-sample]]
+   [schemallic.fixtures.models-constrained.core :refer [models-constrained-sample]]
    [schemallic.gen :as g]
    [schemallic.types.registry :as registry]))
 
 (deftest gen-constraint-conformance-test
   (testing "constraint props: valid data conforms, invalid fails, gen-data conforms"
-    (doseq [[label schema valid-data invalid-data] @models-constraint-sample]
+    (doseq [[label schema valid-data invalid-data] @models-constrained-sample]
 
       (testing label
         (let [malli-schema (schema->malli schema)]

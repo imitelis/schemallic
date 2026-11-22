@@ -13,6 +13,7 @@
      ["PrimSymbol" s/PrimSymbol m/PrimSymbol :symbol]
      ["PrimKeyword" s/PrimKeyword m/PrimKeyword :keyword]
      ["PrimUuid" s/PrimUuid m/PrimUuid :uuid]
+     ["PrimInst" s/PrimInst m/PrimInst :inst]
      ["PrimAny" s/PrimAny m/PrimAny :any]
 
      ;; Basic predicates
@@ -135,14 +136,20 @@
      ["ConstOptionalProfile" s/ConstOptionalProfile m/ConstOptionalProfile :map]
      ["ConstProfileWithTuples" s/ConstProfileWithTuples m/ConstProfileWithTuples :map]
 
-     ;; Basic schemas
+     ;; Core combinators (C14)
      ["PredVal" s/PredVal m/PredVal :fn]
      ["CondPreVal" s/CondPreVal m/CondPreVal :or]
      ["ConstrainedVal" s/ConstrainedVal m/ConstrainedVal :and]
      ["EqVal" s/EqVal m/EqVal :=]
      ["EnumVal" s/EnumVal m/EnumVal :enum]
      ["MaybeVal" s/MaybeVal m/MaybeVal :maybe]
+     ["EitherVal" s/EitherVal m/EitherVal :or]
+     ["BothVal" s/BothVal m/BothVal :and]
      ["ConditionalVal" s/ConditionalVal m/ConditionalVal :or]
+     ["FnVal" s/FnVal m/FnVal :fn]
+     ["RegexVal" s/RegexVal m/RegexVal :re]
+
+     ;; Collection & map schemas (C15)
      ["SetVal" s/SetVal m/SetVal :set]
      ["NestedSetVal" s/NestedSetVal m/NestedSetVal :set]
      ["VectorVal" s/VectorVal m/VectorVal :vector]
@@ -153,8 +160,6 @@
      ["NestedMapOfVal" s/NestedMapOfVal m/NestedMapOfVal :map-of]
      ["MapVal" s/MapVal m/MapVal :map]
      ["NestedMapVal" s/NestedMapVal m/NestedMapVal :map]
-     ["FnVal" s/FnVal m/FnVal :fn]
-     ["RegexVal" s/RegexVal m/RegexVal :re]
 
      ;; Nested schemas
      ["PersonAge" s/PersonAge m/PersonAge :or]

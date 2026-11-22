@@ -11,6 +11,7 @@
 (def keywordToStringInput 123)
 (def symbolToStringInput :not-symbol)
 (def uuidToStringInput "not-uuid")
+(def instToStringInput "not-inst")
 
 ;; Basic predicates
 (def numberToPositiveInput "not-number")
@@ -281,3 +282,92 @@
 
 (def docMetaCreatePredUserProfileInput1 ["25" "a@test.com"])
 (def docMetaCreatePredUserProfileInput2 [30 "b@test.com" ["high" "low"]])
+;; Destruct: map
+(def destructMapKeysInput {:id "no" :name 1 :age "no"})
+(def destructMapMixedWithSimpleInput ["no" "User"])
+(def destructMapJustAsInput "no")
+
+;; Destruct: vector
+(def destructVectorSumInput [["a" "b" "c"]])
+(def destructVectorMixedWithSimpleInput [[1 "x"] "Point"])
+(def destructVectorWithMapInput [[1 2] {:label 1 :color "red"}])
+
+;; Destruct: multi-arity
+(def destructMultiArityInput1 "no")
+(def destructMultiArityInput2 [{:id 1 :name "Alice" :age 30} 123])
+(def destructMultiArityThreeInput1 ["no"])
+(def destructMultiArityThreeInput2 [1 "x"])
+(def destructMultiArityThreeInput3 [1 2 "x"])
+(def destructMultiArityMixedInput1 {:a "1" :b 2})
+(def destructMultiArityMixedInput2 [1 "x"])
+
+;; Destruct: plain args
+(def destructNoDestrSimpleInput [1 "x"])
+(def destructNoDestrThreeInput ["a" 2 "c"])
+(def destructNoDestrReturnInput "x")
+
+;; Destruct: rest args
+(def destructRestMapInput [123 :age 30 :city "NY"])
+(def destructRestVectorInput [1 "x" 3 4])
+(def destructRestMixedInput [123 {:label "A"} :color "red" :size 10])
+
+;; Destruct: nested
+(def destructNestedMapInput {:name 123 :address {:street "S" :city "C"}})
+(def destructNestedVectorInput [[1 ["x" 3]]])
+(def destructNestedMixedInput {:name 123 :coords [1 2]})
+(def destructNestedDeepMapInput {:a 1 :outer {:b "2" :inner {:c "3"}}})
+(def destructNestedDeepVectorInput [[[1 "x"] 3]])
+(def destructNestedDeepMixedInput {:user 1 :addresses [{:street "A" :city "B"}]})
+
+;; Destruct: :or
+(def destructOrBasicInput {:name 1 :greeting "Hi"})
+(def destructOrNestedInput {:name "Tom" :address {:street "S" :city 1 :zip "12345"}})
+(def destructOrRestInput [123 :greeting "Yo" :prefix "Dr."])
+
+;; Destruct: :syms
+(def destructSymsInput {'name 1 'age 20})
+(def destructSymsOrInput {'name 1 'role "admin"})
+(def destructSymsMixedInput [{'name "A" 'age 20} 123])
+
+(def predUserProfileInput 123)
+(def predGameCharacterInput 123)
+(def predApiEndpointInput 123)
+(def predOrderItemInput 123)
+(def predComplexOrderInput 123)
+
+(def optUserInput 123)
+(def optProductInput 123)
+(def optUserProfileInput 123)
+(def optApiEndpointInput 123)
+(def optGameCharacterInput 123)
+(def optOrderItemInput 123)
+(def optUserSettingsInput 123)
+(def optApiRouteInput 123)
+(def optGameCharacterSettingsInput 123)
+(def optOrderEntryInput 123)
+
+(def literalSymbolInput :not-symbol)
+(def literalUuidInput "not-uuid")
+(def literalInstantInput "not-inst")
+(def literalDateInput "not-date")
+(def literalDateTimeInput "not-date-time")
+(def literalNilInput "not-nil")
+(def literalSetInput :not-set)
+(def literalEmptyVectorInput "not-empty-vector")
+(def literalEmptySetInput "not-empty-set")
+(def literalEmptyMapInput "not-empty-map")
+(def literalMixedNestedInput "not-map")
+
+(def databaseConnectionInput 123)
+(def gameSettingsInput 123)
+(def paymentMethodInput 123)
+
+(def longStringInput "short")
+(def constrainedMaybeStringInput 42)
+
+(def personAgeInput :invalid)
+(def orderItemInput "not-tuple")
+(def projectInput 123)
+(def gradeInput :invalid)
+
+(def apiConfigComplexInput 123)
