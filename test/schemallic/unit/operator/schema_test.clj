@@ -1,10 +1,10 @@
-(ns schemallic.unit.operator.schema-ops-test
+(ns schemallic.unit.operator.schema-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
-   [schemallic.operator.schema-ops :refer [extend-map-schema
-                                          patch-map-entry
-                                          patch-schema]]))
+   [schemallic.operator.schema :refer [extend-map-schema
+                                       patch-map-entry
+                                       patch-schema]]))
 
 (deftest extend-map-schema-test
   (testing "adds new keys without overwriting"

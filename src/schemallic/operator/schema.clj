@@ -1,4 +1,4 @@
-(ns ^:no-doc schemallic.operator.schema-ops
+(ns ^:no-doc schemallic.operator.schema
   "Schema operations over Malli forms, shared by the operator API.
 
    extend-map-schema adds new keys without overwriting existing ones, and

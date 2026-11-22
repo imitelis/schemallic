@@ -12,7 +12,6 @@
    [schema.core :as s]
    [schemallic.checks.malli :refer [both-maps? malli-closed? malli-has-fn? malli-valid?]]
    [schemallic.error.core :refer [raise]]
-   [schemallic.operator.schema-ops :refer [extend-map-schema patch-schema]]
    [schemallic.operator.collect :refer [collect-all-types* collect-custom-fns*
                                          collect-leaf-types*
                                          collect-optional-keys*
@@ -22,6 +21,7 @@
                                       count-total-nodes*]]
    [schemallic.operator.guard :refer [check-not-nil]]
    [schemallic.operator.parsers :refer [entry-by-key optional-entry? parse-map-entries]]
+   [schemallic.operator.schema :refer [extend-map-schema patch-schema]]
    [schemallic.types.malli :refer [MObject]]
    [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SInfoMap]]))
