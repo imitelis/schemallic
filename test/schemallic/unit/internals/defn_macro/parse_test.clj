@@ -3,13 +3,65 @@
    [clojure.test :refer [deftest is testing use-fixtures]]
    [schema.core :as s]
    [schemallic.internals.defn-macro.parse :refer [parse-args-type
-                                                  parse-defn-args
-                                                  parse-return-type]]
+                                                   parse-defn-args
+                                                   parse-return-type
+                                                   rest-arg-spec
+                                                   typed-arg-spec]]
    [schemallic.types.schema :refer [DefnArgs]]))
 
 (use-fixtures :once (fn [f]
                       (binding [*err* (java.io.StringWriter.)]
                         (f))))
+
+(deftest rest-arg-spec-test
+  (testing "annotated rest symbol"
+    (is (= ['() {:rest true :sym 'xs :schema 's/Int}]
+           (rest-arg-spec '(xs :- s/Int)))))
+
+  (testing "annotated rest destructuring"
+    (let [[tail spec] (rest-arg-spec '({:keys [a]} :- {:a s/Int} z :- s/Int))]
+      (is (= '(z :- s/Int) tail))
+      (is (= true (:rest spec)))
+      (is (= '{:keys [a]} (:destructuring spec)))
+      (is (= '{:a s/Int} (:schema spec)))
+      (is (re-matches #"rest__\d+" (name (:temp-sym spec)))))))
+
+(deftest rest-arg-spec-edge-test
+  (testing "unannotated rest symbol"
+    (is (= ['() {:rest true :sym 'xs}]
+           (rest-arg-spec '(xs)))))
+
+  (testing "unannotated rest destructuring"
+    (let [[tail spec] (rest-arg-spec '({:keys [a]} y))]
+      (is (= '(y) tail))
+      (is (= true (:rest spec)))
+      (is (= '{:keys [a]} (:destructuring spec)))
+      (is (re-matches #"rest__\d+" (name (:temp-sym spec))))))
+
+  (testing "unrecognized rest suffix returns nil"
+    (is (nil? (rest-arg-spec '(1 2))))))
+
+(deftest typed-arg-spec-test
+  (testing "simple typed argument"
+    (is (= {:sym 'x :schema 's/Int}
+           (typed-arg-spec 'x 's/Int))))
+
+  (testing "destructured typed argument"
+    (let [spec (typed-arg-spec '{:keys [a]} '{:a s/Int})]
+      (is (= '{:keys [a]} (:destructuring spec)))
+      (is (= '{:a s/Int} (:schema spec)))
+      (is (re-matches #"arg__\d+" (name (:temp-sym spec)))))))
+
+(deftest typed-arg-spec-edge-test
+  (testing "vector destructuring"
+    (let [spec (typed-arg-spec '[x y] '[s/Int s/Int])]
+      (is (= '[x y] (:destructuring spec)))
+      (is (= '[s/Int s/Int] (:schema spec)))
+      (is (re-matches #"arg__\d+" (name (:temp-sym spec))))))
+
+  (testing "qualified symbols stay simple"
+    (is (= {:sym 'my.ns/x :schema 'my.ns/Type}
+           (typed-arg-spec 'my.ns/x 'my.ns/Type)))))
 
 (deftest parse-args-type-test
   (testing "empty argument vector"

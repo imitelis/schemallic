@@ -9,6 +9,54 @@
    [schemallic.internals.defn-macro.form :refer [normalize-arities-form]]
    [schemallic.types.schema :refer [DefnArgs SLiteralMap STypedArg]]))
 
+(s/defn rest-arg-spec :- (s/maybe s/Any)
+  "Parse the suffix after `&`, returning [remaining-args spec] or nil."
+  [after-rest :- [SLiteralMap]]
+  (cond
+    (and (>= (count after-rest) 3)
+         (destructuring-form? (first after-rest))
+         (= (second after-rest) :-))
+    [(drop 3 after-rest)
+     {:rest true
+      :destructuring (first after-rest)
+      :temp-sym (gensym "rest__")
+      :schema (nth after-rest 2)}]
+
+    (and (>= (count after-rest) 3)
+         (symbol? (first after-rest))
+         (= (second after-rest) :-))
+    [(drop 3 after-rest)
+     {:rest true
+      :sym (first after-rest)
+      :schema (nth after-rest 2)}]
+
+    (and (>= (count after-rest) 1)
+         (symbol? (first after-rest)))
+    [(rest after-rest)
+     {:rest true
+      :sym (first after-rest)}]
+
+    (and (>= (count after-rest) 1)
+         (destructuring-form? (first after-rest)))
+    [(rest after-rest)
+     {:rest true
+      :destructuring (first after-rest)
+      :temp-sym (gensym "rest__")}]
+
+    :else
+    nil))
+
+(s/defn typed-arg-spec :- STypedArg
+  "Build the typed-argument spec for a standard `arg :- schema` triple."
+  [arg-form :- SLiteralMap
+   schema :- SLiteralMap]
+  (if (destructuring-form? arg-form)
+    {:destructuring arg-form
+     :temp-sym      (gensym "arg__")
+     :schema        schema}
+    {:sym    arg-form
+     :schema schema}))
+
 (s/defn parse-args-type :- [STypedArg]
   "Parse typed arguments from vector like [x :- s/Int y :- s/Str].
    Supports destructuring forms: {:keys [a] :as m} :- Schema, [x y] :- Schema.
@@ -20,50 +68,10 @@
       ;; & rest marker: handle rest arg (checked before the count guard so a
       ;; trailing unannotated rest arg like [x :- s/Int & xs] is not dropped)
       (= (first remain) '&)
-      (let [after-rest (rest remain)]
-        (cond
-          ;; & destructuring-form :- schema
-          (and (>= (count after-rest) 3)
-               (destructuring-form? (first after-rest))
-               (= (second after-rest) :-))
-          (let [rest-form (first after-rest)
-                rest-schema (nth after-rest 2)
-                tail (drop 3 after-rest)]
-            (recur tail (conj specs {:rest true
-                                     :destructuring rest-form
-                                     :temp-sym (gensym "rest__")
-                                     :schema rest-schema})))
-
-          ;; & sym :- schema
-          (and (>= (count after-rest) 3)
-               (symbol? (first after-rest))
-               (= (second after-rest) :-))
-          (let [rest-sym (first after-rest)
-                rest-schema (nth after-rest 2)
-                tail (drop 3 after-rest)]
-            (recur tail (conj specs {:rest true
-                                     :sym rest-sym
-                                     :schema rest-schema})))
-
-          ;; & sym (no annotation)
-          (and (>= (count after-rest) 1)
-               (symbol? (first after-rest)))
-          (let [rest-sym (first after-rest)
-                tail (rest after-rest)]
-            (recur tail (conj specs {:rest true
-                                     :sym rest-sym})))
-
-          ;; & destructuring-form (no annotation)
-          (and (>= (count after-rest) 1)
-               (destructuring-form? (first after-rest)))
-          (let [rest-form (first after-rest)
-                tail (rest after-rest)]
-            (recur tail (conj specs {:rest true
-                                     :destructuring rest-form
-                                     :temp-sym (gensym "rest__")})))
-
-          :else
-          (recur after-rest specs)))
+      (let [[tail spec] (rest-arg-spec (rest remain))]
+        (if spec
+          (recur tail (conj specs spec))
+          (recur (rest remain) specs)))
 
       ;; Done: fewer than 3 elements left
       (< (count remain) 3)
@@ -74,14 +82,7 @@
       (let [arg-form (first remain)
             schema   (nth remain 2)
             tail     (drop 3 remain)]
-        (if (destructuring-form? arg-form)
-          ;; Destructured arg: map or vector binding
-          (recur tail (conj specs {:destructuring arg-form
-                                   :temp-sym      (gensym "arg__")
-                                   :schema        schema}))
-          ;; Simple arg: symbol binding
-          (recur tail (conj specs {:sym    arg-form
-                                   :schema schema}))))
+        (recur tail (conj specs (typed-arg-spec arg-form schema))))
 
       ;; No :- after first element: skip with warning
       :else
