@@ -72,6 +72,17 @@
    (some #(and (keyword? %) (contains? #{:fn :schema} %))
          (tree-seq coll? seq m))))
 
+(s/defn value-matches-collection-kind? :- s/Bool
+  "True when v has the literal shape required by a registered Malli collection kind.
+   Unknown kinds default to map-like values."
+  [kind :- s/Any
+   v :- s/Any]
+  ((case kind
+     :vector vector?
+     :set set?
+     map?)
+   v))
+
 (s/defn comparable-form? :- s/Bool
   "True when a Malli form is comparable at macro time: it embeds neither
    :fn/:schema node keywords nor raw function objects."

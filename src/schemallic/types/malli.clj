@@ -41,6 +41,10 @@
   "Set of collection and combinator schema types supported by Malli schemas"
   #{:vector :set :tuple :maybe :or :and})
 
+(def MCollKinds
+  "Malli collection kinds whose literal values have a required shape."
+  #{:map :vector :set})
+
 (def MNonGeneratable
   "Exception type keywords from Malli's generator that indicate a schema
    structurally cannot produce data (as opposed to runtime generation

@@ -5,13 +5,15 @@
    collections, and mismatches against parameter schemas."
   (:require
    [schema.core :as s]
-   [schemallic.checks.malli :refer [comparable-form? malli-subtype?]]
+   [schemallic.checks.malli :refer [comparable-form? malli-subtype?
+                                    value-matches-collection-kind?]]
    [schemallic.converter.core]
    [schemallic.converter.protocol :as p]
    [schemallic.internals.def-macro.protocol :refer [default-registry
                                                     get-schema
                                                     SchemallicRegistry]]
    [schemallic.internals.defn-macro.error :refer [compile-validation-error]]
+   [schemallic.types.malli :refer [MCollKinds]]
    [schemallic.types.schema :refer [SArgMeta SLiteralMap SObject]])
   (:import
    [clojure.lang Var]))
@@ -41,6 +43,28 @@
     s/Any nil
     nil))
 
+(s/defn check-collection-structure :- (s/eq nil)
+  "Validate a registered collection shape, defaulting to map-like schemas."
+  [fn-name     :- s/Symbol
+   last-expr   :- SLiteralMap
+   return-type :- (s/cond-pre s/Symbol SObject)
+   schema-kind :- s/Any]
+  (when-not (value-matches-collection-kind? schema-kind last-expr)
+    (compile-validation-error fn-name last-expr return-type
+                              (if (contains? MCollKinds schema-kind)
+                                {:structure (name schema-kind)}
+                                {}))))
+
+(s/defn check-enum-value :- (s/eq nil)
+  "Validate a literal against a registered enum schema."
+  [fn-name     :- s/Symbol
+   last-expr   :- SLiteralMap
+   return-type :- (s/cond-pre s/Symbol SObject)
+   schema-val  :- s/Any]
+  (let [allowed-values (rest schema-val)]
+    (when-not (some #(= % last-expr) allowed-values)
+      (compile-validation-error fn-name last-expr return-type {:allowed-values allowed-values}))))
+
 (s/defn check-collection-type :- (s/eq nil)
   "Validate collection schema types at compile time. Returns nil or throws."
   [fn-name     :- s/Symbol
@@ -48,33 +72,11 @@
    return-type :- (s/cond-pre s/Symbol SObject)
    reg         :- SchemallicRegistry]
   (when (and (symbol? return-type) (some? (get-schema reg return-type)))
-    (let [schema-val (get-schema reg return-type)]
-      (cond
-        ;; Map schema
-        (and (vector? schema-val) (= (first schema-val) :map))
-        (when-not (map? last-expr)
-          (compile-validation-error fn-name last-expr return-type {:structure "map"}))
-
-        ;; Vector schema
-        (and (vector? schema-val) (= (first schema-val) :vector))
-        (when-not (vector? last-expr)
-          (compile-validation-error fn-name last-expr return-type {:structure "vector"}))
-
-        ;; Set schema
-        (and (vector? schema-val) (= (first schema-val) :set))
-        (when-not (set? last-expr)
-          (compile-validation-error fn-name last-expr return-type {:structure "set"}))
-
-        ;; Enum schema
-        (and (vector? schema-val) (= (first schema-val) :enum))
-        (let [allowed-values (rest schema-val)]
-          (when-not (some #(= % last-expr) allowed-values)
-            (compile-validation-error fn-name last-expr return-type {:allowed-values allowed-values})))
-
-        ;; Assume map-like
-        :else
-        (when-not (map? last-expr)
-          (compile-validation-error fn-name last-expr return-type {}))))))
+    (let [schema-val (get-schema reg return-type)
+          schema-kind (when (vector? schema-val) (first schema-val))]
+      (case schema-kind
+        :enum (check-enum-value fn-name last-expr return-type schema-val)
+        (check-collection-structure fn-name last-expr return-type schema-kind)))))
 
 (s/defn resolve-symbol-var :- (s/maybe Var)
   "Resolve a schema symbol to its var. Falls back to schema.core for symbols

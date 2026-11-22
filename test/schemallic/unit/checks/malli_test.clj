@@ -4,7 +4,7 @@
    [schemallic.checks.malli :refer [both-maps? comparable-form? fn-bearing-form?
                                     malli-closed? malli-has-fn? malli-schema?
                                     malli-subtype? malli-symbol? malli-valid?
-                                    string-base?]]))
+                                    string-base? value-matches-collection-kind?]]))
 
 (deftest malli-schema?-test
   (testing "valid malli schemas (vector with keyword first)"
@@ -105,6 +105,36 @@
   (testing ":fn/:schema nodes in maps and nested structures"
     (is (fn-bearing-form? {:validator [:fn pos?]}))
     (is (fn-bearing-form? [:map [:pred [:fn pos?]]]))))
+
+(deftest value-matches-collection-kind?-test
+  (testing ":map values"
+    (is (value-matches-collection-kind? :map {:a 1}))
+    (is (not (value-matches-collection-kind? :map [1 2]))))
+
+  (testing ":vector values"
+    (is (value-matches-collection-kind? :vector [1 2]))
+    (is (not (value-matches-collection-kind? :vector {:a 1}))))
+
+  (testing ":set values"
+    (is (value-matches-collection-kind? :set #{1 2}))
+    (is (not (value-matches-collection-kind? :set [1 2]))))
+
+  (testing "unknown kinds default to map-like"
+    (is (value-matches-collection-kind? :custom {:a 1}))
+    (is (not (value-matches-collection-kind? :custom [1 2])))))
+
+(deftest value-matches-collection-kind?-edge-test
+  (testing "scalars do not match collection shapes"
+    (doseq [v [nil 42 "string" :keyword]]
+      (is (not (value-matches-collection-kind? :map v)))
+      (is (not (value-matches-collection-kind? :vector v)))
+      (is (not (value-matches-collection-kind? :set v)))
+      (is (not (value-matches-collection-kind? :custom v)))))
+
+  (testing "empty collections match their declared shapes"
+    (is (value-matches-collection-kind? :map {}))
+    (is (value-matches-collection-kind? :vector []))
+    (is (value-matches-collection-kind? :set #{}))))
 
 (deftest comparable-form?-test
   (testing "plain schemas without functions are comparable"

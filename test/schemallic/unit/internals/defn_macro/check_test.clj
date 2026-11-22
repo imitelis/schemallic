@@ -4,13 +4,22 @@
    [schema.core :as s]
    [schemallic.internals.def-macro.protocol :refer [default-registry store]]
    [schemallic.internals.def-macro.registry]
-   [schemallic.internals.defn-macro.check :refer [check-collection-type check-mismatch-type
-                                                  check-primitive-type check-return-type
-                                                  resolve-schema-form resolve-symbol-var]]
+   [schemallic.internals.defn-macro.check :refer [check-collection-structure
+                                                  check-collection-type check-enum-value
+                                                  check-mismatch-type check-primitive-type
+                                                  check-return-type resolve-schema-form
+                                                  resolve-symbol-var]]
    [schemallic.unit.internals.aux.defn-macro.check :refer [arg-specs fail?
                                                            ok? registry return-specs]])
   (:import
    [java.util Date]))
+
+(defn- validation-error-data [f]
+  (try
+    (f)
+    nil
+    (catch clojure.lang.ExceptionInfo e
+      (ex-data e))))
 
 (deftest check-primitive-type-test
   (testing "valid boolean, string and integer"
@@ -54,6 +63,60 @@
   (testing "nil return type is a no-op"
     (ok? #(check-primitive-type 'test-fn 42 nil))))
 
+(deftest check-collection-structure-test
+  (testing "registered collection shapes"
+    (ok? #(check-collection-structure 'test-fn {:a 1} 's/Any :map))
+    (ok? #(check-collection-structure 'test-fn [1 2] 's/Any :vector))
+    (ok? #(check-collection-structure 'test-fn #{1 2} 's/Any :set)))
+
+  (testing "mismatched collection shapes"
+    (let [data (validation-error-data
+                #(check-collection-structure 'test-fn [1 2] 's/Any :map))]
+      (is (= "map" (:expected-structure data))))
+    (let [data (validation-error-data
+                #(check-collection-structure 'test-fn {:a 1} 's/Any :vector))]
+      (is (= "vector" (:expected-structure data))))
+    (let [data (validation-error-data
+                #(check-collection-structure 'test-fn [1 2] 's/Any :set))]
+      (is (= "set" (:expected-structure data)))))
+
+  (testing "unknown kinds default to map-like"
+    (ok? #(check-collection-structure 'test-fn {:a 1} 's/Any :custom))
+    (is (nil? (:expected-structure
+               (validation-error-data
+                #(check-collection-structure 'test-fn [1 2] 's/Any :custom)))))))
+
+(deftest check-collection-structure-error-data-test
+  (testing "mismatch errors keep the standard error code"
+    (doseq [[value kind structure]
+            [[[1 2] :map "map"]
+             [{:a 1} :vector "vector"]
+             [[1 2] :set "set"]]]
+      (let [data (validation-error-data
+                  #(check-collection-structure 'test-fn value 's/Any kind))]
+        (is (= :defn-macro/compile-validation (:code data)))
+        (is (= structure (:expected-structure data)))))))
+
+(deftest check-enum-value-test
+  (testing "allowed values"
+    (ok? #(check-enum-value 'test-fn :red 's/Any [:enum :red :green]))
+    (ok? #(check-enum-value 'test-fn :green 's/Any [:enum :red :green])))
+
+  (testing "invalid values"
+    (let [data (validation-error-data
+                #(check-enum-value 'test-fn :blue 's/Any [:enum :red :green]))]
+      (is (= '(:red :green) (:allowed-values data))))))
+
+(deftest check-enum-value-error-data-test
+  (testing "enum errors keep the standard error code"
+    (doseq [[value enum]
+            [[:blue [:enum :red :green]]
+             ["c" [:enum "a" "b"]]]]
+      (let [data (validation-error-data
+                  #(check-enum-value 'test-fn value 's/Any enum))]
+        (is (= :defn-macro/compile-validation (:code data)))
+        (is (= (rest enum) (:allowed-values data)))))))
+
 (deftest check-collection-type-test
   (testing "valid map collection"
     (ok? #(check-collection-type 'test-fn {:id 1} 'CustomMap registry))))
@@ -93,6 +156,23 @@
 (deftest check-collection-type-nil-value-test
   (testing "nil is not a map"
     (fail? #(check-collection-type 'test-fn nil 'CustomMap registry))))
+
+(deftest check-collection-type-error-data-test
+  (testing "collection errors carry the expected structure"
+    (doseq [[value return-type structure]
+            [[[1 2] 'CustomMap "map"]
+             [{:k 1} 'CustomVector "vector"]
+             [[:a] 'CustomSet "set"]
+             ["string" 'CustomType nil]]]
+      (let [data (validation-error-data
+                  #(check-collection-type 'test-fn value return-type registry))]
+        (is (= :defn-macro/compile-validation (:code data)))
+        (is (= structure (:expected-structure data))))))
+
+  (testing "enum errors carry the allowed values"
+    (let [data (validation-error-data
+                #(check-collection-type 'test-fn :yellow 'CustomEnum registry))]
+      (is (= '(:red :green :blue) (:allowed-values data))))))
 
 (deftest check-mismatch-type-test
   (testing "matching parameters"
