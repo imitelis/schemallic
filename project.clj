@@ -9,13 +9,10 @@
                   [metosin/malli       "0.20.0"]
                    [org.clojure/test.check "1.1.1"]
                    [com.gfredericks/test.chuck "0.2.15"]]
-  ;; :main schemallic.core
-  ;; :aot :all
   :target-path "target/%s"
   :deploy-repositories [["clojars" {:url "https://clojars.org/repo"
                                     :username :env/CLOJARS_USERNAME
                                     :password :env/CLOJARS_PASSWORD}]]
-  :uberjar-name "schemallic.jar"
   :repl-options {:init-ns schemallic.core}
   :aliases {"lint"        ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
             "lint-fix"    ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
@@ -59,5 +56,4 @@
                    :eastwood {:exclude-linters    [:constant-test
                                                    :def-in-def
                                                    :deprecations
-                                                   :unused-ret-vals]}}
-              :uberjar {:jvm-opts ["-Dclojure.compiler.direct-linking=true"]}})
+                                                   :unused-ret-vals]}}})
