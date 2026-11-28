@@ -7,13 +7,14 @@ on:
         description: Previous master commit SHA
         required: false
         type: string
-      subject:
-        description: Bump subject; defaults to the head commit subject
+      marked:
+        description: Whether the source PR has the bump label
         required: false
-        type: string
+        type: boolean
+        default: false
     outputs:
       release:
-        description: Whether the head commit is a valid release bump
+        description: Whether the labeled PR is a valid release bump
         value: ${{ jobs.check.outputs.release }}
       version:
         description: Version declared by the release bump
@@ -34,26 +35,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate bump commit
+      - name: Validate labeled bump
         id: validate
         env:
           BEFORE: ${{ inputs.before }}
-          SUBJECT: ${{ inputs.subject }}
+          MARKED: ${{ inputs.marked }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-
-          subject="${SUBJECT:-$(git log -1 --format=%s)}"
-          if [[ ! "$subject" =~ ^bump:[[:space:]]*(major|minor|patch|fix)([[:space:]]|$) ]]; then
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          bump_type="${BASH_REMATCH[1]}"
 
           fail() {
             echo "::error::$1"
             exit 1
           }
+
+          if [[ "$MARKED" != "true" ]]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
           before="$BEFORE"
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
@@ -83,13 +82,13 @@ jobs:
           [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Previous version is not semantic: $old"
           [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "New version is not semantic: $new"
 
-          IFS=. read -r major minor patch <<< "$old"
-          case "$bump_type" in
-            major) expected="$((major + 1)).0.0" ;;
-            minor) expected="$major.$((minor + 1)).0" ;;
-            *) expected="$major.$minor.$((patch + 1))" ;;
-          esac
-          [[ "$new" == "$expected" ]] || fail "bump: $bump_type from $old requires $expected, got $new."
+          IFS=. read -r old_major old_minor old_patch <<< "$old"
+          IFS=. read -r new_major new_minor new_patch <<< "$new"
+          if (( new_major < old_major ||
+                (new_major == old_major && new_minor < old_minor) ||
+                (new_major == old_major && new_minor == old_minor && new_patch <= old_patch) )); then
+            fail "Version must increase from $old, got $new."
+          fi
 
           grep -q '^## \[Unreleased\]' CHANGELOG.md || fail "CHANGELOG.md has no [Unreleased] section."
 
