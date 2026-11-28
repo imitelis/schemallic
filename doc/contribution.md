@@ -16,9 +16,9 @@
 - Open the PR against `master` and let CI pass.
 - Do not change `project.clj` or `CHANGELOG.md` in a regular PR. Changelog entries are written when a version is cut.
 
-## CI
+## CI/CD
 
-GitHub Actions workflows live in `.github/workflows/`.
+GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks master pushes and owns releasing. Both reuse the same check workflows.
 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
