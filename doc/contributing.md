@@ -13,7 +13,7 @@
 - Run `lein test` before opening a PR.
 - For focused work, use selectors: `lein internals`, `lein checks`, `lein generator`, `lein operator`, etc.
 - Run `lein lint-fix` and commit the formatting changes.
-- Open the PR against `master` and let CI pass.
+- Open the PR against `master` and let CI pass. `master` is protected: changes land only through PRs with the CI checks green.
 - Do not change `project.clj` or `CHANGELOG.md` in a regular PR. Changelog entries are written when a version is cut.
 
 ## CI/CD
