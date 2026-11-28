@@ -139,7 +139,7 @@
       {:n (s/constrained s/Int neg?)}
       false]
 
-     ["anonymous predicate matches named predicate"
+     ["anonymous predicate vs named predicate - permissive"
       {:n (s/pred #(> % 0))}
       {:n (s/pred neg?)}
       true]

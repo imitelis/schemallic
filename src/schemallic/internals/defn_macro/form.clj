@@ -71,7 +71,9 @@
     schema))
 
 (s/defn normalize-arities-form :- [[SLiteralMap]]
-  "Normalize function arities, preserving docstring if present.
+  "Normalize function arities, stripping a leading docstring if present.
+
+   Callers extract the docstring separately.
 
    Handles:
    - Single arity: (\"doc\" [args] body) or ([args] body)

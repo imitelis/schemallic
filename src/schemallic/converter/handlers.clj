@@ -117,7 +117,8 @@
 
 (s/defn handle-constrained* :- MObject
   "Converts Schema constrained to Malli :and schema.
-   (s/constrained s/Int pos? even?) -> [:and :int pos? even?]"
+   Only the postcondition is used as the predicate; the name becomes its label.
+   (s/constrained s/Int pos? even?) -> [:and [:int] [:fn pos?]]"
   [s  :- Constrained
    f :- ConverterFn]
   (with-trail-context :constrained
@@ -261,7 +262,7 @@
         [:map-of]))))
 
 (s/defn handle-map* :- MObject
-  "Convert Schema map entries to a bare [:map entries...] form.
+  "Convert Schema map entries to a closed [:map {:closed true} entries...] form.
    Entry-level ^{} metadata is handled via entry->malli.
 
    Does NOT apply schema-level ^{} metadata as :map properties --

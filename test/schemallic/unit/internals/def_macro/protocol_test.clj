@@ -10,9 +10,9 @@
 
 (defn make-custom-registry
   "A second SchemallicRegistry implementation backed by a plain atom.
-   Serves as the protocol contract spec: it shares no code with
-   SchemallicAtomRegistry yet must satisfy the same store / get-schema /
-   resolve-symbols semantics."
+   It shares no code with SchemallicAtomRegistry and uses bare-symbol keys
+   for dispatch tests; unlike the default registry, it has no
+   namespace-qualified key fallback."
   []
   (let [store (atom {})]
     (reify p/SchemallicRegistry

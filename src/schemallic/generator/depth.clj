@@ -2,8 +2,8 @@
   "Nested-depth map generation for random-edn.
 
    Builds maps where exactly one key is forced to the requested depth (so the
-   max nesting is actually reached) and the rest are weighted shallow.
-   Consumed by generator.core/random-edn."
+   max nesting is actually reached); other keys get a uniform random depth
+   from 0 to depth. Consumed by generator.core/random-edn."
   (:require
    [schema.core :as s]
    [schemallic.generator.edn :refer [random-edn-value]]
@@ -38,9 +38,9 @@
                                   (random-edn-value depth)))])
 
 (s/defn random-depth-map :- {s/Keyword s/Any}
-  "Generates a map with num-keys entries. One key gets full depth,
-   others are weighted toward shallow (0-1, occasionally 2, rarely 3).
-   rand-edn is called as (rand-edn num-keys depth) to generate values."
+  "Generates a map with num-keys entries. One key gets full depth;
+   others get a uniformly random depth from 0 to depth. Recursive
+   rand-edn calls use (dec depth)."
   [num-keys :- s/Int
    depth    :- s/Int
    rand-edn :- (s/=> s/Any s/Int s/Int)]

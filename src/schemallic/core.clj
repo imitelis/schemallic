@@ -476,8 +476,8 @@
     Schema definitions (name schema):
     - Metadata goes on the schema VALUE (the map/vector/set)
     - Becomes Malli properties via apply-meta (e.g. ^{:closed true} -> [:map {:closed true} ...])
-    - ^{:doc \"...\"}, ^{:author \"...\"}, ^{:version \"...\"} are stripped from Malli
-      (they belong on the var, not in the schema definition)
+    - ^{:doc \"...\"} is copied to var metadata; ^{:author \"...\"} and
+      ^{:version \"...\"} are dropped
 
     Validated variables (name :- schema value):
     - Metadata goes on the SYMBOL (which becomes the var)
@@ -639,7 +639,7 @@
     ## Limitations
 
    - Return schema must be on function name (not the arg vector)
-   - Schema metadata only processed on top-level arguments
+   - :or-derived optionality is processed recursively through nested destructuring
    - No final attr-map support on multi-arity functions
 
    Syntax:

@@ -25,7 +25,8 @@
   (s/eq (random-atomic-value)))
 
 (s/defn random-enum :- s/Schema
-  "Generates a random s/enum schema with 2–5 distinct values of random type"
+  "Generates a random s/enum schema requesting 2-5 values of a randomly chosen
+   type; small valuespaces may yield fewer distinct values"
   []
   (let [type-choice (rand-nth [:string :int :number :boolean
                                :keyword :symbol :uuid :inst :set])

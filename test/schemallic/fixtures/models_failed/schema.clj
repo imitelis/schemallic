@@ -7,8 +7,9 @@
 
 "Intentionally kept on schema.core: this file tests failure paths
  for schema types that are intentionally unsupported or invalid
- (Java types, protocols, complex fn schemas, mixed types, etc.).
- Migrating to schemallic.core would change failure semantics."
+ (Java types, protocol schemas, mixed collections, custom Schema
+ instances, etc.). Migrating to schemallic.core would change failure
+ semantics."
 
 ;; Failed basic
 (def JavaColorVal Color)

@@ -2,8 +2,9 @@
 
 (def bench
   "Runs f `warmup` times to warm the JIT, then `n` timed runs and returns
-   {:mean :p50 :p95 :p99} in milliseconds. Timings are sorted and percentiles
-   are taken from the sorted samples, so outliers do not skew the mean check."
+   {:mean :p50 :p95 :p99} in milliseconds. Timings are sorted for percentile
+   selection; `:mean` is the arithmetic mean of all samples and remains
+   outlier-sensitive."
   (fn bench
     ([f n]
      (bench f n 5))

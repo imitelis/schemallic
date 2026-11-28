@@ -36,8 +36,8 @@
   (into {} (map (fn [e] [(first e) (last e)]) entries)))
 
 (s/defn form->primitive :- s/Any
-  "Unwrap a single-element Malli primitive vector like [:int] to its bare
-   keyword :int. Leaves any other form unchanged."
+  "Unwrap any single-element vector whose first element is a keyword
+   (e.g. [:int] -> :int, [:map] -> :map). Leaves other forms unchanged."
   [m :- MObject]
   (if (and (vector? m) (= 1 (count m)) (keyword? (first m)))
     (first m)
@@ -228,7 +228,8 @@
 (s/defn data->malli :- MObject
   "Converts raw data to a Malli schema form with [:= val] constraints.
 
-   {:id 99, :name \"Alice\"} -> [:map [:id [:= 99]] [:name [:= \"Alice\"]]]
+   {:id 99, :name \"Alice\"} ->
+   [:map {:closed true} [:id [:= 99]] [:name [:= \"Alice\"]]]
    [1 2 3]                   -> [:tuple [:= 1] [:= 2] [:= 3]]
    #{:a :b}                   -> [:set {:min 2 :max 2} [:enum :a :b]]
 

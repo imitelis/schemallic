@@ -25,7 +25,7 @@
    Returns a map with:
    - :props     — the opts map (e.g. {:closed true}) or nil
    - :entries   — all vector entries (preserves original form)
-   - :required  — entries keyed by field name (2-element entries)
+   - :required  — non-optional entries keyed by field name (2- or 3-element entries)
    - :optional  — entries keyed by field name (3-element entries with {:optional true})"
   [m :- MObject]
   (let [rest-elts  (rest m)

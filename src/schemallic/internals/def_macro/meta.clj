@@ -11,9 +11,9 @@
 (s/defn apply-meta :- MObject
   "Apply recognized Malli properties from schema metadata onto a :map schema.
 
-   Only keys in `map-props` are forwarded to the Malli form.
-   Other metadata (e.g. :doc, :version, :author) remains on the var
-   via alter-meta! in expand.clj — not injected into the Malli schema."
+   Only keys in `map-props` are forwarded to the Malli form. `:doc` is copied
+   to var metadata by expand.clj; other metadata such as :version and :author
+   is dropped."
   [meta-map :- (s/maybe s/Any)
    schema :- MObject]
 

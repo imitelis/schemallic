@@ -19,5 +19,6 @@
 
 (def map-props
   "Keys that Malli recognizes as :map schema properties.
-   Other metadata (e.g. :doc, :version, :author) stays on the var only."
+   `:doc` is copied to var metadata; other metadata such as :version and :author
+   is dropped."
   #{:closed :open :optional :title :description :group})

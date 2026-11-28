@@ -64,7 +64,7 @@
       {:n (s/constrained s/Int neg?)}
       false]
 
-     ["anonymous predicate matches named predicate - equiv"
+     ["anonymous predicate vs named predicate - equiv (permissive)"
       {:n (s/pred #(> % 0))}
       {:n (s/pred neg?)}
       true]

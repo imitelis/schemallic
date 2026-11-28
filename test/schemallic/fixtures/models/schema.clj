@@ -1017,14 +1017,15 @@
    :active s/Bool})
 
 (s/def DocProduct
-  "Product with enum and optional fields"
+  "Product with an enum category and a required-but-nilable discount"
   {:name s/Str
    :category (s/enum :electronics :books :clothing)
    :price s/Num
    :discount (s/maybe s/Num)})
 
 (s/def DocEvent
-  "Event with conditional data based on type"
+  "Event whose :data shape is conditioned on the presence of :amount or :message,
+   not on :type"
   {:id s/Uuid
    :type (s/enum :login :logout :purchase :error)
    :timestamp s/Inst

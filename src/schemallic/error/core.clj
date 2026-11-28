@@ -1,9 +1,9 @@
 (ns ^:no-doc schemallic.error.core
   "Internal error contract for Schemallic.
 
-   Every error thrown by the library uses `raise`, which guarantees the
-   exception's ex-data is a keyword map that always contains a
-   machine-readable :code plus any module-specific context keys. The
+   Errors raised through `raise` are `ex-info` with ex-data containing a
+   machine-readable :code plus module-specific context keys. Converter errors
+   use `raise-trail-error`; retry paths may rethrow original errors. The
    human-readable message lives on the exception itself (ex-info message).
 
    (try
@@ -17,7 +17,7 @@
   "Throw an `ex-info` with standardized ex-data. Never returns.
 
    The data map always gets `:code` assoc'd in, so `(:code (ex-data e))`
-   is guaranteed for every Schemallic error. `context` carries the
+   is guaranteed for errors raised here. `context` carries the
    module-specific keys (e.g. `{:schema s}`), and `cause` optionally
    wraps the original exception."
   ([code :- s/Keyword
