@@ -1,4 +1,4 @@
-(defproject io.github.imitelis/schemallic "0.9.2"
+(defproject io.github.imitelis/schemallic "0.9.3"
   :description "Schemallic unifies schema.core contracts, malli machinery, and pydantic-like validations — plus much more."
   :url "https://github.com/imitelis/schemallic"
   :scm {:url "https://github.com/imitelis/schemallic"}
