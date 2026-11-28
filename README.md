@@ -31,7 +31,7 @@ imitelis/schemallic {:mvn/version "0.9.2"}
 - [Introduction](doc/introduction.md)
 - [Compatibility](doc/compatibility.md)
 - [Development](doc/development.md)
-- [Contributing](doc/contribution.md)
+- [Contributing](doc/contributing.md)
 - [Changelog](CHANGELOG.md)
 
 ## License
