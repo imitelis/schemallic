@@ -23,7 +23,7 @@ GitHub Actions workflows live in `.github/workflows/`.
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
 | `ci.yml` | push/PR to `master` | `lint`, `test`, `assertion`, `compile`, `build` | Main pipeline; `assertion` runs after `test`; never deploys |
-| `lint.yml` | reusable | `cljfmt`, `eastwood` | `lein lint-fix` clean-tree check and `lein eastwood` |
+| `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
 | `assertion.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
 | `compile.yml` | reusable | `compile` | `lein compile` |
