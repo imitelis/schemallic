@@ -8,7 +8,7 @@ on:
         type: string
 
 jobs:
-  main:
+  jar:
     runs-on: ubuntu-latest
 
     steps:

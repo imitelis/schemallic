@@ -8,30 +8,25 @@ on:
         type: string
 
 jobs:
-  main:
+  cljfmt:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
-
       - name: Set up Java
         uses: actions/setup-java@v3
         with:
           distribution: 'corretto'
           java-version: '21'
-
       - name: Install Leiningen
         run: |
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
-
       - name: Lint code
         run: lein lint-fix
-
       - name: Check lint
         run: |
           if [[ -n $(git status --porcelain) ]]; then
@@ -42,3 +37,21 @@ jobs:
           else
             echo "Checked files, all good!"
           fi
+
+  eastwood:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+      - name: Install Leiningen
+        run: |
+          curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
+          chmod +x lein
+          sudo mv lein /usr/local/bin/
+      - name: Run eastwood
+        run: lein eastwood

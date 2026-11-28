@@ -107,3 +107,16 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | Selector | Namespace filter | Mirrors src | Role |
 |----------|-----------------|-------------|------|
 | `performance` | `schemallic.performance` | N/A | Performance tests |
+
+## CI
+
+GitHub Actions workflows live in `.github/workflows/`.
+
+| Workflow | Trigger | Jobs | Purpose |
+|----------|---------|------|---------|
+| `ci.yml` | push/PR to `main` or `master` | `lint`, `test`, `compile`, `build`, `deploy` | Main pipeline; `deploy` runs on `master` push only |
+| `lint.yml` | reusable | `cljfmt`, `eastwood` | `lein lint-fix` clean-tree check and `lein eastwood` |
+| `test.yml` | reusable | `unit`, `integration`, `performance`, `assertions` | Run test suites separately; `assertions` runs each suite 10 times and fails on assertion-count drift |
+| `compile.yml` | reusable | `compile` | `lein compile` |
+| `build.yml` | reusable | `jar` | `lein pom` and `lein jar` |
+| `deploy.yml` | reusable/manual | `clojars` | Deploy to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME` and `CLOJARS_PASSWORD` secrets |

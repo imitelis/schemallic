@@ -1,8 +1,7 @@
 name: deploy
 
 on:
-  release:
-    types: [published]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -11,12 +10,11 @@ permissions:
 jobs:
   clojars:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
         with:
-          ref: ${{ github.event.release.tag_name || github.ref }}
+          fetch-depth: 0
 
       - name: Set up Java
         uses: actions/setup-java@v3
@@ -30,18 +28,22 @@ jobs:
           chmod +x lein
           sudo mv lein /usr/local/bin/
 
-      - name: Verify release version
-        if: github.event_name == 'release'
-        run: |
-          PROJECT_VERSION=$(lein pprint :version | tr -d '"')
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          test "$PROJECT_VERSION" = "$TAG_VERSION"
-
-      - name: Deploy to Clojars
+      - name: Deploy if version not released
         env:
           CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
           CLOJARS_PASSWORD: ${{ secrets.CLOJARS_PASSWORD }}
         run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/(defproject schemallic "\([^"]*\)".*/\1/p' project.clj | head -1)
+          TAG="v$VERSION"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists; skipping deploy."
+            exit 0
+          fi
+          if curl -fsS "https://clojars.org/api/artifacts/schemallic/schemallic?include_versions=true" | grep -q "\"$VERSION\""; then
+            echo "Version $VERSION already on Clojars; skipping deploy."
+            exit 0
+          fi
           lein pom
           lein jar
           lein deploy clojars

@@ -8,24 +8,100 @@ on:
         type: string
 
 jobs:
-  main:
+  unit:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
-
       - name: Set up Java
         uses: actions/setup-java@v3
         with:
           distribution: 'corretto'
           java-version: '21'
-
       - name: Install Leiningen
         run: |
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
+      - name: Run unit tests
+        run: lein unit
 
-      - name: Test code
-        run: lein test
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+      - name: Install Leiningen
+        run: |
+          curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
+          chmod +x lein
+          sudo mv lein /usr/local/bin/
+      - name: Run integration tests
+        run: lein integration
+
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+      - name: Install Leiningen
+        run: |
+          curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
+          chmod +x lein
+          sudo mv lein /usr/local/bin/
+      - name: Run performance tests
+        run: lein performance
+
+  assertions:
+    name: Deterministic assertion totals
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+      - name: Install Leiningen
+        run: |
+          curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
+          chmod +x lein
+          sudo mv lein /usr/local/bin/
+      - name: Check assertion totals
+        run: |
+          set -euo pipefail
+          check_suite() {
+            local suite=$1
+            local runs=${2:-3}
+            local expected=""
+            for i in $(seq 1 "$runs"); do
+              echo "== $suite run $i/$runs =="
+              lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
+              got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
+              if [ -z "$got" ]; then
+                echo "Could not parse assertions for $suite run $i" >&2
+                exit 1
+              fi
+              if [ -z "$expected" ]; then
+                expected=$got
+              elif [ "$got" != "$expected" ]; then
+                echo "Non-deterministic assertions in $suite: expected $expected, got $got on run $i" >&2
+                exit 1
+              fi
+            done
+            echo "$suite assertions stable: $expected"
+          }
+          check_suite unit 10
+          check_suite integration 10
+          check_suite performance 10
