@@ -1,8 +1,6 @@
 name: ci
 
 on:
-  push:
-    branches: [master]
   pull_request:
     branches: [master]
 
@@ -30,8 +28,9 @@ jobs:
     needs: [compile]
     uses: ./.github/workflows/build.yml
 
-  deploy:
-    if: false
+  guard:
     needs: [build]
-    uses: ./.github/workflows/deploy.yml
-    secrets: inherit
+    if: startsWith(github.event.pull_request.title, 'bump:')
+    uses: ./.github/workflows/guard.yml
+    with:
+      subject: ${{ github.event.pull_request.title }}

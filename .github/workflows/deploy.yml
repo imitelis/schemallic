@@ -2,7 +2,6 @@ name: deploy
 
 on:
   workflow_call:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,22 +27,30 @@ jobs:
           chmod +x lein
           sudo mv lein /usr/local/bin/
 
-      - name: Deploy if version not released
+      - name: Check version not released
+        id: check
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/(defproject schemallic "\([^"]*\)".*/\1/p' project.clj | head -1)
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "Tag v$VERSION already exists; skipping deploy."
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if curl -fsS "https://clojars.org/api/artifacts/schemallic/schemallic?include_versions=true" | grep -q "\"$VERSION\""; then
+            echo "Version $VERSION already on Clojars; skipping deploy."
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "released=false" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Clojars
+        if: steps.check.outputs.released != 'true'
         env:
           CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
           CLOJARS_PASSWORD: ${{ secrets.CLOJARS_PASSWORD }}
         run: |
           set -euo pipefail
-          VERSION=$(sed -n 's/(defproject schemallic "\([^"]*\)".*/\1/p' project.clj | head -1)
-          TAG="v$VERSION"
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists; skipping deploy."
-            exit 0
-          fi
-          if curl -fsS "https://clojars.org/api/artifacts/schemallic/schemallic?include_versions=true" | grep -q "\"$VERSION\""; then
-            echo "Version $VERSION already on Clojars; skipping deploy."
-            exit 0
-          fi
           lein pom
           lein jar
           lein deploy clojars
