@@ -2,6 +2,11 @@
 All notable changes to this project will be documented in this file. This change log follows the conventions of [keepachangelog.com](http://keepachangelog.com/).
 
 ## [Unreleased]
+
+## [0.9.4] - 2026-11-28
+### Added
+- Published the first Clojars release under `io.github.imitelis/schemallic`.
+
 ### Changed
 - Published Maven coordinates are now `io.github.imitelis/schemallic`.
 - Split CI/CD with bump-gated Clojars deploy and automatic tag/GitHub Release.
@@ -118,9 +123,10 @@ All tagged releases.
 
 ### 0.9.x
 
-See detailed sections above: [0.9.3](#093---2026-11-28), [0.9.2](#092---2026-11-22), [0.9.1](#091---2026-11-21), [0.9.0](#090---2026-08-22).
+See detailed sections above: [0.9.4](#094---2026-11-28), [0.9.3](#093---2026-11-28), [0.9.2](#092---2026-11-22), [0.9.1](#091---2026-11-21), [0.9.0](#090---2026-08-22).
 
-[Unreleased]: https://github.com/imitelis/schemallic/compare/v0.9.3...HEAD
+[Unreleased]: https://github.com/imitelis/schemallic/compare/v0.9.4...HEAD
+[0.9.4]: https://github.com/imitelis/schemallic/compare/v0.9.3...v0.9.4
 [0.9.3]: https://github.com/imitelis/schemallic/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/imitelis/schemallic/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/imitelis/schemallic/compare/v0.9.0...v0.9.1
