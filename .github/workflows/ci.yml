@@ -18,16 +18,20 @@ jobs:
     needs: [lint]
     uses: ./.github/workflows/test.yml
 
+  assertion:
+    needs: [test]
+    uses: ./.github/workflows/assertion.yml
+
   compile:
-    needs: [test, lint]
+    needs: [test, assertion, lint]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [test, lint, compile]
+    needs: [test, assertion, lint, compile]
     uses: ./.github/workflows/build.yml
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: false
     needs: [build]
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
