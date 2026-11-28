@@ -18,7 +18,7 @@
    [clojure.lang IObj ISeq]))
 
 (s/defn validated-var-expansion :- ISeq
-  "Generate expansion for validated variable case: 
+  "Generate expansion for validated variable case:
    (def name :- schema value) or (def name :- schema \"docstring\" value)"
   ([sym :- s/Symbol
     schema :- SObject
@@ -149,18 +149,18 @@
   ([sym :- s/Symbol
     docstring :- (s/maybe s/Str)
     schema :- SObject]
-   (let [;; step 1: save ^{} from leaf symbols before they resolve to Classes
-         cleaned (extract-entry-metadata schema)
+   ;; step 1: save ^{} from leaf symbols before they resolve to Classes
+   (let [cleaned (extract-entry-metadata schema)
           ;; keep a quoted copy of the original form for var metadata AND error context
-         cleaned-for-quote (if (and docstring (instance? clojure.lang.IObj cleaned))
-                             (vary-meta cleaned dissoc :doc)
-                             cleaned)
-         original-form (if (instance? clojure.lang.IObj cleaned-for-quote)
-                         `(quote ~(with-meta cleaned-for-quote nil))
-                         `(quote ~cleaned-for-quote))
+          cleaned-for-quote (if (and docstring (instance? clojure.lang.IObj cleaned))
+                              (vary-meta cleaned dissoc :doc)
+                              cleaned)
+          original-form (if (instance? clojure.lang.IObj cleaned-for-quote)
+                          `(quote ~(with-meta cleaned-for-quote nil))
+                          `(quote ~cleaned-for-quote))
           ;; no longer attach to schema metadata to avoid leakage
-         schema-with-orig cleaned
-         lit original-form]
+          schema-with-orig cleaned
+          lit original-form]
      `(let [schema-val# ~(if docstring
                            `(vary-meta ~schema-with-orig assoc :doc ~docstring)
                            schema-with-orig)]
@@ -168,12 +168,12 @@
          ;; can deref themselves while their body is being converted.
         (def ~sym schema-val#)
         (binding [schemallic.error.trail/*trail-original-form* ~original-form]
-          (let [;; step 2: capture metadata BEFORE store-schema strips it
-                schema-meta# (meta schema-val#)
-                 ;; store-schema calls resolve-schema first (postwalk strips metadata),
-                 ;; then schema->malli turns the Schema object into a bare Malli vector.
+          ;; step 2: capture metadata BEFORE store-schema strips it
+          (let [schema-meta# (meta schema-val#)
+                ;; store-schema calls resolve-schema first (postwalk strips metadata),
+                ;; then schema->malli turns the Schema object into a bare Malli vector.
                 raw-schema# (store-schema '~sym schema-val#)
-                 ;; step 3: re-apply metadata as Malli map properties
+                ;; step 3: re-apply metadata as Malli map properties
                 result# (apply-meta schema-meta# raw-schema#)]
              ;; reflect :doc from schema metadata onto the var for tooling
             (alter-meta! #'~sym merge
@@ -184,7 +184,7 @@
             result#))))))
 
 (s/defn regular-def-expansion :- ISeq
-  "Generate expansion for regular def: 
+  "Generate expansion for regular def:
    (def name value) or (def name \"docstring\" value)"
   ([sym :- s/Symbol
     value :- SObject]

@@ -145,7 +145,7 @@
   "Generates a random schema value using available schema constructors, with controlled depth.
    - depth <= 0: Generates atomic values (e.g., predicates, enums, etc.)
    - depth == 1: Generates schemas that are collections of atomic values (e.g., maps, vectors)
-   - depth > 1: Generates schemas that may contain nested collections (e.g., nested maps, 
+   - depth > 1: Generates schemas that may contain nested collections (e.g., nested maps,
    vectors, conditionals)"
   [depth    :- s/Int
    rand-sch :- RandSchGenFn]

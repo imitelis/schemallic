@@ -8,7 +8,7 @@
    [schemallic.types.malli :refer [MObject]]))
 
 (s/defn count-total-nodes* :- s/Int
-  "Recursively counts the total number of nodes in a Malli schema, 
+  "Recursively counts the total number of nodes in a Malli schema,
    including all nested elements."
   [m :- MObject]
   (cond
@@ -30,8 +30,8 @@
     1))
 
 (s/defn count-max-depth* :- s/Int
-  "Recursively calculates the maximum depth of a Malli schema 
-   by traversing all nested elements and keeping track of 
+  "Recursively calculates the maximum depth of a Malli schema
+   by traversing all nested elements and keeping track of
    the current depth level."
   [m :- MObject]
   (cond
@@ -55,8 +55,8 @@
     1))
 
 (s/defn count-nested-maps* :- s/Int
-  "Recursively counts the number of nested map schemas within 
-   a Malli schema by traversing all elements and incrementing 
+  "Recursively counts the number of nested map schemas within
+   a Malli schema by traversing all elements and incrementing
    the count whenever a map schema is encountered."
   [m :- MObject]
   (cond

@@ -20,7 +20,7 @@
 
 (s/defn random-schema :- s/Schema
   "Generates a random schema map with the given number of keys and depth.
-   Keys are random, values are random, but the number of keys and depth 
+   Keys are random, values are random, but the number of keys and depth
    are deterministic."
   ([]
    (random-schema 5 3))

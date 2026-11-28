@@ -29,8 +29,8 @@
    For explicit bindings: {sym key} -> sym -> key"
   [destructuring-form :- s/Any]
   (when (map? destructuring-form)
-    (let [;; :keys [a b c] -> {a :a, b :b, c :c}
-          keys-map (when-let [ks (:keys destructuring-form)]
+    ;; :keys [a b c] -> {a :a, b :b, c :c}
+    (let [keys-map (when-let [ks (:keys destructuring-form)]
                      (into {} (map (fn [k] [(name k) (keyword k)]) ks)))
           ;; :strs [a b c] -> {a "a", b "b", c "c"}
           strs-map (when-let [ss (:strs destructuring-form)]
@@ -46,11 +46,11 @@
 
 (s/defn primitive->type :- ValidRes
   "Maps schema.core primitive types to Malli schemas.
-     
+
    Converts schema.core types like s/Int or s/Str to [:int] [:string] etc.
    Returns nil for unrecognized schema types.
-   
-   Notes: 
+
+   Notes:
     - s/Num maps to [:number], a custom Malli type registered in the mutable
       registry. It accepts any Clojure number (int, ratio, BigDecimal, etc.),
       matching schema.core's `number?` semantics -- Malli's built-in :float

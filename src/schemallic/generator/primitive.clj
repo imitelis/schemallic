@@ -26,7 +26,7 @@
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
 
 (s/defn random-integer :- s/Int
-  "Generates a random integer with 1..5 digits equally likely, 
+  "Generates a random integer with 1..5 digits equally likely,
    positive or negative."
   []
   (let [len (rand-nth (range 1 6))
@@ -37,7 +37,7 @@
     (* sign magn)))
 
 (s/defn random-float :- s/Num
-  "Generates a random float with integer part 1..5 digits 
+  "Generates a random float with integer part 1..5 digits
    equally likely."
   []
   (let [int-part (random-integer)
@@ -91,7 +91,7 @@
     #{nil}]))
 
 (s/defn random-atomic-value :- (s/maybe s/Any)
-  "Generates a random atomic value (string, integer, float, bool, 
+  "Generates a random atomic value (string, integer, float, bool,
    keyword, symbol, uuid, inst, or nil)"
   []
   (rand-nth

@@ -21,19 +21,19 @@
 
 (s/defn malli-equal? :- s/Bool
   "Compares two Malli schemas for structural equality using Malli vector notation.
-     
+
    Dispatches to specialized comparison functions based on Malli schema types:
-    - Pattern objects: Direct regex comparison  
+    - Pattern objects: Direct regex comparison
     - Malli schemas: Type-specific equality ([:re ...], [:enum ...], [:map ...])
     - Collections: Recursive element-wise comparison with depth tracking
     - Primitive values: Simple equality check
-    
+
    Note: Functions are compared by name (see fns-equal?): identical
    predicates always match, same-named predicates from any namespace match,
    and different-named predicates (e.g. pos? vs neg?) do not. Anonymous
    functions have no name and are treated as equal. This is a heuristic --
    the comparator focuses on schema structure, not runtime behavior.
-   
+
    Uses depth parameter for debugging indentation and infinite recursion prevention."
   ([m1 :- MObject
     m2 :- MObject]
@@ -77,10 +77,10 @@
 
 (s/defn malli-equiv? :- s/Bool
   "Compares two Malli schemas for compatibility/equivalence, allowing extra fields.
-   
+
    More permissive than malli-equal?:
    - Maps: Allows extra keys in either schema
-   - Enums: Allows extra values in either schema  
+   - Enums: Allows extra values in either schema
    - Other types: Falls back to strict equality"
   ([m1 :- MObject
     m2 :- MObject]

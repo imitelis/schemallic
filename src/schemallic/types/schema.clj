@@ -105,7 +105,7 @@
     :schema s/Any}))
 
 (def SArgMeta
-  "Arg metadata for typed `defn` compile-time checks: production uses `:sym` / `:schema` 
+  "Arg metadata for typed `defn` compile-time checks: production uses `:sym` / `:schema`
    or `:destructuring` / `:schema`; tests may use `:name` / `:type`."
   (s/conditional
    #(or (contains? % :sym) (contains? % :destructuring)) STypedArg
@@ -167,6 +167,7 @@
 
    parse-fn-schema-args classifies the raw arg list into either a single arity
    ((=> ReturnType ArgType1 ...)) or a multi-arity ((=> (=> ...) (=> ...))).
+   
    The :kind discriminator keeps the macro body uniform: :arities holds one
    entry for :single-arity and one per arity for :multi-arity."
   {:kind    (s/enum :single-arity :multi-arity)
@@ -189,7 +190,7 @@
   (s/pred fn? 'rand-sch-gen-fn?))
 
 (def RandGenFn
-  "Function that generates a random Schema object based on depth, 
+  "Function that generates a random Schema object based on depth,
    random schema generator, and random value generator.
    Runtime check: confirms the value is a function."
   (s/pred fn? 'rand-gen-fn?))

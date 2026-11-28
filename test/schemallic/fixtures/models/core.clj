@@ -65,7 +65,7 @@
      ["OptGameCharacter" s/OptGameCharacter m/OptGameCharacter :map]
      ["OptOrderItem" s/OptOrderItem m/OptOrderItem :map]
 
-     ;; Complex optional-key 
+     ;; Complex optional-key
      ["OptUserSettings" s/OptUserSettings m/OptUserSettings :map]
      ["OptApiRoute" s/OptApiRoute m/OptApiRoute :map]
      ["OptGameCharacterSettings" s/OptGameCharacterSettings m/OptGameCharacterSettings :map]
@@ -136,7 +136,7 @@
      ["ConstOptionalProfile" s/ConstOptionalProfile m/ConstOptionalProfile :map]
      ["ConstProfileWithTuples" s/ConstProfileWithTuples m/ConstProfileWithTuples :map]
 
-     ;; Core combinators (C14)
+     ;; Core combinators
      ["PredVal" s/PredVal m/PredVal :fn]
      ["CondPreVal" s/CondPreVal m/CondPreVal :or]
      ["ConstrainedVal" s/ConstrainedVal m/ConstrainedVal :and]
@@ -149,7 +149,7 @@
      ["FnVal" s/FnVal m/FnVal :fn]
      ["RegexVal" s/RegexVal m/RegexVal :re]
 
-     ;; Collection & map schemas (C15)
+     ;; Collection & map schemas
      ["SetVal" s/SetVal m/SetVal :set]
      ["NestedSetVal" s/NestedSetVal m/NestedSetVal :set]
      ["VectorVal" s/VectorVal m/VectorVal :vector]

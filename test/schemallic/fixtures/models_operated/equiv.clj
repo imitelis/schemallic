@@ -166,5 +166,5 @@
       {}
       true]
 
-      ;; N/A [ops]: non-map top-level schemas — operators require keyed maps
+     ;; N/A [ops]: non-map top-level schemas — operators require keyed maps
      ]))

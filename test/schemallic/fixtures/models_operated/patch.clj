@@ -72,5 +72,5 @@
       [:metadata]
       {:metadata {s/Keyword {:a s/Str :b s/Bool}}}]
 
-      ;; N/A [ops]: non-map top-level schemas — operators require keyed maps
+     ;; N/A [ops]: non-map top-level schemas — operators require keyed maps
      ]))

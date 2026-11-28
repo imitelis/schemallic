@@ -5,7 +5,7 @@
 
 (deftest core-defn-data-valid-execution-test
   (testing "valid and invalid function executions with test data"
-    (doseq [{:keys [label function valid-input expected-output]} @functions-data-sample]
+    (doseq [[label function valid-input expected-output] @functions-data-sample]
 
       (testing (str "Valid execution: " label)
         (try

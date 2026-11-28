@@ -49,19 +49,19 @@
   "Generates a random schema map with a specified number of keys and depth.
    Each key can be optionally wrapped with s/optional-key, and values are
    recursively generated using random-schema and random-value constructors.
-   
+
    Can be called with 0, 1, or 2 arguments:
    - 0 args: defaults to 5 keys, depth 3
    - 1 arg: number of keys, default depth 3
    - 2 args: number of keys and depth
-   
+
    ## Examples:
 
    ;; Default schema generation
    (g/gen-schema)
    ;; e.g. => {:e0u0vz8 s/Int, :l3r6d5v s/Str, #schema.core.OptionalKey{:k :sdvup} s/Any, ...}
    ;;                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   ;;                                          from (s/optional-key :sdvup)
+     ;; from (s/optional-key :sdvup)
 
    ;; Custom number of keys and depth
    (g/gen-schema 3 1)
@@ -82,14 +82,14 @@
 
 (s/defn gen-edn :- {s/Keyword s/Any}
   "Generate a random EDN map with keyword keys and depth-safe nested values.
-   
+
    Can be called with 0, 1, or 2 arguments:
    - 0 args: defaults to 5 keys, depth 3
    - 1 arg: number of keys, default depth 3
    - 2 args: number of keys and depth
-   
+
    ## Examples:
-   
+
    ;; Default EDN generation
    (g/gen-edn)
    ;; e.g. => {:kx5a0c 57, :g4u4 \"dwb08g6\", :okrba9 {:befhv9x true}, ...}
@@ -98,7 +98,7 @@
    (g/gen-edn 2 1)
    ;; e.g. => {:d2t3mn7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"},
             :rm0zg :ylpd8ls}
-   
+
    Args:
    - num-keys: Number of keys in the EDN map (default: 5)
    - depth: Maximum nesting depth (default: 3)
@@ -135,7 +135,7 @@
    (g/gen-data User 1)
    ;; => {:id -8522515, :name \"n2IQ6opic1Pj8\"}
 
-   Args: 
+   Args:
    - schema: The base Schemallic schema (or direct map) to generate data for.
    - seed: An optional map of seed data to include in the generated data,
      or a numeric seed that makes generation deterministic.

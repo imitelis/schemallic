@@ -1,6 +1,6 @@
 (ns schemallic.transforms.numeric
   "Numeric constraint props to Malli schema helpers.
-    
+
    Provides digit-count and decimal-places-count for counting significant
    digits in a number, ignoring sign, exponent, decimal point, BigDecimal
    suffix, and leading/trailing zeros (pydantic max_digits semantics)."

@@ -39,12 +39,12 @@
 
 (s/defn atomic-value? :- s/Bool
   "Returns true if value is an atomic EDN value.
-   
+
    Atomic values include:
    - primitive types: string, number, boolean
    - Clojure identifiers: keyword, symbol
    - other EDN atomic types: UUID, instants or nil
-   
+
    Returns false for anything else."
   [v :- s/Any]
   (or (nil? v)

@@ -144,12 +144,12 @@
 (def CondPreUserSettings
   [:or [:and [:fn map?]
         [:map {:closed true}
-         [:profile
+     [:profile
           [:map {:closed true}
            [:username [:fn #(>= % 3)]]
            [:age [:fn #(>= % 13)]]
            [:emails [:vector [:fn #(re-matches #".*@.*\..*" %)]]]]]
-         [:preferences
+     [:preferences
           [:map {:closed true}
            [:theme [:fn #{:dark :light}]]
            [:notifications [:fn boolean?]]]]]]])
@@ -157,12 +157,12 @@
 (def CondPreGameStats
   [:or [:and [:fn map?]
         [:map {:closed true}
-         [:player
+     [:player
           [:map {:closed true}
            [:id [:fn uuid?]]
            [:level [:fn pos?]]
            [:achievements [:vector [:fn string?]]]]]
-         [:inventory [:map-of [:keyword] [:fn map?]]]]]])
+     [:inventory [:map-of [:keyword] [:fn map?]]]]]])
 
 (def CondPreApiRoute
   [:or [:and [:fn map?]
@@ -170,7 +170,7 @@
                               [:map {:closed true} [:url [:fn string?]]
                                [:method [:fn #{:get :post :put :delete}]]
                                [:handler [:fn fn?]]]]
-         [:security
+     [:security
           [:map {:closed true}
            [:authenticated [:fn boolean?]]
            [:roles        [:vector [:keyword]]]]]]]])
@@ -178,23 +178,23 @@
 (def CondPreOrderEntry
   [:or [:and [:fn map?]
         [:map {:closed true}
-         [:product [:map {:closed true}
+     [:product [:map {:closed true}
                     [:id [:fn string?]]
                     [:price [:fn #(>= % 0)]]
                     [:quantity [:fn pos?]]]]
-         [:discount [:fn #(and (>= % 0) (<= % 0.5))]]
-         [:tags [:vector [:fn string?]]]]]])
+     [:discount [:fn #(and (>= % 0) (<= % 0.5))]]
+     [:tags [:vector [:fn string?]]]]]])
 
 (def CondPreTransactionRecord
   [:or [:and [:fn map?]
         [:map {:closed true}
-         [:transaction [:map {:closed true}
+     [:transaction [:map {:closed true}
                         [:id [:fn string?]]
                         [:amount [:fn pos?]]
                         [:currency [:fn #(re-matches #"[A-Z]{3}" %)]]
                         [:timestamp [:inst]]]]
-         [:status [:fn #{:pending :completed :failed}]]
-         [:notes [:vector [:fn string?]]]]]])
+     [:status [:fn #{:pending :completed :failed}]]
+     [:notes [:vector [:fn string?]]]]]])
 
 ;; Basic optional-key
 (def OptUser
@@ -508,7 +508,7 @@
        [:metadata [:map {:closed true} [:labels [:map {:closed true} [:app [:= "user-api"]]]]]]
        [:spec
         [:map {:closed true}
-         [:containers
+     [:containers
           [:vector
            [:map {:closed true}
             [:name [:= "api"]]
@@ -518,7 +518,7 @@
              [:tuple
               [:map {:closed true} [:name [:= "DB_HOST"]] [:value [:= "postgres.prod"]]]
               [:map {:closed true} [:name [:= "DB_PORT"]] [:value [:= "5432"]]]]]]]]
-         [:imagePullSecrets [:vector [:map {:closed true} [:name [:= "registry-secret"]]]]]]]]]]]])
+     [:imagePullSecrets [:vector [:map {:closed true} [:name [:= "registry-secret"]]]]]]]]]]]])
 
 ;; Function predicates
 (def FnCustom [:fn h/custom-string-fn])
@@ -1304,8 +1304,8 @@
       {:registry
        {:schemallic.fixtures.models.schema/RecursiveTree
         [:map {:closed true}
-         [:value [:int]]
-         [:children [:vector [:ref :schemallic.fixtures.models.schema/RecursiveTree]]]]}}
+     [:value [:int]]
+     [:children [:vector [:ref :schemallic.fixtures.models.schema/RecursiveTree]]]]}}
       :schemallic.fixtures.models.schema/RecursiveTree]]]])
 
 (def RecursiveList
@@ -1317,8 +1317,8 @@
       {:registry
        {:schemallic.fixtures.models.schema/RecursiveList
         [:map {:closed true}
-         [:value [:int]]
-         [:next [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveList]]]]}}
+     [:value [:int]]
+     [:next [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveList]]]]}}
       :schemallic.fixtures.models.schema/RecursiveList]]]])
 
 (def RecursiveBinaryTree
@@ -1330,9 +1330,9 @@
       {:registry
        {:schemallic.fixtures.models.schema/RecursiveBinaryTree
         [:map {:closed true}
-         [:value [:int]]
-         [:left [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
-         [:right [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]]}}
+     [:value [:int]]
+     [:left [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
+     [:right [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]]}}
       :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
    [:right
     [:maybe
@@ -1340,7 +1340,7 @@
       {:registry
        {:schemallic.fixtures.models.schema/RecursiveBinaryTree
         [:map {:closed true}
-         [:value [:int]]
-         [:left [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
-         [:right [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]]}}
+     [:value [:int]]
+     [:left [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]
+     [:right [:maybe [:ref :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]]}}
       :schemallic.fixtures.models.schema/RecursiveBinaryTree]]]])

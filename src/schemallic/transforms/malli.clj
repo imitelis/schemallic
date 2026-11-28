@@ -20,7 +20,7 @@
 
 (s/defn branches->malli :- MObject
   "Combines a sequence of Malli schema branches into a single schema.
-   
+
    - If empty, returns [:any].
    - If one element, returns that element directly.
    - Otherwise, wraps them in [:or]."
@@ -105,7 +105,7 @@
 
 (s/defn literal->malli :- MLiteralMap
   "Convert EDN scalar literals to Malli literal-equality schemas.
-       
+
    Non-EDN values (files, collections, records, etc.) are rejected.
    Only simple immutable values allowed (string, number, boolean, keyword, symbol, uuid, nil).
    Pure literal collections are converted to equality predicates.
@@ -178,13 +178,13 @@
 
 (s/defn primitives->malli :- MObject
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.
-         
-   This function traverses Malli schemas and selectively unwraps primitive type vectors 
+
+   This function traverses Malli schemas and selectively unwraps primitive type vectors
    like [:string] to :string when appropriate, while preserving correct Malli syntax.
-    
+
    Key behaviors:
    - Top-level schemas: Always preserved as-is (e.g., [:string] stays [:string])
-   - Map entries: [:key [:string]] becomes [:key :string] 
+   - Map entries: [:key [:string]] becomes [:key :string]
    - Optional keys: [:key {:optional true} [:string]] becomes [:key {:optional true} :string]
    - Map-of schemas: Primitives kept as keywords (:keyword, :string, not [:keyword], [:string])
    - Collections: [:vector [:string]] becomes [:vector :string]

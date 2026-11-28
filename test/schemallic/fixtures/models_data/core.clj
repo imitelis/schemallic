@@ -38,7 +38,7 @@
      ["PredOrderItem" s/PredOrderItem v/pred-order-item i/pred-order-item]
      ["PredComplexOrder" s/PredComplexOrder v/pred-complex-order i/pred-complex-order]
 
-     ;; Basic cond-pre 
+     ;; Basic cond-pre
      ["CondPreIntOrC" s/CondPreIntOrC v/cond-pre-int-or-c i/cond-pre-int-or-c]
      ["CondPreAMapOrCMap" s/CondPreAMapOrCMap v/cond-pre-a-map-or-c-map i/cond-pre-a-map-or-c-map]
 
@@ -56,23 +56,23 @@
      ["CondPreOrderEntry" s/CondPreOrderEntry v/cond-pre-order-entry i/cond-pre-order-entry]
      ["CondPreTransactionRecord" s/CondPreTransactionRecord v/cond-pre-transaction-record i/cond-pre-transaction-record]
 
-      ;; Basic optional-key
+     ;; Basic optional-key
      ["OptUser" s/OptUser v/opt-user i/opt-user]
      ["OptProduct" s/OptProduct v/opt-product i/opt-product]
 
-      ;; Nested optional-key
+     ;; Nested optional-key
      ["OptUserProfile" s/OptUserProfile v/opt-user-profile i/opt-user-profile]
      ["OptApiEndpoint" s/OptApiEndpoint v/opt-api-endpoint i/opt-api-endpoint]
      ["OptGameCharacter" s/OptGameCharacter v/opt-game-character i/opt-game-character]
      ["OptOrderItem" s/OptOrderItem v/opt-order-item i/opt-order-item]
 
-      ;; Complex optional-key
+     ;; Complex optional-key
      ["OptUserSettings" s/OptUserSettings v/opt-user-settings i/opt-user-settings]
      ["OptApiRoute" s/OptApiRoute v/opt-api-route i/opt-api-route]
      ["OptGameCharacterSettings" s/OptGameCharacterSettings v/opt-game-character-settings i/opt-game-character-settings]
      ["OptOrderEntry" s/OptOrderEntry v/opt-order-entry i/opt-order-entry]
 
-      ;; Literal schemas
+     ;; Literal schemas
      ["LitString" s/LitString v/lit-string i/lit-string]
      ["LitNumber" s/LitNumber v/lit-number i/lit-number]
      ["LitBoolean" s/LitBoolean v/lit-boolean i/lit-boolean]
@@ -97,7 +97,7 @@
      ["LitMixedTuple" s/LitMixedTuple v/lit-mixed-tuple i/lit-mixed-tuple]
      ["LitMixedNested" s/LitMixedNested v/lit-mixed-nested i/lit-mixed-nested]
 
-     ;; Nested literals 
+     ;; Nested literals
      ["LitConfig" s/LitConfig v/lit-config i/lit-config]
      ["LitDbConnection" s/LitDbConnection v/lit-db-connection i/lit-db-connection]
      ["LitJsonLike" s/LitJsonLike v/lit-json-like i/lit-json-like]
@@ -137,7 +137,7 @@
      ["ConstOptionalProfile" s/ConstOptionalProfile v/const-optional-profile i/const-optional-profile]
      ["ConstProfileWithTuples" s/ConstProfileWithTuples v/const-profile-with-tuples i/const-profile-with-tuples]
 
-     ;; Core combinators (C14)
+     ;; Core combinators
      ["PredVal" s/PredVal v/pred-val i/pred-val]
      ["CondPreVal" s/CondPreVal v/cond-pre-val i/cond-pre-val]
      ["ConstrainedVal" s/ConstrainedVal v/constrained-val i/constrained-val]
@@ -150,7 +150,7 @@
      ["FnVal" s/FnVal v/fn-val i/fn-val]
      ["RegexVal" s/RegexVal v/regex-val i/regex-val]
 
-     ;; Collection & map schemas (C15)
+     ;; Collection & map schemas
      ["SetVal" s/SetVal v/set-val i/set-val]
      ["NestedSetVal" s/NestedSetVal v/nested-set-val i/nested-set-val]
      ["VectorVal" s/VectorVal v/vector-val i/vector-val]
@@ -180,7 +180,7 @@
      ["GameEntity" s/GameEntity v/game-entity i/game-entity]
      ["WorkflowStep" s/WorkflowStep v/workflow-step i/workflow-step]
 
-     ;; Medium complex 
+     ;; Medium complex
      ["Product" s/Product v/product i/product]
      ["APIConfig" s/APIConfig v/api-config i/api-config]
      ["Post" s/Post v/post i/post]

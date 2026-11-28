@@ -26,7 +26,7 @@
 
 (s/defn schema-primitive? :- s/Bool
   "Checks if a value is a schema.core primitive type.
-   
+
    Recognizes types like s/Str, s/Int, s/Num, s/Bool, s/Keyword, s/Symbol, s/Uuid, and s/Inst.
    Used to identify elements that can be directly mapped to Malli primitives."
   [s :- SObject]
@@ -34,7 +34,7 @@
 
 (s/defn schema-element? :- s/Bool
   "Checks if an element is valid for Schema vector conversion.
-   
+
    Returns true for keywords, collections, regex patterns, and Schema primitives.
    Used to determine if a vector should be converted to Malli tuple or vector schema."
   [e :- SObject]

@@ -15,7 +15,7 @@
      ["SimpleFormats" s/SimpleFormats v/simple-formats i/simple-formats]
      ["SimpleScores" s/SimpleScores v/simple-scores i/simple-scores]
 
-     ;; Collection constraints (C25)
+     ;; Collection constraints
      ["CollectionMaps" s/CollectionMaps v/collection-maps i/collection-maps-invalid]
 
      ;; Medium

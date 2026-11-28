@@ -21,7 +21,7 @@
 (def pred-even-number 23)
 (def pred-valid-email "not-an-email")
 
-;; Nested predicates  
+;; Nested predicates
 (def pred-user {:id "not-int" :age -5 :name ""})
 (def pred-user-scores {:age -1 :scores [-10 20]})
 (def pred-coordinate {:x "not-number" :y 20.3 :z -5})

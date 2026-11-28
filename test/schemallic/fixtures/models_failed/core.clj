@@ -4,7 +4,7 @@
 
 (def failed-sample
   (delay
-    [;; Failed basic (C24)
+    [;; Failed basic
      ["JavaColorVal" f/JavaColorVal]
      ["JavaFileVal" f/JavaFileVal]
      ["JavaThreadVal" f/JavaThreadVal]

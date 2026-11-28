@@ -10,7 +10,7 @@
 
 (deftest core-fn-schema-fixture-function-validation-test
   (testing "s/=> schemas from s/defn validate fixture functions and their data"
-    (doseq [{:keys [label function valid-input expected-output invalid-input]} @functions-data-sample]
+    (doseq [[label function valid-input expected-output invalid-input] @functions-data-sample]
       (let [schema-core (:schema (meta function))
             malli-schema (when schema-core (build-malli-schema schema-core))]
 

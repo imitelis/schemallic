@@ -65,9 +65,9 @@
      m1)))
 
 (s/defn malli-intersect :- MObject
-  "Intersects two Malli schemas by creating a new schema that represents 
-   the common properties and constraints shared between them. 
-   
+  "Intersects two Malli schemas by creating a new schema that represents
+   the common properties and constraints shared between them.
+
    Primarily designed for map schemas -- recursively keeps only shared keys
    and intersects their value schemas. For non-map schemas, returns m1
    unchanged (intersecting non-map types like :int and :string would
@@ -98,7 +98,7 @@
 
 (s/defn malli-patch :- MObject
   "Recursively patches m1 with the structure and keys from m2.
-  
+
    If a key exists in both schemas, the value from m2 replaces the value in m1.
    If a key exists only in m2, it is added to m1.
    Map properties (e.g. :closed) from m1 are preserved.
@@ -115,8 +115,8 @@
   (patch-schema m1 m2))
 
 (s/defn malli-info :- SInfoMap
-  "Generates a comprehensive information map about a given Malli schema, 
-   including its validity, structure, keys, types, and behavior by 
+  "Generates a comprehensive information map about a given Malli schema,
+   including its validity, structure, keys, types, and behavior by
    utilizing various helper functions to analyze different aspects of the schema."
   [m :- MObject]
   {:schema

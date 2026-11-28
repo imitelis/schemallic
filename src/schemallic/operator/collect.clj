@@ -11,8 +11,8 @@
    [schemallic.types.malli :refer [MObject]]))
 
 (s/defn collect-required-keys* :- #{s/Keyword}
-  "Recursively collects all required keys from a Malli schema 
-   by traversing the schema structure and identifying keys that 
+  "Recursively collects all required keys from a Malli schema
+   by traversing the schema structure and identifying keys that
    are not marked as optional."
   [m :- MObject]
   (cond
@@ -40,8 +40,8 @@
     #{}))
 
 (s/defn collect-optional-keys* :- #{s/Keyword}
-  "Recursively collects all optional keys from a Malli schema by 
-   traversing the schema structure and identifying keys that are 
+  "Recursively collects all optional keys from a Malli schema by
+   traversing the schema structure and identifying keys that are
    marked with :optional true in their metadata."
   [m :- MObject]
   (cond
@@ -60,8 +60,8 @@
     #{}))
 
 (s/defn collect-all-types* :- #{s/Keyword}
-  "Recursively collects all unique type keywords from a Malli 
-   schema by traversing the schema structure and identifying 
+  "Recursively collects all unique type keywords from a Malli
+   schema by traversing the schema structure and identifying
    keywords that represent types.
 
    Notes: Maps with all-keyword keys (like {:optional true}) are treated as
@@ -87,9 +87,9 @@
     (if (nil? m) #{} #{m})))
 
 (s/defn collect-leaf-types* :- #{s/Keyword}
-  "Recursively collects only the leaf type keywords from a Malli 
-   schema by traversing the schema structure and including only 
-   keywords that represent types at the leaf level 
+  "Recursively collects only the leaf type keywords from a Malli
+   schema by traversing the schema structure and including only
+   keywords that represent types at the leaf level
    (ignoring keys and structural elements)."
   [m :- MObject]
   (cond
@@ -113,8 +113,8 @@
     #{}))
 
 (s/defn collect-type-counts* :- {s/Keyword s/Int}
-  "Recursively counts the occurrences of each type keyword in a Malli 
-   schema by traversing the schema structure and maintaining a frequency 
+  "Recursively counts the occurrences of each type keyword in a Malli
+   schema by traversing the schema structure and maintaining a frequency
    map of types, while ignoring keys and structural elements."
   [m :- MObject]
   (cond
@@ -135,8 +135,8 @@
     {}))
 
 (s/defn collect-custom-fns* :- #{(s/pred fn?)}
-  "Recursively collects all custom function nodes from a Malli schema 
-   by traversing the schema structure and identifying any elements that 
+  "Recursively collects all custom function nodes from a Malli schema
+   by traversing the schema structure and identifying any elements that
    are functions, while ignoring built-in predicates and structural elements."
   [m :- MObject]
   (cond

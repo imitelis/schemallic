@@ -26,7 +26,7 @@
              (str/includes? s-name "malli")))))
 
 (s/defn malli-valid? :- s/Bool
-  "Checks if the given schema is a valid Malli schema by attempting 
+  "Checks if the given schema is a valid Malli schema by attempting
    to create a validator."
   [s :- MObject]
   (try
@@ -36,7 +36,7 @@
       false)))
 
 (s/defn malli-closed? :- s/Bool
-  "Determines if a Malli map schema is closed (does not allow extra keys) 
+  "Determines if a Malli map schema is closed (does not allow extra keys)
    by checking for the :closed option in the schema definition."
   [s :- MObject]
   (and
@@ -45,8 +45,8 @@
    (boolean (get (second s) :closed false))))
 
 (s/defn malli-has-fn? :- s/Bool
-  "Recursively checks if a Malli schema contains any function nodes 
-   by traversing the schema structure and identifying any elements 
+  "Recursively checks if a Malli schema contains any function nodes
+   by traversing the schema structure and identifying any elements
    that are functions."
   [s :- MObject]
   (boolean

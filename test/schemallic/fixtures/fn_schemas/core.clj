@@ -9,7 +9,7 @@
 
 (def single-arity-sample
   (delay
-    [;; Single-arity (C27)
+    [;; Single-arity
      ;; [label schema malli valid-fn valid-input expected-output invalid-fn invalid-input]
      ["Int->Str" s/int->str m/int->str vf/int->str vd/int->str-input vd/int->str-output inf/int->str id/int->str-input]
      ["Str+Int->Bool" s/str+int->bool m/str+int->bool vf/str+int->bool vd/str+int->bool-input vd/str+int->bool-output inf/str+int->bool id/str+int->bool-input]
@@ -19,7 +19,7 @@
 
 (def multi-arity-sample
   (delay
-    [;; Multi-arity (C27)
+    [;; Multi-arity
      ;; [label schema malli valid-fn valid-input expected-output invalid-fn invalid-input]
      ["MultiStrStr1" s/multi-str-str m/multi-str-str vf/multi-str-str1 vd/multi-str-str-input1 vd/multi-str-str-output1 inf/multi-str-str1 id/multi-str-str-input1]
      ["MultiStrStr2" s/multi-str-str m/multi-str-str vf/multi-str-str2 vd/multi-str-str-input2 vd/multi-str-str-output2 inf/multi-str-str2 id/multi-str-str-input2]

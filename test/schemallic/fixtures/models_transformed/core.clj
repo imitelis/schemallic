@@ -15,7 +15,7 @@
      ["PrimInst" s/PrimInst d/prim-inst]
      ;; N/A [runtime]: PrimAny
 
-     ;; Constrained schemas (C13)
+     ;; Constrained schemas
      ["ConstPositiveInt" s/ConstPositiveInt d/const-positive-int]
      ["ConstNonEmptyString" s/ConstNonEmptyString d/const-non-empty-string]
      ["ConstEmail" s/ConstEmail d/const-email]
@@ -39,16 +39,16 @@
      ["NestedTuple" s/NestedTuple d/nested-tuple]
      ["VecMaps" s/VecMaps d/vec-maps]
 
-     ;; cond-pre (C05)
+     ;; cond-pre
      ["CondPreStrOrInt" s/CondPreStrOrInt d/cond-pre-str-or-int]
 
-     ;; Literal schemas (C07)
+     ;; Literal schemas
      ["LitKeyword" s/LitKeyword d/lit-keyword]
      ["LitInt" s/LitInt d/lit-int]
 
-     ;; Core combinators (C14)
+     ;; Core combinators
      ["StatusEnum" s/StatusEnum d/status-enum]
      ["MaybeNum" s/MaybeNum d/maybe-num]
 
-     ;; Recursive schemas (C22)
+     ;; Recursive schemas
      ["RecursiveList" s/RecursiveList d/recursive-list]]))
