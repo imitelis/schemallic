@@ -42,4 +42,14 @@ One release covers any number of merged PRs. Versions are cut in a separate rele
 
 Title the PR `bump: patch`, `bump: minor` or `bump: major` (`bump: fix` is an alias for patch) and squash-merge it into `master`. A merge commit loses the prefix and will not deploy.
 
+### Which bump?
+
+| Title | From `1.4.2` | Use when |
+|-------|--------------|----------|
+| `bump: fix` / `bump: patch` | `1.4.3` | Backwards-compatible bug fix or internal change |
+| `bump: minor` | `1.5.0` | Backwards-compatible feature |
+| `bump: major` | `2.0.0` | Incompatible API change or first stable release |
+
+Major version zero is unstable by SemVer: during `0.x`, `minor` is commonly used for API changes too. `guard.yml` enforces only the arithmetic — the exact next step from the previous version — not the reason for the choice.
+
 `ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the PR title starts with `bump:`. PR guard is validation only: PRs never deploy, and non-bump PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then calls `guard.yml` when the head commit starts with `bump:` before deploying. A valid bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. Tags and GitHub Releases are not created yet; `deploy.yml` checks the tag and Clojars version before publishing.
