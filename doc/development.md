@@ -107,7 +107,3 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | Selector | Namespace filter | Mirrors src | Role |
 |----------|-----------------|-------------|------|
 | `performance` | `schemallic.performance` | N/A | Performance tests |
-
-## CI/CD
-
-CI/CD workflows and the release process are documented in [Contributing](contribution.md#cicd).
