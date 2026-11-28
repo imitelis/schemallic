@@ -26,11 +26,37 @@ jobs:
           chmod +x lein
           sudo mv lein /usr/local/bin/
       - name: Lint code
+        run: lein lint-fix
+      - name: Check lint
+        run: |
+          if [[ -n $(git status --porcelain) ]]; then
+            echo "::error::Code is not properly formatted. Run 'lein lint-fix' locally."
+            echo "Modified files:"
+            git status --short
+            exit 1
+          else
+            echo "Checked files, all good!"
+          fi
+
+  lint-output:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+      - name: Install Leiningen
+        run: |
+          curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
+          chmod +x lein
+          sudo mv lein /usr/local/bin/
+      - name: Check lint output
         run: |
           set -o pipefail
           lein lint-fix 2>&1 | tee /tmp/lint-fix.log
-      - name: Check lint
-        run: |
           if grep -q '^Reformatting ' /tmp/lint-fix.log; then
             echo "::error::lein lint-fix reformatted files. Run 'lein lint-fix' locally and commit the result."
             grep '^Reformatting ' /tmp/lint-fix.log || true
@@ -41,13 +67,6 @@ jobs:
             tail -n 20 /tmp/lint-fix.log || true
             exit 1
           fi
-          if [[ -n $(git status --porcelain) ]]; then
-            echo "::error::Code is not properly formatted. Run 'lein lint-fix' locally."
-            echo "Modified files:"
-            git status --short
-            exit 1
-          fi
-          echo "Checked files, all good!"
 
   eastwood:
     runs-on: ubuntu-latest
