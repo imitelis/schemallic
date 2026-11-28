@@ -22,7 +22,7 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
-| `ci.yml` | PR to `master` | `lint`, `test`, `assertion`, `compile`, `build` | PR checks only; never deploys |
+| `ci.yml` | PR to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` PRs only; never deploys |
 | `cd.yml` | push to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard`, `deploy` | Checks first; `guard` and `deploy` only when the head commit starts with `bump:` |
 | `guard.yml` | reusable | `check` | Validates the bump commit and outputs `release` and `version` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
@@ -42,4 +42,4 @@ One release covers any number of merged PRs. Versions are cut in a separate rele
 
 Title the PR `bump: patch`, `bump: minor` or `bump: major` (`bump: fix` is an alias for patch) and squash-merge it into `master`. A merge commit loses the prefix and will not deploy.
 
-`ci.yml` runs the checks on every PR to `master`. `cd.yml` runs them again on master pushes, then calls `guard.yml` only when the head commit starts with `bump:`. Other pushes and all PRs skip the release jobs without failing. A valid bump publishes to Clojars; an invalid one fails CD and publishes nothing. Tags and GitHub Releases are not created yet; `deploy.yml` checks the tag and Clojars version before publishing.
+`ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the PR title starts with `bump:`. PR guard is validation only: PRs never deploy, and non-bump PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then calls `guard.yml` when the head commit starts with `bump:` before deploying. A valid bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. Tags and GitHub Releases are not created yet; `deploy.yml` checks the tag and Clojars version before publishing.

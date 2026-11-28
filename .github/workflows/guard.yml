@@ -7,6 +7,10 @@ on:
         description: Previous master commit SHA
         required: false
         type: string
+      subject:
+        description: Bump subject; defaults to the head commit subject
+        required: false
+        type: string
     outputs:
       release:
         description: Whether the head commit is a valid release bump
@@ -34,10 +38,12 @@ jobs:
         id: validate
         env:
           BEFORE: ${{ inputs.before }}
+          SUBJECT: ${{ inputs.subject }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
 
-          subject=$(git log -1 --format=%s)
+          subject="${SUBJECT:-$(git log -1 --format=%s)}"
           if [[ ! "$subject" =~ ^bump:[[:space:]]*(major|minor|patch|fix)([[:space:]]|$) ]]; then
             echo "release=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -50,7 +56,9 @@ jobs:
           }
 
           before="$BEFORE"
-          if [[ -z "$before" || "$before" =~ ^0+$ ]]; then
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            before=$(git rev-parse HEAD^1)
+          elif [[ -z "$before" || "$before" =~ ^0+$ ]]; then
             before=$(git rev-parse HEAD^)
           fi
 
