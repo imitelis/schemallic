@@ -23,14 +23,15 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
 | `ci.yml` | PR to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` PRs only; never deploys |
-| `cd.yml` | push to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard`, `deploy` | Checks first; `guard` and `deploy` only when the head commit starts with `bump:` |
+| `cd.yml` | push to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard`, `deploy`, `release` | Checks first; `guard` and `deploy` only when the head commit starts with `bump:`; `release` calls `release.yml` after deploy succeeds |
 | `guard.yml` | reusable | `check` | Validates the bump commit and outputs `release` and `version` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
 | `assertion.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
 | `compile.yml` | reusable | `compile` | `lein compile` |
 | `build.yml` | reusable | `jar` | `lein pom` and `lein jar` |
-| `deploy.yml` | reusable | `clojars` | Deploy to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME` and `CLOJARS_PASSWORD` secrets |
+| `deploy.yml` | reusable | `clojars` | Deploy to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME` and `CLOJARS_PASSWORD` secrets; outputs `version` |
+| `release.yml` | reusable | `release` | Create a `vX.Y.Z` tag and GitHub Release from the bump commit; idempotent |
 
 ## Releases
 
@@ -52,4 +53,4 @@ Title the PR `bump: patch`, `bump: minor` or `bump: major` (`bump: fix` is an al
 
 Major version zero is unstable by SemVer: during `0.x`, `minor` is commonly used for API changes too. `guard.yml` enforces only the arithmetic — the exact next step from the previous version — not the reason for the choice.
 
-`ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the PR title starts with `bump:`. PR guard is validation only: PRs never deploy, and non-bump PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then calls `guard.yml` when the head commit starts with `bump:` before deploying. A valid bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. Tags and GitHub Releases are not created yet; `deploy.yml` checks the tag and Clojars version before publishing.
+`ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the PR title starts with `bump:`. PR guard is validation only: PRs never deploy, and non-bump PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then calls `guard.yml` when the head commit starts with `bump:` before deploying. A valid bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. Once the deploy job succeeds, `cd.yml` calls `release.yml` with the deployed version to create a `vX.Y.Z` tag and GitHub Release from the bump commit; the step is idempotent and skips when the release already exists. `deploy.yml` checks the tag and Clojars version before publishing.

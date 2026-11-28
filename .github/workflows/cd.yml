@@ -43,3 +43,12 @@ jobs:
     if: needs.guard.outputs.release == 'true'
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
+
+  release:
+    needs: [deploy]
+    if: needs.deploy.result == 'success'
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+    with:
+      version: ${{ needs.deploy.outputs.version }}
