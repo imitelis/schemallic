@@ -1035,7 +1035,7 @@
 
 (s/def DocTask
   "Task with constrained title and tags"
-  {:title (s/constrained s/Str h/longer-than-3?)
+  {:title (s/constrained s/Str h/longer-than-three?)
    :priority (s/enum :low :medium :high)
    :completed s/Bool
    :tags #{s/Keyword}})

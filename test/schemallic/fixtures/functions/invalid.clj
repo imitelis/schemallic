@@ -1066,8 +1066,8 @@
      ([{:keys [user-name age]} :- s/Any greeting :- s/Str]
       user-name)))
 
-(def destruct-multi-arity-three
-  '(s/defn destruct-multi-arity-three :- s/Int
+(def destruct-multi-arity-3
+  '(s/defn destruct-multi-arity-3 :- s/Int
      ([x :- s/Int]
       (str "single: " x))
      ([x :- s/Int y :- s/Int]
@@ -1088,8 +1088,8 @@
      [x :- s/Int y :- s/Int]
      (+ x y)))
 
-(def destruct-no-destr-three
-  '(s/defn destruct-no-destr-three :- s/Int
+(def destruct-no-destr-3
+  '(s/defn destruct-no-destr-3 :- s/Int
      [a :- s/Str b :- s/Str c :- s/Str]
      (str a b c)))
 

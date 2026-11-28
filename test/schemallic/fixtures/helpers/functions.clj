@@ -25,7 +25,7 @@
   []
   true)
 
-(def two-arg-fn
+(def arg-2-fn
   (with-meta
     (fn [a b] {:a a :b b})
     {:arglists '([a b])}))

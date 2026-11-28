@@ -1543,7 +1543,7 @@
   ([{:keys [name age]} :- m/PredUser greeting :- s/Str]
    (str greeting ", " name " (age " age ")")))
 
-(s/defn destruct-multi-arity-three :- s/Str
+(s/defn destruct-multi-arity-3 :- s/Str
   ([x :- s/Int]
    (str "single: " x))
   ([x :- s/Int y :- s/Int]
@@ -1562,7 +1562,7 @@
   [x :- s/Int y :- s/Int]
   (+ x y))
 
-(s/defn destruct-no-destr-three :- s/Str
+(s/defn destruct-no-destr-3 :- s/Str
   [a :- s/Str b :- s/Str c :- s/Str]
   (str a b c))
 

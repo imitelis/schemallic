@@ -1231,7 +1231,7 @@
 
 (def DocTask
   [:map {:closed true}
-   [:title [:and [:string] [:fn h/longer-than-3?]]]
+   [:title [:and [:string] [:fn h/longer-than-three?]]]
    [:priority [:enum :medium :high :low]]
    [:completed [:boolean]]
    [:tags [:set [:keyword]]]])

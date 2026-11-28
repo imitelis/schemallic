@@ -616,7 +616,7 @@
 (def createWorkflowStepInputs
   ['step1
    'transform
-   h/two-arg-fn
+   h/arg-2-fn
    [{:param1 "value"
      :param2 'auto
      :param3 h/identity-fn}]
@@ -624,7 +624,7 @@
 (def createWorkflowStepOutput
   {:step_id 'step1
    :type 'transform
-   :function h/two-arg-fn
+   :function h/arg-2-fn
    :inputs [{:param1 "value"
              :param2 'auto
              :param3 h/identity-fn}]

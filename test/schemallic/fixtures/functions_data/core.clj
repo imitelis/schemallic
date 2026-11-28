@@ -297,15 +297,15 @@
      ;; Destruct: multi-arity
      ["destructMultiArity1" f/destruct-multi-arity v/destructMultiArityInput1 v/destructMultiArityOutput1 i/destructMultiArityInput1]
      ["destructMultiArity2" f/destruct-multi-arity v/destructMultiArityInput2 v/destructMultiArityOutput2 i/destructMultiArityInput2]
-     ["destructMultiArityThree1" f/destruct-multi-arity-three v/destructMultiArityThreeInput1 v/destructMultiArityThreeOutput1 i/destructMultiArityThreeInput1]
-     ["destructMultiArityThree2" f/destruct-multi-arity-three v/destructMultiArityThreeInput2 v/destructMultiArityThreeOutput2 i/destructMultiArityThreeInput2]
-     ["destructMultiArityThree3" f/destruct-multi-arity-three v/destructMultiArityThreeInput3 v/destructMultiArityThreeOutput3 i/destructMultiArityThreeInput3]
+     ["destructMultiArityThree1" f/destruct-multi-arity-3 v/destructMultiArityThreeInput1 v/destructMultiArityThreeOutput1 i/destructMultiArityThreeInput1]
+     ["destructMultiArityThree2" f/destruct-multi-arity-3 v/destructMultiArityThreeInput2 v/destructMultiArityThreeOutput2 i/destructMultiArityThreeInput2]
+     ["destructMultiArityThree3" f/destruct-multi-arity-3 v/destructMultiArityThreeInput3 v/destructMultiArityThreeOutput3 i/destructMultiArityThreeInput3]
      ["destructMultiArityMixed1" f/destruct-multi-arity-mixed v/destructMultiArityMixedInput1 v/destructMultiArityMixedOutput1 i/destructMultiArityMixedInput1]
      ["destructMultiArityMixed2" f/destruct-multi-arity-mixed v/destructMultiArityMixedInput2 v/destructMultiArityMixedOutput2 i/destructMultiArityMixedInput2]
 
      ;; Destruct: plain args
      ["destructNoDestrSimple" f/destruct-no-destr-simple v/destructNoDestrSimpleInput v/destructNoDestrSimpleOutput i/destructNoDestrSimpleInput]
-     ["destructNoDestrThree" f/destruct-no-destr-three v/destructNoDestrThreeInput v/destructNoDestrThreeOutput i/destructNoDestrThreeInput]
+     ["destructNoDestrThree" f/destruct-no-destr-3 v/destructNoDestrThreeInput v/destructNoDestrThreeOutput i/destructNoDestrThreeInput]
      ["destructNoDestrReturn" f/destruct-no-destr-return v/destructNoDestrReturnInput v/destructNoDestrReturnOutput i/destructNoDestrReturnInput]
 
      ;; Destruct: rest args

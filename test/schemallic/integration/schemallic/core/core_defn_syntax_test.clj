@@ -7,7 +7,7 @@
    (clojure.lang ExceptionInfo)
    (java.io StringWriter)))
 
-(deftest core-defn-syntax-zero-arg-test
+(deftest core-defn-syntax-0-arg-test
   (testing "s/defn with zero arguments compiles and runs"
     (with-temp-ns
       (eval (list 'schemallic.core/defn 'get-version ':- 'schema.core/Str

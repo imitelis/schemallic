@@ -250,7 +250,7 @@
       (is (= result [:or [:=> [:cat :string] :int]
                      [:=> [:cat :string :boolean] :int]])))))
 
-(deftest handle-fn-schema*-zero-args-test
+(deftest handle-fn-schema*-0-args-test
   (testing "single-arity with zero args"
     (let [fs (make-fn-schema sc/Int [[]])
           result (handle-fn-schema* fs identity)]
