@@ -25,6 +25,12 @@ jobs:
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
+      - name: Install clj-kondo
+        run: |
+          VERSION=2025.10.23
+          curl -fsSL -o /tmp/clj-kondo.zip "https://github.com/clj-kondo/clj-kondo/releases/download/v${VERSION}/clj-kondo-${VERSION}-linux-amd64.zip"
+          unzip -o /tmp/clj-kondo.zip -d /tmp/clj-kondo
+          sudo mv /tmp/clj-kondo/clj-kondo /usr/local/bin/
       - name: Lint fix
         run: lein lint-fix
       - name: Lint
