@@ -107,17 +107,3 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | Selector | Namespace filter | Mirrors src | Role |
 |----------|-----------------|-------------|------|
 | `performance` | `schemallic.performance` | N/A | Performance tests |
-
-## CI
-
-GitHub Actions workflows live in `.github/workflows/`.
-
-| Workflow | Trigger | Jobs | Purpose |
-|----------|---------|------|---------|
-| `ci.yml` | push/PR to `main` or `master` | `lint`, `test`, `assertion`, `compile`, `build`, `deploy` | Main pipeline; `assertion` runs after `test`; `deploy` runs on `master` push only |
-| `lint.yml` | reusable | `cljfmt`, `eastwood` | `lein lint-fix` clean-tree check and `lein eastwood` |
-| `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
-| `assertion.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
-| `compile.yml` | reusable | `compile` | `lein compile` |
-| `build.yml` | reusable | `jar` | `lein pom` and `lein jar` |
-| `deploy.yml` | reusable/manual | `clojars` | Deploy to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME` and `CLOJARS_PASSWORD` secrets |

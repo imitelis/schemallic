@@ -29,9 +29,3 @@ jobs:
   build:
     needs: [compile]
     uses: ./.github/workflows/build.yml
-
-  deploy:
-    if: false
-    needs: [build]
-    uses: ./.github/workflows/deploy.yml
-    secrets: inherit
