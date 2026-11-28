@@ -2,11 +2,14 @@
 All notable changes to this project will be documented in this file. This change log follows the conventions of [keepachangelog.com](http://keepachangelog.com/).
 
 ## [Unreleased]
-
-## [0.9.3] - 2026-11-28
 ### Changed
 - Published Maven coordinates are now `io.github.imitelis/schemallic`.
 - Split CI/CD with bump-gated Clojars deploy and automatic tag/GitHub Release.
+
+## [0.9.3] - 2026-11-28
+### Changed
+- Normalized numeric fixture names and cleaned fixture formatting/comments.
+- Corrected docs and docstrings across source and tests.
 
 ## [0.9.2] - 2026-11-22
 ### Added
