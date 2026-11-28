@@ -22,7 +22,7 @@ GitHub Actions workflows live in `.github/workflows/`.
 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
-| `ci.yml` | push/PR to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard`, `deploy` | Checks always run first; `guard` and `deploy` only on master pushes |
+| `ci.yml` | push/PR to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard`, `deploy` | Checks always run first; `guard` and `deploy` only on master pushes starting with `bump:` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
 | `assertion.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
@@ -40,4 +40,4 @@ One release covers any number of merged PRs. Versions are cut in a separate rele
 
 Title the PR `bump: patch`, `bump: minor` or `bump: major` (`bump: fix` is an alias for patch) and squash-merge it into `master`. A merge commit loses the prefix and will not deploy.
 
-`ci.yml` runs the checks on every push and PR to `master`. On master pushes the `guard` job then validates the head commit. Commits without the `bump:` prefix skip `deploy` without failing CI; a valid `bump:` commit publishes to Clojars, and an invalid one fails CI and publishes nothing. Tags and GitHub Releases are not created yet; `deploy.yml` only checks that the version is not already released.
+`ci.yml` runs the checks on every push and PR to `master`. Only master pushes whose head commit starts with `bump:` then run `guard` and `deploy`; PRs and other pushes skip them without failing CI. A valid `bump:` commit publishes to Clojars, and an invalid one fails CI and publishes nothing. Tags and GitHub Releases are not created yet; `deploy.yml` checks the tag and Clojars version before publishing.

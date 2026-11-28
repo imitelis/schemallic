@@ -32,7 +32,7 @@ jobs:
 
   guard:
     needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && startsWith(github.event.head_commit.message, 'bump:')
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.check.outputs.release }}
