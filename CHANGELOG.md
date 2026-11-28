@@ -2,6 +2,8 @@
 All notable changes to this project will be documented in this file. This change log follows the conventions of [keepachangelog.com](http://keepachangelog.com/).
 
 ## [Unreleased]
+### Changed
+- Published Maven coordinates are now `io.github.imitelis/schemallic`.
 
 ## [0.9.2] - 2026-11-22
 ### Added

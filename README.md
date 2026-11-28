@@ -17,13 +17,13 @@ A semantic bridge between `schema.core` and `malli`. Same contracts, new engine 
 Leiningen:
 
 ```clojure
-[imitelis/schemallic "0.9.2"]
+[io.github.imitelis/schemallic "0.9.2"]
 ```
 
 `deps.edn`:
 
 ```clojure
-imitelis/schemallic {:mvn/version "0.9.2"}
+io.github.imitelis/schemallic {:mvn/version "0.9.2"}
 ```
 
 ## Documentation

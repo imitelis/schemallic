@@ -78,8 +78,8 @@ jobs:
             $found || fail "Release commit must edit $required."
           done
 
-          old=$(git show "$before:project.clj" | sed -n 's/(defproject schemallic "\([^"]*\)".*/\1/p' | head -1)
-          new=$(sed -n 's/(defproject schemallic "\([^"]*\)".*/\1/p' project.clj | head -1)
+          old=$(git show "$before:project.clj" | sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' | head -1)
+          new=$(sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' project.clj | head -1)
           [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Previous version is not semantic: $old"
           [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "New version is not semantic: $new"
 

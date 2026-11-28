@@ -37,14 +37,14 @@ jobs:
         id: check
         run: |
           set -euo pipefail
-          VERSION=$(sed -n 's/(defproject schemallic "\([^"]*\)".*/\1/p' project.clj | head -1)
+          VERSION=$(sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' project.clj | head -1)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if git rev-parse "v$VERSION" >/dev/null 2>&1; then
             echo "Tag v$VERSION already exists; skipping deploy."
             echo "released=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if curl -fsS "https://clojars.org/api/artifacts/schemallic/schemallic?include_versions=true" | grep -q "\"$VERSION\""; then
+          if curl -fsS "https://clojars.org/api/artifacts/io.github.imitelis/schemallic?include_versions=true" | grep -q "\"$VERSION\""; then
             echo "Version $VERSION already on Clojars; skipping deploy."
             echo "released=true" >> "$GITHUB_OUTPUT"
             exit 0
