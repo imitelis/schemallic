@@ -1,5 +1,5 @@
 (defproject io.github.imitelis/schemallic "0.9.3"
-  :description "Schemallic unifies schema.core contracts, malli machinery, and pydantic-like validations — plus much more."
+  :description "schemallic = schema + malli + pydantic"
   :url "https://github.com/imitelis/schemallic"
   :scm {:url "https://github.com/imitelis/schemallic"}
   :license {:name "Eclipse Public License 1.0"

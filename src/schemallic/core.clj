@@ -7,10 +7,7 @@
 ;; You must not remove this notice, or any other, from this software.
 
 (ns schemallic.core
-  "schemallic = schema + malli + pydantic
-
-   Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations
-   — plus much more.
+  "Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations — plus much more.
 
    Schemallic is a cross-ecosystem schema toolkit for Clojure: it keeps the `schema.core`
    syntax you already know, adds `pydantic`-style inline constraints, and runs validation,
