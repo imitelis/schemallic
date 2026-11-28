@@ -31,12 +31,34 @@ jobs:
     needs: [compile]
     uses: ./.github/workflows/build.yml
 
-  guard:
+  mark:
     needs: [build]
-    if: startsWith(github.event.head_commit.message, 'bump:')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - name: Check merged PR label
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          release=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq 'any(.[]; any(.labels[]?; .name == "bump"))')
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+  guard:
+    needs: [build, mark]
+    if: needs.mark.outputs.release == 'true'
     uses: ./.github/workflows/guard.yml
     with:
       before: ${{ github.event.before }}
+      marked: true
 
   deploy:
     needs: [guard]

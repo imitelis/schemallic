@@ -30,7 +30,7 @@ jobs:
 
   guard:
     needs: [build]
-    if: startsWith(github.event.pull_request.title, 'bump:')
+    if: contains(github.event.pull_request.labels.*.name, 'bump')
     uses: ./.github/workflows/guard.yml
     with:
-      subject: ${{ github.event.pull_request.title }}
+      marked: true
