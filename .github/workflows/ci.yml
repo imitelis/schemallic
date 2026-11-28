@@ -2,9 +2,9 @@ name: ci
 
 on:
   push:
-    branches: [main, master]
+    branches: [master]
   pull_request:
-    branches: [main, master]
+    branches: [master]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   lint:
     uses: ./.github/workflows/lint.yml
-  
+
   test:
     needs: [lint]
     uses: ./.github/workflows/test.yml
@@ -23,11 +23,11 @@ jobs:
     uses: ./.github/workflows/assertion.yml
 
   compile:
-    needs: [test, assertion, lint]
+    needs: [assertion]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [test, assertion, lint, compile]
+    needs: [compile]
     uses: ./.github/workflows/build.yml
 
   deploy:
