@@ -11,8 +11,9 @@
                  [com.gfredericks/test.chuck "0.2.15"]]
   :target-path "target/%s"
   :deploy-repositories [["clojars" {:url "https://clojars.org/repo"
-                                    :username :env/CLOJARS_USERNAME
-                                    :password :env/CLOJARS_PASSWORD}]]
+                                     :username :env/CLOJARS_USERNAME
+                                     :password :env/CLOJARS_PASSWORD
+                                     :sign-releases false}]]
   :repl-options {:init-ns schemallic.core}
   :aliases {"lint"        ["do" ["cljfmt" "check"] ["nsorg"] ["kibit"] ["clj-kondo"]]
             "lint-fix"    ["do" ["cljfmt" "fix"] ["nsorg" "--replace"]]
