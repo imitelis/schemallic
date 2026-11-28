@@ -26,17 +26,28 @@ jobs:
           chmod +x lein
           sudo mv lein /usr/local/bin/
       - name: Lint code
-        run: lein lint-fix
+        run: |
+          set -o pipefail
+          lein lint-fix 2>&1 | tee /tmp/lint-fix.log
       - name: Check lint
         run: |
+          if grep -q '^Reformatting ' /tmp/lint-fix.log; then
+            echo "::error::lein lint-fix reformatted files. Run 'lein lint-fix' locally and commit the result."
+            grep '^Reformatting ' /tmp/lint-fix.log || true
+            exit 1
+          fi
+          if ! tail -n 1 /tmp/lint-fix.log | grep -q 'all good!'; then
+            echo "::error::lein lint-fix did not end with a clean status."
+            tail -n 20 /tmp/lint-fix.log || true
+            exit 1
+          fi
           if [[ -n $(git status --porcelain) ]]; then
             echo "::error::Code is not properly formatted. Run 'lein lint-fix' locally."
             echo "Modified files:"
             git status --short
             exit 1
-          else
-            echo "Checked files, all good!"
           fi
+          echo "Checked files, all good!"
 
   eastwood:
     runs-on: ubuntu-latest
