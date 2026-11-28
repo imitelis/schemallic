@@ -3,6 +3,13 @@ name: cd
 on:
   push:
     branches: [master]
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: Replay deploy for the current master version without a bump label
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,6 +46,7 @@ jobs:
       pull-requests: read
     outputs:
       release: ${{ steps.check.outputs.release }}
+      forced: ${{ steps.check.outputs.forced }}
     steps:
       - name: Check merged PR label
         id: check
@@ -46,23 +54,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          FORCE: ${{ inputs.force_release }}
         run: |
           set -euo pipefail
+          if [ "$FORCE" = "true" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "forced=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           release=$(gh api "repos/$REPO/commits/$SHA/pulls" \
             --jq 'any(.[]; any(.labels[]?; .name == "bump"))')
           echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "forced=false" >> "$GITHUB_OUTPUT"
 
   guard:
     needs: [build, mark]
-    if: needs.mark.outputs.release == 'true'
+    if: needs.mark.outputs.release == 'true' && needs.mark.outputs.forced != 'true'
     uses: ./.github/workflows/guard.yml
     with:
       before: ${{ github.event.before }}
       marked: true
 
   deploy:
-    needs: [guard]
-    if: needs.guard.outputs.release == 'true'
+    needs: [mark, guard]
+    if: needs.mark.outputs.forced == 'true' || needs.guard.outputs.release == 'true'
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
 
