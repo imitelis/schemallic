@@ -1,4 +1,4 @@
-(defproject io.github.imitelis/schemallic "0.9.2"
+(defproject io.github.imitelis/schemallic "0.9.3"
   :description "schemallic = schema + malli + pydantic"
   :url "https://github.com/imitelis/schemallic"
   :scm {:url "https://github.com/imitelis/schemallic"}
