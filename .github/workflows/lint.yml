@@ -25,10 +25,9 @@ jobs:
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
-      - name: Lint code
-        run: lein lint-fix
       - name: Check lint
         run: |
+          lein lint-fix
           if [[ -n $(git status --porcelain) ]]; then
             echo "::error::Code is not properly formatted. Run 'lein lint-fix' locally."
             echo "Modified files:"
