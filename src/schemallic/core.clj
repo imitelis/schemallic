@@ -9,12 +9,15 @@
 (ns schemallic.core
   "schemallic = schema + malli + pydantic
 
+   Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations
+   — plus much more.
+
    Schemallic is a cross-ecosystem schema toolkit for Clojure: it keeps the `schema.core`
    syntax you already know, adds `pydantic`-style inline constraints, and runs validation,
    coercion and schema ops through `malli`. It generates random schemas and seeded data,
    compares and combines schemas, and offers optional `reitit` integration.
 
-   A semantic bridge between `schema.core` and `malli`. Same contracts, new engine underneath.
+   A semantic bridge between `schema.core` and `malli`.
 
    ## Quick Start
 
