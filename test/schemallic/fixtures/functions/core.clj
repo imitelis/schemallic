@@ -252,12 +252,12 @@
 
      ;; Destructuring multi-arity
      ["DestructMultiArity" v/destruct-multi-arity i/destruct-multi-arity]
-     ["DestructMultiArityThree" v/destruct-multi-arity-3 i/destruct-multi-arity-3]
+     ["DestructMultiArity3" v/destruct-multi-arity-3 i/destruct-multi-arity-3]
      ["DestructMultiArityMixed" v/destruct-multi-arity-mixed i/destruct-multi-arity-mixed]
 
      ;; Destructuring no destructuring
      ["DestructNoDestrSimple" v/destruct-no-destr-simple i/destruct-no-destr-simple]
-     ["DestructNoDestrThree" v/destruct-no-destr-3 i/destruct-no-destr-3]
+     ["DestructNoDestr3" v/destruct-no-destr-3 i/destruct-no-destr-3]
      ["DestructNoDestrReturn" v/destruct-no-destr-return i/destruct-no-destr-return]
 
      ;; Destructuring rest args

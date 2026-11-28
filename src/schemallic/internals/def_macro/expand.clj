@@ -152,15 +152,15 @@
    ;; step 1: save ^{} from leaf symbols before they resolve to Classes
    (let [cleaned (extract-entry-metadata schema)
           ;; keep a quoted copy of the original form for var metadata AND error context
-          cleaned-for-quote (if (and docstring (instance? clojure.lang.IObj cleaned))
-                              (vary-meta cleaned dissoc :doc)
-                              cleaned)
-          original-form (if (instance? clojure.lang.IObj cleaned-for-quote)
-                          `(quote ~(with-meta cleaned-for-quote nil))
-                          `(quote ~cleaned-for-quote))
+         cleaned-for-quote (if (and docstring (instance? clojure.lang.IObj cleaned))
+                             (vary-meta cleaned dissoc :doc)
+                             cleaned)
+         original-form (if (instance? clojure.lang.IObj cleaned-for-quote)
+                         `(quote ~(with-meta cleaned-for-quote nil))
+                         `(quote ~cleaned-for-quote))
           ;; no longer attach to schema metadata to avoid leakage
-          schema-with-orig cleaned
-          lit original-form]
+         schema-with-orig cleaned
+         lit original-form]
      `(let [schema-val# ~(if docstring
                            `(vary-meta ~schema-with-orig assoc :doc ~docstring)
                            schema-with-orig)]

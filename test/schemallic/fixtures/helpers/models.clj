@@ -93,6 +93,6 @@
     (fn? v) true
     :else false))
 
-(defn longer-than-three?
+(defn longer-than-3?
   [s]
   (> (count s) 3))

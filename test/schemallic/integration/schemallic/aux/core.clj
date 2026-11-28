@@ -33,8 +33,9 @@
   "Convert CamelCase label to kebab-case symbol."
   [label]
   (-> label
-      (str/replace #"([a-z])([A-Z])" "$1-$2")
+      (str/replace #"([a-z0-9])([A-Z])" "$1-$2")
       (str/replace #"([A-Z]+)([A-Z][a-z])" "$1-$2")
+      (str/replace #"([a-zA-Z])([0-9])" "$1-$2")
       str/lower-case
       symbol))
 

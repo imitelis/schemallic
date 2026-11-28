@@ -1,7 +1,7 @@
 (ns schemallic.fixtures.functions-data.core
   (:require [schemallic.fixtures.functions-data.invalid :as i]
-     [schemallic.fixtures.functions-data.valid :as v]
-     [schemallic.fixtures.functions.valid :as f]))
+            [schemallic.fixtures.functions-data.valid :as v]
+            [schemallic.fixtures.functions.valid :as f]))
 
 (def functions-data-sample
   (delay
