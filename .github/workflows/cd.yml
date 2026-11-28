@@ -45,21 +45,10 @@ jobs:
     secrets: inherit
 
   release:
-    needs: [guard, deploy]
+    needs: [deploy]
     if: needs.deploy.result == 'success'
-    runs-on: ubuntu-latest
+    uses: ./.github/workflows/release.yml
     permissions:
       contents: write
-    steps:
-      - name: Create tag and GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.guard.outputs.version }}
-        run: |
-          set -euo pipefail
-          tag="v$VERSION"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists; skipping."
-            exit 0
-          fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+    with:
+      version: ${{ needs.deploy.outputs.version }}

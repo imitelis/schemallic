@@ -2,6 +2,10 @@ name: deploy
 
 on:
   workflow_call:
+    outputs:
+      version:
+        description: Version deployed to Clojars
+        value: ${{ jobs.clojars.outputs.version }}
 
 permissions:
   contents: read
@@ -9,6 +13,8 @@ permissions:
 jobs:
   clojars:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -32,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION=$(sed -n 's/(defproject schemallic "\([^"]*\)".*/\1/p' project.clj | head -1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if git rev-parse "v$VERSION" >/dev/null 2>&1; then
             echo "Tag v$VERSION already exists; skipping deploy."
             echo "released=true" >> "$GITHUB_OUTPUT"
