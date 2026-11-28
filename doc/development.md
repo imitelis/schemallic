@@ -35,8 +35,9 @@ Each protocol ships with a default implementation (`default-converter`, `default
 
 | Style | Folders | Role |
 |-------|---------|------|
-| **Plural** | `checks/`, `internals/`, `transforms/`, `types/` | Foundational — collections of helpers, predicates and utilities consumed by the modules below |
+| **Plural** | `checks/`, `internals/`, `props/`, `transforms/`, `types/` | Foundational — collections of helpers, predicates and utilities consumed by the modules below |
 | **Singular** | `comparator/`, `converter/`, `generator/`, `operator/` | Composed modules — each represents a single named capability, built on top of the plural layers |
+| **Singular support** | `error/` | Shared error types, messages and trail helpers |
 
 Plural names signal *"a bag of related tools"*. Singular names signal *"one cohesive thing you call by name"*.
 
@@ -92,7 +93,7 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | `operator` | `unit.operator` | `src/operator` | Operator module |
 | `unit` | `schemallic.unit` | all above | *(all)* |
 
-**Integration / Performance**
+**Integration**
 
 | Selector | Namespace filter | Mirrors src | Role |
 |----------|-----------------|-------------|------|
@@ -101,4 +102,8 @@ Defined in `project.clj` via `:test-selectors`. Run with `lein test :<selector>`
 | `malli` | `integration.schemallic.malli` | `src/malli` | Malli output e2e |
 | `ops` | `integration.schemallic.ops` | `src/ops` | Operator e2e |
 | `integration` | `schemallic.integration` | all above | *(all)* |
+
+**Performance**
+| Selector | Namespace filter | Mirrors src | Role |
+|----------|-----------------|-------------|------|
 | `performance` | `schemallic.performance` | N/A | Performance tests |

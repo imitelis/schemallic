@@ -1,8 +1,9 @@
 (ns schemallic.malli
-  "Malli ecosystem integration and validation for Schemallic schemas.
+  "`malli` ecosystem integration and validation for Schemallic schemas.
 
-   This module bridges Schemallic schemas with the Malli ecosystem, providing
-   validation, coercion, encoding/decoding, and integration with tools like Reitit.
+   This module bridges Schemallic schemas with the `malli` ecosystem, providing
+   validation, coercion, encoding/decoding, and integration with tools like `reitit`.
+
    All functions work with both Schemallic-defined schemas (via s/def) and plain
    Clojure maps using Schemallic types directly.
 
@@ -75,13 +76,13 @@
 
 (s/defn validate :- s/Bool
   "Validates a value against a schema. Returns true if valid, false otherwise.
-   
+
    ## Examples:
-   
+
    (s/def User {:id s/Int :name s/Str})
    (m/validate User {:id 1 :name \"John\"})   ; => true
    (m/validate User {:id \"x\" :name \"John\"}) ; => false
-    
+
    Args: schema, value, (optional) registry
    Returns: Boolean"
   ([schema :- SObject
@@ -94,14 +95,14 @@
 
 (s/defn explain :- (s/maybe {s/Keyword s/Any})
   "Returns nil if value is valid, or a detailed error map if not.
-   
+
    ## Examples:
-   
+
    (s/def User {:id s/Int :name s/Str})
    (m/explain User {:id 1 :name \"John\"})    ; => nil
    (m/explain User {:id \"x\" :name \"John\"})
    ;; => {:schema [...], :value {...}, :errors [...]}
-    
+
    Args: schema, value, (optional) registry
    Returns: nil if valid, error map if invalid"
   ([schema :- SObject
@@ -191,9 +192,10 @@
     (m/decode User {:id \"42\" :name \"Bob\" :age \"25\"})
     ;; => {:id 42 :name \"Bob\" :age 25}
 
-    (s/def Event {:id s/Uuid :timestamp s/Inst})
-    (m/decode Event {:id \"550e8400-e29b-41d4-a716-446655440000\" :timestamp \"2024-01-01T00:00:00Z\"})
-    ;; => {:id #uuid \"...\" :timestamp #inst \"...\"}
+     (s/def Event {:id s/Uuid :timestamp s/Inst})
+     (m/decode Event {:id \"550e8400-e29b-41d4-a716-446655440000\" :timestamp \"2024-01-01T00:00:00Z\"})
+     ;; => {:id #uuid \"550e8400-e29b-41d4-a716-446655440000\",
+     ;;     :timestamp #object[java.time.Instant \"2024-01-01T00:00:00Z\"]}
 
     Args: schema, value, (optional) registry
     Returns: Decoded value (constraints NOT validated)"
@@ -228,7 +230,7 @@
 
 (s/defn coerce :- s/Any
   "Coerce (decode + validate) a value to match a Schemallic schema.
-    Like Malli's coerce: transforms AND validates constraints, throws on failure.
+    Like `malli`'s coerce: transforms AND validates constraints, throws on failure.
 
     ## Examples:
 
@@ -254,7 +256,7 @@
 
 (s/defn coercer :- (s/maybe s/Any)
   "Returns a reusable coercer function for the schema.
-    Like Malli's coercer: creates a function that decodes AND validates, throws on failure.
+    Like `malli`'s coercer: creates a function that decodes AND validates, throws on failure.
     Create once at startup, call per-request for performance.
 
     ## Examples:
@@ -280,13 +282,13 @@
 
 (s/defn form :- [s/Any]
   "Returns the Malli form representation of a schema.
-   
+
    ## Examples:
-   
+
    (s/def User {:id s/Int :name s/Str})
    (m/form User)
    ;; => [:map {:closed true} [:id :int] [:name :string]]
-   
+
    Args: schema, (optional) registry
    Returns: Malli form vector"
   ([schema :- SObject]
@@ -297,13 +299,13 @@
 
 (s/defn type :- s/Keyword
   "Returns the Malli type of a schema.
-   
+
    ## Examples:
-   
+
    (s/def User {:id s/Int :name s/Str})
    (m/type User)   ; => :map
    (m/type s/Int)  ; => :int
-   
+
    Args: schema, (optional) registry
    Returns: Malli type keyword"
   ([schema :- SObject]

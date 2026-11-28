@@ -28,11 +28,13 @@
 | `s/map-of` | `[:map-of ...]` | `{s/Int s/Str}` -> `[:map-of [:int] [:string]]` |
 | `s/optional-key` | `{:optional true}` | `{(s/optional-key :age) s/Int}` |
 | Regex patterns | `[:re ...]` | `#"^[A-Z]"` -> `[:re #"^[A-Z]"]` |
-| `s/if` | `[:or ...]` | `(s/if string? s/Str s/Int)` |
+| `schema.core/if` | `[:or ...]` | `(schema.core/if string? s/Str s/Int)` |
 | `s/recursive` | `[:schema {:registry ...}]` with `[:ref ...]` | `(s/def Tree {:value s/Int :children [(s/recursive #'Tree)]})` |
 | `^{:min 1}` metadata | `[:int {:min 1}]` | Pydantic-style validation |
 
-**Note:** `s/either` and `s/both` are deprecated in `schema.core` (replace `s/either` with `s/conditional` or `s/cond-pre`; replace `s/both` with `s/conditional` with one condition), but Schemallic supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
+**Note:** `s/either` and `s/both` are deprecated in `schema.core` (replaced `s/either` with `s/conditional` or `s/cond-pre`, and replaced `s/both` with `s/conditional` with one condition), but Schemallic supports them fully. If you're migrating legacy code that uses them, they'll convert cleanly.
+
+`schema.core/if` is not re-exported by `schemallic.core`; require `schema.core` directly when you need it.
 
 ### Conditional Schemas (`s/cond-pre`, `s/conditional`)
 

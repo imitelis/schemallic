@@ -1,14 +1,14 @@
 (defproject schemallic "0.9.2"
-  :description "A semantic bridge between schema.core and malli.core."
+  :description "schemallic = schema + malli + pydantic"
   :url "https://github.com/imitelis/schemallic"
   :scm {:url "https://github.com/imitelis/schemallic"}
   :license {:name "Eclipse Public License 1.0"
             :url "https://opensource.org/license/epl-1-0/"}
   :dependencies [[org.clojure/clojure "1.12.4"]
                  [prismatic/schema    "1.4.1"]
-                  [metosin/malli       "0.20.0"]
-                   [org.clojure/test.check "1.1.1"]
-                   [com.gfredericks/test.chuck "0.2.15"]]
+                 [metosin/malli       "0.20.0"]
+                 [org.clojure/test.check "1.1.1"]
+                 [com.gfredericks/test.chuck "0.2.15"]]
   :target-path "target/%s"
   :deploy-repositories [["clojars" {:url "https://clojars.org/repo"
                                     :username :env/CLOJARS_USERNAME

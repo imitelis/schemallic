@@ -7,12 +7,15 @@
 ;; You must not remove this notice, or any other, from this software.
 
 (ns schemallic.core
-  "A semantic bridge between schema.core and malli.core.
-  
-   Schemallic allows you to write schemas using the elegant schema.core syntax
-   while seamlessly integrating with the rich Malli ecosystem, including Reitit
-   middlewares, along Pydantic-like validation features.
-   
+  "schemallic = schema + malli + pydantic
+
+   Schemallic is a cross-ecosystem schema toolkit for Clojure: it keeps the `schema.core`
+   syntax you already know, adds `pydantic`-style inline constraints, and runs validation,
+   coercion and schema ops through `malli`. It generates random schemas and seeded data,
+   compares and combines schemas, and offers optional `reitit` integration.
+
+   A semantic bridge between `schema.core` and `malli`. Same contracts, new engine underneath.
+
    ## Quick Start
 
    (require '[schemallic.core :as s]
@@ -24,15 +27,15 @@
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def CreateUserRequest {:name s/Str :email s/Str})
 
-   ;; 2. Create validated variables  
+   ;; 2. Create validated variables
    (s/def current-user :- User {:id 1 :name \"Alice\" :email \"alice@example.com\"})
    (s/def max-retries :- s/Int 3)
 
    ;; 3. Define validated functions
    (s/defn create-user :- User
      [req :- CreateUserRequest]
-     {:id (rand-int 1000) 
-      :name (:name req) 
+     {:id (rand-int 1000)
+      :name (:name req)
       :email (:email req)})
 
    Once schemas are defined here, the rest of the ecosystem operates on them:
@@ -48,12 +51,12 @@
    (o/merge User {:id s/Str})                 ; => [:map ...]
 
    schemallic.gen - Generate random schemas and test data
-   (g/gen-data User)                          ; => {:id 42, :name \"abc\", ...}
-   (g/gen-data User {:id 99})                 ; => {:id 99, :name \"xyz\", ...}
+   (g/gen-data User 42)                       ; => {:id -80, :name \"hqobK52QK0tQYt02j3\", :email \"4RQbwt\"}
+   (g/gen-data User {:id 99} 42)              ; => {:id 99, :name \"hqobK52QK0tQYt02j3\", :email \"4RQbwt\"}
    (g/gen-schema 3 2)                         ; => random schema map
 
    schemallic.core  - Schema wrappers, combinators, and macros (def, defn, =>)
-      
+
    ## Wrappers
 
    Schema:
@@ -80,7 +83,7 @@
    - =>             ; function schema
 
    ## Macros
-   
+
    Schemallic:
    - def            ; define schema | validated var | regular var
    - defn           ; validated function (args, return, destructuring)
@@ -89,14 +92,15 @@
 
    Numeric:
    - :gt :lt :ge :le :min :max :multiple-of :positive :negative :even :odd
-   - :max-digits :decimal-places
+   - :max-digits :min-digits :decimal-places :divisor-of :finite
    String:
    - :min-length :max-length :pattern :re :starts-with :ends-with :contains
-   - :lower-case :upper-case :non-blank
+   - :not-contains :lower-case :upper-case :non-blank :blank :format
    Collection:
-   - :min-count :max-count :non-empty :empty :distinct :sorted :sorted-desc :contains
+   - :min-count :max-count :non-empty :empty :distinct
+   - :unique-items :unique :sorted :sorted-desc :contains
    Generic:
-   - :pred
+   - :pred :fn
 
    Usage: ^{:min 0 :max 100} s/Int  or  {:age ^{:min 18} s/Int}"
   (:refer-clojure :exclude [defn Inst])
@@ -394,7 +398,7 @@
 ;; Schemallic
 
 (defmacro def
-  "Define a named schema OR a validated variable with Schema.core type annotations.
+  "Define a named schema OR a validated variable with `schema.core` type annotations.
 
    ## Examples:
 
@@ -482,9 +486,9 @@
 
     In short: schema metadata -> Malli properties, var metadata -> Clojure tooling.
     If you need both, use a schema definition with metadata on the schema value,
-    then reference it in a validated variable.
-   
-    Syntax:
+     then reference it in a validated variable.
+
+   Syntax:
     ; Define reusable schema
     (def name schema)
     (def name ^{:closed true} schema)
@@ -526,10 +530,10 @@
         (regular-def-expansion sym value)))))
 
 (defmacro defn
-  "Define a function with Schema.core type annotations using Malli validation.
-  
+  "Define a function with `schema.core` type annotations using `malli` validation.
+
    Like schema.core/defn, but always validates - no need for with-fn-validation.
-   Uses Malli under the hood for faster validation and richer error messages.
+   Uses `malli` under the hood for faster validation and richer error messages.
 
    ## Examples:
 
@@ -538,10 +542,10 @@
      [x :- s/Num y :- s/Num]
      (+ x y))
 
-   ;; Function with complex schemas
-   (s/defn create-user :- User
-     [name :- s/Str age :- s/Int]
-     {:id (rand-int 1000) :name name :age age})
+   ;; Function with a complex return schema
+   (s/defn create-user :- {:id s/Int :name s/Str :email s/Str}
+     [name :- s/Str email :- s/Str]
+     {:id (rand-int 1000) :name name :email email})
 
    ;; Multi-arity functions (all arities share same return schema)
    (s/defn greet :- s/Str
@@ -601,12 +605,19 @@
      [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
      (str user-name \" is \" user-age))
 
-   ;; Constraint props on arg schemas (validation + generation hints)
-   (s/defn create-user :- User
-     [name ^{:min-length 1 :max-length 50} s/Str
-      age ^{:min 0 :max 150} s/Int
-      tags ^{:distinct true} [s/Str]]
-     {:id (rand-int 1000) :name name :age age :tags tags})
+   ;; Constraint props on a named arg schema (validation + generation hints)
+   (s/def UserInput
+     {:name ^{:min-length 1 :max-length 50} s/Str
+      :age ^{:min 0 :max 150} s/Int
+      :tags ^{:distinct true} [s/Str]})
+
+   (s/defn create-user :- {:id s/Int :name s/Str :email s/Str :age s/Int :tags [s/Str]}
+     [input :- UserInput]
+     {:id (rand-int 1000)
+      :name (:name input)
+      :email \"user@example.com\"
+      :age (:age input)
+      :tags (:tags input)})
 
     ## Validation Behavior
 
@@ -630,7 +641,7 @@
    - Return schema must be on function name (not the arg vector)
    - Schema metadata only processed on top-level arguments
    - No final attr-map support on multi-arity functions
-   
+
    Syntax:
    ; Define reusable function
    (s/defn fn-name :- ReturnSchema

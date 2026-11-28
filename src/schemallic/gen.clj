@@ -6,8 +6,12 @@
 
    Generated keys, values, and structures are highly random - expect anything
    from plain keywords to optional keys, regex patterns, enums, uuids, instants,
-   nested maps, and more. All functions work with both Schemallic-defined schemas
-   (via s/def) and plain Clojure maps using Schemallic types directly.
+   nested maps, and more. Plain strings are sampled alphanumeric text, not
+   human words. Unseeded examples show representative shapes; values vary per run.
+
+   gen-data works with both Schemallic-defined schemas (via s/def) and plain
+   Clojure maps using Schemallic types directly. gen-schema and gen-edn take
+   no schema input.
 
    ## Quick Start
 
@@ -24,8 +28,8 @@
 
    ;; Generate data from existing schemas - works with s/def schemas or direct maps
    (s/def User {:id s/Int :name s/Str})
-   (g/gen-data User)                    ; Schemallic schema
-   (g/gen-data {:id s/Int :name s/Str}) ; Direct map - same result
+   (g/gen-data User 1)                   ; seeded: {:id -8522515, :name \"n2IQ6opic1Pj8\"}
+   (g/gen-data {:id s/Int :name s/Str} 1) ; direct map, same shape
 
    ## Functions
 
@@ -55,13 +59,13 @@
 
    ;; Default schema generation
    (g/gen-schema)
-   ;; => {:e0u0vz8 s/Int, :l3r6d5v s/Str, #schema.core.OptionalKey{:k :sdvup} s/Any, ...}
-   ;;                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   ;;                                     from (s/optional-key :sdvup)
+   ;; e.g. => {:e0u0vz8 s/Int, :l3r6d5v s/Str, #schema.core.OptionalKey{:k :sdvup} s/Any, ...}
+   ;;                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ;;                                          from (s/optional-key :sdvup)
 
    ;; Custom number of keys and depth
    (g/gen-schema 3 1)
-   ;; => {:a6ss37y {:baa82lb s/Int}, :j5qc6eg s/Str, :rdedw s/Bool}
+   ;; e.g. => {:a6ss37y {:baa82lb s/Int}, :j5qc6eg s/Str, :rdedw s/Bool}
 
    Args:
    - num-keys: Number of keys in the schema (default: 5)
@@ -88,12 +92,12 @@
    
    ;; Default EDN generation
    (g/gen-edn)
-   ;; => {:kx5a0c 57, :g4u4 \"dwb08g6\", :okrba9 {:befhv9x true}, ...}
+   ;; e.g. => {:kx5a0c 57, :g4u4 \"dwb08g6\", :okrba9 {:befhv9x true}, ...}
 
    ;; Custom number of keys and depth
    (g/gen-edn 2 1)
-   ;; => {:d2t3mn7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"},
-         :rm0zg :ylpd8ls}
+   ;; e.g. => {:d2t3mn7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"},
+            :rm0zg :ylpd8ls}
    
    Args:
    - num-keys: Number of keys in the EDN map (default: 5)
@@ -121,14 +125,15 @@
 
    ;; Generate data for a predefined schema
    (g/gen-data User)
-   ;; => {:id 20504835, :name \"dgOn7HL384\"}
+   ;; e.g. => {:id -8522515, :name \"n2IQ6opic1Pj8\"}
 
-   ;; Generate data with seed values
-   (g/gen-data User {:id 99})
-   ;; => {:id 99, :name \"QYeD6y96j0\"}
+   ;; Generate data with fixed values
+   (g/gen-data User {:id 99} 1)
+   ;; => {:id 99, :name \"n2IQ6opic1Pj8\"}
 
    ;; Generate data deterministically (same value every run)
-   (g/gen-data User 42)
+   (g/gen-data User 1)
+   ;; => {:id -8522515, :name \"n2IQ6opic1Pj8\"}
 
    Args: 
    - schema: The base Schemallic schema (or direct map) to generate data for.

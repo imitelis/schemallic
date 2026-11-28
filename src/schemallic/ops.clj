@@ -2,7 +2,7 @@
   "Schema comparison and analysis operations.
 
    Provides high-level operations for comparing and combining Schemallic schemas
-   after their automatic Schema.core -> Malli conversion. Accepts both
+   after their automatic `schema.core` -> `malli` conversion. Accepts both
    Schemallic-defined schemas (via s/def) and plain Clojure maps using Schemallic
    types. s/def registers wrapped primitive forms, so raw maps and s/def schemas
    can convert differently; compare like with like.
@@ -54,7 +54,7 @@
 
 (s/defn equal :- s/Bool
   "Strict structural equality between schemas.
-   
+
    Compares converted Malli forms for exact match - same fields, types, and structure.
    Order-independent for maps. Handles closed/open map metadata.
    Ensures schemas are normalized before comparison for consistent results.
@@ -76,7 +76,7 @@
 
 (s/defn equiv :- s/Bool
   "Schema compatibility checking.
-    
+
     Returns true if schema1 is compatible with schema2.
     Either schema may have extra fields; shared fields must match.
     s/def registers wrapped primitive forms, so compare like with like.
@@ -101,7 +101,7 @@
 
 (s/defn extend :- MObject
   "Extends a schema with additional fields from another schema.
-   
+
    Adds new keys only -- existing fields are never overwritten.
    For nested maps, extends recursively. For non-map schemas,
    returns the base schema unchanged.
@@ -124,7 +124,7 @@
 
 (s/defn merge :- MObject
   "Structural merge of two schemas.
-   
+
    Combines fields from both schemas, with schema2 taking precedence on conflicts.
    Returns schema1 unchanged for non-map inputs.
 
@@ -132,7 +132,7 @@
 
    (s/def User {:id s/Int :name s/Str})
    (o/merge User {:id s/Str :age s/Int})
-   ;; => [:map {:closed true} [:id :string] [:name :string] [:email :string] [:age :int]]
+   ;; => [:map {:closed true} [:id :string] [:name :string] [:age :int]]
 
    Args: schema1, schema2
    Returns: New schema with merged fields"
@@ -143,7 +143,7 @@
 
 (s/defn intersect :- MObject
   "Structural intersection of two schemas.
-   
+
    Keeps only fields shared between both schemas, with types from schema1.
    Returns schema1 unchanged for non-map inputs.
 
@@ -162,7 +162,7 @@
 
 (s/defn patch :- MObject
   "Recursively patches schema1 with the structure and keys from schema2.
-   
+
    Like merge, but works recursively into nested maps and :map-of values.
    Also accepts raw Clojure data (maps, vectors, sets, scalars) as schema2.
    Other schema forms are replaced by schema2, including non-map targets.
@@ -190,7 +190,7 @@
 
 (s/defn info :- SInfoMap
   "Schema introspection and analysis.
-   
+
    Returns a normalized description of the schema's structure and types.
 
    ## Examples:
