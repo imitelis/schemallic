@@ -4,7 +4,7 @@
 
 `schemallic` = `schema` + `malli` + `pydantic`
 
-[![Version](https://img.shields.io/badge/version-0.9.2-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.2)
+[![Version](https://img.shields.io/badge/version-0.9.3-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.3)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
 [![CD](https://github.com/imitelis/schemallic/actions/workflows/cd.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/cd.yml)
 
@@ -17,13 +17,13 @@ A semantic bridge between `schema.core` and `malli`. Same contracts, new engine 
 Leiningen:
 
 ```clojure
-[io.github.imitelis/schemallic "0.9.2"]
+[io.github.imitelis/schemallic "0.9.3"]
 ```
 
 `deps.edn`:
 
 ```clojure
-io.github.imitelis/schemallic {:mvn/version "0.9.2"}
+io.github.imitelis/schemallic {:mvn/version "0.9.3"}
 ```
 
 ## Documentation
