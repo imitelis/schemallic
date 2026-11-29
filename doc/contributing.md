@@ -27,7 +27,7 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 | `auth.yml` | reusable | `owner` | Allow forced replays only for the repository owner |
 | `mark.yml` | reusable | `release` | Validate the target SHA and merged bump PR, then output release metadata |
 | `guard.yml` | reusable | `bump` | Validates release labels and metadata and outputs `release` |
-| `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
+| `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood`, `workflows` | `lein lint-fix` plus `lein lint`, drift guard for reformatting or modified files, `lein eastwood` and `actionlint` for all workflows |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
 | `assertions.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
 | `compile.yml` | reusable | `clojure` | `lein compile` |
