@@ -2,10 +2,6 @@ name: build
 
 on:
   workflow_call:
-    inputs:
-      example_input:
-        required: false
-        type: string
 
 jobs:
   jar:
