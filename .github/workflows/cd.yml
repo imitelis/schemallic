@@ -1,4 +1,5 @@
 name: cd
+run-name: cd ${{ github.event_name == 'workflow_dispatch' && (inputs.force_release && format('force -> {0}', inputs.target_sha || github.sha) || 'dispatch') || github.event.head_commit.message }}
 
 on:
   push:
@@ -24,20 +25,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Authorize forced replay
+        env:
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.force_release }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+          ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != 'workflow_dispatch' ]; then
+            exit 0
+          fi
+          if [ "$FORCE" != 'true' ] && [ -z "$TARGET_SHA" ]; then
+            exit 0
+          fi
+          if [ "$ACTOR" != "$OWNER" ]; then
+            echo "::error::Only $OWNER can run forced replays." >&2
+            exit 1
+          fi
+
   lint:
+    needs: [authorize]
     uses: ./.github/workflows/lint.yml
 
   test:
+    needs: [authorize]
     uses: ./.github/workflows/test.yml
 
   assertions:
+    needs: [authorize]
     uses: ./.github/workflows/assertions.yml
 
   compile:
+    needs: [authorize]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [lint, test, assertions, compile]
+    needs: [authorize, lint, test, assertions, compile]
     uses: ./.github/workflows/build.yml
 
   mark:
