@@ -99,9 +99,10 @@ jobs:
             echo "forced=false"
             echo "labels=$labels"
           } >> "$GITHUB_OUTPUT"
-          echo
           if [ "$release" = "true" ]; then
+            echo
             echo "mark release: bump detected with labels $labels"
           else
+            echo
             echo "mark release: no bump PR detected"
           fi
