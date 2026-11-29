@@ -5,11 +5,11 @@
    after their automatic `schema.core` -> `malli` conversion. Accepts both
    Schemallic-defined schemas (via s/def) and plain Clojure maps using Schemallic
    types. s/def registers wrapped primitive forms, so raw maps and s/def schemas
-   can convert differently; compare like with like.
+   can convert differently; compare    like with like.
 
-       **Note:** Composition operations are for map schemas. extend, merge, and
-   intersect return schema1 unchanged for non-map inputs; patch replaces
-   non-map targets with schema2.
+   **Note:** Composition operations are for map schemas. `extend`, `merge`, and
+   `intersect` return `schema1` unchanged for non-map inputs; `patch` replaces
+   non-map targets with `schema2`.
 
    ## Quick Start
 
