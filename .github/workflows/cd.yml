@@ -23,19 +23,16 @@ jobs:
     uses: ./.github/workflows/lint.yml
 
   test:
-    needs: [lint]
     uses: ./.github/workflows/test.yml
 
-  assertion:
-    needs: [test]
-    uses: ./.github/workflows/assertion.yml
+  assertions:
+    uses: ./.github/workflows/assertions.yml
 
   compile:
-    needs: [assertion]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [compile]
+    needs: [lint, test, assertions, compile]
     uses: ./.github/workflows/build.yml
 
   mark:
@@ -80,8 +77,8 @@ jobs:
       labels: ${{ needs.mark.outputs.labels }}
 
   deploy:
-    needs: [mark, guard]
-    if: ${{ !cancelled() && (needs.mark.outputs.forced == 'true' || needs.guard.outputs.release == 'true') }}
+    needs: [build, mark, guard]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.mark.outputs.forced == 'true' || needs.guard.outputs.release == 'true') }}
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
 

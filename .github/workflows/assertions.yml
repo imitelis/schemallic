@@ -1,4 +1,4 @@
-name: assertion
+name: assertions
 
 on:
   workflow_call:

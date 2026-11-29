@@ -13,19 +13,16 @@ jobs:
     uses: ./.github/workflows/lint.yml
 
   test:
-    needs: [lint]
     uses: ./.github/workflows/test.yml
 
-  assertion:
-    needs: [test]
-    uses: ./.github/workflows/assertion.yml
+  assertions:
+    uses: ./.github/workflows/assertions.yml
 
   compile:
-    needs: [assertion]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [compile]
+    needs: [lint, test, assertions, compile]
     uses: ./.github/workflows/build.yml
 
   guard:
