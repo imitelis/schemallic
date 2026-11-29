@@ -1,0 +1,43 @@
+name: auth
+
+on:
+  workflow_call:
+    inputs:
+      force_release:
+        description: Whether this dispatch is a forced replay
+        required: false
+        type: boolean
+        default: false
+      target_sha:
+        description: Optional target SHA for the forced replay
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Authorize forced replay
+        env:
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.force_release }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+          ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != 'workflow_dispatch' ]; then
+            exit 0
+          fi
+          if [ "$FORCE" != 'true' ] && [ -z "$TARGET_SHA" ]; then
+            exit 0
+          fi
+          if [ "$ACTOR" != "$OWNER" ]; then
+            echo "::error::Only $OWNER can run forced replays." >&2
+            exit 1
+          fi

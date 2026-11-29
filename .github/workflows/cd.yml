@@ -26,28 +26,10 @@ concurrency:
 
 jobs:
   authorize:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Authorize forced replay
-        env:
-          EVENT: ${{ github.event_name }}
-          FORCE: ${{ inputs.force_release }}
-          TARGET_SHA: ${{ inputs.target_sha }}
-          ACTOR: ${{ github.triggering_actor }}
-          OWNER: ${{ github.repository_owner }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT" != 'workflow_dispatch' ]; then
-            exit 0
-          fi
-          if [ "$FORCE" != 'true' ] && [ -z "$TARGET_SHA" ]; then
-            exit 0
-          fi
-          if [ "$ACTOR" != "$OWNER" ]; then
-            echo "::error::Only $OWNER can run forced replays." >&2
-            exit 1
-          fi
+    uses: ./.github/workflows/auth.yml
+    with:
+      force_release: ${{ inputs.force_release }}
+      target_sha: ${{ inputs.target_sha }}
 
   lint:
     needs: [authorize]
@@ -153,3 +135,5 @@ jobs:
     with:
       version: ${{ needs.deploy.outputs.version }}
       target_sha: ${{ needs.mark.outputs.target_sha }}
+    secrets:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
