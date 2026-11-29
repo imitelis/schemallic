@@ -28,6 +28,7 @@ jobs:
             local runs=${2:-10}
             local expected=""
             for i in $(seq 1 "$runs"); do
+              echo
               echo "== $suite run $i/$runs =="
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
@@ -71,6 +72,7 @@ jobs:
             local runs=${2:-10}
             local expected=""
             for i in $(seq 1 "$runs"); do
+              echo
               echo "== $suite run $i/$runs =="
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
@@ -114,6 +116,7 @@ jobs:
             local runs=${2:-10}
             local expected=""
             for i in $(seq 1 "$runs"); do
+              echo
               echo "== $suite run $i/$runs =="
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
