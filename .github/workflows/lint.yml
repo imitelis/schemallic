@@ -9,6 +9,7 @@ on:
 
 jobs:
   cljfmt:
+    timeout-minutes: &check_timeout 5
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -37,6 +38,7 @@ jobs:
         run: lein lint
 
   drift:
+    timeout-minutes: *check_timeout
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -67,6 +69,7 @@ jobs:
           fi
 
   eastwood:
+    timeout-minutes: *check_timeout
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code

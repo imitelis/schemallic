@@ -5,6 +5,7 @@ on:
 
 jobs:
   unit:
+    timeout-minutes: &check_timeout 10
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -46,6 +47,7 @@ jobs:
           check_suite unit 10
 
   integration:
+    timeout-minutes: *check_timeout
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -87,6 +89,7 @@ jobs:
           check_suite integration 10
 
   performance:
+    timeout-minutes: *check_timeout
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
