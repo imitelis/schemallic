@@ -18,7 +18,7 @@
 
 ## CI/CD
 
-GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks master pushes and owns releasing. Both reuse the same check workflows.
+GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks master pushes and owns releasing. Both reuse the same check workflows. Dispatch-only inputs are normalized with `github.event_name == 'workflow_dispatch' && inputs.<name> || <typed default>` before being passed to reusable workflows, because `inputs.*` is empty on push events.
 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
