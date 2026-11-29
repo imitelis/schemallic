@@ -67,7 +67,7 @@ jobs:
               patch|minor|major) bump_labels+=("$label") ;;
             esac
           done
-          [[ ${#bump_labels[@]} -eq 1 ]] || fail "Release PR must have exactly one of patch, minor or major label."
+          [[ ${#bump_labels[@]} -eq 1 ]] || fail "release PR must have exactly one of patch, minor or major label"
 
           before="$BEFORE"
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
@@ -78,16 +78,16 @@ jobs:
 
           old=$(git show "$before:project.clj" | sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' | head -1)
           new=$(sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' project.clj | head -1)
-          [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Previous version is not semantic: $old"
-          [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "New version is not semantic: $new"
-          [[ "$new" != "$old" ]] || fail "Version must change from $old."
+          [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "previous version is not semantic: $old"
+          [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "new version is not semantic: $new"
+          [[ "$new" != "$old" ]] || fail "version must change from $old"
 
-          grep -q "^## \[$new\]" CHANGELOG.md || fail "CHANGELOG.md has no [$new] section."
+          grep -q "^## \[$new\]" CHANGELOG.md || fail "CHANGELOG.md has no [$new] section"
           section=$(sed -n "/^## \[$new\]/,/^## \[/p" CHANGELOG.md)
-          grep -q '^- ' <<< "$section" || fail "## [$new] has no description entries."
+          grep -q '^- ' <<< "$section" || fail "## [$new] has no description entries"
 
-          grep -q -- "$new" README.md || fail "README.md has no $new reference."
-          ! grep -q -- "$old" README.md || fail "README.md still references $old."
+          grep -q -- "$new" README.md || fail "README.md has no $new reference"
+          ! grep -q -- "$old" README.md || fail "README.md still references $old"
 
           echo "release=true" >> "$GITHUB_OUTPUT"
           echo
