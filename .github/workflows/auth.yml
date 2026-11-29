@@ -42,6 +42,7 @@ jobs:
             exit 0
           fi
           if [ "$ACTOR" != "$OWNER" ]; then
+            echo
             echo "::error::Only $OWNER can run forced replays." >&2
             exit 1
           fi

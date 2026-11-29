@@ -54,16 +54,19 @@ jobs:
           set -o pipefail
           lein lint-fix 2>&1 | tee /tmp/lint-fix.log
           if grep -q '^Reformatting ' /tmp/lint-fix.log; then
+            echo
             echo "::error::lein lint-fix reformatted files. Run 'lein lint-fix' locally and commit the result."
             grep '^Reformatting ' /tmp/lint-fix.log || true
             exit 1
           fi
           if ! tail -n 1 /tmp/lint-fix.log | grep -q 'all good!'; then
+            echo
             echo "::error::lein lint-fix did not end with a clean status."
             tail -n 20 /tmp/lint-fix.log || true
             exit 1
           fi
           if ! git diff --exit-code --; then
+            echo
             echo "::error::lein lint-fix modified tracked files. Run 'lein lint-fix' locally and commit the result."
             exit 1
           fi
@@ -100,4 +103,7 @@ jobs:
         with:
           go-version: 'stable'
       - name: Run actionlint
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/*.yml
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/*.yml
+          echo
+          echo "actionlint passed: no workflow issues"

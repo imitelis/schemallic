@@ -75,6 +75,7 @@ jobs:
       - name: Deploy to Clojars
         if: steps.check.outputs.released != 'true'
         env:
+          VERSION: ${{ steps.check.outputs.version }}
           CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
           CLOJARS_PASSWORD: ${{ secrets.CLOJARS_PASSWORD }}
         run: |
@@ -82,3 +83,5 @@ jobs:
           lein pom
           lein jar
           lein deploy clojars
+          echo
+          echo "deploy clojars: published $VERSION"

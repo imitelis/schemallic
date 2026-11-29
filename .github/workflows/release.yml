@@ -32,6 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$TARGET_SHA" ] && [ -z "$RELEASE_TOKEN" ]; then
+            echo
             echo "::error::RELEASE_TOKEN is required for target_sha." >&2
             exit 1
           fi
@@ -63,3 +64,5 @@ jobs:
             git push origin "refs/tags/$tag"
           fi
           gh release create "$tag" --verify-tag --title "$VERSION" --generate-notes
+          echo
+          echo "release tag: created $tag at $TARGET_SHA"

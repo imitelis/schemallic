@@ -64,11 +64,12 @@ jobs:
             exit 0
           fi
           if [ "$FORCE" != "true" ]; then
+            echo
             echo "::error::target_sha is only supported with force_release." >&2
             exit 1
           fi
-          git cat-file -e "$TARGET_SHA^{commit}" || { echo "::error::target_sha is not a commit." >&2; exit 1; }
-          git merge-base --is-ancestor "$TARGET_SHA" HEAD || { echo "::error::target_sha is not on master." >&2; exit 1; }
+          git cat-file -e "$TARGET_SHA^{commit}" || { echo; echo "::error::target_sha is not a commit." >&2; exit 1; }
+          git merge-base --is-ancestor "$TARGET_SHA" HEAD || { echo; echo "::error::target_sha is not on master." >&2; exit 1; }
           echo "sha=$(git rev-parse "$TARGET_SHA")" >> "$GITHUB_OUTPUT"
 
       - name: Check merged bump PR
@@ -77,6 +78,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ inputs.sha }}
+          TARGET_SHA: ${{ inputs.target_sha }}
           FORCE: ${{ inputs.force_release }}
         run: |
           set -euo pipefail
@@ -85,6 +87,8 @@ jobs:
               echo "release=true"
               echo "forced=true"
             } >> "$GITHUB_OUTPUT"
+            echo
+            echo "mark release: forced replay at ${TARGET_SHA:-$SHA}"
             exit 0
           fi
           prs=$(gh api "repos/$REPO/commits/$SHA/pulls")
@@ -95,3 +99,9 @@ jobs:
             echo "forced=false"
             echo "labels=$labels"
           } >> "$GITHUB_OUTPUT"
+          echo
+          if [ "$release" = "true" ]; then
+            echo "mark release: bump detected with labels $labels"
+          else
+            echo "mark release: no bump PR detected"
+          fi

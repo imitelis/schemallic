@@ -25,4 +25,7 @@ jobs:
           sudo mv lein /usr/local/bin/
 
       - name: Compile code
-        run: lein compile
+        run: |
+          lein compile
+          echo
+          echo "compile passed: namespaces loaded"

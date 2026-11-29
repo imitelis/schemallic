@@ -48,12 +48,15 @@ jobs:
           set -euo pipefail
 
           fail() {
+            echo
             echo "::error::$1"
             exit 1
           }
 
           if [[ "$MARKED" != "true" ]]; then
             echo "release=false" >> "$GITHUB_OUTPUT"
+            echo
+            echo "guard bump: not marked; skipping validation"
             exit 0
           fi
 
@@ -87,3 +90,5 @@ jobs:
           ! grep -q -- "$old" README.md || fail "README.md still references $old."
 
           echo "release=true" >> "$GITHUB_OUTPUT"
+          echo
+          echo "guard bump: valid ${bump_labels[0]} release for $new"

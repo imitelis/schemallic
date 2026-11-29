@@ -33,12 +33,14 @@ jobs:
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
               if [ -z "$got" ]; then
+                echo
                 echo "Could not parse assertions for $suite run $i" >&2
                 exit 1
               fi
               if [ -z "$expected" ]; then
                 expected=$got
               elif [ "$got" != "$expected" ]; then
+                echo
                 echo "Non-deterministic assertions in $suite: expected $expected, got $got on run $i" >&2
                 exit 1
               fi
@@ -77,12 +79,14 @@ jobs:
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
               if [ -z "$got" ]; then
+                echo
                 echo "Could not parse assertions for $suite run $i" >&2
                 exit 1
               fi
               if [ -z "$expected" ]; then
                 expected=$got
               elif [ "$got" != "$expected" ]; then
+                echo
                 echo "Non-deterministic assertions in $suite: expected $expected, got $got on run $i" >&2
                 exit 1
               fi
@@ -121,12 +125,14 @@ jobs:
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
               if [ -z "$got" ]; then
+                echo
                 echo "Could not parse assertions for $suite run $i" >&2
                 exit 1
               fi
               if [ -z "$expected" ]; then
                 expected=$got
               elif [ "$got" != "$expected" ]; then
+                echo
                 echo "Non-deterministic assertions in $suite: expected $expected, got $got on run $i" >&2
                 exit 1
               fi
