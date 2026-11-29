@@ -77,7 +77,7 @@ jobs:
 
   deploy:
     needs: [mark, guard]
-    if: needs.mark.outputs.forced == 'true' || needs.guard.outputs.release == 'true'
+    if: always() && (needs.mark.outputs.forced == 'true' || needs.guard.outputs.release == 'true')
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
 
