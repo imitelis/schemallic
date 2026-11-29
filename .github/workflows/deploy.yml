@@ -13,8 +13,6 @@ permissions:
 jobs:
   clojars:
     runs-on: ubuntu-latest
-    env:
-      GNUPGHOME: /tmp/gnupg
     outputs:
       version: ${{ steps.check.outputs.version }}
     steps:
@@ -60,6 +58,8 @@ jobs:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
           mkdir -p "$GNUPGHOME"
           chmod 700 "$GNUPGHOME"
           printf 'use-agent\nno-tty\npinentry-mode loopback\n' > "$GNUPGHOME/gpg.conf"
