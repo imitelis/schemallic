@@ -30,7 +30,8 @@ jobs:
 
   guard:
     needs: [build]
-    if: contains(github.event.pull_request.labels.*.name, 'bump')
+    if: startsWith(github.event.pull_request.title, 'bump:')
     uses: ./.github/workflows/guard.yml
     with:
       marked: true
+      labels: ${{ join(github.event.pull_request.labels.*.name, ',') }}

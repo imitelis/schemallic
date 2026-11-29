@@ -22,9 +22,9 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
-| `ci.yml` | PR to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard` | Checks always run; `guard` validates PRs labeled `bump` only; never deploys |
-| `cd.yml` | push to `master` or manual dispatch | `lint`, `test`, `assertion`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR label; `guard` and `deploy` only run for labeled releases; manual `force_release` replays deploy for the current version and skips guard; `release` calls `release.yml` after deploy succeeds |
-| `guard.yml` | reusable | `check` | Validates a labeled bump and outputs `release` and `version` |
+| `ci.yml` | PR to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` titles and requires exactly one `patch`, `minor` or `major` label; never deploys |
+| `cd.yml` | push to `master` or manual dispatch | `lint`, `test`, `assertion`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; `release` calls `release.yml` after deploy succeeds |
+| `guard.yml` | reusable | `check` | Validates bump labels and metadata and outputs `release` and `version` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
 | `assertion.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
@@ -35,24 +35,28 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 
 ## Releases
 
-One release covers any number of merged PRs. Versions are cut in a separate release PR that contains no code and changes only:
+One release covers any number of merged PRs. Versions are cut in a separate release PR. Mark it by starting the title with `bump:` and adding exactly one of the `patch`, `minor` or `major` labels; these are GitHub PR labels, not text in the commit message. The title suffix is only a convention, so `bump: version` works as well as `bump: major`. Squash-merge keeps the PR title as the master commit subject.
 
-- `project.clj`: the version on the first line, exactly one step above the previous version
-- `CHANGELOG.md`: a dated `## [X.Y.Z]` section with change categories and entries, its link reference, and an updated `[Unreleased]` compare link
-- `README.md`: every version reference
+`guard.yml` checks only that:
 
-Add the `bump` label to the release PR and squash-merge it into `master`. A `bump:` title is still a useful convention, but the label is what marks the release; squash-merge keeps the PR title as the master commit subject.
+- `project.clj` has a semantic version that differs from the previous version
+- `CHANGELOG.md` has a `## [X.Y.Z]` section for that version with at least one bullet describing the release
+- `README.md` mentions the new version and no longer mentions the old one
+
+Keep release PRs limited to those files; `guard.yml` no longer enforces the file list.
 
 ### Which bump?
 
-| Recommended title | From `1.4.2` | Use when |
+Any title starting with `bump:` works; the label chooses the bump type.
+
+| Label | From `1.4.2` | Use when |
 |-------|--------------|----------|
-| `bump: fix` / `bump: patch` | `1.4.3` | Backwards-compatible bug fix or internal change |
-| `bump: minor` | `1.5.0` | Backwards-compatible feature |
-| `bump: major` | `2.0.0` | Incompatible API change or first stable release |
+| `patch` | `1.4.3` | Backwards-compatible bug fix or internal change |
+| `minor` | `1.5.0` | Backwards-compatible feature |
+| `major` | `2.0.0` | Incompatible API change or first stable release |
 
-Major version zero is unstable by SemVer: during `0.x`, `minor` is commonly used for API changes too. `guard.yml` only requires the version to increase and the release metadata to be consistent; the choice of next version is yours.
+Major version zero is unstable by SemVer: during `0.x`, `minor` is commonly used for API changes too. `guard.yml` only requires the version to change and the release metadata to be consistent; the choice of next version is yours.
 
-`ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the PR has the `bump` label. PR guard is validation only: PRs never deploy, and unlabeled PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then `mark` looks up the merged PR label and calls `guard.yml` before deploying. A valid labeled bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. If deploy fails after a valid bump because of a transient infrastructure or publishing issue, replay `cd.yml` manually with `force_release` enabled to retry the current version without guard; this is for replays only, not for cutting new versions. Once the deploy job succeeds, `cd.yml` calls `release.yml` with the deployed version to create a `vX.Y.Z` tag and GitHub Release from the bump commit; the step is idempotent and skips when the release already exists. `deploy.yml` checks the tag and Clojars version before publishing.
+`ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the title starts with `bump:`. PR guard is validation only: PRs never deploy, and non-bump PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then `mark` looks up the merged PR title and semantic label and calls `guard.yml` before deploying. A valid bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. If deploy fails after a valid bump because of a transient infrastructure or publishing issue, replay `cd.yml` manually with `force_release` enabled to retry the current version without guard; this is for replays only, not for cutting new versions. Once the deploy job succeeds, `cd.yml` calls `release.yml` with the deployed version to create a `vX.Y.Z` tag and GitHub Release from the bump commit; the step is idempotent and skips when the release already exists. `deploy.yml` checks the tag and Clojars version before publishing.
 
 Release artifacts are signed with GPG key fingerprint `10826822495E02A8E1273EC4546F51ABA7CC1BC5`. Import `doc/signing-key.asc` and verify the detached signature shipped with each Clojars artifact, for example `gpg --verify schemallic-X.Y.Z.jar.asc schemallic-X.Y.Z.jar`.
