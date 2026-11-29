@@ -67,6 +67,8 @@ jobs:
             echo "::error::lein lint-fix modified tracked files. Run 'lein lint-fix' locally and commit the result."
             exit 1
           fi
+          echo
+          echo "drift check passed: no reformatting"
 
   eastwood:
     timeout-minutes: *check_timeout
