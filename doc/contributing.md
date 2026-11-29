@@ -22,12 +22,12 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
-| `ci.yml` | PR to `master` | `lint`, `test`, `assertion`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` titles and requires exactly one `patch`, `minor` or `major` label; never deploys |
-| `cd.yml` | push to `master` or manual dispatch | `lint`, `test`, `assertion`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; `release` calls `release.yml` after deploy succeeds |
+| `ci.yml` | PR to `master` | `lint`, `test`, `assertions`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` titles and requires exactly one `patch`, `minor` or `major` label; never deploys |
+| `cd.yml` | push to `master` or manual dispatch | `lint`, `test`, `assertions`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; `release` calls `release.yml` after deploy succeeds |
 | `guard.yml` | reusable | `check` | Validates release labels and metadata and outputs `release` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
-| `assertion.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
+| `assertions.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
 | `compile.yml` | reusable | `compile` | `lein compile` |
 | `build.yml` | reusable | `jar` | `lein pom` and `lein jar` |
 | `deploy.yml` | reusable | `clojars` | Deploy GPG-signed artifacts to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME`, `CLOJARS_PASSWORD`, `GPG_PRIVATE_KEY`, and `GPG_PASSPHRASE` secrets; outputs `version` |
