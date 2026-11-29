@@ -28,20 +28,24 @@ jobs:
             local runs=${2:-10}
             local expected=""
             for i in $(seq 1 "$runs"); do
+              echo
               echo "== $suite run $i/$runs =="
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
               if [ -z "$got" ]; then
-                echo "Could not parse assertions for $suite run $i" >&2
+                echo
+                echo "::error::$suite run $i: could not parse assertion count" >&2
                 exit 1
               fi
               if [ -z "$expected" ]; then
                 expected=$got
               elif [ "$got" != "$expected" ]; then
-                echo "Non-deterministic assertions in $suite: expected $expected, got $got on run $i" >&2
+                echo
+                echo "::error::$suite run $i: non-deterministic assertions; expected $expected, got $got" >&2
                 exit 1
               fi
             done
+            echo
             echo "$suite assertions stable: $expected"
           }
           check_suite unit 10
@@ -70,20 +74,24 @@ jobs:
             local runs=${2:-10}
             local expected=""
             for i in $(seq 1 "$runs"); do
+              echo
               echo "== $suite run $i/$runs =="
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
               if [ -z "$got" ]; then
-                echo "Could not parse assertions for $suite run $i" >&2
+                echo
+                echo "::error::$suite run $i: could not parse assertion count" >&2
                 exit 1
               fi
               if [ -z "$expected" ]; then
                 expected=$got
               elif [ "$got" != "$expected" ]; then
-                echo "Non-deterministic assertions in $suite: expected $expected, got $got on run $i" >&2
+                echo
+                echo "::error::$suite run $i: non-deterministic assertions; expected $expected, got $got" >&2
                 exit 1
               fi
             done
+            echo
             echo "$suite assertions stable: $expected"
           }
           check_suite integration 10
@@ -112,20 +120,24 @@ jobs:
             local runs=${2:-10}
             local expected=""
             for i in $(seq 1 "$runs"); do
+              echo
               echo "== $suite run $i/$runs =="
               lein "$suite" 2>&1 | tee "/tmp/${suite}-${i}.log"
               got=$(grep -Eo 'Ran [0-9]+ tests containing [0-9]+ assertions\.' "/tmp/${suite}-${i}.log" | tail -1 | grep -Eo 'containing [0-9]+' | awk '{print $2}')
               if [ -z "$got" ]; then
-                echo "Could not parse assertions for $suite run $i" >&2
+                echo
+                echo "::error::$suite run $i: could not parse assertion count" >&2
                 exit 1
               fi
               if [ -z "$expected" ]; then
                 expected=$got
               elif [ "$got" != "$expected" ]; then
-                echo "Non-deterministic assertions in $suite: expected $expected, got $got on run $i" >&2
+                echo
+                echo "::error::$suite run $i: non-deterministic assertions; expected $expected, got $got" >&2
                 exit 1
               fi
             done
+            echo
             echo "$suite assertions stable: $expected"
           }
           check_suite performance 10

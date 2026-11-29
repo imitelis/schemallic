@@ -32,12 +32,19 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT" != 'workflow_dispatch' ]; then
+            echo
+            echo "auth passed: no forced replay requested"
             exit 0
           fi
           if [ "$FORCE" != 'true' ] && [ -z "$TARGET_SHA" ]; then
+            echo
+            echo "auth passed: no forced replay requested"
             exit 0
           fi
           if [ "$ACTOR" != "$OWNER" ]; then
+            echo
             echo "::error::Only $OWNER can run forced replays." >&2
             exit 1
           fi
+          echo
+          echo "auth passed: forced replay authorized"
