@@ -28,8 +28,8 @@ jobs:
   auth:
     uses: ./.github/workflows/auth.yml
     with:
-      force_release: ${{ inputs.force_release }}
-      target_sha: ${{ inputs.target_sha }}
+      force_release: ${{ github.event_name == 'workflow_dispatch' && inputs.force_release || false }}
+      target_sha: ${{ github.event_name == 'workflow_dispatch' && inputs.target_sha || '' }}
 
   lint:
     needs: [auth]
@@ -58,8 +58,8 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      target_sha: ${{ inputs.target_sha }}
-      force_release: ${{ inputs.force_release }}
+      target_sha: ${{ github.event_name == 'workflow_dispatch' && inputs.target_sha || '' }}
+      force_release: ${{ github.event_name == 'workflow_dispatch' && inputs.force_release || false }}
       sha: ${{ github.sha }}
 
   guard:
