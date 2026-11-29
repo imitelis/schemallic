@@ -31,7 +31,6 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     outputs:
       release: ${{ steps.validate.outputs.release }}
       version: ${{ steps.validate.outputs.version }}

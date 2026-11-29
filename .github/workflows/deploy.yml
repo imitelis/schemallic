@@ -13,7 +13,6 @@ permissions:
 jobs:
   clojars:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     outputs:
       version: ${{ steps.check.outputs.version }}
     steps:
