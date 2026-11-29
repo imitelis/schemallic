@@ -25,91 +25,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  authorize:
+  auth:
     uses: ./.github/workflows/auth.yml
     with:
       force_release: ${{ inputs.force_release }}
       target_sha: ${{ inputs.target_sha }}
 
   lint:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/lint.yml
 
   test:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/test.yml
 
   assertions:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/assertions.yml
 
   compile:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [authorize, lint, test, assertions, compile]
+    needs: [auth, lint, test, assertions, compile]
     uses: ./.github/workflows/build.yml
 
   mark:
     needs: [build]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    uses: ./.github/workflows/mark.yml
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      release: ${{ steps.check.outputs.release }}
-      forced: ${{ steps.check.outputs.forced }}
-      labels: ${{ steps.check.outputs.labels }}
-      target_sha: ${{ steps.target.outputs.sha }}
-    steps:
-      - name: Checkout code
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.target_sha != '' }}
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      - name: Validate target SHA
-        id: target
-        env:
-          TARGET_SHA: ${{ inputs.target_sha }}
-          FORCE: ${{ inputs.force_release }}
-          SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          if [ -z "$TARGET_SHA" ]; then
-            echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$FORCE" != "true" ]; then
-            echo "::error::target_sha is only supported with force_release." >&2
-            exit 1
-          fi
-          git cat-file -e "$TARGET_SHA^{commit}" || { echo "::error::target_sha is not a commit." >&2; exit 1; }
-          git merge-base --is-ancestor "$TARGET_SHA" HEAD || { echo "::error::target_sha is not on master." >&2; exit 1; }
-          echo "sha=$(git rev-parse "$TARGET_SHA")" >> "$GITHUB_OUTPUT"
-
-      - name: Check merged bump PR
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          FORCE: ${{ inputs.force_release }}
-        run: |
-          set -euo pipefail
-          if [ "$FORCE" = "true" ]; then
-            echo "release=true" >> "$GITHUB_OUTPUT"
-            echo "forced=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          prs=$(gh api "repos/$REPO/commits/$SHA/pulls")
-          release=$(jq 'any(.[]; (.title | startswith("bump:")) and (([.labels[]?.name] | map(select(. == "patch" or . == "minor" or . == "major")) | length) == 1))' <<< "$prs")
-          labels=$(jq -r '[.[]?.labels[]?.name | select(. == "patch" or . == "minor" or . == "major")] | unique | join(",")' <<< "$prs")
-          echo "release=$release" >> "$GITHUB_OUTPUT"
-          echo "forced=false" >> "$GITHUB_OUTPUT"
-          echo "labels=$labels" >> "$GITHUB_OUTPUT"
+    with:
+      target_sha: ${{ inputs.target_sha }}
+      force_release: ${{ inputs.force_release }}
+      sha: ${{ github.sha }}
 
   guard:
     needs: [build, mark]

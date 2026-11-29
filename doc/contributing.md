@@ -23,16 +23,17 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
 | `ci.yml` | PR to `master` | `lint`, `test`, `assertions`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` titles and requires exactly one `patch`, `minor` or `major` label; never deploys |
-| `cd.yml` | push to `master` or manual dispatch | `authorize`, `lint`, `test`, `assertions`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; forced replays are owner-only; `release` calls `release.yml` after deploy succeeds |
-| `auth.yml` | reusable | `auth` | Allow forced replays only for the repository owner |
-| `guard.yml` | reusable | `check` | Validates release labels and metadata and outputs `release` |
+| `cd.yml` | push to `master` or manual dispatch | `auth`, `lint`, `test`, `assertions`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; forced replays are owner-only; `release` calls `release.yml` after deploy succeeds |
+| `auth.yml` | reusable | `owner` | Allow forced replays only for the repository owner |
+| `mark.yml` | reusable | `release` | Validate the target SHA and merged bump PR, then output release metadata |
+| `guard.yml` | reusable | `bump` | Validates release labels and metadata and outputs `release` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
 | `assertions.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
-| `compile.yml` | reusable | `compile` | `lein compile` |
+| `compile.yml` | reusable | `clojure` | `lein compile` |
 | `build.yml` | reusable | `jar` | `lein pom` and `lein jar` |
 | `deploy.yml` | reusable | `clojars` | Deploy GPG-signed artifacts to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME`, `CLOJARS_PASSWORD`, `GPG_PRIVATE_KEY`, and `GPG_PASSPHRASE` secrets; outputs `version` |
-| `release.yml` | reusable | `release` | Create a `vX.Y.Z` tag and GitHub Release from the bump commit; forced target tags require `RELEASE_TOKEN` with workflow scope; idempotent |
+| `release.yml` | reusable | `tag` | Create a `vX.Y.Z` tag and GitHub Release from the bump commit; forced target tags require `RELEASE_TOKEN` with workflow scope; idempotent |
 
 ## Releases
 
