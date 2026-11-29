@@ -30,6 +30,7 @@ jobs:
 
       - name: Install Leiningen
         run: |
+          set -euo pipefail
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
