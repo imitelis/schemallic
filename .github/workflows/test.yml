@@ -10,7 +10,7 @@ on:
 jobs:
   unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: &test-timeout 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -29,7 +29,7 @@ jobs:
 
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: *test-timeout
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -48,7 +48,7 @@ jobs:
 
   performance:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: *test-timeout
     steps:
       - name: Checkout code
         uses: actions/checkout@v5

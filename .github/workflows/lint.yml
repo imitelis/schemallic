@@ -10,7 +10,7 @@ on:
 jobs:
   cljfmt:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: &lint-timeout 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -39,7 +39,7 @@ jobs:
 
   drift:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: *lint-timeout
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -70,7 +70,7 @@ jobs:
 
   eastwood:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: *lint-timeout
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
