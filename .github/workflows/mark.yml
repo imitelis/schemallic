@@ -61,16 +61,29 @@ jobs:
           set -euo pipefail
           if [ -z "$TARGET_SHA" ]; then
             echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+            echo
+            echo "mark target: using $SHA"
             exit 0
           fi
           if [ "$FORCE" != "true" ]; then
             echo
-            echo "::error::target_sha is only supported with force_release." >&2
+            echo "::error::target_sha is only supported with force_release" >&2
             exit 1
           fi
-          git cat-file -e "$TARGET_SHA^{commit}" || { echo; echo "::error::target_sha is not a commit." >&2; exit 1; }
-          git merge-base --is-ancestor "$TARGET_SHA" HEAD || { echo; echo "::error::target_sha is not on master." >&2; exit 1; }
-          echo "sha=$(git rev-parse "$TARGET_SHA")" >> "$GITHUB_OUTPUT"
+          if ! git cat-file -e "$TARGET_SHA^{commit}"; then
+            echo
+            echo "::error::target_sha is not a commit" >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$TARGET_SHA" HEAD; then
+            echo
+            echo "::error::target_sha is not on master" >&2
+            exit 1
+          fi
+          resolved_sha=$(git rev-parse "$TARGET_SHA")
+          echo "sha=$resolved_sha" >> "$GITHUB_OUTPUT"
+          echo
+          echo "mark target: resolved $TARGET_SHA to $resolved_sha"
 
       - name: Check merged bump PR
         id: check
@@ -78,7 +91,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ inputs.sha }}
-          TARGET_SHA: ${{ inputs.target_sha }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
           FORCE: ${{ inputs.force_release }}
         run: |
           set -euo pipefail
@@ -88,7 +101,7 @@ jobs:
               echo "forced=true"
             } >> "$GITHUB_OUTPUT"
             echo
-            echo "mark release: forced replay at ${TARGET_SHA:-$SHA}"
+            echo "mark release: forced replay at $TARGET_SHA"
             exit 0
           fi
           prs=$(gh api "repos/$REPO/commits/$SHA/pulls")

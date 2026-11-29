@@ -19,11 +19,13 @@ jobs:
           java-version: '21'
       - name: Install Leiningen
         run: |
+          set -euo pipefail
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
       - name: Install clj-kondo
         run: |
+          set -euo pipefail
           VERSION=2025.10.23
           curl -fsSL -o /tmp/clj-kondo.zip "https://github.com/clj-kondo/clj-kondo/releases/download/v${VERSION}/clj-kondo-${VERSION}-linux-amd64.zip"
           unzip -o /tmp/clj-kondo.zip -d /tmp/clj-kondo
@@ -46,6 +48,7 @@ jobs:
           java-version: '21'
       - name: Install Leiningen
         run: |
+          set -euo pipefail
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
@@ -55,19 +58,19 @@ jobs:
           lein lint-fix 2>&1 | tee /tmp/lint-fix.log
           if grep -q '^Reformatting ' /tmp/lint-fix.log; then
             echo
-            echo "::error::lein lint-fix reformatted files. Run 'lein lint-fix' locally and commit the result."
+            echo "::error::lein lint-fix reformatted files; run 'lein lint-fix' locally and commit the result" >&2
             grep '^Reformatting ' /tmp/lint-fix.log || true
             exit 1
           fi
           if ! tail -n 1 /tmp/lint-fix.log | grep -q 'all good!'; then
             echo
-            echo "::error::lein lint-fix did not end with a clean status."
+            echo "::error::lein lint-fix did not end with a clean status" >&2
             tail -n 20 /tmp/lint-fix.log || true
             exit 1
           fi
           if ! git diff --exit-code --; then
             echo
-            echo "::error::lein lint-fix modified tracked files. Run 'lein lint-fix' locally and commit the result."
+            echo "::error::lein lint-fix modified tracked files; run 'lein lint-fix' locally and commit the result" >&2
             exit 1
           fi
           echo
@@ -86,6 +89,7 @@ jobs:
           java-version: '21'
       - name: Install Leiningen
         run: |
+          set -euo pipefail
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
@@ -104,6 +108,7 @@ jobs:
           go-version: 'stable'
       - name: Run actionlint
         run: |
+          set -euo pipefail
           go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/*.yml
           echo
           echo "actionlint passed: no workflow issues"
