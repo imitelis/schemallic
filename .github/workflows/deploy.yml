@@ -13,6 +13,8 @@ permissions:
 jobs:
   clojars:
     runs-on: ubuntu-latest
+    env:
+      GNUPGHOME: ${{ runner.temp }}/gnupg
     outputs:
       version: ${{ steps.check.outputs.version }}
     steps:
@@ -50,6 +52,22 @@ jobs:
             exit 0
           fi
           echo "released=false" >> "$GITHUB_OUTPUT"
+
+      - name: Import GPG signing key
+        if: steps.check.outputs.released != 'true'
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
+          printf 'use-agent\nno-tty\npinentry-mode loopback\n' > "$GNUPGHOME/gpg.conf"
+          printf 'allow-loopback-pinentry\ndefault-cache-ttl 3600\nmax-cache-ttl 3600\n' > "$GNUPGHOME/gpg-agent.conf"
+          gpgconf --kill gpg-agent
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --yes --import
+          printf '%s' 'unlock' > "$RUNNER_TEMP/gpg-unlock.txt"
+          printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --detach-sign --output "$RUNNER_TEMP/gpg-unlock.sig" "$RUNNER_TEMP/gpg-unlock.txt"
 
       - name: Deploy to Clojars
         if: steps.check.outputs.released != 'true'
