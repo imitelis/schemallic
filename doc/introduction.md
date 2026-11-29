@@ -27,6 +27,7 @@ Schemallic can be used for:
 - Random schemas, EDN data and conforming test data with fixed values or deterministic seeds
 - *schema* comparison, compatibility and composition
 - Custom schema types and `malli` introspection
+- clj-kondo exports for `s/def`, `s/defn`, and `s/=>` so editors resolve Schemallic macros
 
 Existing `schema.core` definitions convert to `malli` forms, so projects can migrate without rewriting their schemas.
 
@@ -50,6 +51,13 @@ The center is `SchemallicConverter` (`src/schemallic/converter/protocol.clj`). I
 - `schemallic.malli`: validate, explain, humanize, coerce, encode, decode, form, type, json-schema
 - `schemallic.ops`: equal, equiv, extend, merge, intersect, patch, info
 - `schemallic.gen`: gen-schema, gen-edn, gen-data, data seeds, deterministic rand-seeds
+
+### Editor / clj-kondo
+
+Schemallic ships clj-kondo exports for `schemallic.core/def`, `defn`, and `=>`, so editors using clj-kondo/clojure-lsp should resolve them without "unresolved symbol" warnings.
+
+- **clojure-lsp / Calva / most editors**: imports are picked up from the classpath automatically. After upgrading, refresh the classpath or restart the LSP; if needed, clear `.lsp/.cache` and `.clj-kondo/.cache`.
+- **clj-kondo CLI**: copy library configs with `clj-kondo --lint "$(lein classpath)" --dependencies --parallel --copy-configs` (or the deps.edn classpath equivalent).
 
 ### Basic usage
 
@@ -452,3 +460,10 @@ Any map form in arg position triggers map destructuring; any vector form trigger
 ```
 
 Forgetting the `:-` is easy when migrating from an un-annotated `def`; it fails **silently** (you get a plain var instead of a validation error), so check the arg shape when a validated variable doesn't seem to be enforcing anything.
+
+## Editor / clj-kondo
+
+Schemallic ships clj-kondo exports for `schemallic.core/def`, `defn`, and `=>`, so editors using clj-kondo/clojure-lsp should resolve them without "unresolved symbol" warnings.
+
+- **clojure-lsp / Calva / most editors**: imports are picked up from the classpath automatically. After upgrading, refresh the classpath or restart the LSP; if needed, clear `.lsp/.cache` and `.clj-kondo/.cache`.
+- **clj-kondo CLI**: copy library configs with `clj-kondo --lint "$(lein classpath)" --dependencies --parallel --copy-configs` (or the deps.edn classpath equivalent).
