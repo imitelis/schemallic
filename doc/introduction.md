@@ -1,16 +1,14 @@
 # Introduction
 
-## At a glance
-
-*/SKEE-muh-lik/*
+## schemallic *(/SKEE-muh-lik/)*
 
 `schemallic` = `schema` + `malli` + `pydantic`
 
-Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations — plus much more.
+Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations — plus *much more*.
 
-Schemallic is a cross-ecosystem *schema* toolkit for Clojure: it keeps the `schema.core` syntax you already know, adds `pydantic`-style inline constraints, and runs validation, coercion and schema ops through `malli`. It generates random schemas and seeded data, compares and combines schemas, and offers optional `reitit` integration.
+Schemallic is a cross-ecosystem *schema* toolkit for Clojure: it keeps the `schema.core` syntax you already know, adds `pydantic`-style inline constraints, and runs validation, coercion and schema ops through `malli`. It generates random schemas and seeded data, compares and combines schemas, and offers *optional* `reitit` integration.
 
-A semantic bridge between `schema.core` and `malli`.
+A *semantic bridge* between `schema.core` and `malli`.
 
 ## Why Schemallic?
 
@@ -30,17 +28,17 @@ Schemallic can be used for:
 
 Existing `schema.core` definitions convert to `malli` forms, so projects can migrate without rewriting their schemas.
 
-The point is not `schema.core` vs `malli`. The point is: use everything from `malli` (and more), and still keep `schema.core` syntax.
+The point is *not* `schema.core` vs `malli`. The point is: use everything from `malli` (and more), and still keep `schema.core` syntax.
 
 ## Usage
 
 ### How it works
 
-**Schemallic** converts one way: `schema.core` forms -> `malli` forms. There is no reverse conversion.
+**Schemallic** converts one way: `schema.core` forms -> `malli` forms. There is *no reverse conversion*.
 
 The center is `SchemallicConverter` (`src/schemallic/converter/protocol.clj`). Its default implementation lives in `converter/core.clj`. `p/convert` delegates to an `s->m` multimethod dispatched by `resolve-type`: primitive, predicate, combinator, fn schema, regex, map/vector/set, recursive, or literal fallback. Handlers in `converter/handlers.clj` call the same dispatch for nested values, so conversion recurses through the whole schema. Maps become closed `[:map {:closed true} ...]` unless metadata opts out. Results are cached by object identity.
 
-`s/def` captures reader metadata at macro time when needed, stores named schemas in the protocol-backed def-macro registry, and attaches the converted `malli` form to the var. Props are split into `malli`-native props, native `[:re]` schemas, `[:and ...]` constraints and gen-only hints. `s/recursive #'Name` produces `[:schema {:registry ...} key]`; self-references become `[:ref key]`. Custom `:inst` and `:number` live on `default-malli-registry`, which `schemallic.malli` uses automatically; pass it explicitly only for raw `malli` calls.
+`s/def` captures reader metadata at macro time when needed, stores named schemas in the protocol-backed def-macro registry, and attaches the converted `malli` form to the var. Props are split into `malli`-native props, native `[:re]` schemas, `[:and ...]` constraints and gen-only hints. `s/recursive #'Name` produces `[:schema {:registry ...} key]`; self-references become `[:ref key]`. Custom `:inst` and `:number` live on `default-malli-registry`, which `schemallic.malli` uses automatically; pass it explicitly *only* for raw `malli` calls.
 
 `malli`, `gen` and `ops` all consume converted forms. Validation/coercion/introspection go through `malli` with `CoercionTransformer` for encode/decode/coerce. `gen-data` builds data from the converted schema and retries generation failures; ops compare or compose `malli` forms. Errors are `ex-info` with a machine-readable `:code`, and converter failures carry a trail through the schema tree.
 

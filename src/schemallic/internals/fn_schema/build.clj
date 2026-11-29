@@ -1,18 +1,20 @@
 (ns ^:no-doc schemallic.internals.fn-schema.build
-  "Schema form construction: build [:-> ...] and [:function ...] Malli schemas."
+  "Schema form construction: build `[:-> ...]` and `[:function ...]` Malli schemas."
   (:require
    [clojure.walk :as walk]
    [schema.core :as s]
    [schemallic.internals.fn-schema.resolve :as resolve]))
 
 (s/defn build-fn-schema :- [s/Any]
-  "Build a Malli [:-> ...] schema form from a return type and argument types.
+  "Build a Malli `[:-> ...]` schema form from a return type and argument types.
 
+   ```clojure
    (build-fn-schema s/Int [s/Int s/Int])
    => [:-> :int :int :int]
 
    (build-fn-schema {:id s/Int} [s/Str])
-   => [:-> :string (schemallic.converter.protocol/convert {:id s/Int})]"
+   => [:-> :string (schemallic.converter.protocol/convert {:id s/Int})]
+   ```"
   [return-type :- s/Any
    arg-types :- [s/Any]]
   (into [:->]
@@ -20,9 +22,9 @@
                 [(resolve/resolve-schema-type return-type)])))
 
 (s/defn build-multi-arity-schema :- [s/Any]
-  "Build a Malli [:function ...] schema from multiple arity definitions.
+  "Build a Malli `[:function ...]` schema from multiple arity definitions.
 
-   Each arity form is a list: (=> ReturnType ArgType1 ArgType2 ...)
+   Each arity form is a list: `(=> ReturnType ArgType1 ArgType2 ...)`.
    Symbols inside are resolved at macro time."
   [arity-forms :- [s/Any]]
   (into [:function]

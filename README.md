@@ -1,18 +1,16 @@
-# schemallic
+# schemallic *(/SKEE-muh-lik/)*
 
 [![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
 [![CD](https://github.com/imitelis/schemallic/actions/workflows/cd.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/cd.yml)
 
-*/SKEE-muh-lik/*
-
 `schemallic` = `schema` + `malli` + `pydantic`
 
-Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations — plus much more.
+Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations — plus *much more*.
 
-Schemallic is a cross-ecosystem *schema* toolkit for Clojure: it keeps the `schema.core` syntax you already know, adds `pydantic`-style inline constraints, and runs validation, coercion and schema ops through `malli`. It generates random schemas and seeded data, compares and combines schemas, and offers optional `reitit` integration.
+Schemallic is a cross-ecosystem *schema* toolkit for Clojure: it keeps the `schema.core` syntax you already know, adds `pydantic`-style inline constraints, and runs validation, coercion and schema ops through `malli`. It generates random schemas and seeded data, compares and combines schemas, and offers *optional* `reitit` integration.
 
-A semantic bridge between `schema.core` and `malli`.
+A *semantic bridge* between `schema.core` and `malli`.
 
 ## Installation
 

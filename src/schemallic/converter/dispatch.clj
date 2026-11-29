@@ -1,9 +1,9 @@
 (ns ^:no-doc schemallic.converter.dispatch
   "Schema type dispatch for the converter.
 
-   resolve-type tags a schema.core object with the keyword that s->m
-   dispatches on. Ordering is critical: specific checks (fn-schema-vector?,
-   map-of-schema?) must stay ahead of their generic fallbacks (vector?, map?)."
+   `resolve-type` tags a `schema.core` object with the keyword that `s->m`
+   dispatches on. Ordering is critical: specific checks (`fn-schema-vector?`,
+   `map-of-schema?`) must stay ahead of their generic fallbacks (`vector?`, `map?`)."
   (:require
    [schema.core :as s]
    [schemallic.checks.malli :refer [malli-schema?]]
@@ -22,12 +22,12 @@
    This is the single source of truth for type dispatch in the converter.
 
    Ordering principle: passthrough forms first (already-Malli, primitives), then
-   primitive handlers (Predicate, EqSchema, EnumSchema), composition wrappers
-   (Either, Both, Maybe, CondPre, ConditionalSchema, Constrained), function
-   schemas (bare fns, FnSchema, vectors of FnSchema), Recursive, then collections
-   (Pattern, Set, Vector, MapOf, Map), and finally literal fallbacks.
-   Specific-before-generic checks must stay ordered: fn-schema-vector? precedes
-   valid-schema-vector?, and map-of-schema? precedes map?."
+   primitive handlers (`Predicate`, `EqSchema`, `EnumSchema`), composition wrappers
+   (`Either`, `Both`, `Maybe`, `CondPre`, `ConditionalSchema`, `Constrained`), function
+   schemas (bare fns, `FnSchema`, vectors of `FnSchema`), `Recursive`, then collections
+   (`Pattern`, `Set`, `Vector`, `MapOf`, `Map`), and finally literal fallbacks.
+   Specific-before-generic checks must stay ordered: `fn-schema-vector?` precedes
+   `valid-schema-vector?`, and `map-of-schema?` precedes `map?`."
   [s :- SObject]
   (cond
     (malli-schema? s)               :malli
