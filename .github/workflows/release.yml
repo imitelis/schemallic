@@ -38,4 +38,10 @@ jobs:
             echo "Release $tag already exists; skipping."
             exit 0
           fi
-          gh release create "$tag" --target "$TARGET_SHA" --title "$VERSION" --generate-notes
+          if git ls-remote --exit-code --refs origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag $tag already exists; reusing it."
+          else
+            git tag "$tag" "$TARGET_SHA"
+            git push origin "refs/tags/$tag"
+          fi
+          gh release create "$tag" --verify-tag --title "$VERSION" --generate-notes
