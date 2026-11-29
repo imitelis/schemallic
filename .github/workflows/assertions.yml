@@ -42,6 +42,7 @@ jobs:
                 exit 1
               fi
             done
+            echo
             echo "$suite assertions stable: $expected"
           }
           check_suite unit 10
@@ -84,6 +85,7 @@ jobs:
                 exit 1
               fi
             done
+            echo
             echo "$suite assertions stable: $expected"
           }
           check_suite integration 10
@@ -126,6 +128,7 @@ jobs:
                 exit 1
               fi
             done
+            echo
             echo "$suite assertions stable: $expected"
           }
           check_suite performance 10

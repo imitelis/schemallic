@@ -51,10 +51,12 @@ jobs:
           set -euo pipefail
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then
+            echo
             echo "Release $tag already exists; skipping."
             exit 0
           fi
           if git ls-remote --exit-code --refs origin "refs/tags/$tag" >/dev/null; then
+            echo
             echo "Tag $tag already exists; reusing it."
           else
             git tag "$tag" "$TARGET_SHA"

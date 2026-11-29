@@ -41,11 +41,13 @@ jobs:
           VERSION=$(sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' project.clj | head -1)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo
             echo "Tag v$VERSION already exists; skipping deploy."
             echo "released=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if curl -fsS "https://clojars.org/api/artifacts/io.github.imitelis/schemallic?include_versions=true" | grep -q "\"$VERSION\""; then
+            echo
             echo "Version $VERSION already on Clojars; skipping deploy."
             echo "released=true" >> "$GITHUB_OUTPUT"
             exit 0
