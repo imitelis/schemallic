@@ -12,6 +12,10 @@ on:
         required: false
         type: string
         default: ''
+    secrets:
+      RELEASE_TOKEN:
+        description: Token with workflow scope for forced target tags
+        required: false
 
 permissions:
   contents: write
@@ -21,14 +25,26 @@ jobs:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
+      - name: Check forced release token
+        env:
+          TARGET_SHA: ${{ inputs.target_sha }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TARGET_SHA" ] && [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::RELEASE_TOKEN is required for target_sha." >&2
+            exit 1
+          fi
+
       - name: Checkout code
         uses: actions/checkout@v5
         with:
           ref: ${{ inputs.target_sha || github.sha }}
+          token: ${{ inputs.target_sha != '' && secrets.RELEASE_TOKEN || github.token }}
 
       - name: Create tag and GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ inputs.target_sha != '' && secrets.RELEASE_TOKEN || github.token }}
           VERSION: ${{ inputs.version }}
           TARGET_SHA: ${{ inputs.target_sha || github.sha }}
         run: |

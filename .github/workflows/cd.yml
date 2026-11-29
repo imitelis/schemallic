@@ -1,4 +1,5 @@
 name: cd
+run-name: cd ${{ github.event_name == 'workflow_dispatch' && (inputs.force_release && format('force -> {0}', inputs.target_sha || github.sha) || 'dispatch') || github.event.head_commit.message }}
 
 on:
   push:
@@ -24,20 +25,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  authorize:
+    uses: ./.github/workflows/auth.yml
+    with:
+      force_release: ${{ inputs.force_release }}
+      target_sha: ${{ inputs.target_sha }}
+
   lint:
+    needs: [authorize]
     uses: ./.github/workflows/lint.yml
 
   test:
+    needs: [authorize]
     uses: ./.github/workflows/test.yml
 
   assertions:
+    needs: [authorize]
     uses: ./.github/workflows/assertions.yml
 
   compile:
+    needs: [authorize]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [lint, test, assertions, compile]
+    needs: [authorize, lint, test, assertions, compile]
     uses: ./.github/workflows/build.yml
 
   mark:
@@ -124,3 +135,5 @@ jobs:
     with:
       version: ${{ needs.deploy.outputs.version }}
       target_sha: ${{ needs.mark.outputs.target_sha }}
+    secrets:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}

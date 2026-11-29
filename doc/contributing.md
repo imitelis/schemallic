@@ -23,7 +23,8 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 | Workflow | Trigger | Jobs | Purpose |
 |----------|---------|------|---------|
 | `ci.yml` | PR to `master` | `lint`, `test`, `assertions`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` titles and requires exactly one `patch`, `minor` or `major` label; never deploys |
-| `cd.yml` | push to `master` or manual dispatch | `lint`, `test`, `assertions`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; `release` calls `release.yml` after deploy succeeds |
+| `cd.yml` | push to `master` or manual dispatch | `authorize`, `lint`, `test`, `assertions`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; forced replays are owner-only; `release` calls `release.yml` after deploy succeeds |
+| `auth.yml` | reusable | `auth` | Allow forced replays only for the repository owner |
 | `guard.yml` | reusable | `check` | Validates release labels and metadata and outputs `release` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
@@ -31,7 +32,7 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 | `compile.yml` | reusable | `compile` | `lein compile` |
 | `build.yml` | reusable | `jar` | `lein pom` and `lein jar` |
 | `deploy.yml` | reusable | `clojars` | Deploy GPG-signed artifacts to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME`, `CLOJARS_PASSWORD`, `GPG_PRIVATE_KEY`, and `GPG_PASSPHRASE` secrets; outputs `version` |
-| `release.yml` | reusable | `release` | Create a `vX.Y.Z` tag and GitHub Release from the bump commit; idempotent |
+| `release.yml` | reusable | `release` | Create a `vX.Y.Z` tag and GitHub Release from the bump commit; forced target tags require `RELEASE_TOKEN` with workflow scope; idempotent |
 
 ## Releases
 
@@ -59,8 +60,8 @@ Major version zero is unstable by SemVer: during `0.x`, `minor` is commonly used
 
 `ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the title starts with `bump:`. PR guard is validation only: PRs never deploy, and non-bump PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then `mark` looks up the merged PR title and semantic label and calls `guard.yml` before deploying. A valid bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. `deploy.yml` checks the tag and Clojars version before publishing.
 
-If deploy fails after a valid bump because of a transient infrastructure or publishing issue, replay `cd.yml` manually with `force_release` enabled to retry the current version without guard. The forced replay skips `guard` because there is no bump PR to validate. Add `target_sha` to place the tag on a specific ancestor commit instead of the replayed master commit; this is for replays only, not for cutting new versions.
+If deploy fails after a valid bump because of a transient infrastructure or publishing issue, replay `cd.yml` manually with `force_release` enabled to retry the current version without guard. Only the repository owner can dispatch a forced replay; other actors fail `auth.yml` before checks start. The forced replay skips `guard` because there is no bump PR to validate. Add `target_sha` to place the tag on a specific ancestor commit instead of the replayed master commit; this is for replays only, not for cutting new versions, and it requires `RELEASE_TOKEN`.
 
-Once the deploy job succeeds, `cd.yml` calls `release.yml` with the deployed version to create a `vX.Y.Z` tag and GitHub Release from the deployed commit by default. The tag is pushed with Git before release creation so targeted tags do not require a token with workflow scope, and the step is idempotent and skips when the release already exists.
+Once the deploy job succeeds, `cd.yml` calls `release.yml` with the deployed version to create a `vX.Y.Z` tag and GitHub Release from the deployed commit by default. The tag is pushed with Git before release creation, and the step is idempotent and skips when the release already exists. Forced `target_sha` tags use `RELEASE_TOKEN` because GitHub requires workflow scope when the target commit's workflow tree differs from `master`.
 
 Release artifacts are signed with GPG key fingerprint `10826822495E02A8E1273EC4546F51ABA7CC1BC5`. Import `doc/signing-key.asc` and verify the detached signature shipped with each Clojars artifact, for example `gpg --verify schemallic-X.Y.Z.jar.asc schemallic-X.Y.Z.jar`.
