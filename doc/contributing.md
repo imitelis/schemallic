@@ -30,7 +30,7 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 | `assertion.yml` | reusable | `unit`, `integration`, `performance` | Run each suite 10 times and fail on assertion-count drift as a determinism check, since generated/gen-related tests have been sensitive to non-determinism in the past |
 | `compile.yml` | reusable | `compile` | `lein compile` |
 | `build.yml` | reusable | `jar` | `lein pom` and `lein jar` |
-| `deploy.yml` | reusable | `clojars` | Deploy to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME` and `CLOJARS_PASSWORD` secrets; outputs `version` |
+| `deploy.yml` | reusable | `clojars` | Deploy GPG-signed artifacts to Clojars when version/tag is not already released; requires `CLOJARS_USERNAME`, `CLOJARS_PASSWORD`, `GPG_PRIVATE_KEY`, and `GPG_PASSPHRASE` secrets; outputs `version` |
 | `release.yml` | reusable | `release` | Create a `vX.Y.Z` tag and GitHub Release from the bump commit; idempotent |
 
 ## Releases
@@ -54,3 +54,5 @@ Add the `bump` label to the release PR and squash-merge it into `master`. A `bum
 Major version zero is unstable by SemVer: during `0.x`, `minor` is commonly used for API changes too. `guard.yml` only requires the version to increase and the release metadata to be consistent; the choice of next version is yours.
 
 `ci.yml` runs the checks on every PR to `master`, then calls `guard.yml` when the PR has the `bump` label. PR guard is validation only: PRs never deploy, and unlabeled PRs skip it without failing. `cd.yml` runs the checks again on master pushes, then `mark` looks up the merged PR label and calls `guard.yml` before deploying. A valid labeled bump publishes to Clojars; an invalid one fails CI/CD and publishes nothing. If deploy fails after a valid bump because of a transient infrastructure or publishing issue, replay `cd.yml` manually with `force_release` enabled to retry the current version without guard; this is for replays only, not for cutting new versions. Once the deploy job succeeds, `cd.yml` calls `release.yml` with the deployed version to create a `vX.Y.Z` tag and GitHub Release from the bump commit; the step is idempotent and skips when the release already exists. `deploy.yml` checks the tag and Clojars version before publishing.
+
+Release artifacts are signed with GPG key fingerprint `10826822495E02A8E1273EC4546F51ABA7CC1BC5`. Import `doc/signing-key.asc` and verify the detached signature shipped with each Clojars artifact, for example `gpg --verify schemallic-X.Y.Z.jar.asc schemallic-X.Y.Z.jar`.
