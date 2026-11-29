@@ -270,7 +270,7 @@
    (m/validate Metadata {:foo 1 :bar \"x\" :baz nil})
    ```
 
-       **Result:** `true`."
+       Result: `true`."
   s/Any)
 
 (def pred
@@ -443,7 +443,7 @@
    (m/validate Tree {:value 1 :children [{:value 2 :children []}]})
    ```
 
-       **Result:** `true`."
+       Result: `true`."
   s/recursive)
 
 (def optional-key
@@ -489,7 +489,7 @@
                         (=> s/Str s/Str s/Int)))
    ```
 
-       **Args:** in single-arity mode, first arg is the return type and the rest are arg types.
+       Args: in single-arity mode, first arg is the return type and the rest are arg types.
    In multi-arity mode, each arg is an `(=> ReturnType ArgType ...)` form."
   [& args]
   (let [{:keys [kind arities]} (parse-fn-schema-args args)]

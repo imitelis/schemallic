@@ -35,6 +35,6 @@
 (def pydantic-alias-props
   "Map of pydantic-style alias prop keys to the canonical schemallic prop they
    normalize to. :unique-items aliases :distinct.
-   **Note:** :ge/:le are NOT aliases -- they are independent first-class props
+   Note: :ge/:le are NOT aliases -- they are independent first-class props
    (wrapper-based, with custom messages) alongside native :min/:max."
   {:unique-items :distinct})

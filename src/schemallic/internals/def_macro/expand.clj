@@ -134,7 +134,7 @@
       `:schemallic/entry-meta` (they'd vanish once resolved to `Class` objects)
    2. `store-schema` -- resolves symbol refs, converts Schema -> Malli via
       `schema->malli`/`handle-map*`, and registers the result in `default-registry`.
-      **Note:** `resolve-schema` uses postwalk which strips reader metadata from
+      Note: `resolve-schema` uses postwalk which strips reader metadata from
       the resolved form. Map conversion still adds `{:closed true}`, and
       `apply-meta` merges recognized props onto that form.
    3. `apply-meta` -- re-applies whatever `^{}` was on the original schema value
