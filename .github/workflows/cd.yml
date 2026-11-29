@@ -77,13 +77,13 @@ jobs:
 
   deploy:
     needs: [mark, guard]
-    if: always() && (needs.mark.outputs.forced == 'true' || needs.guard.outputs.release == 'true')
+    if: ${{ !cancelled() && (needs.mark.outputs.forced == 'true' || needs.guard.outputs.release == 'true') }}
     uses: ./.github/workflows/deploy.yml
     secrets: inherit
 
   release:
     needs: [deploy]
-    if: needs.deploy.result == 'success'
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
     uses: ./.github/workflows/release.yml
     permissions:
       contents: write
