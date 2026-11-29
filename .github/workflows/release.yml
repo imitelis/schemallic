@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  tag:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:

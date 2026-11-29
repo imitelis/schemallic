@@ -25,30 +25,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  authorize:
+  auth:
     uses: ./.github/workflows/auth.yml
     with:
       force_release: ${{ inputs.force_release }}
       target_sha: ${{ inputs.target_sha }}
 
   lint:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/lint.yml
 
   test:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/test.yml
 
   assertions:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/assertions.yml
 
   compile:
-    needs: [authorize]
+    needs: [auth]
     uses: ./.github/workflows/compile.yml
 
   build:
-    needs: [authorize, lint, test, assertions, compile]
+    needs: [auth, lint, test, assertions, compile]
     uses: ./.github/workflows/build.yml
 
   mark:
