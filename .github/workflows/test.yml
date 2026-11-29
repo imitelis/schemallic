@@ -5,6 +5,7 @@ on:
 
 jobs:
   unit:
+    timeout-minutes: &check_timeout 5
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -23,6 +24,7 @@ jobs:
         run: lein unit
 
   integration:
+    timeout-minutes: *check_timeout
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -41,6 +43,7 @@ jobs:
         run: lein integration
 
   performance:
+    timeout-minutes: *check_timeout
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
