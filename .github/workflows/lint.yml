@@ -63,6 +63,10 @@ jobs:
             tail -n 20 /tmp/lint-fix.log || true
             exit 1
           fi
+          if ! git diff --exit-code --; then
+            echo "::error::lein lint-fix modified tracked files. Run 'lein lint-fix' locally and commit the result."
+            exit 1
+          fi
 
   eastwood:
     timeout-minutes: *check_timeout
@@ -82,3 +86,16 @@ jobs:
           sudo mv lein /usr/local/bin/
       - name: Run eastwood
         run: lein eastwood
+
+  actionlint:
+    timeout-minutes: *check_timeout
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: 'stable'
+      - name: Run actionlint
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/*.yml

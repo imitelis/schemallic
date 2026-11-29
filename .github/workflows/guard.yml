@@ -20,7 +20,7 @@ on:
     outputs:
       release:
         description: Whether the labeled PR is a valid release bump
-        value: ${{ jobs.check.outputs.release }}
+        value: ${{ jobs.bump.outputs.release }}
 
 permissions:
   contents: read
