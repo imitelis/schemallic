@@ -1,0 +1,3 @@
+{:hooks {:analyze-call {schemallic.core/def clj-kondo.schemallic.core/def-hook
+                        schemallic.core/defn clj-kondo.schemallic.core/defn-hook
+                        schemallic.core/=> clj-kondo.schemallic.core/=>-hook}}}
