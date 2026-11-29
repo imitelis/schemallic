@@ -21,9 +21,6 @@ on:
       release:
         description: Whether the labeled PR is a valid release bump
         value: ${{ jobs.check.outputs.release }}
-      version:
-        description: Version declared by the release bump
-        value: ${{ jobs.check.outputs.version }}
 
 permissions:
   contents: read
@@ -33,7 +30,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.validate.outputs.release }}
-      version: ${{ steps.validate.outputs.version }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -90,4 +86,3 @@ jobs:
           ! grep -q -- "$old" README.md || fail "README.md still references $old."
 
           echo "release=true" >> "$GITHUB_OUTPUT"
-          echo "version=$new" >> "$GITHUB_OUTPUT"

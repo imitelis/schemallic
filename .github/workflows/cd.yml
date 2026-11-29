@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       force_release:
-        description: Replay deploy for the current master version without a bump label
+        description: Replay deploy for the current master version without a bump PR
         required: false
         type: boolean
         default: false
