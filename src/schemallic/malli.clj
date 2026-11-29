@@ -113,7 +113,7 @@
 
    Results: `true`, `false`.
 
-       **Args:** schema, value, (optional) registry
+       **Args:** schema, value, *optional* registry
        **Returns:** Boolean"
   ([schema :- SObject
     value :- s/Any]
@@ -136,7 +136,7 @@
 
    Results: `nil` for the valid value; for the invalid value, an error map shaped like `{:schema [...] :value {...} :errors [...]}`.
 
-       **Args:** schema, value, (optional) registry
+       **Args:** schema, value, *optional* registry
        **Returns:** nil if valid, error map if invalid"
   ([schema :- SObject
     value :- s/Any]
@@ -163,7 +163,7 @@
 
    Results: `nil` for the valid value, `{:id [\"should be an integer\"]}` for the invalid one, and `{:age [\"must be positive\"]}` for the constrained age.
 
-       **Args:** schema, value, (optional) registry
+       **Args:** schema, value, *optional* registry
        **Returns:** nil if valid, map of entry path -> [message] values if invalid"
   ([schema :- SObject
     value :- s/Any]
@@ -177,7 +177,7 @@
 
 (s/defn encode :- s/Any
   "Encode (transform) a value for external representation (JSON, query params, etc.).
-   Inverse of decode. Does NOT validate constraints.
+   Inverse of decode. Constraints are *not* validated.
 
    ## Examples
 
@@ -188,7 +188,7 @@
 
        **Result:** `{:id \"42\" :name \"Bob\"}`.
 
-       **Args:** schema, value, (optional) registry
+       **Args:** schema, value, *optional* registry
        **Returns:** Encoded value"
   ([schema :- SObject
     value :- s/Any]
@@ -213,7 +213,7 @@
 
        **Result:** `{:id \"42\" :name \"Bob\"}`.
 
-       **Args:** schema, (optional) registry
+       **Args:** schema, *optional* registry
        **Returns:** Function [value] -> encoded-value"
   ([schema :- SObject]
    (encoder schema registry/default-malli-registry))
@@ -226,7 +226,7 @@
 (s/defn decode :- s/Any
   "Decode (transform) a value to match a Schemallic schema using Malli transformers.
    Transforms string inputs to appropriate types (int, double, boolean, uuid, inst, keyword, etc.),
-   applies default values, and handles collections. Does NOT validate constraints.
+   applies default values, and handles collections. Constraints are *not* validated.
 
    ## Examples
 
@@ -240,8 +240,8 @@
 
    Results: `{:id 42 :name \"Bob\" :age 25}`, then `{:id #uuid \"550e8400-e29b-41d4-a716-446655440000\", :timestamp #object[java.time.Instant \"2024-01-01T00:00:00Z\"]}`.
 
-       **Args:** schema, value, (optional) registry
-       **Returns:** Decoded value (constraints NOT validated)"
+       **Args:** schema, value, *optional* registry
+       **Returns:** Decoded value (constraints *not* validated)"
   ([schema :- SObject
     value :- s/Any]
    (decode schema value registry/default-malli-registry))
@@ -265,7 +265,7 @@
 
        **Result:** `{:id 42 :name \"Bob\"}`.
 
-       **Args:** schema, (optional) registry
+       **Args:** schema, *optional* registry
        **Returns:** Function [value] -> decoded-value"
   ([schema :- SObject]
    (decoder schema registry/default-malli-registry))
@@ -289,7 +289,7 @@
 
        **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
 
-       **Args:** schema, value, (optional) registry
+       **Args:** schema, value, *optional* registry
        **Returns:** Coerced and validated value
        **Throws:** ExceptionInfo if validation fails"
   ([schema :- SObject
@@ -317,7 +317,7 @@
 
        **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
 
-       **Args:** schema, (optional) registry
+       **Args:** schema, *optional* registry
        **Returns:** Function [value] -> coerced-and-validated-value"
   ([schema :- SObject]
    (coercer schema registry/default-malli-registry))
@@ -341,7 +341,7 @@
 
        **Result:** `[:map {:closed true} [:id :int] [:name :string]]`.
 
-       **Args:** schema, (optional) registry
+       **Args:** schema, *optional* registry
        **Returns:** Malli form vector"
   ([schema :- SObject]
    (form schema registry/default-malli-registry))
@@ -362,7 +362,7 @@
 
    Results: `:map` and `:int`.
 
-       **Args:** schema, (optional) registry
+       **Args:** schema, *optional* registry
        **Returns:** Malli type keyword"
   ([schema :- SObject]
    (type schema registry/default-malli-registry))
@@ -383,7 +383,7 @@
 
        **Result:** `{\"type\" \"object\", \"properties\" {\"id\" {\"type\" \"integer\"}, ...}, \"required\" [\"id\" \"name\" \"email\"]}`.
 
-       **Args:** schema, (optional) registry
+       **Args:** schema, *optional* registry
        **Returns:** JSON Schema map"
   ([schema :- SObject]
    (json-schema schema registry/default-malli-registry))
