@@ -1,10 +1,10 @@
 (ns ^:no-doc schemallic.types.schema
   "schema.core-side type definitions.
 
-   Shared schemas for Schema objects (`SObject`, `SPrimEnum`, `SLiteralMap`),
-   validated map shapes for the `def`/`defn`/`=>` macro parse results (`DefArgs`,
-   `DefnArgs`, `FnSchemaArgs`), and the fn contracts (`ConverterFn`, `RandValGenFn`,
-   `RandSchGenFn`, `RandGenFn`)."
+   Shared schemas for Schema objects (SObject, SPrimEnum, SLiteralMap),
+   validated map shapes for the def/defn/=> macro parse results (DefArgs,
+   DefnArgs, FnSchemaArgs), and the fn contracts (ConverterFn, RandValGenFn,
+   RandSchGenFn, RandGenFn)."
   (:require
    [schema.core :as s])
   (:import
@@ -40,11 +40,11 @@
    'schema-object?))
 
 (def SPrimEnum
-  "Enumeration of supported Prismatic Schema primitive types."
+  "Enumeration of supported Prismatic Schema primitive types"
   (s/enum s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Inst s/eq s/Any))
 
 (def SLiteralMap
-  "Maps Clojure literal values to their corresponding Schema types."
+  "Maps Clojure literal values to their corresponding Schema types"
   (s/conditional
    integer? s/Int
    float?   s/Num
@@ -55,7 +55,7 @@
    :else    s/Any))
 
 (def ValidRes
-  "Maps schema validation results to their corresponding Schema types."
+  "Maps schema validation results to their corresponding Schema types"
   (s/conditional
    vector? s/Any
    keyword? s/Keyword
@@ -63,7 +63,7 @@
    nil?    s/Any))
 
 (def SInfoMap
-  "Type definition for the comprehensive schema information map returned by `schema-info`."
+  "Type definition for the comprehensive schema information map returned by schema-info."
   {:schema
    {:valid? s/Bool
     :closed? s/Bool}
@@ -118,13 +118,13 @@
    (s/optional-key :parameter-type)   s/Any})
 
 (s/def DefArgs
-  "Parsed and normalized args for the schemallic `def` macro.
+  "Parsed and normalized args for the schemallic def macro.
 
-   The `def` macro supports several shapes (schema definitions, validated
-   variables, regular variables with a docstring); `parse-def-args` classifies
-   each into one map with a `:kind` discriminator so the macro body stays
-   uniform. `:name` carries any reader metadata attached to the symbol, and
-   `:schema-meta` any metadata on the schema value."
+   The def macro supports several shapes (schema definitions, validated
+   variables, regular variables with a docstring); parse-def-args classifies
+   each into one map with a :kind discriminator so the macro body stays
+   uniform. :name carries any reader metadata attached to the symbol, and
+   :schema-meta any metadata on the schema value."
   {:kind (s/enum :schema-def :validated-var :regular-def)
    :name s/Symbol
    :sym-meta (s/maybe {s/Keyword s/Any})
@@ -142,13 +142,13 @@
    :body    [s/Any]})
 
 (s/def DefnArgs
-  "Parsed and normalized args for the schemallic `defn` macro.
+  "Parsed and normalized args for the schemallic defn macro.
 
-   `parse-defn-args` classifies the raw arg list (optional return type, optional
+   parse-defn-args classifies the raw arg list (optional return type, optional
    docstring, and single or multi arities) into one map so the macro body stays
-   uniform. `:sym-meta` carries reader metadata attached to the name symbol, and
-   `:return-type` is `nil` when no `:- Ret` annotation is present. Arity bodies are
-   parsed into `:specs` once and reused for both schema generation and function
+   uniform. :sym-meta carries reader metadata attached to the name symbol, and
+   :return-type is nil when no `:- Ret` annotation is present. Arity bodies are
+   parsed into :specs once and reused for both schema generation and function
    expansion."
   {:name        s/Symbol
    :sym-meta    (s/maybe {s/Keyword s/Any})
@@ -163,13 +163,13 @@
    :arg-types   [SLiteralMap]})
 
 (s/def FnSchemaArgs
-  "Parsed and normalized args for the schemallic `=>` macro.
+  "Parsed and normalized args for the schemallic => macro.
 
-   `parse-fn-schema-args` classifies the raw arg list into either a single arity
-   (`(=> ReturnType ArgType1 ...)`) or a multi-arity (`(=> (=> ...) (=> ...))`).
-
-   The `:kind` discriminator keeps the macro body uniform: `:arities` holds one
-   entry for `:single-arity` and one per arity for `:multi-arity`."
+   parse-fn-schema-args classifies the raw arg list into either a single arity
+   ((=> ReturnType ArgType1 ...)) or a multi-arity ((=> (=> ...) (=> ...))).
+   
+   The :kind discriminator keeps the macro body uniform: :arities holds one
+   entry for :single-arity and one per arity for :multi-arity."
   {:kind    (s/enum :single-arity :multi-arity)
    :arities [FnSchemaArity]})
 

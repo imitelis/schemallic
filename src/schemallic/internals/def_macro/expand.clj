@@ -1,5 +1,5 @@
 (ns ^:no-doc schemallic.internals.def-macro.expand
-  "Def-macro expansion: emit the runtime code for each `def` shape.
+  "Def-macro expansion: emit the runtime code for each def shape.
 
    Produces quoted forms for validated vars, schema definitions, and
    regular defs, wiring the parse/meta/error/protocol pieces together."
@@ -19,7 +19,7 @@
 
 (s/defn validated-var-expansion :- ISeq
   "Generate expansion for validated variable case:
-   `(def name :- schema value)` or `(def name :- schema \"docstring\" value)`."
+   (def name :- schema value) or (def name :- schema \"docstring\" value)"
   ([sym :- s/Symbol
     schema :- SObject
     value :- SObject]
@@ -54,29 +54,29 @@
         ~value))))
 
 (s/defn extract-entry-metadata :- s/Any
-  "Extract `^{}` entry-level metadata from map entry values at MACRO TIME.
+  "Extract ^{} entry-level metadata from map entry values at MACRO TIME.
 
-   Reader metadata on leaf symbols (like `^{:required true} s/Str`) is lost once
-   the symbol resolves to its runtime value (e.g. `java.lang.String`) because
-   `Class` objects don't implement `IObj`. We extract the metadata here while the
+   Reader metadata on leaf symbols (like ^{:required true} s/Str) is lost once
+   the symbol resolves to its runtime value (e.g. java.lang.String) because
+   Class objects don't implement IObj. We extract the metadata here while the
    original symbol forms are still available, then embed it in the map's own
-   `^{}` under `:schemallic/entry-meta`, which survives eval since maps are `IObj`.
+   ^{} under :schemallic/entry-meta, which survives eval since maps are IObj.
 
-   At conversion time, `handle-map*` reads `:schemallic/entry-meta` from the map's
-   metadata and passes it to `entry->malli`, which uses it as a fallback when
-   `(meta v)` returns `nil` for non-`IObj` values.
+   At conversion time, handle-map* reads :schemallic/entry-meta from the map's
+   metadata and passes it to entry->malli, which uses it as a fallback when
+   (meta v) returns nil for non-IObj values.
 
-   Recursion: nested maps, vectors, and sets are processed recursively so `^{}`
+   Recursion: nested maps, vectors, and sets are processed recursively so ^{}
    on their leaf values is captured too. A nested map's own container metadata
-   (e.g. `^{:closed true}`) is preserved -- `apply-meta` reads it at conversion --
-   but vector/set container metadata (e.g. `^{:min-count 1}`) is consumed as
+   (e.g. ^{:closed true}) is preserved -- apply-meta reads it at conversion --
+   but vector/set container metadata (e.g. ^{:min-count 1}) is consumed as
    entry-meta by the enclosing key. Vector/set element maps keep their own
-   metadata, so `handle-map*` can read their entry-meta.
+   metadata, so handle-map* can read their entry-meta.
 
-   Element-level `^{}` on non-map values inside vectors/sets (e.g.
-   `[^{:gt 0} s/Int]`) is stripped from each element and stored positionally on
-   the container under `:schemallic/element-meta`. This survives eval (containers
-   are `IObj`) and `handle-vector*`/`handle-set*` apply it per element at conversion."
+   Element-level ^{} on non-map values inside vectors/sets (e.g.
+   [^{:gt 0} s/Int]) is stripped from each element and stored positionally on
+   the container under :schemallic/element-meta. This survives eval (containers
+   are IObj) and handle-vector*/handle-set* apply it per element at conversion."
   [form :- s/Any]
   (cond
     (map? form)
@@ -127,22 +127,22 @@
 
 (s/defn schema-def-expansion :- ISeq
   "Generate expansion for schema definition case:
-   `(def name schema)` or `(def name \"docstring\" schema)`.
+   (def name schema) or (def name \"docstring\" schema)
 
    Pipeline:
-   1. `extract-entry-metadata` -- saves `^{}` from leaf symbols into
-      `:schemallic/entry-meta` (they'd vanish once resolved to `Class` objects)
-   2. `store-schema` -- resolves symbol refs, converts Schema -> Malli via
-      `schema->malli`/`handle-map*`, and registers the result in `default-registry`.
-      **Note:** `resolve-schema` uses postwalk which strips reader metadata from
-      the resolved form. Map conversion still adds `{:closed true}`, and
-      `apply-meta` merges recognized props onto that form.
-   3. `apply-meta` -- re-applies whatever `^{}` was on the original schema value
+   1. extract-entry-metadata -- saves ^{} from leaf symbols into
+      :schemallic/entry-meta (they'd vanish once resolved to Class objects)
+   2. store-schema -- resolves symbol refs, converts Schema -> Malli via
+       schema->malli/handle-map*, and registers the result in default-registry.
+       Note: resolve-schema uses postwalk which strips reader metadata from
+       the resolved form. Map conversion still adds {:closed true}, and
+       apply-meta merges recognized props onto that form.
+   3. apply-meta -- re-applies whatever ^{} was on the original schema value
       back onto the Malli form as map properties.
 
-   Schema-level `^{}` is accessible via `(meta s)` at runtime since maps are `IObj`.
-   Entry-level `^{}` on leaf symbols is handled by `extract-entry-metadata` above.
-   Var metadata comes from `alter-meta!` below, not from the `def` form itself."
+   Schema-level ^{} is accessible via (meta s) at runtime since maps are IObj.
+   Entry-level ^{} on leaf symbols is handled by extract-entry-metadata above.
+   Var metadata comes from alter-meta! below, not from the def form itself."
   ([sym :- s/Symbol
     schema :- SObject]
    (schema-def-expansion sym nil schema))
@@ -185,7 +185,7 @@
 
 (s/defn regular-def-expansion :- ISeq
   "Generate expansion for regular def:
-   `(def name value)` or `(def name \"docstring\" value)`."
+   (def name value) or (def name \"docstring\" value)"
   ([sym :- s/Symbol
     value :- SObject]
    (regular-def-expansion sym nil value))

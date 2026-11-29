@@ -7,121 +7,102 @@
 ;; You must not remove this notice, or any other, from this software.
 
 (ns schemallic.core
-  "`schemallic` = `schema` + `malli` + `pydantic`
+  "Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations — plus much more.
 
-   Schemallic unifies `schema.core` contracts, `malli` machinery, and `pydantic`-like validations — plus *much more*.
-
-   Schemallic is a cross-ecosystem *schema* toolkit for Clojure: it keeps the `schema.core`
+   Schemallic is a cross-ecosystem schema toolkit for Clojure: it keeps the `schema.core`
    syntax you already know, adds `pydantic`-style inline constraints, and runs validation,
    coercion and schema ops through `malli`. It generates random schemas and seeded data,
-   compares and combines schemas, and offers *optional* `reitit` integration.
+   compares and combines schemas, and offers optional `reitit` integration.
 
-   A *semantic bridge* between `schema.core` and `malli`.
+   A semantic bridge between `schema.core` and `malli`.
 
    ## Quick Start
 
-   ```clojure
    (require '[schemallic.core :as s]
             '[schemallic.malli :as m]
             '[schemallic.ops :as o]
             '[schemallic.gen :as g])
 
+   ;; 1. Define reusable schemas
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def CreateUserRequest {:name s/Str :email s/Str})
 
+   ;; 2. Create validated variables
    (s/def current-user :- User {:id 1 :name \"Alice\" :email \"alice@example.com\"})
    (s/def max-retries :- s/Int 3)
 
+   ;; 3. Define validated functions
    (s/defn create-user :- User
      [req :- CreateUserRequest]
      {:id (rand-int 1000)
       :name (:name req)
       :email (:email req)})
-   ```
 
-   Once schemas are defined here, the rest of the ecosystem operates on them.
+   Once schemas are defined here, the rest of the ecosystem operates on them:
 
-   `schemallic.malli` validates data and introspects schemas:
+   schemallic.malli - Validate data and introspect schemas
+   (m/validate User {:id 1 :name \"Alice\" :email \"alice@example.com\"}) ; => true
+   (m/explain User {:id \"bad\"})              ; => error details
+   (m/form User)                               ; => [:map {:closed true} [:id :int] ...]
 
-   ```clojure
-   (m/validate User {:id 1 :name \"Alice\" :email \"alice@example.com\"})
-   (m/explain User {:id \"bad\"})
-   (m/form User)
-   ```
+   schemallic.ops - Compare and combine schemas
+   (o/equal User CreateUserRequest)           ; => false
+   (o/extend User {:age s/Int})               ; => [:map ...]
+   (o/merge User {:id s/Str})                 ; => [:map ...]
 
-   These return `true`, an error map, and `[:map {:closed true} [:id :int] ...]`.
+   schemallic.gen - Generate random schemas and test data
+   (g/gen-data User 42)                       ; => {:id -80, :name \"hqobK52QK0tQYt02j3\", :email \"4RQbwt\"}
+   (g/gen-data User {:id 99} 42)              ; => {:id 99, :name \"hqobK52QK0tQYt02j3\", :email \"4RQbwt\"}
+   (g/gen-schema 3 2)                         ; => random schema map
 
-   `schemallic.ops` compares and combines schemas:
-
-   ```clojure
-   (o/equal User CreateUserRequest)
-   (o/extend User {:age s/Int})
-   (o/merge User {:id s/Str})
-   ```
-
-   These return `false`, then Malli map schemas.
-
-   `schemallic.gen` generates random schemas and test data:
-
-   ```clojure
-   (g/gen-data User 42)
-   (g/gen-data User {:id 99} 42)
-   (g/gen-schema 3 2)
-   ```
-
-   `schemallic.core` provides schema wrappers, combinators, and macros (`def`, `defn`, `=>`).
+   schemallic.core  - Schema wrappers, combinators, and macros (def, defn, =>)
 
    ## Wrappers
 
    Schema:
-   - `Int` (integer)
-   - `Str` (string)
-   - `Num` (number: int, float, ratio)
-   - `Bool` (true or false)
-   - `Any` (any value)
-   - `Keyword` (keyword)
-   - `Symbol` (symbol)
-   - `Inst` (`java.util.Date` / `#inst`)
-   - `Uuid` (`java.util.UUID` / `#uuid`)
-   - `pred` (arbitrary predicate)
-   - `eq` (exact value equality)
-   - `maybe` (nil or schema)
-   - `enum` (one of values)
-   - `cond-pre` (conditional on type)
-   - `constrained` (schema with post-condition)
-   - `conditional` (explicit predicate/schema pairs)
-   - `either` (union, deprecated)
-   - `both` (intersection, deprecated)
-   - `recursive` (self-referential schema)
-   - `optional-key` (optional map key)
-   - `=>` (function schema)
+   - Int,           ; integer
+   - Str,           ; string
+   - Num,           ; number (int/float/ratio)
+   - Bool,          ; true/false
+   - Any            ; any value
+   - Keyword        ; keyword
+   - Symbol         ; symbol
+   - Inst           ; java.util.Date / #inst
+   - Uuid           ; java.util.UUID / #uuid
+   - pred           ; arbitrary predicate
+   - eq             ; exact value equality
+   - maybe          ; nil or schema
+   - enum           ; one of values
+   - cond-pre       ; conditional on type
+   - constrained    ; schema + post-condition
+   - conditional    ; explicit pred/schema pairs
+   - either         ; union (deprecated)
+   - both           ; intersection (deprecated)
+   - recursive      ; self-referential schema
+   - optional-key   ; optional map key
+   - =>             ; function schema
 
    ## Macros
 
    Schemallic:
-   - `def` (schema, validated var, or regular var)
-   - `defn` (validated function with args and return)
+   - def            ; define schema | validated var | regular var
+   - defn           ; validated function (args, return, destructuring)
 
    ## Props
 
    Numeric:
-   - `:gt :lt :ge :le :min :max :multiple-of :positive :negative :even :odd`
-   - `:max-digits :min-digits :decimal-places :divisor-of :finite`
+   - :gt :lt :ge :le :min :max :multiple-of :positive :negative :even :odd
+   - :max-digits :min-digits :decimal-places :divisor-of :finite
    String:
-   - `:min-length :max-length :pattern :re :starts-with :ends-with :contains`
-   - `:not-contains :lower-case :upper-case :non-blank :blank :format`
+   - :min-length :max-length :pattern :re :starts-with :ends-with :contains
+   - :not-contains :lower-case :upper-case :non-blank :blank :format
    Collection:
-   - `:min-count :max-count :non-empty :empty :distinct`
-   - `:unique-items :unique :sorted :sorted-desc :contains`
+   - :min-count :max-count :non-empty :empty :distinct
+   - :unique-items :unique :sorted :sorted-desc :contains
    Generic:
-   - `:pred :fn`
+   - :pred :fn
 
-   Usage:
-
-   ```clojure
-   ^{:min 0 :max 100} s/Int
-   {:age ^{:min 18} s/Int}
-   ```"
+   Usage: ^{:min 0 :max 100} s/Int  or  {:age ^{:min 18} s/Int}"
   (:refer-clojure :exclude [defn Inst])
   (:require
    [schema.core :as s]
@@ -145,352 +126,263 @@
 (def Int
   "Any integral number (Long, Integer, BigInteger, etc.).
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def UserId s/Int)
-   (m/validate UserId 42)
-   (m/validate UserId 3.14)
-   (m/validate UserId \"42\")
-   ```
-
-   Results: `true`, `false`, `false`."
+   (m/validate UserId 42)    ; => true
+   (m/validate UserId 3.14)  ; => false
+   (m/validate UserId \"42\") ; => false"
   s/Int)
 
 (def Str
   "A string value.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def Username s/Str)
-   (m/validate Username \"alice\")
-   (m/validate Username 42)
-   (m/validate Username nil)
-   ```
-
-   Results: `true`, `false`, `false`."
+   (m/validate Username \"alice\") ; => true
+   (m/validate Username 42)       ; => false
+   (m/validate Username nil)      ; => false"
   s/Str)
 
 (def Keyword
   "A Clojure keyword.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def Status s/Keyword)
-   (m/validate Status :active)
-   (m/validate Status \"active\")
-   (m/validate Status :a/b)
-   ```
-
-   Results: `true`, `false`, `true`. Namespaced keywords are valid."
+   (m/validate Status :active)   ; => true
+   (m/validate Status \"active\") ; => false
+   (m/validate Status :a/b)      ; => true (namespaced keywords too)"
   s/Keyword)
 
 (def Symbol
   "A Clojure symbol.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def FnName s/Symbol)
-   (m/validate FnName 'my-fn)
-   (m/validate FnName :my-fn)
-   ```
-
-   Results: `true`, `false`."
+   (m/validate FnName 'my-fn)  ; => true
+   (m/validate FnName :my-fn)  ; => false"
   s/Symbol)
 
 (def Num
   "Any number (Long, Double, BigDecimal, etc.).
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def Price s/Num)
-   (m/validate Price 9.99)
-   (m/validate Price 42)
-   (m/validate Price \"9\")
-   ```
-
-   Results: `true`, `true`, `false`."
+   (m/validate Price 9.99)  ; => true
+   (m/validate Price 42)    ; => true
+   (m/validate Price \"9\")  ; => false"
   s/Num)
 
 (def Bool
   "Boolean true or false. Does not coerce truthy/falsy values.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def IsActive s/Bool)
-   (m/validate IsActive true)
-   (m/validate IsActive false)
-   (m/validate IsActive 1)
-   (m/validate IsActive nil)
-   ```
-
-   Results: `true`, `true`, `false`, `false`."
+   (m/validate IsActive true)  ; => true
+   (m/validate IsActive false) ; => true
+   (m/validate IsActive 1)     ; => false
+   (m/validate IsActive nil)   ; => false"
   s/Bool)
 
 (def Inst
   "A java.util.Date / #inst timestamp.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def CreatedAt s/Inst)
-   (m/validate CreatedAt #inst \"2024-01-01\")
-   (m/validate CreatedAt \"2024-01-01\")
-   ```
-
-   Results: `true`, `false`."
+   (m/validate CreatedAt #inst \"2024-01-01\") ; => true
+   (m/validate CreatedAt \"2024-01-01\")       ; => false"
   s/Inst)
 
 (def Uuid
   "A java.util.UUID / #uuid value.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def TraceId s/Uuid)
-   (m/validate TraceId #uuid \"550e8400-e29b-41d4-a716-446655440000\")
-   (m/validate TraceId \"550e8400-e29b-41d4-a716-446655440000\")
-   ```
-
-   Results: `true`, `false`."
+   (m/validate TraceId #uuid \"550e8400-e29b-41d4-a716-446655440000\") ; => true
+   (m/validate TraceId \"550e8400-e29b-41d4-a716-446655440000\")       ; => false"
   s/Uuid)
 
 (def Any
   "Any value, including nil. Use as a wildcard or escape hatch.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def Metadata {s/Keyword s/Any})
-   (m/validate Metadata {:foo 1 :bar \"x\" :baz nil})
-   ```
-
-       **Result:** `true`."
+   (m/validate Metadata {:foo 1 :bar \"x\" :baz nil}) ; => true"
   s/Any)
 
 (def pred
   "Schema defined by an arbitrary predicate function.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def PositiveInt (s/pred pos? 'pos?))
-   (m/validate PositiveInt 5)
-   (m/validate PositiveInt -1)
-   (m/validate PositiveInt 0)
-   ```
-
-   Results: `true`, `false`, `false`."
+   (m/validate PositiveInt 5)  ; => true
+   (m/validate PositiveInt -1) ; => false
+   (m/validate PositiveInt 0)  ; => false"
   s/pred)
 
 (def eq
   "A schema that only accepts a single specific value.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def AdminRole (s/eq :admin))
-   (m/validate AdminRole :admin)
-   (m/validate AdminRole :user)
+   (m/validate AdminRole :admin)  ; => true
+   (m/validate AdminRole :user)   ; => false
 
    (s/def Zero (s/eq 0))
-   (m/validate Zero 0)
-   (m/validate Zero 1)
-   ```
-
-   Results: `true`, `false`, then `true`, `false`."
+   (m/validate Zero 0)  ; => true
+   (m/validate Zero 1)  ; => false"
   s/eq)
 
 (def maybe
   "A value that must either be nil or satisfy the given schema.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def OptionalName (s/maybe s/Str))
-   (m/validate OptionalName \"Alice\")
-   (m/validate OptionalName nil)
-   (m/validate OptionalName 42)
-   ```
-
-   Results: `true`, `true`, `false`."
+   (m/validate OptionalName \"Alice\") ; => true
+   (m/validate OptionalName nil)      ; => true
+   (m/validate OptionalName 42)       ; => false"
   s/maybe)
 
 (def enum
   "A value that must be equal to one of the given options.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def Role (s/enum :admin :user :guest))
-   (m/validate Role :admin)
-   (m/validate Role :guest)
-   (m/validate Role :owner)
+   (m/validate Role :admin)  ; => true
+   (m/validate Role :guest)  ; => true
+   (m/validate Role :owner)  ; => false
 
-   (s/def Direction (s/enum \"north\" \"south\" \"east\" \"west\"))
-   ```
-
-   Results: `true`, `true`, `false`."
+   (s/def Direction (s/enum \"north\" \"south\" \"east\" \"west\"))"
   s/enum)
 
 (def cond-pre
   "Conditional schema with explicit predicate/schema pairs.
 
-   Converts each pair to `[:and [:fn pred] schema]` under `[:or ...]`; a value
+   Converts each pair to [:and [:fn pred] schema] under [:or ...]; a value
    passes when any branch matches. No greedy first-match behavior.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def NumOrStr (s/cond-pre integer? s/Int string? s/Str))
-   (m/validate NumOrStr 42)
-   (m/validate NumOrStr \"hi\")
-   ```
-
-   Results: `true`, `true`."
+   (m/validate NumOrStr 42)    ; => true
+   (m/validate NumOrStr \"hi\") ; => true"
   s/cond-pre)
 
 (def constrained
   "A schema with an additional post-condition predicate.
 
    Validates the value against the base schema first, then runs the predicate.
-   Produces better error messages than wrapping with `pred` alone and works well
-   with coercion since the predicate runs after coercion.
+   Produces better error messages than wrapping with pred alone, and
+   works well with coercion since the predicate runs after coercion.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def PositiveInt (s/constrained s/Int pos?))
-   (m/validate PositiveInt 5)
-   (m/validate PositiveInt -1)
-   ```
-
-   Results: `true`, `false`."
+   (m/validate PositiveInt 5)  ; => true
+   (m/validate PositiveInt -1) ; => false"
   s/constrained)
 
 (def conditional
-  "Conditional schema with explicit predicates, like `cond` for schemas.
+  "Conditional schema with explicit predicates, like cond for schemas.
 
-   Takes pairs of `(pred schema)` and converts to `[:or ...]` of
-   `[:and [:fn pred] schema]` branches. No match returns false unless `:else` exists.
+   Takes pairs of (pred schema). Converts to [:or ...] of
+   [:and [:fn pred] schema] branches. No match returns false unless :else exists.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def IdOrName (s/conditional integer? s/Int string? s/Str))
-   (m/validate IdOrName 1)
-   (m/validate IdOrName \"bob\")
+   (m/validate IdOrName 1)      ; => true
+   (m/validate IdOrName \"bob\") ; => true
 
    (s/def Shape (s/conditional #(= :circle (:type %)) Circle
                                #(= :rect   (:type %)) Rect
-                               :else                  s/Any))
-   ```
-
-   Results: `true`, `true`."
+                               :else                  s/Any))"
   s/conditional)
 
 (def either
   "A value that must satisfy at least one schema in schemas.
 
-   Deprecated in `schema.core`, but fully supported by Schemallic.
+   Deprecated in schema.core, but fully supported by schemallic.
    Prefer `conditional` or `cond-pre` for new code.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def NumOrStr (s/either s/Int s/Str))
-   (m/validate NumOrStr 42)
-   (m/validate NumOrStr \"hi\")
-   ```
-
-   Results: `true`, `true`."
+   (m/validate NumOrStr 42)    ; => true
+   (m/validate NumOrStr \"hi\") ; => true"
   s/either)
 
 (def both
   "A value that must satisfy every schema in schemas.
 
-   Deprecated in `schema.core`, but fully supported by Schemallic.
+   Deprecated in schema.core, but fully supported by schemallic.
    Prefer `constrained` for new code.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def PosInt (s/both s/Int (s/pred pos?)))
-   (m/validate PosInt 5)
-   (m/validate PosInt -1)
-   ```
-
-   Results: `true`, `false`."
+   (m/validate PosInt 5)   ; => true
+   (m/validate PosInt -1)  ; => false"
   s/both)
 
 (def recursive
-  "Support for mutually recursive schemas by passing a var that points to a
-   schema, e.g. `(s/recursive #'ExampleRecursiveSchema)`.
+  "Support for (mutually) recursive schemas by passing a var that points to a
+   schema, e.g. (s/recursive #'ExampleRecursiveSchema).
 
-   Converts to a self-contained Malli `[:schema {:registry ...} key]` form whose
-   self-references resolve locally via `[:ref key]`.
+   Converts to a self-contained Malli [:schema {:registry ...} key] form whose
+   self-references resolve locally via [:ref key].
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (declare Tree)
    (s/def Tree {:value s/Int :children [(s/recursive #'Tree)]})
-   (m/validate Tree {:value 1 :children [{:value 2 :children []}]})
-   ```
-
-       **Result:** `true`."
+   (m/validate Tree {:value 1 :children [{:value 2 :children []}]}) ; => true"
   s/recursive)
 
 (def optional-key
   "Marks a map key as optional. Absent keys are valid, present ones are validated.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str (s/optional-key :age) s/Int})
-   (m/validate User {:id 1 :name \"Alice\"})
-   (m/validate User {:id 1 :name \"Alice\" :age 30})
-   ```
-
-   Results: `true`, `true`."
+   (m/validate User {:id 1 :name \"Alice\"})         ; => true
+   (m/validate User {:id 1 :name \"Alice\" :age 30}) ; => true"
   s/optional-key)
 
 (defmacro =>
-  "Defines a function schema. Produces a Malli `[:-> ...]` schema directly.
+  "Defines a function schema. Produces a Malli [:-> ...] schema directly.
 
-   ## Single arity
+   ## Single arity:
 
-   ```clojure
-   (s/=> s/Int s/Int s/Int)
-   (s/=> s/Str s/Str)
-   ```
+   (s/=> s/Int s/Int s/Int)       ; => [:-> :int :int :int]
+   (s/=> s/Str s/Str)             ; => [:-> :string :string]
 
-   These produce `[:-> :int :int :int]` and `[:-> :string :string]`.
+   ## Multi-arity:
 
-   ## Multi arity
-
-   ```clojure
    (s/=> (=> s/Str s/Str)
          (=> s/Str s/Str s/Int))
-   ```
+   ; => [:function [:-> :string :string] [:-> :string :int :string]]
 
-   Produces `[:function [:-> :string :string] [:-> :string :int :string]]`.
+   ## Used with s/def:
 
-   ## With `s/def`
-
-   ```clojure
    (s/def AddFn (s/=> s/Int s/Int s/Int))
    (s/def ParseFn (s/=> (=> s/Str s/Str)
                         (=> s/Str s/Str s/Int)))
-   ```
 
-       **Args:** in single-arity mode, first arg is the return type and the rest are arg types.
-   In multi-arity mode, each arg is an `(=> ReturnType ArgType ...)` form."
+   Args: In single-arity mode, first arg is return type, rest are arg types.
+         In multi-arity mode, each arg is an (=> ReturnType ArgType ...) form."
   [& args]
   (let [{:keys [kind arities]} (parse-fn-schema-args args)]
     (case kind
@@ -508,124 +400,112 @@
 (defmacro def
   "Define a named schema OR a validated variable with `schema.core` type annotations.
 
-   ## Schema definitions
+   ## Examples:
 
-   ```clojure
+   ;; Schema definitions (reusable types)
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def Post {:author User :content s/Str :created s/Inst})
-   ```
 
-   Schema definitions are reusable types. Use `^{:closed true}` to reject extra
-   keys and `^{:closed false}` or plain maps to allow them:
+    ;; Validated variables (runtime validation)
+    (s/def username :- s/Str \"john\")
+    (s/def config :- {:port s/Int} {:port 3000})
 
-   ```clojure
-   (s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})
-   (s/def FlexibleUser ^{:closed false} {:id s/Int :name s/Str})
-   ```
+    ;; Validated variable with metadata on the symbol
+    (s/def ^{:doc {:summary \"A username\"}} username :- s/Str \"john\")
 
-   ## Validated variables
+    ;; Validated variable with docstring
+    (s/def username \"The user's name\" :- s/Str \"john\")
 
-   ```clojure
-   (s/def username :- s/Str \"john\")
-   (s/def config :- {:port s/Int} {:port 3000})
-   ```
+    ;; Validated variable with both docstring and metadata
+    (s/def ^{:doc {:summary \"A username\"}} username \"The user's name\" :- s/Str \"john\")
 
-   The value is validated at definition time. Metadata and docstrings can be
-   attached to the symbol:
+    ;; Closed vs open schemas (via ^{} reader metadata on the map)
+    (s/def StrictUser ^{:closed true} {:id s/Int :name s/Str})  ; no extra keys allowed
+    (s/def FlexibleUser ^{:closed false} {:id s/Int :name s/Str})  ; extra keys allowed
 
-   ```clojure
-   (s/def ^{:doc {:summary \"A username\"}} username :- s/Str \"john\")
-   (s/def username \"The user's name\" :- s/Str \"john\")
-   (s/def ^{:doc {:summary \"A username\"}} username \"The user's name\" :- s/Str \"john\")
-   ```
+    ;; Docstring + reader metadata (both on the schema)
+    (s/def UserProfile
+      \"A validated user profile\"
+      ^{:author \"team\" :version \"1.0\"}
+      {:id s/Int :name s/Str :email s/Str})
 
-   ## Schema metadata and docstrings
+    ;; Docstring + with-meta (both on the schema)
+    (s/def UserProfile
+      \"A validated user profile\"
+      (with-meta {:id s/Int :name s/Str :email s/Str}
+                 {:author \"team\" :version \"1.0\"}))
 
-   ```clojure
-   (s/def UserProfile
-     \"A validated user profile\"
-     ^{:author \"team\" :version \"1.0\"}
-     {:id s/Int :name s/Str :email s/Str})
+    ;; with-meta alone (no docstring)
+    (s/def UserProfile
+      (with-meta {:id s/Int :name s/Str :email s/Str}
+                 {:author \"team\" :version \"1.0\"}))
 
-   (s/def UserProfile
-     \"A validated user profile\"
-     (with-meta {:id s/Int :name s/Str :email s/Str}
-                {:author \"team\" :version \"1.0\"}))
+    ;; Entry-level metadata (via ^{} on individual schema values)
+    (s/def User {:id s/Int
+                 :name s/Str
+                 :email ^{:required true :doc \"Primary email\"} s/Str})
 
-   (s/def UserProfile
-     (with-meta {:id s/Int :name s/Str :email s/Str}
-                {:author \"team\" :version \"1.0\"}))
+    ;; Constraint props (validation + generation hints)
+    (s/def User {:id s/Int
+                 :name ^{:min-length 1 :max-length 50} s/Str
+                 :age ^{:min 0 :max 150} s/Int
+                 :email ^{:pattern \"^.*@.*$\"} s/Str
+                 :tags ^{:distinct true :min-count 1} [s/Str]})
 
-   (s/def User {:id s/Int
-                :name s/Str
-                :email ^{:required true :doc \"Primary email\"} s/Str})
-   ```
+    ## Validation Behavior
 
-   ## Constraint props
+    For schema definitions (name schema):
+    - Registers schema for use in nested/recursive references
+    - Applies closed/open map semantics based on ^{} metadata on the schema map
+    - Entry-level ^{} metadata becomes Malli entry properties
 
-   ```clojure
-   (s/def User {:id s/Int
-                :name ^{:min-length 1 :max-length 50} s/Str
-                :age ^{:min 0 :max 150} s/Int
-                :email ^{:pattern \"^.*@.*$\"} s/Str
-                :tags ^{:distinct true :min-count 1} [s/Str]})
-   ```
+    For validated variables (name :- schema value):
+    - Initial value is validated against schema at definition time
+    - Failures throw ExceptionInfo with detailed Malli explanations
+    - Metadata (reader ^{} or with-meta) on the symbol is preserved on the var
+    - Docstrings are preserved on the var as :doc metadata
 
-   ## Validation behavior
+    For plain (name value) — no :- — the macro emits a regular def with NO
+    validation. If a validated variable seems to enforce nothing, check the
+    arg shape: (s/def x 42) is a plain var, (s/def x :- s/Int 42) validates.
 
-   Schema definitions:
-   - Register the schema for nested and recursive references
-   - Apply closed/open map semantics from `^{}` metadata on the schema map
-   - Convert entry-level `^{}` metadata to Malli entry properties
+    ## Metadata Placement
 
-   Validated variables:
-   - Validate the initial value at definition time
-   - Throw ExceptionInfo with Malli explanations on failure
-   - Preserve reader `^{}` or `with-meta` metadata on the var
-   - Preserve docstrings as `:doc` var metadata
+    Schema definitions and validated variables handle metadata differently:
 
-   Plain `(name value)` forms emit a regular `def` with no validation. Use
-   `(s/def x :- s/Int 42)` for validation; `(s/def x 42)` does not validate.
+    Schema definitions (name schema):
+    - Metadata goes on the schema VALUE (the map/vector/set)
+    - Becomes Malli properties via apply-meta (e.g. ^{:closed true} -> [:map {:closed true} ...])
+    - ^{:doc \"...\"} is copied to var metadata; ^{:author \"...\"} and
+      ^{:version \"...\"} are dropped
 
-   ## Metadata placement
+    Validated variables (name :- schema value):
+    - Metadata goes on the SYMBOL (which becomes the var)
+    - Survives as Clojure var metadata (visible via (meta #'name), doc, etc.)
+    - Does NOT become Malli properties (the schema is separate from the var)
 
-   Schema definitions put metadata on the schema VALUE and convert it to Malli
-   properties, such as `^{:closed true}` becoming `[:map {:closed true} ...]`.
-   `^{:doc \"...\"}` is copied to var metadata; other keys such as `:author` and
-   `:version` are dropped.
+    In short: schema metadata -> Malli properties, var metadata -> Clojure tooling.
+    If you need both, use a schema definition with metadata on the schema value,
+     then reference it in a validated variable.
 
-   Validated variables put metadata on the SYMBOL, so it survives as Clojure var
-   metadata. It does not become a Malli property because the schema is separate.
+   Syntax:
+    ; Define reusable schema
+    (def name schema)
+    (def name ^{:closed true} schema)
+    (def name \"docstring\" schema)
+    (def name \"docstring\" ^{:closed true} schema)
+    (def name \"docstring\" (with-meta schema meta))
+    (def name (with-meta schema meta))
+    (def name ^{:doc \"...\"} schema)
 
-   Use schema-value metadata for Malli properties and symbol metadata for Clojure
-   tooling. To get both, define a schema with metadata and reference it in a
-   validated variable.
-
-   ## Syntax
-
-   Reusable schemas:
-
-   ```clojure
-   (def name schema)
-   (def name ^{:closed true} schema)
-   (def name \"docstring\" schema)
-   (def name \"docstring\" ^{:closed true} schema)
-   (def name \"docstring\" (with-meta schema meta))
-   (def name (with-meta schema meta))
-   (def name ^{:doc \"...\"} schema)
-   ```
-
-   Validated variables:
-
-   ```clojure
-   (def name :- schema value)
-   (def name :- schema \"docstring\" value)
-   (def name \"docstring\" :- schema value)
-   (def ^{:doc {:any :map}} name :- schema value)
-   (def ^{:doc {:any :map}} name \"docstring\" :- schema value)
-   (def (with-meta name {:doc \"desc\"}) :- schema value)
-   (def (with-meta name {:doc {:summary \"s\"}}) \"docstring\" :- schema value)
-   ```"
+    ; Define validated variable (metadata on the symbol, not the schema)
+    (def name :- schema value)
+    (def name :- schema \"docstring\" value)
+    (def name \"docstring\" :- schema value)
+    (def ^{:doc {:any :map}} name :- schema value)
+    (def ^{:doc {:any :map}} name \"docstring\" :- schema value)
+    (def (with-meta name {:doc \"desc\"}) :- schema value)
+    (def (with-meta name {:doc {:summary \"s\"}}) \"docstring\" :- schema value)"
   [& args]
   (let [{:keys [kind doc schema value] sym :name} (parse-def-args args)]
     (case kind
@@ -652,89 +532,80 @@
 (defmacro defn
   "Define a function with `schema.core` type annotations using `malli` validation.
 
-   Like `schema.core/defn`, but always validates. Uses `malli` under the hood for
-   faster validation and richer error messages.
+   Like schema.core/defn, but always validates - no need for with-fn-validation.
+   Uses `malli` under the hood for faster validation and richer error messages.
 
-   ## Basic usage
+   ## Examples:
 
-   ```clojure
+   ;; Basic function with validation
    (s/defn add-numbers :- s/Num
      [x :- s/Num y :- s/Num]
      (+ x y))
 
+   ;; Function with a complex return schema
    (s/defn create-user :- {:id s/Int :name s/Str :email s/Str}
      [name :- s/Str email :- s/Str]
      {:id (rand-int 1000) :name name :email email})
-   ```
 
-   ## Multi arity
-
-   All arities share the same return schema:
-
-   ```clojure
+   ;; Multi-arity functions (all arities share same return schema)
    (s/defn greet :- s/Str
      ([name :- s/Str]
       (str \"Hello \" name))
      ([first :- s/Str last :- s/Str]
       (str \"Hello \" first \" \" last)))
-   ```
 
-   ## Destructuring
-
-   ```clojure
+   ;; Map destructuring
    (s/defn greet-user :- s/Str
      [{:keys [name age]} :- {:name s/Str :age s/Int}]
      (str \"Hello \" name \", age \" age))
 
+   ;; Vector destructuring
    (s/defn sum-coords :- s/Int
      [[x y z] :- [s/Int s/Int s/Int]]
      (+ x y z))
 
+   ;; Mixed: destructured + simple args
    (s/defn format-user :- s/Str
      [{:keys [id name]} :- {:id s/Int :name s/Str}
       prefix :- s/Str]
      (str prefix \" #\" id \" \" name))
 
+   ;; Nested map destructuring
    (s/defn person-address :- s/Str
      [{:keys [name] {:keys [street city]} :address} :- {:name s/Str :address {:street s/Str :city s/Str}}]
      (str name \" lives at \" street \", \" city))
 
+   ;; Nested vector destructuring
    (s/defn sum-nested :- s/Int
      [[x [y z]] :- [s/Int [s/Int s/Int]]]
      (+ x y z))
-   ```
 
-   Rest arguments support map, vector, and mixed destructuring:
-
-   ```clojure
+   ;; Rest args with map destructuring
    (s/defn greet-with-opts :- s/Str
      [name :- s/Str & {:keys [greeting]} :- {:greeting s/Str}]
      (str (or greeting \"Hello\") \", \" name))
 
+   ;; Rest args with vector destructuring
    (s/defn sum-rest :- s/Int
      [x :- s/Int & [y z] :- [s/Int s/Int]]
      (+ x (or y 0) (or z 0)))
 
+   ;; Rest args with mixed destructuring
    (s/defn log-event :- s/Str
      [event :- s/Keyword & {:keys [level msg] :as opts} :- {:level s/Str :msg s/Str}]
      (str (name event) \" [\" level \"] \" msg))
-   ```
 
-   `:or` defaults mark keys with defaults as optional, and `:syms` works too:
-
-   ```clojure
+   ;; :or defaults (keys with defaults are marked {:optional true})
    (s/defn greet :- s/Str
      [{:keys [name greeting] :or {greeting \"Hello\"}} :- {:name s/Str :greeting s/Str}]
      (str greeting \", \" name))
 
+   ;; :syms destructuring
    (s/defn get-user :- s/Str
      [{user-name 'name user-age 'age} :- {'name s/Str 'age s/Int}]
      (str user-name \" is \" user-age))
-   ```
 
-   ## Constraint props
-
-   ```clojure
+   ;; Constraint props on a named arg schema (validation + generation hints)
    (s/def UserInput
      {:name ^{:min-length 1 :max-length 50} s/Str
       :age ^{:min 0 :max 150} s/Int
@@ -747,53 +618,50 @@
       :email \"user@example.com\"
       :age (:age input)
       :tags (:tags input)})
-   ```
 
-   ## Validation behavior
+    ## Validation Behavior
 
-   - Arguments are validated on function entry
-   - Return value is validated before exit
-   - Map, vector, mixed, and nested destructuring are validated recursively against their schemas
-   - Rest args are converted to maps or vectors before validation; nil rest args are skipped
-   - Failures throw ExceptionInfo with `Argument validation failed` or `Return value validation failed`
+   - Arguments validated on function entry
+   - Return value validated before exit
+   - Destructuring: map/vector/mixed args validated against their schema; nested forms validated recursively
+   - Rest args (`&`): sequences converted to maps/vectors before validation, nil rest args skipped
+   - Failures throw ExceptionInfo:
+      - 'Argument validation failed: <details>'
+      - 'Return value validation failed: <details>'
 
-   ## Malli metadata
+    ## Malli Metadata
 
-   Attaches `:malli/schema` to the var, as `malli.dev/start!` expects:
+    Attaches :malli/schema to the var (same as malli.dev/start! expects):
 
-   ```clojure
-   (:malli/schema (meta #'add-numbers))
-   ```
+    (:malli/schema (meta #'add-numbers))
+    ; => [:-> :number :number :number]
 
-   Returns `[:-> :number :number :number]`.
+    ## Limitations
 
-   ## Limitations
-
-   - Return schema must be on the function name, not the arg vector
-   - `:or`-derived optionality is processed recursively through nested destructuring
+   - Return schema must be on function name (not the arg vector)
+   - :or-derived optionality is processed recursively through nested destructuring
    - No final attr-map support on multi-arity functions
 
-   ## Syntax
-
-   ```clojure
+   Syntax:
+   ; Define reusable function
    (s/defn fn-name :- ReturnSchema
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
+      (function-body))
 
-   (s/defn fn-name :- ReturnSchema
-     \"docstring\"
-     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
+    (s/defn fn-name :- ReturnSchema
+      \"docstring\"
+      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+      (function-body))
+
+    (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
+      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
+      (function-body))
+
 
    (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
-     [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
-
-   (s/defn ^{:doc {:any :map}} fn-name :- ReturnSchema
      \"docstring\"
      [arg1 :- Arg1Schema arg2 :- Arg2Schema]
-     (function-body))
-   ```"
+     (function-body))"
   [fn-name & args]
   (let [{:keys [doc return-type arities] sym :name} (parse-defn-args fn-name args)
         arity-specs (mapv :specs arities)

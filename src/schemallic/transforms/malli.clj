@@ -2,10 +2,10 @@
   "Schema.core to Malli form conversion helpers.
 
    The low-level shape utilities used by the converter: entry/collection
-   conversion (`branches->malli`, `entries->map`, `entry->malli`,
-   `primitives->malli`), registry key derivation (`var->key`, `sym->key`), literal
-   schemas (`literal->malli`), and seed-data constraints (`data->malli`).
-   `coll->kind` classifies collection bases for generator hinting; `type->name`
+   conversion (branches->malli, entries->map, entry->malli,
+   primitives->malli), registry key derivation (var->key, sym->key), literal
+   schemas (literal->malli), and seed-data constraints (data->malli).
+   coll->kind classifies collection bases for generator hinting; type->name
    maps basic type keywords to human-readable descriptions for error messages."
   (:require
    [schema.core :as s]
@@ -21,9 +21,9 @@
 (s/defn branches->malli :- MObject
   "Combines a sequence of Malli schema branches into a single schema.
 
-   - If empty, returns `[:any]`.
+   - If empty, returns [:any].
    - If one element, returns that element directly.
-   - Otherwise, wraps them in `[:or]`."
+   - Otherwise, wraps them in [:or]."
   [m :- MObject]
   (cond
     (empty? m) [:any]
@@ -31,21 +31,21 @@
     :else (into [:or] m)))
 
 (s/defn entries->map :- {s/Any s/Any}
-  "Convert a collection of `[key value]` pairs into a map."
+  "Convert a collection of [key value] pairs into a map."
   [entries :- s/Any]
   (into {} (map (fn [e] [(first e) (last e)]) entries)))
 
 (s/defn form->primitive :- s/Any
   "Unwrap any single-element vector whose first element is a keyword
-   (e.g. `[:int]` -> `:int`, `[:map]` -> `:map`). Leaves other forms unchanged."
+   (e.g. [:int] -> :int, [:map] -> :map). Leaves other forms unchanged."
   [m :- MObject]
   (if (and (vector? m) (= 1 (count m)) (keyword? (first m)))
     (first m)
     m))
 
 (s/defn base->kind :- MKind
-  "Classify a Malli base schema as `:numeric`, `:string`, `:collection`, or `:other`.
-   Handles both bare keywords like `:int` and vector forms like `[:int {:min 18}]`."
+  "Classify a Malli base schema as :numeric, :string, :collection, or :other.
+   Handles both bare keywords like :int and vector forms like [:int {:min 18}]."
   [base :- MObject]
   (let [tag (if (vector? base) (first base) base)]
     (cond
@@ -55,10 +55,10 @@
       :else                  :other)))
 
 (s/defn coll->kind :- (s/maybe MCollKind)
-  "Finer-grained classification of a collection base schema: `:vec` for
-   vector/list/sequential, `:set`, `:map` for map/map-of, or `:tuple`.
-   Returns `nil` for non-collection bases. **Note:** a bare keyword like `:vector`
-   classifies as `:vec` (no schema children to attach props to)."
+  "Finer-grained classification of a collection base schema: :vec for
+   vector/list/sequential, :set, :map for map/map-of, or :tuple.
+   Returns nil for non-collection bases. Note: a bare keyword like :vector
+   classifies as :vec (no schema children to attach props to)."
   [m :- MObject]
   (let [tag (if (vector? m) (first m) m)]
     (cond
@@ -70,7 +70,7 @@
 
 (s/defn type->name :- (s/maybe s/Str)
   "Human-readable description for a basic Malli type keyword,
-   e.g. `:int` -> `\"an integer\"`. Returns `nil` for non-basic keywords."
+   e.g. :int -> \"an integer\". Returns nil for non-basic keywords."
   [t :- s/Keyword]
   (case t
     :string  "a string"
@@ -87,15 +87,15 @@
 
 (s/defn var->key :- s/Keyword
   "Derives a namespace-qualified Malli registry keyword from a var,
-   e.g. `(var->key #'Tree)` -> `:my.ns/Tree`."
+   e.g. (var->key #'Tree) -> :my.ns/Tree."
   [v :- Var]
   (keyword (str (ns-name (:ns (meta v))) "/" (:name (meta v)))))
 
 (s/defn sym->key :- s/Symbol
   "Namespace-qualify a symbol for registry storage, when possible.
-   Returns the symbol unchanged when it is already qualified or `*ns*` is
+   Returns the symbol unchanged when it is already qualified or *ns* is
    unavailable. Qualifying keys prevents silent collisions when two namespaces
-   define the same schema name (e.g. `User`) with different shapes."
+   define the same schema name (e.g. User) with different shapes."
   [sym :- s/Symbol]
   (if (and (symbol? sym)
            (nil? (namespace sym))
@@ -111,8 +111,8 @@
    Pure literal collections are converted to equality predicates.
 
    Notes:
-   - `nil` uses `[:nil]` instead of `[:= nil]` because Malli rejects the latter
-   - Maps use `[:fn #(= % v)]` instead of `[:= v]` to avoid property confusion
+   - nil uses [:nil] instead of [:= nil] because Malli rejects the latter
+   - Maps use [:fn #(= % v)] instead of [:= v] to avoid property confusion
      with Malli's map schema structure"
   [v :- SLiteralMap]
   (cond
@@ -128,11 +128,11 @@
     (raise :transform/not-literal "Not a pure literal value" {:value v :type (type v)})))
 
 (s/defn entry->malli :- [s/Any]
-  "Convert a single Schema map entry `[k v]` to its Malli representation.
-   Produces `[:key type]`, `[:key props type]`, or `[:key {:optional true} ...]` depending on:
-   - `is-nested`: map/set values preserve their own structure
-   - `optional?`: `s/optional-key?` keys get `{:optional true}`
-   - `has-props?`: entry-level metadata (from `^{}` or `entry-meta`) placed between key and type"
+  "Convert a single Schema map entry [k v] to its Malli representation.
+   Produces [:key type], [:key props type], or [:key {:optional true} ...] depending on:
+   - is-nested: map/set values preserve their own structure
+   - optional?: s/optional-key? keys get {:optional true}
+   - has-props?: entry-level metadata (from ^{} or entry-meta) placed between key and type"
   ([entry :- [s/Any s/Any]
     f :- ConverterFn]
    (entry->malli entry f {}))
@@ -180,14 +180,14 @@
   "Recursively unwrap single-element vectors of primitive keywords, except at the top-level.
 
    This function traverses Malli schemas and selectively unwraps primitive type vectors
-   like `[:string]` to `:string` when appropriate, while preserving correct Malli syntax.
+   like [:string] to :string when appropriate, while preserving correct Malli syntax.
 
    Key behaviors:
-   - Top-level schemas: Always preserved as-is (e.g., `[:string]` stays `[:string]`)
-   - Map entries: `[:key [:string]]` becomes `[:key :string]`
-   - Optional keys: `[:key {:optional true} [:string]]` becomes `[:key {:optional true} :string]`
-   - Map-of schemas: Primitives kept as keywords (`:keyword`, `:string`, not `[:keyword]`, `[:string]`)
-   - Collections: `[:vector [:string]]` becomes `[:vector :string]`
+   - Top-level schemas: Always preserved as-is (e.g., [:string] stays [:string])
+   - Map entries: [:key [:string]] becomes [:key :string]
+   - Optional keys: [:key {:optional true} [:string]] becomes [:key {:optional true} :string]
+   - Map-of schemas: Primitives kept as keywords (:keyword, :string, not [:keyword], [:string])
+   - Collections: [:vector [:string]] becomes [:vector :string]
    - Nested structures: Recursively processed while maintaining context"
   [m :- MObject]
   (letfn [(walk [s depth]
@@ -226,18 +226,12 @@
     (walk m 0)))
 
 (s/defn data->malli :- MObject
-  "Converts raw data to a Malli schema form with `[:= val]` constraints.
+  "Converts raw data to a Malli schema form with [:= val] constraints.
 
-   ```clojure
-   {:id 99, :name \"Alice\"}
-   -> [:map {:closed true} [:id [:= 99]] [:name [:= \"Alice\"]]]
-
-   [1 2 3]
-   -> [:tuple [:= 1] [:= 2] [:= 3]]
-
-   #{:a :b}
-   -> [:set {:min 2 :max 2} [:enum :a :b]]
-   ```
+   {:id 99, :name \"Alice\"} ->
+   [:map {:closed true} [:id [:= 99]] [:name [:= \"Alice\"]]]
+   [1 2 3]                   -> [:tuple [:= 1] [:= 2] [:= 3]]
+   #{:a :b}                   -> [:set {:min 2 :max 2} [:enum :a :b]]
 
    Useful for converting seed data into constraints for schema patching."
   [data :- SObject]

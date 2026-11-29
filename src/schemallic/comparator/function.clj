@@ -14,14 +14,8 @@
   "Extracts a comparable name token from a function's compiled class name,
    or returns nil for anonymous functions.
 
-   ## Examples
-
-   ```clojure
-   (fn-name-token even?)
-   (fn-name-token #(> % 0))
-   ```
-
-   These return `\"even_QMARK_\"` and `nil`, respectively.
+   (fn-name-token even?)          ; => \"even_QMARK_\"
+   (fn-name-token #(> % 0))       ; => nil
 
    The token is the trailing $-segment of the class name (e.g. even? compiles
    to clojure.core$even_QMARK_), with any compiler dedup suffix (__\\d+) and

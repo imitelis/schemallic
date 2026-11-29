@@ -58,20 +58,9 @@
      :schema schema}))
 
 (s/defn parse-args-type :- [STypedArg]
-  "Parse typed arguments from an annotated argument vector.
-
-   ## Examples
-
-   ```clojure
-   [x :- s/Int y :- s/Str]
-   {:keys [a] :as m} :- Schema
-   [x y] :- Schema
-   & {:keys [a]} :- Schema
-   ```
-
-   The first line shows plain typed arguments. The next two show map and
-   vector destructuring with a schema annotation. The last shows a rest
-   argument with destructuring."
+  "Parse typed arguments from vector like [x :- s/Int y :- s/Str].
+   Supports destructuring forms: {:keys [a] :as m} :- Schema, [x y] :- Schema.
+   Supports rest args with destructuring: & {:keys [a]} :- Schema."
   [arg-vec :- [SLiteralMap]]
   (loop [remain arg-vec
          specs []]
@@ -105,19 +94,17 @@
 
 (s/defn parse-return-type :- [(s/maybe SLiteralMap) [SLiteralMap]]
   "Parse return type annotation and separate it from function forms.
-   Now handles an optional docstring.
+   Now handles optional docstring.
 
-   ## Examples
-
-   ```clojure
+   Examples:
    (parse-return-type '(:- s/Int [x] (+ x 1)))
-   (parse-return-type '(:- s/Int \"Adds one\" [x] (+ x 1)))
-   (parse-return-type '(\"Just a docstring\" [x] (+ x 1)))
-   ```
+   ;; => [s/Int '([x] (+ x 1))]
 
-   These return `[s/Int '([x] (+ x 1))]`,
-   `[s/Int '(\"Adds one\" [x] (+ x 1))]` and
-   `[nil '(\"Just a docstring\" [x] (+ x 1))]`, respectively."
+   (parse-return-type '(:- s/Int \"Adds one\" [x] (+ x 1)))
+   ;; => [s/Int '(\"Adds one\" [x] (+ x 1))]
+
+   (parse-return-type '(\"Just a docstring\" [x] (+ x 1)))
+   ;; => [nil '(\"Just a docstring\" [x] (+ x 1))]"
   [forms :- [SLiteralMap]]
   (cond
     ;; Case: (:- ReturnType "docstring" [args] body...)
@@ -143,24 +130,16 @@
 (s/defn parse-defn-args :- DefnArgs
   "Classify and normalize the raw arg list of the schemallic defn macro.
 
-   ## Supported shapes
+   Handles all supported shapes:
+   - (defn name [args] body...)                          ; plain
+   - (defn name \"docstring\" [args] body...)            ; with docstring
+   - (defn name :- Ret [args] body...)                   ; typed return
+   - (defn name :- Ret \"docstring\" [args] body...)     ; typed + docstring
+   - (defn name :- Ret ([args1] body1) ([args2] body2))  ; multi-arity
+   - (defn name \"docstring\" ([args1] body1) ([args2] body2))
 
-   ```clojure
-   (defn name [args] body...)
-   (defn name \"docstring\" [args] body...)
-   (defn name :- Ret [args] body...)
-   (defn name :- Ret \"docstring\" [args] body...)
-   (defn name :- Ret ([args1] body1) ([args2] body2))
-   (defn name \"docstring\" ([args1] body1) ([args2] body2))
-   ```
-
-   These cover a plain definition, one with a docstring, a typed return, a
-   typed return with a docstring, a multi-arity definition, and a multi-arity
-   definition with a docstring, respectively.
-
-   Returns one map with `:name`, `:sym-meta`, `:doc`, `:return-type` and
-   normalized `:arities`. Each arity carries its parsed `:specs` so the macro
-   never re-parses."
+   Returns one map with :name, :sym-meta, :doc, :return-type and normalized
+   :arities. Each arity carries its parsed :specs so the macro never re-parses."
   [fn-name :- s/Symbol
    args    :- [s/Any]]
   (let [[return-type forms] (parse-return-type args)

@@ -1,92 +1,66 @@
 (ns schemallic.malli
-  "`schemallic.malli` integrates Schemallic schemas with the `malli` ecosystem.
+  "`malli` ecosystem integration and validation for Schemallic schemas.
 
-   It provides validation, coercion, encoding/decoding, introspection, and
-   integration with tools like `reitit`. All functions work with schemas
-   defined by `s/def` and with plain maps built from Schemallic types.
+   This module bridges Schemallic schemas with the `malli` ecosystem, providing
+   validation, coercion, encoding/decoding, and integration with tools like `reitit`.
+
+   All functions work with both Schemallic-defined schemas (via s/def) and plain
+   Clojure maps using Schemallic types directly.
 
    ## Quick Start
 
-   ```clojure
    (require '[schemallic.core :as s]
             '[schemallic.malli :as m]
             '[schemallic.gen :as g])
 
    (s/def User {:id s/Int :name s/Str})
-   ```
 
-   Validation:
+   ;; Validate data against schemas
+   (m/validate User {:id 1 :name \"John\"})   ; => true
+   (m/explain User {:id \"invalid\"})          ; => error details
 
-   ```clojure
-   (m/validate User {:id 1 :name \"John\"})
-   (m/explain User {:id \"invalid\"})
-   ```
+   ;; Coerce external data (e.g. from HTTP params, JSON)
+   (m/coerce User {:id \"42\" :name \"Bob\"})  ; => {:id 42 :name \"Bob\"}
 
-   These return `true` and an error map.
+   ;; Works great with schemallic.gen for property-based testing
+   (m/validate User (g/gen-data User))        ; => true
 
-   Coercion from external data:
+   ;; Introspect schemas
+   (m/form User)   ; => [:map {:closed true} [:id :int] [:name :string]]
+   (m/type User)   ; => :map
 
-   ```clojure
-   (m/coerce User {:id \"42\" :name \"Bob\"})
-   ```
+   ;; Encode/decode for external representation (JSON, query params)
+   (m/encode User {:id 42 :name \"Bob\"})       ; => {:id \"42\" :name \"Bob\"}
+   (m/decode User {:id \"42\" :name \"Bob\"})   ; => {:id 42 :name \"Bob\"}
 
-   Returns `{:id 42 :name \"Bob\"}`.
-
-   Generated data:
-
-   ```clojure
-   (m/validate User (g/gen-data User))
-   ```
-
-   Introspection:
-
-   ```clojure
-   (m/form User)
-   (m/type User)
-   ```
-
-   These return `[:map {:closed true} [:id :int] [:name :string]]` and `:map`.
-
-   Encoding and decoding:
-
-   ```clojure
-   (m/encode User {:id 42 :name \"Bob\"})
-   (m/decode User {:id \"42\" :name \"Bob\"})
-   ```
-
-   Both return `{:id \"42\" :name \"Bob\"}`.
-
-   Reusable functions for high-throughput paths:
-
-   ```clojure
+   ;; Reusable functions for high-throughput paths
    (def encode-user (m/encoder User))
    (def decode-user (m/decoder User))
    (def coerce-user (m/coercer User))
-   ```
 
-   JSON Schema output:
-
-   ```clojure
+   ;; Generate JSON Schema for API docs
    (m/json-schema User)
-   ```
+   ;; => {\"type\" \"object\", \"properties\" {...}, \"required\" [...], \"additionalProperties\" false}
 
    ## Functions
 
    Validation:
-   - `validate` (boolean)
-   - `explain` (error details)
-   - `humanize` (readable errors)
+   - validate       ; Boolean validation (true/false)
+   - explain        ; Detailed error explanations (nil if valid)
+   - humanize       ; Human-readable error messages
 
    Serialization:
-   - `encode`, `encoder`
-   - `decode`, `decoder`
-   - `coerce`, `coercer`
+   - encode         ; Transform internal -> external (JSON, query params)
+   - encoder        ; Reusable encoder function factory
+   - decode         ; Transform only (no validation)
+   - decoder        ; Reusable decoder function factory
+   - coerce         ; Decode + validate, throws on failure
+   - coercer        ; Reusable coercer function factory
 
    Introspection:
-   - `form`
-   - `type`
-   - `json-schema`
-   "
+   - form           ; Malli form representation
+   - type           ; Get Malli type information
+   - json-schema    ; Generate JSON Schema map"
   (:refer-clojure :exclude [type])
   (:require
    [malli.core :as m]
@@ -103,18 +77,14 @@
 (s/defn validate :- s/Bool
   "Validates a value against a schema. Returns true if valid, false otherwise.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str})
-   (m/validate User {:id 1 :name \"John\"})
-   (m/validate User {:id \"x\" :name \"John\"})
-   ```
+   (m/validate User {:id 1 :name \"John\"})   ; => true
+   (m/validate User {:id \"x\" :name \"John\"}) ; => false
 
-   Results: `true`, `false`.
-
-       **Args:** schema, value, *optional* registry
-       **Returns:** Boolean"
+   Args: schema, value, (optional) registry
+   Returns: Boolean"
   ([schema :- SObject
     value :- s/Any]
    (validate schema value registry/default-malli-registry))
@@ -126,18 +96,15 @@
 (s/defn explain :- (s/maybe {s/Keyword s/Any})
   "Returns nil if value is valid, or a detailed error map if not.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str})
-   (m/explain User {:id 1 :name \"John\"})
+   (m/explain User {:id 1 :name \"John\"})    ; => nil
    (m/explain User {:id \"x\" :name \"John\"})
-   ```
+   ;; => {:schema [...], :value {...}, :errors [...]}
 
-   Results: `nil` for the valid value; for the invalid value, an error map shaped like `{:schema [...] :value {...} :errors [...]}`.
-
-       **Args:** schema, value, *optional* registry
-       **Returns:** nil if valid, error map if invalid"
+   Args: schema, value, (optional) registry
+   Returns: nil if valid, error map if invalid"
   ([schema :- SObject
     value :- s/Any]
    (explain schema value registry/default-malli-registry))
@@ -148,23 +115,21 @@
 
 (s/defn humanize :- (s/maybe {s/Any [s/Str]})
   "Returns human-readable error messages as a path -> messages map.
-   Uses the same message generator as valued schemas (s/def :-).
+    Uses the same message generator as valued schemas (s/def :-).
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (s/def User {:id s/Int :name s/Str})
-   (m/humanize User {:id 1 :name \"John\"})
-   (m/humanize User {:id \"x\" :name \"John\"})
+    (s/def User {:id s/Int :name s/Str})
+    (m/humanize User {:id 1 :name \"John\"})    ; => nil
+    (m/humanize User {:id \"x\" :name \"John\"})
+    ;; => {:id [\"should be an integer\"]}
 
-   (s/def PositiveAge {:age ^{:positive true} s/Int})
-   (m/humanize PositiveAge {:age -5})
-   ```
+    (s/def PositiveAge {:age ^{:positive true} s/Int})
+    (m/humanize PositiveAge {:age -5})
+    ;; => {:age [\"must be positive\"]}
 
-   Results: `nil` for the valid value, `{:id [\"should be an integer\"]}` for the invalid one, and `{:age [\"must be positive\"]}` for the constrained age.
-
-       **Args:** schema, value, *optional* registry
-       **Returns:** nil if valid, map of entry path -> [message] values if invalid"
+    Args: schema, value, (optional) registry
+    Returns: nil if valid, map of entry path -> [message] values if invalid"
   ([schema :- SObject
     value :- s/Any]
    (humanize schema value registry/default-malli-registry))
@@ -177,19 +142,16 @@
 
 (s/defn encode :- s/Any
   "Encode (transform) a value for external representation (JSON, query params, etc.).
-   Inverse of decode. Constraints are *not* validated.
+    Inverse of decode. Does NOT validate constraints.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (s/def User {:id s/Int :name s/Str})
-   (m/encode User {:id 42 :name \"Bob\"})
-   ```
+    (s/def User {:id s/Int :name s/Str})
+    (m/encode User {:id 42 :name \"Bob\"})
+    ;; => {:id \"42\" :name \"Bob\"}
 
-       **Result:** `{:id \"42\" :name \"Bob\"}`.
-
-       **Args:** schema, value, *optional* registry
-       **Returns:** Encoded value"
+    Args: schema, value, (optional) registry
+    Returns: Encoded value"
   ([schema :- SObject
     value :- s/Any]
    (encode schema value registry/default-malli-registry))
@@ -202,19 +164,15 @@
 
 (s/defn encoder :- (s/maybe s/Any)
   "Returns a reusable encoder function for the schema.
-   Create once at startup, call per-request for performance.
+    Create once at startup, call per-request for performance.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (def encode-user (m/encoder User))
-   (encode-user {:id 42 :name \"Bob\"})
-   ```
+    (def encode-user (m/encoder User))
+    (encode-user {:id 42 :name \"Bob\"})  ;; => {:id \"42\" :name \"Bob\"}
 
-       **Result:** `{:id \"42\" :name \"Bob\"}`.
-
-       **Args:** schema, *optional* registry
-       **Returns:** Function [value] -> encoded-value"
+    Args: schema, (optional) registry
+    Returns: Function [value] -> encoded-value"
   ([schema :- SObject]
    (encoder schema registry/default-malli-registry))
   ([schema :- SObject
@@ -225,23 +183,22 @@
 
 (s/defn decode :- s/Any
   "Decode (transform) a value to match a Schemallic schema using Malli transformers.
-   Transforms string inputs to appropriate types (int, double, boolean, uuid, inst, keyword, etc.),
-   applies default values, and handles collections. Constraints are *not* validated.
+    Transforms string inputs to appropriate types (int, double, boolean, uuid, inst, keyword, etc.),
+    applies default values, and handles collections. Does NOT validate constraints.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (s/def User {:id s/Int :name s/Str :age s/Int})
-   (m/decode User {:id \"42\" :name \"Bob\" :age \"25\"})
+    (s/def User {:id s/Int :name s/Str :age s/Int})
+    (m/decode User {:id \"42\" :name \"Bob\" :age \"25\"})
+    ;; => {:id 42 :name \"Bob\" :age 25}
 
-   (s/def Event {:id s/Uuid :timestamp s/Inst})
-   (m/decode Event {:id \"550e8400-e29b-41d4-a716-446655440000\" :timestamp \"2024-01-01T00:00:00Z\"})
-   ```
+     (s/def Event {:id s/Uuid :timestamp s/Inst})
+     (m/decode Event {:id \"550e8400-e29b-41d4-a716-446655440000\" :timestamp \"2024-01-01T00:00:00Z\"})
+     ;; => {:id #uuid \"550e8400-e29b-41d4-a716-446655440000\",
+     ;;     :timestamp #object[java.time.Instant \"2024-01-01T00:00:00Z\"]}
 
-   Results: `{:id 42 :name \"Bob\" :age 25}`, then `{:id #uuid \"550e8400-e29b-41d4-a716-446655440000\", :timestamp #object[java.time.Instant \"2024-01-01T00:00:00Z\"]}`.
-
-       **Args:** schema, value, *optional* registry
-       **Returns:** Decoded value (constraints *not* validated)"
+    Args: schema, value, (optional) registry
+    Returns: Decoded value (constraints NOT validated)"
   ([schema :- SObject
     value :- s/Any]
    (decode schema value registry/default-malli-registry))
@@ -254,19 +211,15 @@
 
 (s/defn decoder :- (s/maybe s/Any)
   "Returns a reusable decoder function for the schema.
-   Create once at startup, call per-request for performance.
+    Create once at startup, call per-request for performance.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (def decode-user (m/decoder User))
-   (decode-user {:id \"42\" :name \"Bob\"})
-   ```
+    (def decode-user (m/decoder User))
+    (decode-user {:id \"42\" :name \"Bob\"})  ;; => {:id 42 :name \"Bob\"}
 
-       **Result:** `{:id 42 :name \"Bob\"}`.
-
-       **Args:** schema, *optional* registry
-       **Returns:** Function [value] -> decoded-value"
+    Args: schema, (optional) registry
+    Returns: Function [value] -> decoded-value"
   ([schema :- SObject]
    (decoder schema registry/default-malli-registry))
   ([schema :- SObject
@@ -277,21 +230,20 @@
 
 (s/defn coerce :- s/Any
   "Coerce (decode + validate) a value to match a Schemallic schema.
-   Like `malli`'s coerce: transforms AND validates constraints, throws on failure.
+    Like `malli`'s coerce: transforms AND validates constraints, throws on failure.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (s/def User {:id s/Int :name s/Str :age ^{:min 0} s/Int})
-   (m/coerce User {:id \"42\" :name \"Bob\" :age \"25\"})
-   (m/coerce User {:id \"invalid\" :name \"Bob\" :age \"25\"})
-   ```
+    (s/def User {:id s/Int :name s/Str :age ^{:min 0} s/Int})
+    (m/coerce User {:id \"42\" :name \"Bob\" :age \"25\"})
+    ;; => {:id 42 :name \"Bob\" :age 25}
 
-       **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
+    (m/coerce User {:id \"invalid\" :name \"Bob\" :age \"25\"})
+    ;; => throws ExceptionInfo
 
-       **Args:** schema, value, *optional* registry
-       **Returns:** Coerced and validated value
-       **Throws:** ExceptionInfo if validation fails"
+    Args: schema, value, (optional) registry
+    Returns: Coerced and validated value
+    Throws: ExceptionInfo if validation fails"
   ([schema :- SObject
     value :- s/Any]
    (coerce schema value registry/default-malli-registry))
@@ -304,21 +256,20 @@
 
 (s/defn coercer :- (s/maybe s/Any)
   "Returns a reusable coercer function for the schema.
-   Like `malli`'s coercer: creates a function that decodes AND validates, throws on failure.
-   Create once at startup, call per-request for performance.
+    Like `malli`'s coercer: creates a function that decodes AND validates, throws on failure.
+    Create once at startup, call per-request for performance.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (def coerce-user (m/coercer User))
-   (coerce-user {:id \"42\" :name \"Bob\" :age \"25\"})
-   (coerce-user {:id \"invalid\" :name \"Bob\"})
-   ```
+    (def coerce-user (m/coercer User))
+    (coerce-user {:id \"42\" :name \"Bob\" :age \"25\"})
+    ;; => {:id 42 :name \"Bob\" :age 25}
 
-       **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
+    (coerce-user {:id \"invalid\" :name \"Bob\"})
+    ;; => throws ExceptionInfo
 
-       **Args:** schema, *optional* registry
-       **Returns:** Function [value] -> coerced-and-validated-value"
+    Args: schema, (optional) registry
+    Returns: Function [value] -> coerced-and-validated-value"
   ([schema :- SObject]
    (coercer schema registry/default-malli-registry))
   ([schema :- SObject
@@ -332,17 +283,14 @@
 (s/defn form :- [s/Any]
   "Returns the Malli form representation of a schema.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str})
    (m/form User)
-   ```
+   ;; => [:map {:closed true} [:id :int] [:name :string]]
 
-       **Result:** `[:map {:closed true} [:id :int] [:name :string]]`.
-
-       **Args:** schema, *optional* registry
-       **Returns:** Malli form vector"
+   Args: schema, (optional) registry
+   Returns: Malli form vector"
   ([schema :- SObject]
    (form schema registry/default-malli-registry))
   ([schema :- SObject
@@ -352,18 +300,14 @@
 (s/defn type :- s/Keyword
   "Returns the Malli type of a schema.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str})
-   (m/type User)
-   (m/type s/Int)
-   ```
+   (m/type User)   ; => :map
+   (m/type s/Int)  ; => :int
 
-   Results: `:map` and `:int`.
-
-       **Args:** schema, *optional* registry
-       **Returns:** Malli type keyword"
+   Args: schema, (optional) registry
+   Returns: Malli type keyword"
   ([schema :- SObject]
    (type schema registry/default-malli-registry))
   ([schema :- SObject
@@ -372,19 +316,16 @@
 
 (s/defn json-schema :- s/Any
   "Generate JSON Schema from a Schemallic schema.
-   Useful for API documentation, client generation, etc.
+    Useful for API documentation, client generation, etc.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (s/def User {:id s/Int :name s/Str :email ^{:re #\"^.*@.*$\"} s/Str})
-   (m/json-schema User)
-   ```
+    (s/def User {:id s/Int :name s/Str :email ^{:re #\"^.*@.*$\"} s/Str})
+    (m/json-schema User)
+    ;; => {\"type\" \"object\", \"properties\" {\"id\" {\"type\" \"integer\"}, ...}, \"required\" [\"id\" \"name\" \"email\"]}
 
-       **Result:** `{\"type\" \"object\", \"properties\" {\"id\" {\"type\" \"integer\"}, ...}, \"required\" [\"id\" \"name\" \"email\"]}`.
-
-       **Args:** schema, *optional* registry
-       **Returns:** JSON Schema map"
+    Args: schema, (optional) registry
+    Returns: JSON Schema map"
   ([schema :- SObject]
    (json-schema schema registry/default-malli-registry))
   ([schema :- SObject

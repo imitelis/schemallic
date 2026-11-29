@@ -1,10 +1,10 @@
 (ns ^:no-doc schemallic.converter.core
   "Schema-to-Malli conversion pipeline.
 
-   The `s->m` multimethod dispatches on `resolve-type` to the per-shape handlers
-   in `converter.handlers`; `schema->malli` wraps it with error reporting, and
-   `default-converter` installs the reusable implementation. The shape catalog
-   and its ordering live in `converter.dispatch/handlers`."
+   The s->m multimethod dispatches on resolve-type to the per-shape handlers
+   in converter.handlers; schema->malli wraps it with error reporting, and
+   default-converter installs the reusable implementation. The shape catalog
+   and its ordering live in converter.dispatch/handlers."
   (:require
    [schema.core :as s]
    [schemallic.converter.cache :as cache]
@@ -28,14 +28,14 @@
 
 (defmulti s->m
   "Converts Schema objects to their Malli equivalents using multimethod dispatch.
-   Dispatch is determined by `resolve-type`, which returns a keyword tag.
+   Dispatch is determined by resolve-type which returns a keyword tag.
 
    Ordering principle: passthrough forms first (already-Malli, primitives), then
-   primitive handlers (`Predicate`, `EqSchema`, `EnumSchema`), composition wrappers
-   (`Either`, `Both`, `Maybe`, `CondPre`, `ConditionalSchema`, `Constrained`), function
-   schemas (bare fns, `FnSchema`, vectors of `FnSchema`), `Recursive`, then collections
-   (`Pattern`, `Set`, `Vector`, `MapOf`, `Map`), and finally literal fallbacks.
-   This mirrors the category order of the handlers in `converter.handlers`."
+   primitive handlers (Predicate, EqSchema, EnumSchema), composition wrappers
+   (Either, Both, Maybe, CondPre, ConditionalSchema, Constrained), function
+   schemas (bare fns, FnSchema, vectors of FnSchema), Recursive, then collections
+   (Pattern, Set, Vector, MapOf, Map), and finally literal fallbacks.
+   This mirrors the category order of the handlers in converter.handlers."
   resolve-type
   :default :fallback)
 
@@ -65,12 +65,12 @@
 
 (s/defn schema->malli :- MObject
   "Converts a Schema object to its equivalent Malli schema representation.
-   Wraps `s->m` with error handling for robust conversion. Results are
+   Wraps s->m with error handling for robust conversion. Results are
    cached by schema identity (bounded), so repeat conversions of the same
    schema are free; failed conversions are never cached.
 
    The original form for error context is provided via the dynamic var
-   `*trail-original-form*`, which is bound by the `s/def` macro expansion."
+   *trail-original-form*, which is bound by the s/def macro expansion."
   [s :- SObject]
   (binding [*trail-stage* :dispatch]
     (try

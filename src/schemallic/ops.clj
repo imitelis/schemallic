@@ -7,44 +7,38 @@
    types. s/def registers wrapped primitive forms, so raw maps and s/def schemas
    can convert differently; compare like with like.
 
-       **Note:** Composition operations are for map schemas. extend, merge, and
+   NOTE: Composition operations are for map schemas. extend, merge, and
    intersect return schema1 unchanged for non-map inputs; patch replaces
    non-map targets with schema2.
 
    ## Quick Start
 
-   Compare like with like: raw maps here, s/def schemas elsewhere:
-
-   ```clojure
    (require '[schemallic.core :as s]
             '[schemallic.ops :as o])
 
+   ;; Compare like with like: raw maps here, s/def schemas elsewhere
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def UserCopy {:id s/Int :name s/Str :email s/Str})
    (def UserMap {:id s/Int :name s/Str :email s/Str})
 
-   (o/equal User UserCopy)
-   (o/extend User {:age s/Int})
-   (o/merge UserMap {:id s/Str})
-   ```
-
-   Results: `true`, `[:map {:closed true} [:id [:int]] ... [:age [:int]]]`,
-   and `[:map {:closed true} [:id :string] ...]`.
+   (o/equal User UserCopy)            ; => true
+   (o/extend User {:age s/Int})       ; => [:map {:closed true} [:id [:int]] ... [:age [:int]]]
+   (o/merge UserMap {:id s/Str})      ; => [:map {:closed true} [:id :string] ...]
 
    ## Functions
 
    Comparison:
-   - `equal` (strict structural equality comparison)
-   - `equiv` (flexible compatibility checking, allows extra fields)
+   - equal        ; Strict structural equality comparison
+   - equiv        ; Flexible compatibility checking (allows extra fields)
 
    Composition:
-   - `extend` (add new fields to a schema, ignoring conflicts)
-   - `merge` (combine schemas, with precedence for the second)
-   - `intersect` (find common fields between schemas)
-   - `patch` (recursively update a schema with another, accepts raw data)
+   - extend       ; Add new fields to a schema, ignoring conflicts
+   - merge        ; Combine schemas, with precedence for the second
+   - intersect    ; Find common fields between schemas
+   - patch        ; Recursively update a schema with another (accepts raw data)
 
    Introspection:
-   - `info` (analyze and introspect schemas)"
+   - info         ; Analyze and introspect schemas"
   (:refer-clojure :exclude [extend merge])
   (:require
    [schema.core :as s]
@@ -66,19 +60,15 @@
    Ensures schemas are normalized before comparison for consistent results.
    s/def registers wrapped primitive forms, so compare like with like.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (s/def UserCopy {:id s/Int :name s/Str :email s/Str})
-   (o/equal User UserCopy)
-   (o/equal User {:id s/Str :name s/Str :email s/Str})
-   ```
+   (o/equal User UserCopy)                              ; => true
+   (o/equal User {:id s/Str :name s/Str :email s/Str})  ; => false
 
-   Results: `true`, `false`.
-
-       **Args:** schema1, schema2
-       **Returns:** Boolean"
+   Args: schema1, schema2
+   Returns: Boolean"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-equal? (p/convert (check-not-nil schema1 :schema1))
@@ -87,25 +77,21 @@
 (s/defn equiv :- s/Bool
   "Schema compatibility checking.
 
-   Returns true if schema1 is compatible with schema2.
-   Either schema may have extra fields, but shared fields must match.
-   s/def registers wrapped primitive forms, so compare like with like.
+    Returns true if schema1 is compatible with schema2.
+    Either schema may have extra fields; shared fields must match.
+    s/def registers wrapped primitive forms, so compare like with like.
 
-   ## Examples
+    ## Examples:
 
-   ```clojure
-   (s/def User {:id s/Int :name s/Str :email s/Str})
-   (s/def UserWithAge {:id s/Int :name s/Str :email s/Str :age s/Int})
-   (s/def BadId {:id s/Str :name s/Str :email s/Str})
-   (o/equiv User UserWithAge)
-   (o/equiv UserWithAge User)
-   (o/equiv User BadId)
-   ```
+    (s/def User {:id s/Int :name s/Str :email s/Str})
+    (s/def UserWithAge {:id s/Int :name s/Str :email s/Str :age s/Int})
+    (s/def BadId {:id s/Str :name s/Str :email s/Str})
+    (o/equiv User UserWithAge)  ; => true
+    (o/equiv UserWithAge User)  ; => true
+    (o/equiv User BadId)        ; => false
 
-   Results: `true`, `true`, `false`.
-
-       **Args:** schema1, schema2
-       **Returns:** Boolean"
+    Args: schema1, schema2
+    Returns: Boolean"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-equiv? (p/convert (check-not-nil schema1 :schema1))
@@ -120,19 +106,17 @@
    For nested maps, extends recursively. For non-map schemas,
    returns the base schema unchanged.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str})
    (o/extend User {:age s/Int})
-   (o/extend User {:name s/Bool :age s/Int})
-   ```
+   ;; => [:map {:closed true} [:id [:int]] [:name [:string]] [:age [:int]]]
 
-   Results: `[:map {:closed true} [:id [:int]] [:name [:string]] [:age [:int]]]`
-   for both calls. The `:name` conflict in the second call is ignored.
+   (o/extend User {:name s/Bool :age s/Int})  ; :name conflict ignored
+   ;; => [:map {:closed true} [:id [:int]] [:name [:string]] [:age [:int]]]
 
-       **Args:** base-schema, extension-schema
-       **Returns:** New schema with added fields"
+   Args: base-schema, extension-schema
+   Returns: New schema with added fields"
   [base-schema :- SObject
    extension-schema :- SObject]
   (malli-extend (p/convert (check-not-nil base-schema :base-schema))
@@ -144,17 +128,14 @@
    Combines fields from both schemas, with schema2 taking precedence on conflicts.
    Returns schema1 unchanged for non-map inputs.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str})
    (o/merge User {:id s/Str :age s/Int})
-   ```
+   ;; => [:map {:closed true} [:id :string] [:name :string] [:age :int]]
 
-       **Result:** `[:map {:closed true} [:id :string] [:name :string] [:age :int]]`.
-
-       **Args:** schema1, schema2
-       **Returns:** New schema with merged fields"
+   Args: schema1, schema2
+   Returns: New schema with merged fields"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-merge (p/convert (check-not-nil schema1 :schema1))
@@ -166,17 +147,14 @@
    Keeps only fields shared between both schemas, with types from schema1.
    Returns schema1 unchanged for non-map inputs.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (o/intersect User {:id s/Str :age s/Int})
-   ```
+   ;; => [:map {:closed true} [:id [:int]]]
 
-       **Result:** `[:map {:closed true} [:id [:int]]]`.
-
-       **Args:** schema1, schema2
-       **Returns:** New schema with only shared fields"
+   Args: schema1, schema2
+   Returns: New schema with only shared fields"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-intersect (p/convert (check-not-nil schema1 :schema1))
@@ -189,27 +167,20 @@
    Also accepts raw Clojure data (maps, vectors, sets, scalars) as schema2.
    Other schema forms are replaced by schema2, including non-map targets.
 
-   ## Examples
+   ## Examples:
 
-   Patch with another schema:
-
-   ```clojure
    (s/def User {:id s/Int :name s/Str :email s/Str})
+
+   ;; Patch with another schema
    (o/patch User {:id s/Str :age s/Int})
-   ```
+   ;; => [:map {:closed true} [:id [:string]] [:name [:string]] [:email [:string]] [:age [:int]]]
 
-       **Result:** `[:map {:closed true} [:id [:string]] [:name [:string]] [:email [:string]] [:age [:int]]]`.
-
-   Patch with raw data:
-
-   ```clojure
+   ;; Patch with raw data
    (o/patch User {:id 42 :role :admin})
-   ```
+   ;; => [:map {:closed true} [:id [:= 42]] [:name [:string]] [:email [:string]] [:role [:= :admin]]]
 
-       **Result:** `[:map {:closed true} [:id [:= 42]] [:name [:string]] [:email [:string]] [:role [:= :admin]]]`.
-
-       **Args:** schema1, schema2
-       **Returns:** New schema with schema1 patched by schema2"
+   Args: schema1, schema2
+   Returns: New schema with schema1 patched by schema2"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-patch (p/convert (check-not-nil schema1 :schema1))
@@ -222,16 +193,13 @@
 
    Returns a normalized description of the schema's structure and types.
 
-   ## Examples
+   ## Examples:
 
-   ```clojure
    (s/def User {:id s/Int :name s/Str :email s/Str})
    (o/info User)
-   ```
+   ;; => {:schema {:valid? true, :closed? true}, ...}
 
-       **Result:** `{:schema {:valid? true, :closed? true}, ...}`.
-
-       **Args:** schema
-       **Returns:** Map with type info and nested structure"
+   Args: schema
+   Returns: Map with type info and nested structure"
   [schema :- SObject]
   (malli-info (p/convert (check-not-nil schema :schema))))

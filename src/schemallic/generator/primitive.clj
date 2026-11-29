@@ -2,8 +2,8 @@
   "Random primitive values and Schema predicates.
 
    Generates atomic values (strings, ints, floats, keywords, insts, uuids,
-   ...) feeding `random-edn`, plus `schema.core` predicates (`s/Int`, `s/Str`, ...)
-   and `(s/pred f)` wrappers for random-schema generation."
+   ...) feeding random-edn, plus schema.core predicates (s/Int, s/Str, ...)
+   and (s/pred f) wrappers for random-schema generation."
   (:require
    [clojure.string :refer [join]]
    [schema.core :as s])
@@ -12,17 +12,17 @@
    [java.util Date]))
 
 (def alpha-num-chars
-  "Sequence of characters `a-z`, `A-Z`, and `0-9` for random string generation."
+  "Sequence of characters a-z, A-Z, and 0-9 for random string generation"
   (concat (map char (range 97 123))
           (map char (range 65 91))
           (map char (range 48 58))))
 
 (def ^:private prim-preds
-  "List of primitive Schema predicates used for generating random schemas."
+  "List of primitive Schema predicates used for generating random schemas"
   [s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any])
 
 (def ^:private comm-preds
-  "Collection of common function predicates for testing."
+  "Collection of common function predicates for testing"
   [fn? pos? even? odd? string? integer? number? boolean? keyword? symbol? uuid? inst? any? nil?])
 
 (s/defn random-integer :- s/Int
@@ -61,7 +61,7 @@
   (symbol (random-string)))
 
 (s/defn random-bool :- s/Bool
-  "Generates a random boolean."
+  "Generates a random boolean"
   []
   (rand-nth [true false]))
 
@@ -76,7 +76,7 @@
 
 (s/defn random-set :- #{s/Any}
   "Returns a single-element set wrapping a random Schema primitive type
-   (e.g. `#{s/Int}`, `#{s/Str}`)."
+   (e.g. #{s/Int}, #{s/Str})."
   []
   (rand-nth
    [#{s/Str}
@@ -106,12 +106,12 @@
     nil]))
 
 (s/defn random-pred :- s/pred
-  "Returns a random Schema primitive type from `prim-preds`
-   (e.g. `s/Int`, `s/Str`, `s/Bool` -- not Clojure predicates)."
+  "Returns a random Schema primitive type from prim-preds
+   (e.g. s/Int, s/Str, s/Bool -- not Clojure predicates)."
   []
   (rand-nth prim-preds))
 
 (s/defn random-fn :- s/pred
-  "Returns `(s/pred f)` where `f` is a randomly chosen function from `comm-preds`."
+  "Returns (s/pred f) where f is a randomly chosen function from comm-preds."
   []
   (s/pred (rand-nth comm-preds)))
