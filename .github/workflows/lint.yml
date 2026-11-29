@@ -55,19 +55,19 @@ jobs:
           lein lint-fix 2>&1 | tee /tmp/lint-fix.log
           if grep -q '^Reformatting ' /tmp/lint-fix.log; then
             echo
-            echo "::error::lein lint-fix reformatted files; run 'lein lint-fix' locally and commit the result"
+            echo "::error::lein lint-fix reformatted files; run 'lein lint-fix' locally and commit the result" >&2
             grep '^Reformatting ' /tmp/lint-fix.log || true
             exit 1
           fi
           if ! tail -n 1 /tmp/lint-fix.log | grep -q 'all good!'; then
             echo
-            echo "::error::lein lint-fix did not end with a clean status"
+            echo "::error::lein lint-fix did not end with a clean status" >&2
             tail -n 20 /tmp/lint-fix.log || true
             exit 1
           fi
           if ! git diff --exit-code --; then
             echo
-            echo "::error::lein lint-fix modified tracked files; run 'lein lint-fix' locally and commit the result"
+            echo "::error::lein lint-fix modified tracked files; run 'lein lint-fix' locally and commit the result" >&2
             exit 1
           fi
           echo
