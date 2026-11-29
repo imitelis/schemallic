@@ -4,7 +4,7 @@ on:
   workflow_call:
 
 jobs:
-  compile:
+  clojure:
     timeout-minutes: 5
     runs-on: ubuntu-latest
 
@@ -20,9 +20,14 @@ jobs:
 
       - name: Install Leiningen
         run: |
+          set -euo pipefail
           curl -O https://raw.githubusercontent.com/technomancy/leiningen/2.11.2/bin/lein
           chmod +x lein
           sudo mv lein /usr/local/bin/
 
       - name: Compile code
-        run: lein compile
+        run: |
+          set -euo pipefail
+          lein compile
+          echo
+          echo "compile passed: namespaces loaded"

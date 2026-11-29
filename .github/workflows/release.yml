@@ -7,27 +7,70 @@ on:
         description: Version to tag and release
         required: true
         type: string
+      target_sha:
+        description: Commit to tag and release
+        required: false
+        type: string
+        default: ''
+    secrets:
+      RELEASE_TOKEN:
+        description: Token with workflow scope for forced target tags
+        required: false
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  tag:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
+      - name: Check forced release token
+        env:
+          TARGET_SHA: ${{ inputs.target_sha }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TARGET_SHA" ] && [ -z "$RELEASE_TOKEN" ]; then
+            echo
+            echo "::error::RELEASE_TOKEN is required for target_sha" >&2
+            exit 1
+          fi
+          echo
+          if [ -n "$TARGET_SHA" ]; then
+            echo "release token passed: target_sha override authorized"
+          else
+            echo "release token passed: no target_sha override"
+          fi
+
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          token: ${{ inputs.target_sha != '' && secrets.RELEASE_TOKEN || github.token }}
 
       - name: Create tag and GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ inputs.target_sha != '' && secrets.RELEASE_TOKEN || github.token }}
           VERSION: ${{ inputs.version }}
+          TARGET_SHA: ${{ inputs.target_sha || github.sha }}
         run: |
           set -euo pipefail
           tag="v$VERSION"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists; skipping."
+            echo
+            echo "release check skipped: $tag already exists"
             exit 0
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+          if git ls-remote --exit-code --refs origin "refs/tags/$tag" >/dev/null; then
+            echo
+            echo "release tag: reusing existing $tag"
+          else
+            git tag "$tag" "$TARGET_SHA"
+            git push origin "refs/tags/$tag"
+            echo
+            echo "release tag: created $tag at $TARGET_SHA"
+          fi
+          gh release create "$tag" --verify-tag --title "$VERSION" --generate-notes
+          echo
+          echo "release published: $tag"

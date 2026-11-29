@@ -1,0 +1,121 @@
+name: mark
+
+on:
+  workflow_call:
+    inputs:
+      target_sha:
+        description: Optional master commit SHA to validate
+        required: false
+        type: string
+        default: ''
+      force_release:
+        description: Whether this dispatch is a forced replay
+        required: false
+        type: boolean
+        default: false
+      sha:
+        description: Master commit SHA to inspect for the merged bump PR
+        required: true
+        type: string
+    outputs:
+      release:
+        description: Whether to release
+        value: ${{ jobs.release.outputs.release }}
+      forced:
+        description: Whether this is a forced replay
+        value: ${{ jobs.release.outputs.forced }}
+      labels:
+        description: Semantic release labels
+        value: ${{ jobs.release.outputs.labels }}
+      target_sha:
+        description: Resolved release target SHA
+        value: ${{ jobs.release.outputs.target_sha }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      forced: ${{ steps.check.outputs.forced }}
+      labels: ${{ steps.check.outputs.labels }}
+      target_sha: ${{ steps.target.outputs.sha }}
+    steps:
+      - name: Checkout code
+        if: ${{ inputs.target_sha != '' }}
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Validate target SHA
+        id: target
+        env:
+          TARGET_SHA: ${{ inputs.target_sha }}
+          FORCE: ${{ inputs.force_release }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TARGET_SHA" ]; then
+            echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+            echo
+            echo "mark target: using $SHA"
+            exit 0
+          fi
+          if [ "$FORCE" != "true" ]; then
+            echo
+            echo "::error::target_sha is only supported with force_release" >&2
+            exit 1
+          fi
+          if ! git cat-file -e "$TARGET_SHA^{commit}"; then
+            echo
+            echo "::error::target_sha is not a commit" >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$TARGET_SHA" HEAD; then
+            echo
+            echo "::error::target_sha is not on master" >&2
+            exit 1
+          fi
+          resolved_sha=$(git rev-parse "$TARGET_SHA")
+          echo "sha=$resolved_sha" >> "$GITHUB_OUTPUT"
+          echo
+          echo "mark target: resolved $TARGET_SHA to $resolved_sha"
+
+      - name: Check merged bump PR
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.sha }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+          FORCE: ${{ inputs.force_release }}
+        run: |
+          set -euo pipefail
+          if [ "$FORCE" = "true" ]; then
+            {
+              echo "release=true"
+              echo "forced=true"
+            } >> "$GITHUB_OUTPUT"
+            echo
+            echo "mark release: forced replay at $TARGET_SHA"
+            exit 0
+          fi
+          prs=$(gh api "repos/$REPO/commits/$SHA/pulls")
+          release=$(jq 'any(.[]; (.title | startswith("bump:")) and (([.labels[]?.name] | map(select(. == "patch" or . == "minor" or . == "major")) | length) == 1))' <<< "$prs")
+          labels=$(jq -r '[.[]?.labels[]?.name | select(. == "patch" or . == "minor" or . == "major")] | unique | join(",")' <<< "$prs")
+          {
+            echo "release=$release"
+            echo "forced=false"
+            echo "labels=$labels"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$release" = "true" ]; then
+            echo
+            echo "mark release: bump detected with labels $labels"
+          else
+            echo
+            echo "mark release: no bump PR detected"
+          fi
