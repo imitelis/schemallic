@@ -1,5 +1,5 @@
 name: cd
-run-name: cd ${{ github.event_name == 'workflow_dispatch' && (inputs.force_release && format('force -> {0}', inputs.target_sha || github.sha) || 'dispatch') || github.event.head_commit.message }}
+run-name: cd ${{ github.event_name == 'workflow_dispatch' && (inputs.force_release && format('force -> {0}', inputs.target_sha || github.sha) || 'dispatch') || format('push #{0}', github.run_number) }}
 
 on:
   push:
