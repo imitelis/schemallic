@@ -35,7 +35,7 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 
 ## Releases
 
-One release covers any number of merged PRs. Versions are cut in a separate release PR. Mark it by starting the title with `bump:` and adding exactly one of the `patch`, `minor` or `major` labels; these are GitHub PR labels, not text in the commit message. Squash-merge keeps the PR title as the master commit subject.
+One release covers any number of merged PRs. Versions are cut in a separate release PR. Mark it by starting the title with `bump:` and adding exactly one of the `patch`, `minor` or `major` labels; these are GitHub PR labels, not text in the commit message. The title suffix is only a convention, so `bump: version` works as well as `bump: major`. Squash-merge keeps the PR title as the master commit subject.
 
 `guard.yml` checks only that:
 
@@ -47,11 +47,13 @@ Keep release PRs limited to those files; `guard.yml` no longer enforces the file
 
 ### Which bump?
 
-| Recommended title | Label | From `1.4.2` | Use when |
-|--------------------|-------|--------------|----------|
-| `bump: fix` / `bump: patch` | `patch` | `1.4.3` | Backwards-compatible bug fix or internal change |
-| `bump: minor` | `minor` | `1.5.0` | Backwards-compatible feature |
-| `bump: major` | `major` | `2.0.0` | Incompatible API change or first stable release |
+Any title starting with `bump:` works; the label chooses the bump type.
+
+| Label | From `1.4.2` | Use when |
+|-------|--------------|----------|
+| `patch` | `1.4.3` | Backwards-compatible bug fix or internal change |
+| `minor` | `1.5.0` | Backwards-compatible feature |
+| `major` | `2.0.0` | Incompatible API change or first stable release |
 
 Major version zero is unstable by SemVer: during `0.x`, `minor` is commonly used for API changes too. `guard.yml` only requires the version to change and the release metadata to be consistent; the choice of next version is yours.
 
