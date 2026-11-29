@@ -7,6 +7,11 @@ on:
         description: Version to tag and release
         required: true
         type: string
+      target_sha:
+        description: Commit to tag and release
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -18,11 +23,14 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
 
       - name: Create tag and GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+          TARGET_SHA: ${{ inputs.target_sha || github.sha }}
         run: |
           set -euo pipefail
           tag="v$VERSION"
@@ -30,4 +38,4 @@ jobs:
             echo "Release $tag already exists; skipping."
             exit 0
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+          gh release create "$tag" --target "$TARGET_SHA" --title "$VERSION" --generate-notes
