@@ -87,7 +87,7 @@ jobs:
       - name: Run eastwood
         run: lein eastwood
 
-  workflows:
+  actionlint:
     timeout-minutes: *check_timeout
     runs-on: ubuntu-latest
     steps:
