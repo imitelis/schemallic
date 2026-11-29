@@ -2,14 +2,16 @@
   "Internal error contract for Schemallic.
 
    Errors raised through `raise` are `ex-info` with ex-data containing a
-   machine-readable :code plus module-specific context keys. Converter errors
+   machine-readable `:code` plus module-specific context keys. Converter errors
    use `raise-trail-error`; retry paths may rethrow original errors. The
-   human-readable message lives on the exception itself (ex-info message).
+   human-readable message lives on the exception itself (`ex-info` message).
 
+   ```clojure
    (try
      ...
      (catch clojure.lang.ExceptionInfo e
-       (println (:code (ex-data e)))))"
+       (println (:code (ex-data e)))))
+   ```"
   (:require
    [schema.core :as s]))
 

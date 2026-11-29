@@ -1,10 +1,8 @@
-# schemallic
+# schemallic *(/SKEE-muh-lik/)*
 
 [![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
 [![CD](https://github.com/imitelis/schemallic/actions/workflows/cd.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/cd.yml)
-
-*/SKEE-muh-lik/*
 
 `schemallic` = `schema` + `malli` + `pydantic`
 

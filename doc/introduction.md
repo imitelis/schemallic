@@ -1,8 +1,6 @@
 # Introduction
 
-## At a glance
-
-*/SKEE-muh-lik/*
+## schemallic *(/SKEE-muh-lik/)*
 
 `schemallic` = `schema` + `malli` + `pydantic`
 
