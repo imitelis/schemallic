@@ -52,8 +52,8 @@
 
 (s/defn build-coercion-transformer :- MObject
   "Build a Malli transformer from a CoercionTransformer implementation.
-         **Args:** transformer (CoercionTransformer protocol implementor)
-         **Returns:** Malli Transformer"
+   **Args:** `transformer` (CoercionTransformer protocol implementor)
+   **Returns:** Malli Transformer"
   [transformer :- CoercionTransformer]
   (build-transformer transformer))
 

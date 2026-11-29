@@ -154,7 +154,7 @@
    (m/validate UserId \"42\")
    ```
 
-   Results: `true`, `false`, `false`."
+   **Result:** `true`, `false`, `false`."
   s/Int)
 
 (def Str
@@ -169,7 +169,7 @@
    (m/validate Username nil)
    ```
 
-   Results: `true`, `false`, `false`."
+   **Result:** `true`, `false`, `false`."
   s/Str)
 
 (def Keyword
@@ -184,7 +184,7 @@
    (m/validate Status :a/b)
    ```
 
-   Results: `true`, `false`, `true`. Namespaced keywords are valid."
+   **Result:** `true`, `false`, `true`. Namespaced keywords are valid."
   s/Keyword)
 
 (def Symbol
@@ -198,7 +198,7 @@
    (m/validate FnName :my-fn)
    ```
 
-   Results: `true`, `false`."
+   **Result:** `true`, `false`."
   s/Symbol)
 
 (def Num
@@ -213,7 +213,7 @@
    (m/validate Price \"9\")
    ```
 
-   Results: `true`, `true`, `false`."
+   **Result:** `true`, `true`, `false`."
   s/Num)
 
 (def Bool
@@ -229,7 +229,7 @@
    (m/validate IsActive nil)
    ```
 
-   Results: `true`, `true`, `false`, `false`."
+   **Result:** `true`, `true`, `false`, `false`."
   s/Bool)
 
 (def Inst
@@ -243,7 +243,7 @@
    (m/validate CreatedAt \"2024-01-01\")
    ```
 
-   Results: `true`, `false`."
+   **Result:** `true`, `false`."
   s/Inst)
 
 (def Uuid
@@ -257,7 +257,7 @@
    (m/validate TraceId \"550e8400-e29b-41d4-a716-446655440000\")
    ```
 
-   Results: `true`, `false`."
+   **Result:** `true`, `false`."
   s/Uuid)
 
 (def Any
@@ -270,7 +270,7 @@
    (m/validate Metadata {:foo 1 :bar \"x\" :baz nil})
    ```
 
-       **Result:** `true`."
+   **Result:** `true`."
   s/Any)
 
 (def pred
@@ -285,7 +285,7 @@
    (m/validate PositiveInt 0)
    ```
 
-   Results: `true`, `false`, `false`."
+   **Result:** `true`, `false`, `false`."
   s/pred)
 
 (def eq
@@ -303,7 +303,7 @@
    (m/validate Zero 1)
    ```
 
-   Results: `true`, `false`, then `true`, `false`."
+   **Result:** `true`, `false`, then `true`, `false`."
   s/eq)
 
 (def maybe
@@ -318,7 +318,7 @@
    (m/validate OptionalName 42)
    ```
 
-   Results: `true`, `true`, `false`."
+   **Result:** `true`, `true`, `false`."
   s/maybe)
 
 (def enum
@@ -335,7 +335,7 @@
    (s/def Direction (s/enum \"north\" \"south\" \"east\" \"west\"))
    ```
 
-   Results: `true`, `true`, `false`."
+   **Result:** `true`, `true`, `false`."
   s/enum)
 
 (def cond-pre
@@ -352,7 +352,7 @@
    (m/validate NumOrStr \"hi\")
    ```
 
-   Results: `true`, `true`."
+   **Result:** `true`, `true`."
   s/cond-pre)
 
 (def constrained
@@ -370,7 +370,7 @@
    (m/validate PositiveInt -1)
    ```
 
-   Results: `true`, `false`."
+   **Result:** `true`, `false`."
   s/constrained)
 
 (def conditional
@@ -391,7 +391,7 @@
                                :else                  s/Any))
    ```
 
-   Results: `true`, `true`."
+   **Result:** `true`, `true`."
   s/conditional)
 
 (def either
@@ -408,7 +408,7 @@
    (m/validate NumOrStr \"hi\")
    ```
 
-   Results: `true`, `true`."
+   **Result:** `true`, `true`."
   s/either)
 
 (def both
@@ -425,7 +425,7 @@
    (m/validate PosInt -1)
    ```
 
-   Results: `true`, `false`."
+   **Result:** `true`, `false`."
   s/both)
 
 (def recursive
@@ -443,7 +443,7 @@
    (m/validate Tree {:value 1 :children [{:value 2 :children []}]})
    ```
 
-       **Result:** `true`."
+   **Result:** `true`."
   s/recursive)
 
 (def optional-key
@@ -457,7 +457,7 @@
    (m/validate User {:id 1 :name \"Alice\" :age 30})
    ```
 
-   Results: `true`, `true`."
+   **Result:** `true`, `true`."
   s/optional-key)
 
 (defmacro =>
@@ -489,7 +489,7 @@
                         (=> s/Str s/Str s/Int)))
    ```
 
-       **Args:** in single-arity mode, first arg is the return type and the rest are arg types.
+   **Args:** in single-arity mode, first arg is the return type and the rest are arg types.
    In multi-arity mode, each arg is an `(=> ReturnType ArgType ...)` form."
   [& args]
   (let [{:keys [kind arities]} (parse-fn-schema-args args)]

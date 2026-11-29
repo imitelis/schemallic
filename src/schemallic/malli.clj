@@ -111,10 +111,10 @@
    (m/validate User {:id \"x\" :name \"John\"})
    ```
 
-   Results: `true`, `false`.
+   **Result:** `true`, `false`.
 
-       **Args:** schema, value, *optional* registry
-       **Returns:** Boolean"
+   **Args:** `schema`, `value`, *optional* `registry`
+   **Returns:** Boolean"
   ([schema :- SObject
     value :- s/Any]
    (validate schema value registry/default-malli-registry))
@@ -134,10 +134,10 @@
    (m/explain User {:id \"x\" :name \"John\"})
    ```
 
-   Results: `nil` for the valid value; for the invalid value, an error map shaped like `{:schema [...] :value {...} :errors [...]}`.
+   **Result:** `nil` for the valid value; for the invalid value, an error map shaped like `{:schema [...] :value {...} :errors [...]}`.
 
-       **Args:** schema, value, *optional* registry
-       **Returns:** nil if valid, error map if invalid"
+   **Args:** `schema`, `value`, *optional* `registry`
+   **Returns:** nil if valid, error map if invalid"
   ([schema :- SObject
     value :- s/Any]
    (explain schema value registry/default-malli-registry))
@@ -161,10 +161,10 @@
    (m/humanize PositiveAge {:age -5})
    ```
 
-   Results: `nil` for the valid value, `{:id [\"should be an integer\"]}` for the invalid one, and `{:age [\"must be positive\"]}` for the constrained age.
+   **Result:** `nil` for the valid value, `{:id [\"should be an integer\"]}` for the invalid one, and `{:age [\"must be positive\"]}` for the constrained age.
 
-       **Args:** schema, value, *optional* registry
-       **Returns:** nil if valid, map of entry path -> [message] values if invalid"
+   **Args:** `schema`, `value`, *optional* `registry`
+   **Returns:** nil if valid, map of entry path -> [message] values if invalid"
   ([schema :- SObject
     value :- s/Any]
    (humanize schema value registry/default-malli-registry))
@@ -186,10 +186,10 @@
    (m/encode User {:id 42 :name \"Bob\"})
    ```
 
-       **Result:** `{:id \"42\" :name \"Bob\"}`.
+   **Result:** `{:id \"42\" :name \"Bob\"}`.
 
-       **Args:** schema, value, *optional* registry
-       **Returns:** Encoded value"
+   **Args:** `schema`, `value`, *optional* `registry`
+   **Returns:** Encoded value"
   ([schema :- SObject
     value :- s/Any]
    (encode schema value registry/default-malli-registry))
@@ -211,10 +211,10 @@
    (encode-user {:id 42 :name \"Bob\"})
    ```
 
-       **Result:** `{:id \"42\" :name \"Bob\"}`.
+   **Result:** `{:id \"42\" :name \"Bob\"}`.
 
-       **Args:** schema, *optional* registry
-       **Returns:** Function [value] -> encoded-value"
+   **Args:** `schema`, *optional* `registry`
+   **Returns:** Function [value] -> encoded-value"
   ([schema :- SObject]
    (encoder schema registry/default-malli-registry))
   ([schema :- SObject
@@ -238,10 +238,10 @@
    (m/decode Event {:id \"550e8400-e29b-41d4-a716-446655440000\" :timestamp \"2024-01-01T00:00:00Z\"})
    ```
 
-   Results: `{:id 42 :name \"Bob\" :age 25}`, then `{:id #uuid \"550e8400-e29b-41d4-a716-446655440000\", :timestamp #object[java.time.Instant \"2024-01-01T00:00:00Z\"]}`.
+   **Result:** `{:id 42 :name \"Bob\" :age 25}`, then `{:id #uuid \"550e8400-e29b-41d4-a716-446655440000\", :timestamp #object[java.time.Instant \"2024-01-01T00:00:00Z\"]}`.
 
-       **Args:** schema, value, *optional* registry
-       **Returns:** Decoded value (constraints *not* validated)"
+   **Args:** `schema`, `value`, *optional* `registry`
+   **Returns:** Decoded value (constraints *not* validated)"
   ([schema :- SObject
     value :- s/Any]
    (decode schema value registry/default-malli-registry))
@@ -263,10 +263,10 @@
    (decode-user {:id \"42\" :name \"Bob\"})
    ```
 
-       **Result:** `{:id 42 :name \"Bob\"}`.
+   **Result:** `{:id 42 :name \"Bob\"}`.
 
-       **Args:** schema, *optional* registry
-       **Returns:** Function [value] -> decoded-value"
+   **Args:** `schema`, *optional* `registry`
+   **Returns:** Function [value] -> decoded-value"
   ([schema :- SObject]
    (decoder schema registry/default-malli-registry))
   ([schema :- SObject
@@ -287,11 +287,11 @@
    (m/coerce User {:id \"invalid\" :name \"Bob\" :age \"25\"})
    ```
 
-       **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
+   **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
 
-       **Args:** schema, value, *optional* registry
-       **Returns:** Coerced and validated value
-       **Throws:** ExceptionInfo if validation fails"
+   **Args:** `schema`, `value`, *optional* `registry`
+   **Returns:** Coerced and validated value
+   **Throws:** ExceptionInfo if validation fails"
   ([schema :- SObject
     value :- s/Any]
    (coerce schema value registry/default-malli-registry))
@@ -315,10 +315,11 @@
    (coerce-user {:id \"invalid\" :name \"Bob\"})
    ```
 
-       **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
+   **Result:** `{:id 42 :name \"Bob\" :age 25}`; the invalid input throws ExceptionInfo.
 
-       **Args:** schema, *optional* registry
-       **Returns:** Function [value] -> coerced-and-validated-value"
+   **Args:** `schema`, *optional* `registry`
+   **Returns:** Function [value] -> coerced-and-validated-value
+   **Throws:** ExceptionInfo if validation fails"
   ([schema :- SObject]
    (coercer schema registry/default-malli-registry))
   ([schema :- SObject
@@ -339,10 +340,10 @@
    (m/form User)
    ```
 
-       **Result:** `[:map {:closed true} [:id :int] [:name :string]]`.
+   **Result:** `[:map {:closed true} [:id :int] [:name :string]]`.
 
-       **Args:** schema, *optional* registry
-       **Returns:** Malli form vector"
+   **Args:** `schema`, *optional* `registry`
+   **Returns:** Malli form vector"
   ([schema :- SObject]
    (form schema registry/default-malli-registry))
   ([schema :- SObject
@@ -360,10 +361,10 @@
    (m/type s/Int)
    ```
 
-   Results: `:map` and `:int`.
+   **Result:** `:map` and `:int`.
 
-       **Args:** schema, *optional* registry
-       **Returns:** Malli type keyword"
+   **Args:** `schema`, *optional* `registry`
+   **Returns:** Malli type keyword"
   ([schema :- SObject]
    (type schema registry/default-malli-registry))
   ([schema :- SObject
@@ -381,10 +382,10 @@
    (m/json-schema User)
    ```
 
-       **Result:** `{\"type\" \"object\", \"properties\" {\"id\" {\"type\" \"integer\"}, ...}, \"required\" [\"id\" \"name\" \"email\"]}`.
+   **Result:** `{\"type\" \"object\", \"properties\" {\"id\" {\"type\" \"integer\"}, ...}, \"required\" [\"id\" \"name\" \"email\"]}`.
 
-       **Args:** schema, *optional* registry
-       **Returns:** JSON Schema map"
+   **Args:** `schema`, *optional* `registry`
+   **Returns:** JSON Schema map"
   ([schema :- SObject]
    (json-schema schema registry/default-malli-registry))
   ([schema :- SObject

@@ -70,7 +70,7 @@
    (g/gen-schema)
    ```
 
-       **Result:** a map such as `{:e0u0vz8 s/Int, :l3r6d5v s/Str, #schema.core.OptionalKey{:k :sdvup} s/Any, ...}`. The `#schema.core.OptionalKey{:k :sdvup}` entry comes from `(s/optional-key :sdvup)`.
+   **Result:** a map such as `{:e0u0vz8 s/Int, :l3r6d5v s/Str, #schema.core.OptionalKey{:k :sdvup} s/Any, ...}`. The `#schema.core.OptionalKey{:k :sdvup}` entry comes from `(s/optional-key :sdvup)`.
 
    Custom number of keys and depth:
 
@@ -78,13 +78,13 @@
    (g/gen-schema 3 1)
    ```
 
-       **Result:** a map such as `{:a6ss37y {:baa82lb s/Int}, :j5qc6eg s/Str, :rdedw s/Bool}`.
+   **Result:** a map such as `{:a6ss37y {:baa82lb s/Int}, :j5qc6eg s/Str, :rdedw s/Bool}`.
 
-    **Args:**
+   **Args:**
    - num-keys: Number of keys in the schema (default: 5)
    - depth: Maximum nesting depth (default: 3)
 
-       **Returns:** A random schema map."
+   **Returns:** A random schema map."
   ([]
    (gen-schema 5 3))
   ([num-keys :- s/Int]
@@ -109,7 +109,7 @@
    (g/gen-edn)
    ```
 
-       **Result:** a map such as `{:kx5a0c 57, :g4u4 \"dwb08g6\", :okrba9 {:befhv9x true}, ...}`.
+   **Result:** a map such as `{:kx5a0c 57, :g4u4 \"dwb08g6\", :okrba9 {:befhv9x true}, ...}`.
 
    Custom number of keys and depth:
 
@@ -117,13 +117,13 @@
    (g/gen-edn 2 1)
    ```
 
-       **Result:** a map such as `{:d2t3mn7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"}, :rm0zg :ylpd8ls}`.
+   **Result:** a map such as `{:d2t3mn7 {:x94c #inst \"2026-01-03T04:50:25.325-00:00\"}, :rm0zg :ylpd8ls}`.
 
-    **Args:**
+   **Args:**
    - num-keys: Number of keys in the EDN map (default: 5)
    - depth: Maximum nesting depth (default: 3)
 
-       **Returns:** A random EDN map."
+   **Returns:** A random EDN map."
   ([]
    (gen-edn 5 3))
   ([num-keys :- s/Int]
@@ -149,7 +149,7 @@
    (g/gen-data User)
    ```
 
-       **Result:** a map such as `{:id -8522515, :name \"n2IQ6opic1Pj8\"}`.
+   **Result:** a map such as `{:id -8522515, :name \"n2IQ6opic1Pj8\"}`.
 
    Generate data with fixed values:
 
@@ -157,7 +157,7 @@
    (g/gen-data User {:id 99} 1)
    ```
 
-       **Result:** `{:id 99, :name \"n2IQ6opic1Pj8\"}`.
+   **Result:** `{:id 99, :name \"n2IQ6opic1Pj8\"}`.
 
    Generate data deterministically (same value every run):
 
@@ -165,16 +165,16 @@
    (g/gen-data User 1)
    ```
 
-       **Result:** `{:id -8522515, :name \"n2IQ6opic1Pj8\"}`.
+   **Result:** `{:id -8522515, :name \"n2IQ6opic1Pj8\"}`.
 
-    **Args:**
+   **Args:**
    - schema: The base Schemallic schema (or direct map) to generate data for.
    - seed: An optional map of seed data to include in the generated data,
      or a numeric seed that makes generation deterministic.
    - rand-seed: An optional numeric seed for deterministic generation.
    - registry: An optional registry for resolving custom types.
 
-       **Returns:** Random data conforming to the schema, with the seed data included."
+   **Returns:** Random data conforming to the schema, with the seed data included."
   ([]
    (gen-data any?))
   ([schema :- SObject]
