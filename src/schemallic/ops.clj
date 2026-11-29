@@ -7,7 +7,7 @@
    types. s/def registers wrapped primitive forms, so raw maps and s/def schemas
    can convert differently; compare like with like.
 
-       Note: Composition operations are for map schemas. extend, merge, and
+       **Note:** Composition operations are for map schemas. extend, merge, and
    intersect return schema1 unchanged for non-map inputs; patch replaces
    non-map targets with schema2.
 
@@ -77,8 +77,8 @@
 
    Results: `true`, `false`.
 
-       Args: schema1, schema2
-       Returns: Boolean"
+       **Args:** schema1, schema2
+       **Returns:** Boolean"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-equal? (p/convert (check-not-nil schema1 :schema1))
@@ -104,8 +104,8 @@
 
    Results: `true`, `true`, `false`.
 
-       Args: schema1, schema2
-       Returns: Boolean"
+       **Args:** schema1, schema2
+       **Returns:** Boolean"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-equiv? (p/convert (check-not-nil schema1 :schema1))
@@ -131,8 +131,8 @@
    Results: `[:map {:closed true} [:id [:int]] [:name [:string]] [:age [:int]]]`
    for both calls. The `:name` conflict in the second call is ignored.
 
-       Args: base-schema, extension-schema
-       Returns: New schema with added fields"
+       **Args:** base-schema, extension-schema
+       **Returns:** New schema with added fields"
   [base-schema :- SObject
    extension-schema :- SObject]
   (malli-extend (p/convert (check-not-nil base-schema :base-schema))
@@ -151,10 +151,10 @@
    (o/merge User {:id s/Str :age s/Int})
    ```
 
-       Result: `[:map {:closed true} [:id :string] [:name :string] [:age :int]]`.
+       **Result:** `[:map {:closed true} [:id :string] [:name :string] [:age :int]]`.
 
-       Args: schema1, schema2
-       Returns: New schema with merged fields"
+       **Args:** schema1, schema2
+       **Returns:** New schema with merged fields"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-merge (p/convert (check-not-nil schema1 :schema1))
@@ -173,10 +173,10 @@
    (o/intersect User {:id s/Str :age s/Int})
    ```
 
-       Result: `[:map {:closed true} [:id [:int]]]`.
+       **Result:** `[:map {:closed true} [:id [:int]]]`.
 
-       Args: schema1, schema2
-       Returns: New schema with only shared fields"
+       **Args:** schema1, schema2
+       **Returns:** New schema with only shared fields"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-intersect (p/convert (check-not-nil schema1 :schema1))
@@ -198,7 +198,7 @@
    (o/patch User {:id s/Str :age s/Int})
    ```
 
-       Result: `[:map {:closed true} [:id [:string]] [:name [:string]] [:email [:string]] [:age [:int]]]`.
+       **Result:** `[:map {:closed true} [:id [:string]] [:name [:string]] [:email [:string]] [:age [:int]]]`.
 
    Patch with raw data:
 
@@ -206,10 +206,10 @@
    (o/patch User {:id 42 :role :admin})
    ```
 
-       Result: `[:map {:closed true} [:id [:= 42]] [:name [:string]] [:email [:string]] [:role [:= :admin]]]`.
+       **Result:** `[:map {:closed true} [:id [:= 42]] [:name [:string]] [:email [:string]] [:role [:= :admin]]]`.
 
-       Args: schema1, schema2
-       Returns: New schema with schema1 patched by schema2"
+       **Args:** schema1, schema2
+       **Returns:** New schema with schema1 patched by schema2"
   [schema1 :- SObject
    schema2 :- SObject]
   (malli-patch (p/convert (check-not-nil schema1 :schema1))
@@ -229,9 +229,9 @@
    (o/info User)
    ```
 
-       Result: `{:schema {:valid? true, :closed? true}, ...}`.
+       **Result:** `{:schema {:valid? true, :closed? true}, ...}`.
 
-       Args: schema
-       Returns: Map with type info and nested structure"
+       **Args:** schema
+       **Returns:** Map with type info and nested structure"
   [schema :- SObject]
   (malli-info (p/convert (check-not-nil schema :schema))))

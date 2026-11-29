@@ -28,7 +28,7 @@
     - Collections: Recursive element-wise comparison with depth tracking
     - Primitive values: Simple equality check
 
-   Note: Functions are compared by name (see fns-equal?): identical
+   **Note:** Functions are compared by name (see fns-equal?): identical
    predicates always match, same-named predicates from any namespace match,
    and different-named predicates (e.g. pos? vs neg?) do not. Anonymous
    functions have no name and are treated as equal. This is a heuristic --

@@ -57,7 +57,7 @@
 (s/defn coll->kind :- (s/maybe MCollKind)
   "Finer-grained classification of a collection base schema: `:vec` for
    vector/list/sequential, `:set`, `:map` for map/map-of, or `:tuple`.
-   Returns `nil` for non-collection bases. Note: a bare keyword like `:vector`
+   Returns `nil` for non-collection bases. **Note:** a bare keyword like `:vector`
    classifies as `:vec` (no schema children to attach props to)."
   [m :- MObject]
   (let [tag (if (vector? m) (first m) m)]
