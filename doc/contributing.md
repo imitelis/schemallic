@@ -25,6 +25,7 @@ GitHub Actions workflows live in `.github/workflows/`. CI checks PRs; CD checks 
 | `ci.yml` | PR to `master` | `lint`, `test`, `assertions`, `compile`, `build`, `guard` | Checks always run; `guard` validates `bump:` titles and requires exactly one `patch`, `minor` or `major` label; never deploys |
 | `cd.yml` | push to `master` or manual dispatch | `auth`, `lint`, `test`, `assertions`, `compile`, `build`, `mark`, `guard`, `deploy`, `release` | Checks first; `mark` finds the merged PR title and semantic label; `guard` and `deploy` only run for bump releases; manual `force_release` replays deploy for the current version and skips guard; forced replays are owner-only; `release` calls `release.yml` after deploy succeeds |
 | `auth.yml` | reusable | `owner` | Allow forced replays only for the repository owner |
+| `mark.yml` | reusable | `release` | Validate the target SHA and merged bump PR, then output release metadata |
 | `guard.yml` | reusable | `bump` | Validates release labels and metadata and outputs `release` |
 | `lint.yml` | reusable | `cljfmt`, `drift`, `eastwood` | `lein lint-fix` clean-tree check, drift guard and `lein eastwood` |
 | `test.yml` | reusable | `unit`, `integration`, `performance` | Run test suites separately |
