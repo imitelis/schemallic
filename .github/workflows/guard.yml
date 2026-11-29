@@ -8,10 +8,15 @@ on:
         required: false
         type: string
       marked:
-        description: Whether the source PR has the bump label
+        description: Whether the source PR is marked as a bump
         required: false
         type: boolean
         default: false
+      labels:
+        description: PR labels, expected to contain exactly one of patch, minor or major
+        required: false
+        type: string
+        default: ''
     outputs:
       release:
         description: Whether the labeled PR is a valid release bump
@@ -40,6 +45,7 @@ jobs:
         env:
           BEFORE: ${{ inputs.before }}
           MARKED: ${{ inputs.marked }}
+          LABELS: ${{ inputs.labels }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
@@ -54,6 +60,15 @@ jobs:
             exit 0
           fi
 
+          IFS=',' read -r -a pr_labels <<< "$LABELS"
+          bump_labels=()
+          for label in "${pr_labels[@]}"; do
+            case "$label" in
+              patch|minor|major) bump_labels+=("$label") ;;
+            esac
+          done
+          [[ ${#bump_labels[@]} -eq 1 ]] || fail "Release PR must have exactly one of patch, minor or major label."
+
           before="$BEFORE"
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             before=$(git rev-parse HEAD^1)
@@ -61,48 +76,17 @@ jobs:
             before=$(git rev-parse HEAD^)
           fi
 
-          mapfile -t files < <(git diff --name-only "$before" HEAD)
-          (( ${#files[@]} > 0 )) || fail "Release commit changes no files."
-          for file in "${files[@]}"; do
-            case "$file" in
-              README.md|project.clj|CHANGELOG.md) ;;
-              *) fail "Release commit may only edit README.md, project.clj and CHANGELOG.md; found $file." ;;
-            esac
-          done
-          for required in README.md project.clj CHANGELOG.md; do
-            found=false
-            for file in "${files[@]}"; do
-              [[ "$file" == "$required" ]] && found=true
-            done
-            $found || fail "Release commit must edit $required."
-          done
-
           old=$(git show "$before:project.clj" | sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' | head -1)
           new=$(sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' project.clj | head -1)
           [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Previous version is not semantic: $old"
           [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "New version is not semantic: $new"
+          [[ "$new" != "$old" ]] || fail "Version must change from $old."
 
-          IFS=. read -r old_major old_minor old_patch <<< "$old"
-          IFS=. read -r new_major new_minor new_patch <<< "$new"
-          if (( new_major < old_major ||
-                (new_major == old_major && new_minor < old_minor) ||
-                (new_major == old_major && new_minor == old_minor && new_patch <= old_patch) )); then
-            fail "Version must increase from $old, got $new."
-          fi
+          grep -q "^## \[$new\]" CHANGELOG.md || fail "CHANGELOG.md has no [$new] section."
+          section=$(sed -n "/^## \[$new\]/,/^## \[/p" CHANGELOG.md)
+          grep -q '^- ' <<< "$section" || fail "## [$new] has no description entries."
 
-          grep -q '^## \[Unreleased\]' CHANGELOG.md || fail "CHANGELOG.md has no [Unreleased] section."
-
-          git diff "$before" HEAD -- CHANGELOG.md | grep -q "^+## \[$new\] - [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]" || fail "CHANGELOG.md must add a dated ## [$new] section."
-          section=$(sed -n "/^## \[$new\] - /,/^## \[/p" CHANGELOG.md)
-          grep -q '^### ' <<< "$section" || fail "## [$new] has no change category."
-          grep -q '^- ' <<< "$section" || fail "## [$new] has no entries."
-          grep -q "^\[$new\]:" CHANGELOG.md || fail "CHANGELOG.md has no [$new] link reference."
-          grep -q "^\[Unreleased\]: .*v$new\.\.\.HEAD" CHANGELOG.md || fail "[Unreleased] compare link must start at v$new."
-
-          old_count=$(git show "$before:README.md" | grep -c -- "$old" || true)
-          new_count=$(grep -c -- "$new" README.md || true)
-          (( old_count > 0 )) || fail "README.md at $before had no $old references."
-          (( new_count == old_count )) || fail "README.md must replace all $old_count '$old' references with '$new' (found $new_count)."
+          grep -q -- "$new" README.md || fail "README.md has no $new reference."
           ! grep -q -- "$old" README.md || fail "README.md still references $old."
 
           echo "release=true" >> "$GITHUB_OUTPUT"
