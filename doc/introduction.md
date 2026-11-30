@@ -146,7 +146,7 @@ Schemallic schemas can be used directly as `reitit` route `:parameters` and `:re
 
 Schemallic ships clj-kondo exports for `schemallic.core/def`, `defn`, and `=>`, so editors using clj-kondo/clojure-lsp should resolve them without "unresolved symbol" warnings.
 
-The exported config also marks non-public `schemallic.*` namespaces as discouraged (`:error`), guiding consumers to the public API: `schemallic.core`, `schemallic.gen`, `schemallic.malli`, and `schemallic.ops`. This is a clj-kondo lint guard, not a runtime JVM restriction.
+The exported config also marks non-public `schemallic.*` namespaces as discouraged (`:error`), with messages identifying the internal area (for example `schemallic.operator`, `schemallic.internals`, `schemallic.types`) and guiding consumers to the public API: `schemallic.core`, `schemallic.gen`, `schemallic.malli`, and `schemallic.ops`. This is a clj-kondo lint guard, not a runtime JVM restriction.
 
 - **clojure-lsp / Calva / most editors**: imports are picked up from the classpath automatically. After upgrading, refresh the classpath or restart the LSP; if needed, clear `.lsp/.cache` and `.clj-kondo/.cache`.
 - **clj-kondo CLI**: copy library configs with `clj-kondo --lint "$(lein classpath)" --dependencies --parallel --copy-configs` (or the deps.edn classpath equivalent).
