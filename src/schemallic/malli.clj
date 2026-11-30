@@ -328,6 +328,21 @@
          opts {:registry (or reg registry/default-malli-registry)}]
      (m/coercer malli-schema tc/default-malli-transformer opts))))
 
+(def default-registry
+  "Default Schemallic Malli registry.
+
+   Includes Schemallic custom types (for example `:inst`, `:number`) on top of Malli's
+   default registry. Pass it when using raw Malli/reitit coercion APIs:
+
+   ```clojure
+   (require '[schemallic.malli :as m]
+            '[reitit.coercion.malli :as malli-coercion])
+
+   (malli-coercion/create
+    {:options {:registry m/default-registry}})
+   ```"
+  registry/default-malli-registry)
+
 ;; Introspection
 
 (s/defn form :- [s/Any]
