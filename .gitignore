@@ -15,5 +15,6 @@ pom.xml.asc
 .env
 .clj-kondo/.cache
 .clj-kondo/imports
+.clj-kondo/io.github.imitelis/
 .lsp/
 .calva/
