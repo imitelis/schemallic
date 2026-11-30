@@ -10,7 +10,6 @@
   (:require [clj-kondo.hooks-api :as api]))
 
 ;; Utility predicates
-
 (defn- meaningful?
   "True if node carries semantic meaning (not whitespace/comma/newline)."
   [node]
@@ -30,7 +29,6 @@
                   (api/sexpr node))))
 
 ;; AST transformation helpers
-
 (defn- strip-schema-args
   "Remove schema annotations (:- Type) from an argument vector node.
 
@@ -85,7 +83,6 @@
     (api/list-node new-children)))
 
 ;; s/def hook
-
 (defn def-hook
   "Handle (s/def name ...) forms for clj-kondo.
 
@@ -119,7 +116,6 @@
     {:node new-node}))
 
 ;; s/=> hook (function schema macro)
-
 (defn- build-malli-fn-schema
   "Build a Malli [:-> ...] schema from return type and arg types.
 
@@ -181,7 +177,6 @@
     {:node (api/list-node malli-form)}))
 
 ;; s/defn hook
-
 (defn defn-hook
   "Handle (s/defn name ...) forms for clj-kondo.
 
