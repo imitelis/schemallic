@@ -25,6 +25,7 @@ Schemallic can be used for:
 - Random schemas, EDN data and conforming test data with fixed values or deterministic seeds
 - *schema* comparison, compatibility and composition
 - Custom schema types and `malli` introspection
+- clj-kondo exports for `s/def`, `s/defn`, and `s/=>` so editors resolve Schemallic macros
 
 Existing `schema.core` definitions convert to `malli` forms, so projects can migrate without rewriting their schemas.
 

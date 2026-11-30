@@ -202,10 +202,10 @@
                                             (string? (api/sexpr (first meaningful-rest))))
                                      [(api/sexpr (first meaningful-rest)) (rest meaningful-rest)]
                                      [nil meaningful-rest])
-        ;; Strip return type on function name: (defn name :- ReturnType ...)
-        rest-args (if (schema-separator? (first rest-after-doc))
-                    (vec (filter meaningful? (drop 2 rest-after-doc)))
-                    (vec (filter meaningful? rest-after-doc)))
+        ;; Keep return type analyzable, but strip it from defn syntax.
+        [ret-type body-rest] (if (schema-separator? (first rest-after-doc))
+                               [(second rest-after-doc) (vec (filter meaningful? (drop 2 rest-after-doc)))]
+                               [nil (vec (filter meaningful? rest-after-doc))])
         new-rest (vec (map (fn [n]
                              (cond
                                (= :vector (api/tag n))
@@ -213,10 +213,12 @@
                                (= :list (api/tag n))
                                (strip-arity-node n)
                                :else n))
-                           rest-args))
-        ;; Build node: (defn name "docstring"? [args] body...)
-        children (vec (concat [(api/token-node 'defn) fn-name]
-                              (when docstring [(api/token-node docstring)])
-                              new-rest))
-        new-node (api/list-node children)]
+                           body-rest))
+        ;; Build node: (do RetType (defn name "docstring"? [args] body...))
+        defn-node (api/list-node (concat [(api/token-node 'defn) fn-name]
+                                         (when docstring [(api/token-node docstring)])
+                                         new-rest))
+        new-node (if ret-type
+                   (api/list-node [(api/token-node 'do) ret-type defn-node])
+                   defn-node)]
     {:node new-node}))
