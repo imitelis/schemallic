@@ -52,13 +52,6 @@ The center is `SchemallicConverter` (`src/schemallic/converter/protocol.clj`). I
 - `schemallic.ops`: equal, equiv, extend, merge, intersect, patch, info
 - `schemallic.gen`: gen-schema, gen-edn, gen-data, data seeds, deterministic rand-seeds
 
-### Editor / clj-kondo
-
-Schemallic ships clj-kondo exports for `schemallic.core/def`, `defn`, and `=>`, so editors using clj-kondo/clojure-lsp should resolve them without "unresolved symbol" warnings.
-
-- **clojure-lsp / Calva / most editors**: imported automatically from the classpath by clojure-lsp. After upgrading, refresh the classpath or restart the LSP; if needed, clear `.lsp/.cache` and `.clj-kondo/.cache`.
-- **clj-kondo CLI / CI / non-LSP tools**: cannot be auto-configured by a dependency. Copy library configs with `clj-kondo --lint "$(lein classpath)" --dependencies --parallel --copy-configs` (or the deps.edn classpath equivalent), or configure `:config-paths`.
-
 ### Basic usage
 
 Schemallic re-exports the `schema.core` surface used in these examples -- you can use it without requiring `schema.core` directly:
