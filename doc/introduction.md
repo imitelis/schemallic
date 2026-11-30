@@ -102,8 +102,11 @@ The same schema then works across the rest of the ecosystem:
 
 Schemallic schemas can be used directly as `reitit` route `:parameters` and `:responses` with `malli` coercion.
 
+When configuring raw `reitit.coercion.malli/create`, pass `schemallic.malli/default-registry`. A Malli registry maps schema type keys (like `:int`, `:inst`, `:number`) to their Malli schema implementations; reitit/malli coercion uses it to compile and validate/coerce schemas. Schemallic’s default registry extends Malli’s default registry with Schemallic custom types (notably `:inst` and `:number`) so Schemallic schemas behave consistently in reitit coercion.
+
 ```clojure
 (require '[schemallic.core :as s]
+         '[schemallic.malli :as m]
          '[reitit.ring :as ring]
          '[reitit.coercion.malli :as malli-coercion]
          '[reitit.ring.coercion :as coercion])
@@ -120,7 +123,8 @@ Schemallic schemas can be used directly as `reitit` route `:parameters` and `:re
      ["/users" {:post {:parameters {:body CreateUserRequest}
                        :responses {200 {:body UserResponse}}
                        :handler create-user-handler}}]]]
-   {:coercion malli-coercion/coercion}))
+   {:data {:coercion (malli-coercion/create
+                       {:options {:registry m/default-registry}})}}))
 
 (def app
   (ring/ring-handler

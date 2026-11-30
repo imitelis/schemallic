@@ -4,9 +4,9 @@
    [malli.core :as m]
    [malli.registry :as mr]
    [schema.core :as s]
+   [schemallic.core]
    [schemallic.gen :as g]
-   [schemallic.malli :as malli]
-   [schemallic.types.registry :as registry])
+   [schemallic.malli :as malli])
   (:import
    [clojure.lang ExceptionInfo]
    [java.util Date]))
@@ -17,7 +17,7 @@
 (def custom-registry
   (mr/composite-registry
    {:pos-int pos-int-type}
-   registry/default-malli-registry))
+   malli/default-registry))
 
 (deftest core-def-registry-no-default-registry-pollution-test
   (testing "schemallic's custom types (:number, :inst) stay out of malli's default registry"
@@ -27,6 +27,11 @@
                           (m/validate :inst (Date.))))
     (is (thrown-with-msg? ExceptionInfo #":malli.core/invalid-schema"
                           (m/validate [:map [:n :number]] {:n 5}))))
+
+  (testing "schemallic.malli/default-registry exposes custom types for raw malli/reitit coercion"
+    (is (m/validate :number 5 {:registry malli/default-registry}))
+    (is (m/validate :inst (Date.) {:registry malli/default-registry}))
+    (is (m/validate [:map [:n :number]] {:n 5} {:registry malli/default-registry})))
 
   (testing "schemallic's own API resolves them via its composite registry"
     (is (malli/validate {:n s/Num} {:n 5}))
