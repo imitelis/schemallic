@@ -335,11 +335,11 @@
    default registry. Pass it when using raw Malli/reitit coercion APIs:
 
    ```clojure
-   (require '[schemallic.malli :as sm]
+   (require '[schemallic.malli :as m]
             '[reitit.coercion.malli :as malli-coercion])
 
    (malli-coercion/create
-    {:options {:registry sm/default-registry}})
+    {:options {:registry m/default-registry}})
    ```"
   registry/default-malli-registry)
 
