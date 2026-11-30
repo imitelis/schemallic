@@ -1,36 +1,6 @@
-{:ns-groups [{:pattern "schemallic\\.checks(?:\\..*)?" :name schemallic.checks}
-             {:pattern "schemallic\\.comparator(?:\\..*)?" :name schemallic.comparator}
-             {:pattern "schemallic\\.converter(?:\\..*)?" :name schemallic.converter}
-             {:pattern "schemallic\\.error(?:\\..*)?" :name schemallic.error}
-             {:pattern "schemallic\\.generator(?:\\..*)?" :name schemallic.generator}
-             {:pattern "schemallic\\.internals(?:\\..*)?" :name schemallic.internals}
-             {:pattern "schemallic\\.operator(?:\\..*)?" :name schemallic.operator}
-             {:pattern "schemallic\\.props(?:\\..*)?" :name schemallic.props}
-             {:pattern "schemallic\\.transforms(?:\\..*)?" :name schemallic.transforms}
-             {:pattern "schemallic\\.types(?:\\..*)?" :name schemallic.types}
-             {:pattern "schemallic\\.(?!(?:core|gen|malli|ops|checks|comparator|converter|error|generator|internals|operator|props|transforms|types)(?:$|\\.)).*"
+{:ns-groups [{:pattern "schemallic\\.(?!core$|gen$|malli$|ops$).*"
               :name schemallic.non-public}]
- :linters {:discouraged-namespace {schemallic.checks {:level :error
-                                                      :message "schemallic.checks is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.comparator {:level :error
-                                                          :message "schemallic.comparator is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.converter {:level :error
-                                                         :message "schemallic.converter is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.error {:level :error
-                                                     :message "schemallic.error is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.generator {:level :error
-                                                         :message "schemallic.generator is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.internals {:level :error
-                                                         :message "schemallic.internals is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.operator {:level :error
-                                                        :message "schemallic.operator is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.props {:level :error
-                                                     :message "schemallic.props is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.transforms {:level :error
-                                                          :message "schemallic.transforms is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.types {:level :error
-                                                     :message "schemallic.types is internal implementation. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}
-                                   schemallic.non-public {:level :error
+ :linters {:discouraged-namespace {schemallic.non-public {:level :error
                                                           :message "This schemallic namespace is not part of the public API. Use schemallic.core, schemallic.gen, schemallic.malli, or schemallic.ops."}}}
  :hooks {:analyze-call {schemallic.core/def clj-kondo.schemallic.core/def-hook
                         schemallic.core/defn clj-kondo.schemallic.core/defn-hook
