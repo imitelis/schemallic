@@ -144,6 +144,13 @@ Schemallic schemas can be used directly as `reitit` route `:parameters` and `:re
 - Use `m/json-schema` for API documentation and client generation.
 - Use `m/form` for runtime schema introspection.
 
+### Editor / clj-kondo
+
+Schemallic ships clj-kondo exports for `schemallic.core/def`, `defn`, and `=>`, so editors using clj-kondo/clojure-lsp should resolve them without "unresolved symbol" warnings.
+
+- **clojure-lsp / Calva / most editors**: imports are picked up from the classpath automatically. After upgrading, refresh the classpath or restart the LSP; if needed, clear `.lsp/.cache` and `.clj-kondo/.cache`.
+- **clj-kondo CLI**: copy library configs with `clj-kondo --lint "$(lein classpath)" --dependencies --parallel --copy-configs` (or the deps.edn classpath equivalent).
+
 ## Features
 
 ### Closed Maps by Default
@@ -453,10 +460,3 @@ Any map form in arg position triggers map destructuring; any vector form trigger
 ```
 
 Forgetting the `:-` is easy when migrating from an un-annotated `def`; it fails **silently** (you get a plain var instead of a validation error), so check the arg shape when a validated variable doesn't seem to be enforcing anything.
-
-## Editor / clj-kondo
-
-Schemallic ships clj-kondo exports for `schemallic.core/def`, `defn`, and `=>`, so editors using clj-kondo/clojure-lsp should resolve them without "unresolved symbol" warnings.
-
-- **clojure-lsp / Calva / most editors**: imports are picked up from the classpath automatically. After upgrading, refresh the classpath or restart the LSP; if needed, clear `.lsp/.cache` and `.clj-kondo/.cache`.
-- **clj-kondo CLI**: copy library configs with `clj-kondo --lint "$(lein classpath)" --dependencies --parallel --copy-configs` (or the deps.edn classpath equivalent).
