@@ -4,9 +4,9 @@
    [clojure.test :refer [is testing]]
    [clojure.walk :as walk]
    [malli.core :as mc]
-   [schemallic.malli :as m]
    [schemallic.converter.protocol :as p]
-   [schemallic.internals.fn-schema.build :refer [build-fn-schema]])
+   [schemallic.internals.fn-schema.build :refer [build-fn-schema]]
+   [schemallic.malli :as m])
   (:import
    [clojure.lang ArityException ExceptionInfo]))
 
