@@ -1,9 +1,12 @@
 (ns schemallic.integration.schemallic.aux.core
   (:require
    [clojure.string :as str]
+   [clojure.test :refer [is testing]]
    [clojure.walk :as walk]
+   [malli.core :as mc]
    [schemallic.converter.protocol :as p]
-   [schemallic.internals.fn-schema.build :refer [build-fn-schema]])
+   [schemallic.internals.fn-schema.build :refer [build-fn-schema]]
+   [schemallic.malli :as m])
   (:import
    [clojure.lang ArityException ExceptionInfo]))
 
@@ -83,3 +86,33 @@
   [ns-sym form]
   (binding [*ns* (find-ns ns-sym)]
     (eval form)))
+
+(def pos-int-type
+  (mc/-simple-schema {:type :pos-int :pred pos-int?}))
+
+(def custom-registry
+  (m/composite-registry
+   {:pos-int pos-int-type}
+   m/default-registry))
+
+(defn check-fn-schema
+  [[label schema expected valid-fn valid-input expected-output invalid-non-fn invalid-input]]
+  (testing label
+    (testing "expands to the expected Malli form"
+      (is (= expected (mc/form schema))
+          (str label " should expand to " (pr-str expected))))
+    (testing "is a valid Malli schema"
+      (is (= expected (mc/form (mc/schema schema {:registry m/default-registry})))
+          (str label " should compile to " (pr-str expected))))
+    (testing "accepts the valid function"
+      (is (mc/validate schema valid-fn {:registry m/default-registry})
+          (str label " function should pass its => schema")))
+    (testing "valid input produces expected output"
+      (is (= expected-output (apply-input valid-fn valid-input))
+          (str label " output mismatch")))
+    (testing "rejects non-functions"
+      (is (not (mc/validate schema invalid-non-fn {:registry m/default-registry}))
+          (str label " should reject " (pr-str invalid-non-fn))))
+    (testing "rejects invalid input"
+      (is (rejects-input? valid-fn invalid-input)
+          (str label " should reject input " (pr-str invalid-input))))))

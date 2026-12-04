@@ -92,11 +92,52 @@
    [malli.core :as m]
    [malli.error :as me]
    [malli.json-schema :as mjs]
+   [malli.registry :as mr]
    [schema.core :as s]
    [schemallic.converter.protocol :as p]
    [schemallic.transforms.coercion :as tc]
    [schemallic.types.registry :as registry]
    [schemallic.types.schema :refer [SObject]]))
+
+;; Registry
+
+(def default-registry
+  "Default Schemallic Malli registry.
+
+   Includes Schemallic custom types (for example `:inst`, `:number`) on top of Malli's
+   default registry. Pass it when using raw Malli/reitit coercion APIs.
+
+   ## Example
+
+   ```clojure
+   (require '[schemallic.malli :as m]
+            '[reitit.coercion.malli :as malli-coercion])
+
+   (malli-coercion/create
+    {:options {:registry m/default-registry}})
+   ```"
+  registry/default-malli-registry)
+
+(defn composite-registry
+  "Creates a composite Malli registry.
+
+   Combines registries, where earlier registries take precedence. Useful for
+   adding custom types on top of `default-registry`.
+
+   ## Example
+
+   ```clojure
+   (require '[malli.core :as mc]
+            '[schemallic.malli :as m])
+
+   (def pos-int-type (mc/-simple-schema {:type :pos-int :pred pos-int?}))
+   (def reg (m/composite-registry {:pos-int pos-int-type} m/default-registry))
+   ```
+
+   **Args:** `& registries`
+   **Returns:** Malli registry"
+  [& registries]
+  (apply mr/composite-registry registries))
 
 ;; Validation
 
@@ -327,21 +368,6 @@
    (let [malli-schema (p/convert schema)
          opts {:registry (or reg registry/default-malli-registry)}]
      (m/coercer malli-schema tc/default-malli-transformer opts))))
-
-(def default-registry
-  "Default Schemallic Malli registry.
-
-   Includes Schemallic custom types (for example `:inst`, `:number`) on top of Malli's
-   default registry. Pass it when using raw Malli/reitit coercion APIs:
-
-   ```clojure
-   (require '[schemallic.malli :as m]
-            '[reitit.coercion.malli :as malli-coercion])
-
-   (malli-coercion/create
-    {:options {:registry m/default-registry}})
-   ```"
-  registry/default-malli-registry)
 
 ;; Introspection
 
