@@ -6,32 +6,8 @@
    [schemallic.core :as s :refer [=>]]
    [schemallic.fixtures.fn-schemas.core :refer [multi-arity-sample
                                                 single-arity-sample]]
-   [schemallic.integration.schemallic.aux.core :refer [apply-input
-                                                       eval-in-test
-                                                       rejects-input?]]
-   [schemallic.types.registry :as registry]))
-
-(defn- check-fn-schema
-  [[label schema expected valid-fn valid-input expected-output invalid-non-fn invalid-input]]
-  (testing label
-    (testing "expands to the expected Malli form"
-      (is (= expected (m/form schema))
-          (str label " should expand to " (pr-str expected))))
-    (testing "is a valid Malli schema"
-      (is (= expected (m/form (m/schema schema)))
-          (str label " should compile to " (pr-str expected))))
-    (testing "accepts the valid function"
-      (is (m/validate schema valid-fn {:registry registry/default-malli-registry})
-          (str label " function should pass its => schema")))
-    (testing "valid input produces expected output"
-      (is (= expected-output (apply-input valid-fn valid-input))
-          (str label " output mismatch")))
-    (testing "rejects non-functions"
-      (is (not (m/validate schema invalid-non-fn {:registry registry/default-malli-registry}))
-          (str label " should reject " (pr-str invalid-non-fn))))
-    (testing "rejects invalid input"
-      (is (rejects-input? valid-fn invalid-input)
-          (str label " should reject input " (pr-str invalid-input))))))
+   [schemallic.integration.schemallic.aux.core :refer [check-fn-schema
+                                                       eval-in-test]]))
 
 (deftest core-fn-macro-single-arity-expansion-and-validation-test
   (testing "Direct => single-arity calls expand, validate, and run as expected"
