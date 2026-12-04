@@ -1,4 +1,5 @@
-{:linters {:unused-binding {:level :warning
+{:config-paths ["../resources/clj-kondo.exports/io.github.imitelis/schemallic"]
+ :linters {:unused-binding {:level :warning
                              :exclude-destructured-as true}
            :deprecated-var {:level :off}
            :unused-import {:level :warning}
@@ -13,11 +14,9 @@
            :missing-docstring {:level :off}
            :format {:level :warning}
            :redundant-do {:level :warning}
-           :redundant-let {:level :warning}}
+           :redundant-let {:level :warning}
+           :discouraged-namespace {schemallic.non-public {:level :off}}}
  :lint-as {clojure.test.check.clojure-test/defspec clojure.test/deftest}
- :hooks {:analyze-call {schemallic.core/def hooks.schemallic.core/def-hook
-                        schemallic.core/defn hooks.schemallic.core/defn-hook
-                        schemallic.core/=> hooks.schemallic.core/=>-hook}}
  :macroexpand {:exclude [schemallic.core/optional-key schemallic.core/recursive]}
  :ns-groups [{:pattern "schemallic\\.fixtures\\..*" :name fixtures}]
  :config-in-ns
