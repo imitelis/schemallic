@@ -32,19 +32,25 @@
 (defn- strip-schema-args
   "Remove schema annotations (:- Type) from an argument vector node.
 
+   Returns [stripped-args schema-nodes].
+
    Input:  [x :- s/Int y :- s/Str]
-   Output: [x y]"
+   Output: [[x y] [s/Int s/Str]]"
   [args-node]
   (when args-node
     (let [children (filter meaningful? (:children args-node))
-          stripped (loop [nodes children result []]
-                     (cond
-                       (empty? nodes) result
-                       (schema-separator? (first nodes))
-                       (recur (drop 2 nodes) result)
-                       :else
-                       (recur (rest nodes) (conj result (first nodes)))))]
-      (api/vector-node stripped))))
+          [stripped schemas]
+          (loop [nodes children result [] schemas []]
+            (cond
+              (empty? nodes) [result schemas]
+              (schema-separator? (first nodes))
+              (recur (drop 2 nodes) result
+                     (if-let [schema (second nodes)]
+                       (conj schemas schema)
+                       schemas))
+              :else
+              (recur (rest nodes) (conj result (first nodes)) schemas)))]
+      [(api/vector-node stripped) schemas])))
 
 (defn- strip-as-binding
   "Remove :as bindings from map destructuring to avoid 'unused binding' warnings.
@@ -69,18 +75,20 @@
 
 (defn- strip-arity-node
   "Process a single arity node (vector or map destructuring) by stripping
-   schema annotations and :as bindings from its children."
+   schema annotations and :as bindings from its children.
+
+   Returns [stripped-arity schema-nodes]."
   [list-node]
-  (let [children (:children list-node)
-        new-children (map (fn [n]
-                            (cond
-                              (= :vector (api/tag n))
-                              (strip-schema-args n)
-                              (= :map (api/tag n))
-                              (strip-as-binding n)
-                              :else n))
-                          children)]
-    (api/list-node new-children)))
+  (let [processed (map (fn [n]
+                         (cond
+                           (= :vector (api/tag n))
+                           (strip-schema-args n)
+                           (= :map (api/tag n))
+                           [(strip-as-binding n) []]
+                           :else [n []]))
+                       (:children list-node))]
+    [(api/list-node (map first processed))
+     (mapcat second processed)]))
 
 ;; s/def hook
 (defn def-hook
@@ -104,15 +112,18 @@
                           (let [v (api/sexpr (first meaningful-rest))]
                             (if (string? v) (rest meaningful-rest) meaningful-rest))
                           meaningful-rest)
-        ;; Strip schema type annotation (:- Type)
-        meaningful-rest (if (schema-separator? (first meaningful-rest))
-                          (drop 2 meaningful-rest)
-                          meaningful-rest)
+        ;; Keep schema type annotation analyzable, but strip it from def syntax.
+        [type-node meaningful-rest] (if (schema-separator? (first meaningful-rest))
+                                      [(second meaningful-rest) (drop 2 meaningful-rest)]
+                                      [nil meaningful-rest])
         value-node (first meaningful-rest)
-        new-node (api/list-node
+        def-node (api/list-node
                   (list (api/token-node 'def)
                         var-name
-                        value-node))]
+                        value-node))
+        new-node (if type-node
+                   (api/list-node [(api/token-node 'do) type-node def-node])
+                   def-node)]
     {:node new-node}))
 
 ;; s/=> hook (function schema macro)
@@ -206,19 +217,22 @@
         [ret-type body-rest] (if (schema-separator? (first rest-after-doc))
                                [(second rest-after-doc) (vec (filter meaningful? (drop 2 rest-after-doc)))]
                                [nil (vec (filter meaningful? rest-after-doc))])
-        new-rest (vec (map (fn [n]
-                             (cond
-                               (= :vector (api/tag n))
-                               (strip-schema-args n)
-                               (= :list (api/tag n))
-                               (strip-arity-node n)
-                               :else n))
-                           body-rest))
-        ;; Build node: (do RetType (defn name "docstring"? [args] body...))
+        processed-rest (mapv (fn [n]
+                               (cond
+                                 (= :vector (api/tag n))
+                                 (strip-schema-args n)
+                                 (= :list (api/tag n))
+                                 (strip-arity-node n)
+                                 :else [n []]))
+                             body-rest)
+        new-rest (mapv first processed-rest)
+        arg-schemas (mapcat second processed-rest)
+        schemas (into (if ret-type [ret-type] []) arg-schemas)
+        ;; Build node: (do RetType ArgSchemas... (defn name "docstring"? [args] body...))
         defn-node (api/list-node (concat [(api/token-node 'defn) fn-name]
                                          (when docstring [(api/token-node docstring)])
                                          new-rest))
-        new-node (if ret-type
-                   (api/list-node [(api/token-node 'do) ret-type defn-node])
+        new-node (if (seq schemas)
+                   (api/list-node (concat [(api/token-node 'do)] schemas [defn-node]))
                    defn-node)]
     {:node new-node}))
