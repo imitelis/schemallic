@@ -51,6 +51,30 @@
               :else
               (recur (rest nodes) (conj result (first nodes)) schemas)))]
       [(api/vector-node stripped) schemas])))
+ 
+ (defn- strip-first-args-from-arity
+   "Strip schema args (: - Type) or :as binding only from the first child of an arity list,
+    leaving other children untouched.
+
+   Returns [new-arity schema-nodes]."
+  [list-node]
+  (let [children (:children list-node)
+        first-child (first children)]
+    (cond
+      (= :vector (api/tag first-child))
+      [(api/vector-node (strip-schema-args first-child)) []]
+      (= :map (api/tag first-child))
+      [(api/map-node (strip-as-binding first-child)) []]
+      :else [first-child []])))
+
+(defn- strip-arity-node
+  "Process a single arity node (vector or map destructuring) by stripping
+   schema annotations and :as bindings from its first child only.
+
+   Returns [stripped-arity schema-nodes]."
+  [list-node]
+  (let [processed (strip-first-args-from-arity list-node)]
+    processed))
 
 (defn- strip-as-binding
   "Remove :as bindings from map destructuring to avoid 'unused binding' warnings.
