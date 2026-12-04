@@ -369,6 +369,11 @@
          opts {:registry (or reg registry/default-malli-registry)}]
      (m/coercer malli-schema tc/default-malli-transformer opts))))
 
+(def default-registry
+  "Default Schemallic Malli registry. Use when configuring reitit/malli coercion:
+   `{:options {:registry schemallic.malli/default-registry}}`."
+  registry/default-malli-registry)
+
 ;; Introspection
 
 (s/defn form :- [s/Any]
