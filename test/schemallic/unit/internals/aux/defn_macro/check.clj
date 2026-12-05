@@ -26,3 +26,10 @@
 (defn ok? [f] (is (nil? (f))))
 
 (defn fail? [f] (is (thrown? ExceptionInfo (f))))
+
+(defn validation-error-data [f]
+  (try
+    (f)
+    nil
+    (catch ExceptionInfo e
+      (ex-data e))))
