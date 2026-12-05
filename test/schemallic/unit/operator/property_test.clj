@@ -38,12 +38,11 @@
                  m2 map-schema-gen]
                 (let [merged (try (m/form (malli-merge m1 m2) {:registry registry/default-malli-registry})
                                   (catch Exception _exc ::invalid))]
-                  (if (= ::invalid merged)
-                    true
-                    (let [r-keys  (set (map first (filter vector? (rest merged))))
-                          m1-keys (set (map first (filter vector? (rest m1))))
-                          m2-keys (set (map first (filter vector? (rest m2))))]
-                      (every? #(contains? r-keys %) (into m1-keys m2-keys)))))))
+                  (or (= ::invalid merged)
+                      (let [r-keys  (set (map first (filter vector? (rest merged))))
+                            m1-keys (set (map first (filter vector? (rest m1))))
+                            m2-keys (set (map first (filter vector? (rest m2))))]
+                        (every? #(contains? r-keys %) (into m1-keys m2-keys)))))))
 
 (defspec extend-first-wins-on-conflict-prop-test {:num-tests 50 :seed 20250101}
   (prop/for-all [m map-schema-gen]

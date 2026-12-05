@@ -15,27 +15,21 @@
   [re1     :- Pattern
    re2     :- Pattern
    debug-fn :- MDebugFn]
-  (let [result (= (str re1) (str re2))]
-    (if result
-      true
-      (debug-mismatch debug-fn "Regex mismatch:" re1 re2))))
+  (or (= (str re1) (str re2))
+      (debug-mismatch debug-fn "Regex mismatch:" re1 re2)))
 
 (s/defn enum-schema-equal? :- s/Bool
   "Compares two enum schemas by checking if their value sets are equal"
   [m1    :- MObject
    m2    :- MObject
    debug-fn :- MDebugFn]
-  (let [result (= (set (rest m1)) (set (rest m2)))]
-    (if result
-      true
-      (debug-mismatch debug-fn "Enum mismatch:" m1 m2))))
+  (or (= (set (rest m1)) (set (rest m2)))
+      (debug-mismatch debug-fn "Enum mismatch:" m1 m2)))
 
 (s/defn value-equal? :- s/Bool
   "Compares two values using simple equality (=)"
   [m1    :- MObject
    m2    :- MObject
    debug-fn :- MDebugFn]
-  (let [result (= m1 m2)]
-    (if result
-      true
-      (debug-mismatch debug-fn "Value mismatch:" m1 m2))))
+  (or (= m1 m2)
+      (debug-mismatch debug-fn "Value mismatch:" m1 m2)))
