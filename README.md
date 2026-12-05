@@ -1,12 +1,19 @@
-### schemallic ( /SKEE‑muh‑lik/ ) 
+# schemallic
 
-[![GitHub Repo](https://img.shields.io/github/stars/imitelis/schemallic)](https://github.com/imitelis/schemallic)
-[![Language](https://img.shields.io/badge/language-Clojure-ff69b4.svg)](https://clojure.org)
+[![Pronunciation](https://img.shields.io/badge/pronunciation-%2FSKEE--muh--lik%2F-0e8a16)](https://github.com/imitelis/schemallic)
 [![License](https://img.shields.io/badge/license-EPL_1.0-0e8a16.svg)](https://opensource.org/licenses/EPL-1.0)
-
+[![Language](https://img.shields.io/badge/language-Clojure-ff69b4.svg)](https://clojure.org)
+[![Ecosystem](https://img.shields.io/badge/ecosystem-Schema%20%7C%20Malli%20%7C%20Reitit-8A2BE2)](https://github.com/imitelis/schemallic)
+[![Clojars](https://img.shields.io/clojars/v/io.github.imitelis/schemallic)](https://clojars.org/io.github.imitelis/schemallic)
 [![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
+
+[![GitHub](https://img.shields.io/badge/GitHub-imitelis%2Fschemallic-181717?logo=github)](https://github.com/imitelis/schemallic)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
 [![CD](https://github.com/imitelis/schemallic/actions/workflows/cd.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/cd.yml)
+[![Last Commit](https://img.shields.io/github/last-commit/imitelis/schemallic)](https://github.com/imitelis/schemallic/commits)
+[![Issues](https://img.shields.io/github/issues/imitelis/schemallic)](https://github.com/imitelis/schemallic/issues)
+[![Contributors](https://img.shields.io/github/contributors/imitelis/schemallic)](https://github.com/imitelis/schemallic/graphs/contributors)
+[![Stars](https://img.shields.io/github/stars/imitelis/schemallic)](https://github.com/imitelis/schemallic/stargazers)
 
 `schemallic` = `schema` + `malli` + `pydantic`
 

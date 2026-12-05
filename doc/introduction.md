@@ -1,6 +1,6 @@
 # Introduction
 
-## schemallic *(/SKEE-muh-lik/)*
+## schemallic
 
 `schemallic` = `schema` + `malli` + `pydantic`
 
