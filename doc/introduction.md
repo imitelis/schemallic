@@ -166,6 +166,37 @@ This is useful when you want to:
 
 The composite registry pattern is especially helpful for testing, where you want to ensure custom types validate correctly without polluting the global malli state, or when building applications with multiple schema profiles.
 
+### `malli` composite registry
+
+When working with Schemallic's custom types (`:inst`, `:number`) and Malli's default registry, you may need to compose or isolate registries. Use `malli/composite-registry` to combine multiple registries:
+
+```clojure
+(require '[malli.core :as mc]
+         '[schemallic.malli :as m])
+
+(def pos-int-type (mc/-simple-schema {:type :pos-int :pred pos-int?}))
+
+;; Composite registry: custom pos-int type + malli default registry
+(def my-composite-registry (m/composite-registry {:pos-int pos-int-type} m/default-registry))
+
+;; Use cases:
+;; - Isolate custom types from affecting malli's default registry globally
+;; - Compose multiple custom type registries together
+;; - Use specific registries for different route sets or API versions
+
+;; Example with reitit:
+(def router
+  (ring/router
+   [["/api"
+     ["/users" {:post {:parameters {:body CreateUserRequest}
+                    :responses {200 {:body UserResponse}}
+                    :handler create-user-handler}}]]
+   {:data {:coercion (malli-coercion/create
+                    {:options {:registry my-composite-registry}})}}))
+```
+
+The composite registry pattern is especially helpful for testing, where you want to ensure custom types validate correctly without polluting the global malli state, or when building applications with multiple schema profiles.
+
 ### Choosing the right API
 
 - Use `m/validate` for quick true/false checks.
