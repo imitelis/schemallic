@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file. This change
 
 ### Changed
 - Namespaces renamed from kondo to macros_kondo; CI/CD jobs reorganized with concurrency groups added
+- clj-kondo fixes: arity and def handling
 
 ## [0.9.4] - 2026-11-28
 ### Added
