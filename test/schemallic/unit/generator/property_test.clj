@@ -8,7 +8,7 @@
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.core :as s]
    [schemallic.gen :as g]
-   [schemallic.integration.schemallic.aux.gen :refer [generatable?]]
+   [schemallic.integration.aux.gen :refer [generatable?]]
    [schemallic.types.registry :as registry]
    [schemallic.unit.aux.property :refer [silent-fixture]]))
 
