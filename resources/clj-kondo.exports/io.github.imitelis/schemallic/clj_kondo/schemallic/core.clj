@@ -74,21 +74,20 @@
     node))
 
 (defn- strip-arity-node
-  "Process a single arity node (vector or map destructuring) by stripping
-   schema annotations and :as bindings from its children.
+  "Process a multi-arity node by stripping schema annotations and :as bindings
+   from its first child (the argument form) only.
 
    Returns [stripped-arity schema-nodes]."
   [list-node]
-  (let [processed (map (fn [n]
-                         (cond
-                           (= :vector (api/tag n))
-                           (strip-schema-args n)
-                           (= :map (api/tag n))
-                           [(strip-as-binding n) []]
-                           :else [n []]))
-                       (:children list-node))]
-    [(api/list-node (map first processed))
-     (mapcat second processed)]))
+  (let [[arg-form & body] (:children list-node)
+        [stripped-args schemas] (cond
+                                  (= :vector (api/tag arg-form))
+                                  (strip-schema-args arg-form)
+                                  (= :map (api/tag arg-form))
+                                  [(strip-as-binding arg-form) []]
+                                  :else [arg-form []])]
+    [(api/list-node (cons stripped-args body))
+     schemas]))
 
 ;; s/def hook
 (defn def-hook
@@ -217,14 +216,16 @@
         [ret-type body-rest] (if (schema-separator? (first rest-after-doc))
                                [(second rest-after-doc) (vec (filter meaningful? (drop 2 rest-after-doc)))]
                                [nil (vec (filter meaningful? rest-after-doc))])
-        processed-rest (mapv (fn [n]
-                               (cond
-                                 (= :vector (api/tag n))
-                                 (strip-schema-args n)
-                                 (= :list (api/tag n))
-                                 (strip-arity-node n)
-                                 :else [n []]))
-                             body-rest)
+        processed-rest (if (and (seq body-rest)
+                                (= :vector (api/tag (first body-rest))))
+                         (into [(strip-schema-args (first body-rest))]
+                               (map (fn [n] [n []]))
+                               (rest body-rest))
+                         (mapv (fn [n]
+                                 (if (= :list (api/tag n))
+                                   (strip-arity-node n)
+                                   [n []]))
+                               body-rest))
         new-rest (mapv first processed-rest)
         arg-schemas (mapcat second processed-rest)
         schemas (into (if ret-type [ret-type] []) arg-schemas)
