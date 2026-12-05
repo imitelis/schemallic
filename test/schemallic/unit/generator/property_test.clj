@@ -8,7 +8,6 @@
    [schemallic.converter.core :refer [schema->malli]]
    [schemallic.core :as s]
    [schemallic.gen :as g]
-   [schemallic.integration.aux.gen :refer [generatable?]]
    [schemallic.types.registry :as registry]
    [schemallic.unit.aux.property :refer [silent-fixture]]))
 
@@ -19,8 +18,7 @@
                  depth    (gen/choose 1 4)]
                 (let [schema    (g/gen-schema num-keys depth)
                       malli-sch (try (schema->malli schema) (catch Exception _exc nil))]
-                  (if (and malli-sch
-                           (try (generatable? malli-sch) (catch Exception _exc false)))
+                  (if malli-sch
                     (let [data (try (g/gen-data schema) (catch Exception _exc ::fail))]
                       (if (= data ::fail)
                         true
