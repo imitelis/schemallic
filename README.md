@@ -1,4 +1,5 @@
 # schemallic *(/SKEE-muh-lik/)*
+[![Pronunciation](https://img.shields.io/?label=pronunciation&message=/SKEE%20muh%20lik&color=0e8a16)](/)
 
 [![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
