@@ -192,6 +192,17 @@
 
 ;; s/defn hook
 
+(defn- extract-docstring
+  "Extract an optional leading string docstring from nodes.
+
+   Returns [docstring nodes-without-docstring]."
+  [nodes]
+  (if (and (seq nodes)
+           (= :token (api/tag (first nodes)))
+           (string? (api/sexpr (first nodes))))
+    [(api/sexpr (first nodes)) (rest nodes)]
+    [nil nodes]))
+
 (defn defn-hook
   "Handle (s/defn name ...) forms for clj-kondo.
 
@@ -211,16 +222,16 @@
   [{:keys [node]}]
   (let [[_ fn-name & rest-args] (:children node)
         meaningful-rest (vec (filter meaningful? rest-args))
-        ;; Extract optional docstring (first string after fn name)
-        [docstring rest-after-doc] (if (and (not (empty? meaningful-rest))
-                                            (= :token (api/tag (first meaningful-rest)))
-                                            (string? (api/sexpr (first meaningful-rest))))
-                                     [(api/sexpr (first meaningful-rest)) (rest meaningful-rest)]
-                                     [nil meaningful-rest])
+        ;; Extract optional docstring before the return type.
+        [docstring rest-after-doc] (extract-docstring meaningful-rest)
         ;; Keep return type analyzable, but strip it from defn syntax.
         [ret-type body-rest] (if (schema-separator? (first rest-after-doc))
                                [(second rest-after-doc) (vec (filter meaningful? (drop 2 rest-after-doc)))]
                                [nil (vec (filter meaningful? rest-after-doc))])
+        ;; Docstring may also follow the return type: (s/defn f :- s/Int "doc" [x] ...)
+        [docstring body-rest] (if (nil? docstring)
+                                (extract-docstring body-rest)
+                                [docstring body-rest])
         processed-rest (if (and (seq body-rest)
                                 (= :vector (api/tag (first body-rest))))
                          (into [(strip-schema-args (first body-rest))]
