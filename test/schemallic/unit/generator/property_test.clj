@@ -16,13 +16,11 @@
 (defspec gen-data-conforms-to-schema-prop-test {:num-tests 100 :seed 20250101}
   (prop/for-all [num-keys (gen/choose 1 5)
                  depth    (gen/choose 1 4)]
-                (let [schema    (g/gen-schema num-keys depth)
-                      malli-sch (try (schema->malli schema) (catch Exception _exc nil))]
-                  (if malli-sch
+                (let [schema (g/gen-schema num-keys depth)]
+                  (if-let [malli-sch (try (schema->malli schema) (catch Exception _exc nil))]
                     (let [data (try (g/gen-data schema) (catch Exception _exc ::fail))]
-                      (if (= data ::fail)
-                        true
-                        (m/validate malli-sch data {:registry registry/default-malli-registry})))
+                      (or (= data ::fail)
+                          (m/validate malli-sch data {:registry registry/default-malli-registry})))
                     true))))
 
 (defspec gen-schema-returns-map-prop-test {:num-tests 50 :seed 20250101}

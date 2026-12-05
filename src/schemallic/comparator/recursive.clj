@@ -17,10 +17,8 @@
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [result (equal-fn (second m1) (second m2) (inc depth))]
-    (if result
-      true
-      (debug-mismatch debug-fn "Regex schema mismatch:" m1 m2))))
+  (or (equal-fn (second m1) (second m2) (inc depth))
+      (debug-mismatch debug-fn "Regex schema mismatch:" m1 m2)))
 
 (s/defn collection-values-equal? :- s/Bool
   "Compares two collections element-wise with recursive equality checking"
@@ -29,11 +27,9 @@
    depth    :- s/Int
    debug-fn :- MDebugFn
    equal-fn :- MEqualFn]
-  (let [result (and (= (count m1) (count m2))
-                    (every? true? (map #(equal-fn %1 %2 (inc depth)) m1 m2)))]
-    (if result
-      true
-      (debug-mismatch debug-fn "Coll mismatch:" m1 m2))))
+  (or (and (= (count m1) (count m2))
+           (every? true? (map #(equal-fn %1 %2 (inc depth)) m1 m2)))
+      (debug-mismatch debug-fn "Coll mismatch:" m1 m2)))
 
 (s/defn field-values-equal? :- s/Bool
   "Checks that for each key in keys-to-check, field values in map1 and map2 are equal."
@@ -44,9 +40,8 @@
    debug-fn      :- MDebugFn
    equal-fn      :- MEqualFn]
   (every? (fn [k]
-            (if (equal-fn (get map1 k) (get map2 k) (inc depth))
-              true
-              (debug-mismatch debug-fn "Mismatch at key:" k)))
+            (or (equal-fn (get map1 k) (get map2 k) (inc depth))
+                (debug-mismatch debug-fn "Mismatch at key:" k)))
           keys-to-check))
 
 (s/defn map-fields-equal? :- s/Bool

@@ -27,10 +27,9 @@
     (if (empty? value) 1 (inc (apply max (map max-depth (vals value)))))
 
     (set? value)
-    (if (empty? value)
+    (if (or (empty? value)
+            (every? #(or (contains? #{s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any s/Inst nil} %) (not (coll? %))) value))
       1
-      (if (every? #(or (contains? #{s/Str s/Int s/Num s/Bool s/Keyword s/Symbol s/Uuid s/Any s/Inst nil} %) (not (coll? %))) value)
-        1
-        (inc (apply max (map max-depth value)))))
+      (inc (apply max (map max-depth value))))
 
     :else 1))
