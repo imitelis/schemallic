@@ -1,4 +1,4 @@
-# schemallic *(/SKEE-muh-lik/)*
+# schemallic <small>(/SKEE-muh-lik/)</small>
 
 [![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
