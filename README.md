@@ -4,6 +4,7 @@
 [![License](https://img.shields.io/badge/license-EPL_1.0-0e8a16.svg)](https://opensource.org/licenses/EPL-1.0)
 [![Language](https://img.shields.io/badge/language-Clojure-ff69b4.svg)](https://clojure.org)
 [![Ecosystem](https://img.shields.io/badge/ecosystem-Schema%20%7C%20Malli%20%7C%20Reitit-8A2BE2)](https://github.com/imitelis/schemallic)
+[![Inspired by](https://img.shields.io/badge/inspired%20by-Pydantic-e92063)](https://github.com/pydantic/pydantic)
 [![Clojars](https://img.shields.io/clojars/v/io.github.imitelis/schemallic)](https://clojars.org/io.github.imitelis/schemallic)
 [![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
 
