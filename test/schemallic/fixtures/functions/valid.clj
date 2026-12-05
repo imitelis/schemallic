@@ -498,16 +498,19 @@
                             :imagePullSecrets image-pull-secrets}}}})
 
 ;; Function predicates
+#_{:clj-kondo/ignore [:unused-value]}
 (s/defn create-custom-function-predicate :- m/FnCustom
   [input :- s/Str]
   (str input)
   "passes custom function")
 
+#_{:clj-kondo/ignore [:unused-value]}
 (s/defn create-function-number :- m/FnNumber
   [number :- s/Int]
   (str number)
   42)
 
+#_{:clj-kondo/ignore [:unused-value]}
 (s/defn create-function-collection :- m/FnCollection
   [items :- [s/Int]]
   (count items)
@@ -535,11 +538,13 @@
   value)
 
 ;; Nested constrained
+#_{:clj-kondo/ignore [:unused-value]}
 (s/defn create-constrained-vector-positive-ints :- m/ConstVectorOfPosInts
   [nums :- [s/Int]]
   (count nums)
   [1 2 3 4])
 
+#_{:clj-kondo/ignore [:unused-value]}
 (s/defn create-constrained-strict-increasing :- m/ConstStrictIncreasingVector
   [nums :- [s/Int]]
   (count nums)
@@ -570,6 +575,7 @@
   [first-name :- s/Str nickname :- s/Str]
   {:name first-name :nickname nickname})
 
+#_{:clj-kondo/ignore [:unused-value]}
 (s/defn create-constrained-vector-bounded-ints :- m/ConstVectorOfBoundedInts
   [nums :- [s/Int]]
   (count nums)
@@ -624,6 +630,7 @@
     choice
     :red))
 
+#_{:clj-kondo/ignore [:unused-value]}
 (s/defn create-maybe-string :- (s/maybe s/Str)
   [input :- s/Str]
   (str input)
