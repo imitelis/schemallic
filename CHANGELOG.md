@@ -3,6 +3,10 @@ All notable changes to this project will be documented in this file. This change
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-05
+### Added
+- Bump version to 0.9.5
+
 ## [0.9.4] - 2026-11-28
 ### Added
 - Published the first Clojars release under `io.github.imitelis/schemallic`.

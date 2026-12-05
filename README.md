@@ -6,7 +6,7 @@
 [![Ecosystem](https://img.shields.io/badge/ecosystem-Schema%20%7C%20Malli%20%7C%20Reitit-8A2BE2)](https://github.com/imitelis/schemallic)
 [![Inspired by](https://img.shields.io/badge/inspired%20by-Pydantic-e92063)](https://github.com/pydantic/pydantic)
 [![Clojars](https://img.shields.io/clojars/v/io.github.imitelis/schemallic)](https://clojars.org/io.github.imitelis/schemallic)
-[![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
+[![Version](https://img.shields.io/badge/version-0.9.5-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.5)
 
 [![GitHub](https://img.shields.io/badge/GitHub-imitelis%2Fschemallic-181717?logo=github)](https://github.com/imitelis/schemallic)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
