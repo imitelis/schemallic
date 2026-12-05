@@ -25,3 +25,15 @@
 (s/defn multi-arity-map-destructuring-arg-body-vector :- s/Any
   ([{:keys [x] :as m} :- s/Any]
    [:value :- x :m m]))
+
+;; s/defn docstrings after return annotations
+(s/defn docstring-after-return :- s/Int
+  "Returns the argument"
+  [x :- s/Int]
+  x)
+
+(s/defn ^{:doc {:summary "Metadata plus docstring after return"}}
+  metadata-docstring-after-return :- s/Int
+  "Returns the argument"
+  [x :- s/Int]
+  x)
