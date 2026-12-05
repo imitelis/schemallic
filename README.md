@@ -1,8 +1,8 @@
 # schemallic <small>*(/SKEE-muh-lik/)*</small> 
 
-[![GitHub Repo](https://img.shields.io/repo/imitelis/schemallic)](https://github.com/imitelis/schemallic)
+[![GitHub Repo](https://img.shields.io/github/stars/imitelis/schemallic)](https://github.com/imitelis/schemallic)
 [![Language](https://img.shields.io/badge/language-Clojure-ff69b4.svg)](https://clojure.org)
-[![License](https://img.shields.io/badge/license-EPL-1.0-blue.svg)](https://opensource.org/licenses/EPL-1.0)
+[![License](https://img.shields.io/badge/license-EPL_1.0-0e8a16.svg)](https://opensource.org/licenses/EPL-1.0)
 
 [![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
 [![CI](https://github.com/imitelis/schemallic/actions/workflows/ci.yml/badge.svg)](https://github.com/imitelis/schemallic/actions/workflows/ci.yml)
