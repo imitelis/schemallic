@@ -3,16 +3,6 @@ All notable changes to this project will be documented in this file. This change
 
 ## [Unreleased]
 
-## [0.9.5] - 2026-12-05
-### Added
-- CI/CD pipeline overhaul: bump-gated Clojars deploy and targeted release tags
-- Version and Clojars badges added to README
-
-### Changed
-- Namespaces renamed from kondo to macros_kondo; integration tests flattened to flat namespace structure
-- clj-kondo arity and def fixes applied; clj-kondo config export DRY'd; CI/CD jobs reorganized with concurrency groups added
-- Badges updated: version and Clojars badges refreshed for 0.9.5 release
-
 ## [0.9.4] - 2026-11-28
 ### Added
 - Published the first Clojars release under `io.github.imitelis/schemallic`.
