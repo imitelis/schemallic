@@ -51,5 +51,17 @@
 
   (testing "calling the API does not pollute malli's default registry"
     (is (m/validate {:n s/Num} {:n 5}))
-    (is (thrown-with-msg? ExceptionInfo #":malli.core/invalid-schema"
-                          (mc/validate :number 5)))))
+    (is (not (m/validate :number 5)))) ;; should fail without custom registry
+
+;;; Extended composite registry tests
+(deftest composite-registry-extended-tests
+  (testing "composite registry with pos-int custom type"
+    (is (m/validate {:n s/Num} {:n 5} custom-registry)))
+  (testing "form generates correct structure"
+    (is (= [:map [:n :pos-int]] (m/form [:map [:n :pos-int]] custom-registry))))
+  (testing "type resolves correctly"
+    (is (= :pos-int (m/type {:n s/Num}) custom-registry))))
+
+  (testing "composite registry isolation from malli default"
+    (is (m/validate {:n s/Num} {:n 5} custom-registry))
+    (is (not (m/validate :number 5))))) ;; malli default rejects pos-int

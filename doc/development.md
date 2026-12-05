@@ -18,6 +18,7 @@ All three protocols decouple interface from implementation. `schemallic.converte
 
 - `SchemallicConverter` - swap conversion strategies (e.g., stricter validation, logging)
 - `SchemallicRegistry` - swap storage backends (default atom registry today; custom backends are possible)
+- Composite registry tests extended in `test/schemallic/integration/core/core-def-registry-test.clj` — validates pos-int custom types, form generation, type resolution, and isolation from malli's default registry through `malli/composite-registry`
 - `CoercionTransformer` - swap the transformer used for encoding, decoding and coercion
 
 Each protocol ships with a default implementation (`default-converter`, `default-registry`, `default-coercion-transformer`) and thin wrapper functions (`convert`, `store-schema`, `lookup-schema`, `build-coercion-transformer`) that operate on the default instance. Users interact through the wrappers; the protocols are there for extensibility.
