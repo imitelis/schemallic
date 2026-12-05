@@ -87,14 +87,6 @@
   (binding [*ns* (find-ns ns-sym)]
     (eval form)))
 
-(def pos-int-type
-  (mc/-simple-schema {:type :pos-int :pred pos-int?}))
-
-(def custom-registry
-  (m/composite-registry
-   {:pos-int pos-int-type}
-   m/default-registry))
-
 (defn check-fn-schema
   [[label schema expected valid-fn valid-input expected-output invalid-non-fn invalid-input]]
   (testing label
