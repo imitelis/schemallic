@@ -5,7 +5,10 @@ All notable changes to this project will be documented in this file. This change
 
 ## [0.9.5] - 2026-12-05
 ### Added
-- Bump version to 0.9.5
+- CI/CD pipeline overhaul: bump-gated Clojars deploy and targeted release tags
+
+### Changed
+- Namespaces renamed from kondo to macros_kondo; CI/CD jobs reorganized with concurrency groups added
 
 ## [0.9.4] - 2026-11-28
 ### Added
