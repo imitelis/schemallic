@@ -1,0 +1,83 @@
+name: auto-merge
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'pull_request_target' &&
+       github.event.label.name == 'auto-merge')
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Merge labeled pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || '' }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+
+          if [[ -n "$PR_NUMBER" ]]; then
+            pr=$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+              --json number,isDraft,isCrossRepository,labels,headRefOid)
+          else
+            pr=$(gh pr list --repo "$REPO" --state open --head "$HEAD_BRANCH" --limit 100 \
+              --json number,isDraft,isCrossRepository,labels,headRefOid |
+              jq -c --arg sha "$HEAD_SHA" '[.[] | select(.headRefOid == $sha)][0] // empty')
+          fi
+
+          if [[ -z "$pr" ]]; then
+            echo "No open pull request found for $HEAD_BRANCH at $HEAD_SHA; skipping."
+            exit 0
+          fi
+
+          number=$(jq -r '.number' <<< "$pr")
+          draft=$(jq -r '.isDraft' <<< "$pr")
+          fork=$(jq -r '.isCrossRepository' <<< "$pr")
+          labeled=$(jq -r 'any(.labels[]?; .name == "auto-merge")' <<< "$pr")
+          current_sha=$(jq -r '.headRefOid' <<< "$pr")
+
+          if [[ "$draft" == "true" || "$fork" == "true" ||
+                "$labeled" != "true" || "$current_sha" != "$HEAD_SHA" ]]; then
+            echo "Skipping pull request #$number: draft=$draft fork=$fork auto-merge=$labeled head=$current_sha expected=$HEAD_SHA"
+            exit 0
+          fi
+
+          ci=$(gh run list --repo "$REPO" --workflow ci.yml --commit "$HEAD_SHA" \
+            --limit 1 --json status,conclusion --jq '.[0] // empty')
+
+          if [[ -z "$ci" ]]; then
+            echo "No CI run found for $HEAD_SHA; skipping."
+            exit 0
+          fi
+
+          ci_status=$(jq -r '.status' <<< "$ci")
+          ci_conclusion=$(jq -r '.conclusion' <<< "$ci")
+
+          if [[ "$ci_status" != "completed" || "$ci_conclusion" != "success" ]]; then
+            echo "CI for $HEAD_SHA is $ci_status/$ci_conclusion; skipping."
+            exit 0
+          fi
+
+          gh pr merge "$number" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
