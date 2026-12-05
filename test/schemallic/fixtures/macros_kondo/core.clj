@@ -1,5 +1,5 @@
-(ns schemallic.fixtures.kondo.core
+(ns schemallic.fixtures.macros_kondo.core
   (:require
-   [schemallic.fixtures.kondo.def]
-   [schemallic.fixtures.kondo.defn]
-   [schemallic.fixtures.kondo.fn-schema]))
+   [schemallic.fixtures.macros_kondo.def]
+   [schemallic.fixtures.macros_kondo.defn]
+   [schemallic.fixtures.macros_kondo.fn-schema]))

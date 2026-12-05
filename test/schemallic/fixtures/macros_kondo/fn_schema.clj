@@ -1,4 +1,4 @@
-(ns schemallic.fixtures.kondo.fn-schema
+(ns schemallic.fixtures.macros_kondo.fn-schema
   (:require
    [schemallic.core :as s]))
 
