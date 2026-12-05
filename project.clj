@@ -41,10 +41,10 @@
                    :generator   (fn [m] (.contains (str (:ns m)) "unit.generator"))
                    :operator    (fn [m] (.contains (str (:ns m)) "unit.operator"))
                    :unit        (fn [m] (.contains (str (:ns m)) "schemallic.unit"))
-                   :core        (fn [m] (.contains (str (:ns m)) "integration.schemallic.core"))
-                   :gen         (fn [m] (.contains (str (:ns m)) "integration.schemallic.gen"))
-                   :malli       (fn [m] (.contains (str (:ns m)) "integration.schemallic.malli"))
-                   :ops         (fn [m] (.contains (str (:ns m)) "integration.schemallic.ops")) 
+                   :core        (fn [m] (.contains (str (:ns m)) "integration.core"))
+                   :gen         (fn [m] (.contains (str (:ns m)) "integration.gen"))
+                   :malli       (fn [m] (.contains (str (:ns m)) "integration.malli"))
+                   :ops         (fn [m] (.contains (str (:ns m)) "integration.ops")) 
                    :integration (fn [m] (.contains (str (:ns m)) "schemallic.integration"))
                    :performance (fn [m] (.contains (str (:ns m)) "schemallic.performance"))}
   :profiles {:dev {:plugins [[lein-ancient    "0.7.0"]
