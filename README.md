@@ -1,4 +1,4 @@
-# schemallic <small>*(/SKEE-muh-lik/)*</small> 
+### schemallic ( /SKEE‑muh‑lik/ ) 
 
 [![GitHub Repo](https://img.shields.io/github/stars/imitelis/schemallic)](https://github.com/imitelis/schemallic)
 [![Language](https://img.shields.io/badge/language-Clojure-ff69b4.svg)](https://clojure.org)
