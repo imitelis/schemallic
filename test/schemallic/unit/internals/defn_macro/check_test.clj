@@ -10,16 +10,10 @@
                                                   check-return-type resolve-schema-form
                                                   resolve-symbol-var]]
    [schemallic.unit.internals.aux.defn-macro.check :refer [arg-specs fail?
-                                                           ok? registry return-specs]])
+                                                           ok? registry return-specs
+                                                           validation-error-data]])
   (:import
    [java.util Date]))
-
-(defn- validation-error-data [f]
-  (try
-    (f)
-    nil
-    (catch clojure.lang.ExceptionInfo e
-      (ex-data e))))
 
 (deftest check-primitive-type-test
   (testing "valid boolean, string and integer"

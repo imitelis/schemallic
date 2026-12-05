@@ -17,12 +17,10 @@
    m2  :- MObject
    debug-fn :- MDebugFn]
   (let [vals1 (set (rest m1))
-        vals2 (set (rest m2))
-        compatible? (or (subset? vals1 vals2)
-                        (subset? vals2 vals1))]
-    (if compatible?
-      true
-      (debug-mismatch debug-fn "Enum incompatible:" m1 m2))))
+        vals2 (set (rest m2))]
+    (or (subset? vals1 vals2)
+        (subset? vals2 vals1)
+        (debug-mismatch debug-fn "Enum incompatible:" m1 m2))))
 
 (s/defn map-fields-equiv? :- s/Bool
   "Checks if map fields are compatible (allows extra keys)"

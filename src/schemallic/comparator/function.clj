@@ -50,11 +50,9 @@
   [f1       :- s/Any
    f2       :- s/Any
    debug-fn :- MDebugFn]
-  (let [n1     (fn-name-token f1)
-        n2     (fn-name-token f2)
-        result (or (identical? f1 f2)
-                   (nil? n1) (nil? n2)
-                   (= n1 n2))]
-    (if result
-      true
-      (debug-mismatch debug-fn "Function mismatch:" f1 f2))))
+  (let [n1 (fn-name-token f1)
+        n2 (fn-name-token f2)]
+    (or (identical? f1 f2)
+        (nil? n1) (nil? n2)
+        (= n1 n2)
+        (debug-mismatch debug-fn "Function mismatch:" f1 f2))))
