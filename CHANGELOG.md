@@ -8,7 +8,8 @@ All notable changes to this project will be documented in this file. This change
 - CI/CD pipeline overhaul: bump-gated Clojars deploy and targeted release tags
 
 ### Changed
-- Namespaces renamed from kondo to macros_kondo; clj-kondo arity and def fixes applied; CI/CD jobs reorganized with concurrency groups added
+- Namespaces renamed from kondo to macros_kondo; integration tests flattened to flat namespace structure
+- clj-kondo arity and def fixes applied; clj-kondo config export DRY'd; CI/CD jobs reorganized with concurrency groups added
 
 ## [0.9.4] - 2026-11-28
 ### Added
