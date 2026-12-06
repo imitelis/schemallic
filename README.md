@@ -1,7 +1,7 @@
 # schemallic
 
 [![Clojars](https://img.shields.io/clojars/v/io.github.imitelis/schemallic)](https://clojars.org/io.github.imitelis/schemallic)
-[![Version](https://img.shields.io/badge/version-0.9.4-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.4)
+[![Version](https://img.shields.io/badge/version-0.9.5-blue.svg)](https://github.com/imitelis/schemallic/releases/tag/v0.9.5)
 
 [![Pronunciation](https://img.shields.io/badge/pronunciation-%2FSKEE--muh--lik%2F-0e8a16)](https://github.com/imitelis/schemallic)
 [![License](https://img.shields.io/badge/license-EPL_1.0-0e8a16.svg)](https://opensource.org/licenses/EPL-1.0)
@@ -30,13 +30,13 @@ A *semantic bridge* between `schema.core` and `malli`.
 Leiningen:
 
 ```clojure
-[io.github.imitelis/schemallic "0.9.4"]
+[io.github.imitelis/schemallic "0.9.5"]
 ```
 
 `deps.edn`:
 
 ```clojure
-io.github.imitelis/schemallic {:mvn/version "0.9.4"}
+io.github.imitelis/schemallic {:mvn/version "0.9.5"}
 ```
 
 ## Documentation
