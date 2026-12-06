@@ -86,7 +86,6 @@ jobs:
           old_patch=$(cut -d. -f3 <<< "$old")
           new_major=$(cut -d. -f1 <<< "$new")
           new_minor=$(cut -d. -f2 <<< "$new")
-          new_patch=$(cut -d. -f3 <<< "$new")
 
           case "${bump_labels[0]}" in
             patch) expected="${old_major}.${old_minor}.$((old_patch + 1))" ;;
@@ -95,9 +94,7 @@ jobs:
           esac
           [[ "$new" == "$expected" ]] || fail "${bump_labels[0]} bump must change version $old -> $expected (got $new)"
 
-          major=$(cut -d. -f1 <<< "$new")
-          minor=$(cut -d. -f2 <<< "$new")
-          series="### ${major}.${minor}.x"
+          series="### ${new_major}.${new_minor}.x"
           grep -q "^${series}$" CHANGELOG.md || fail "CHANGELOG.md has no ${series} section"
           grep -qE "^\| \`v${new}\` \|" CHANGELOG.md || fail "CHANGELOG.md has no v${new} row in ${series}"
 
