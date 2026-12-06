@@ -82,9 +82,11 @@ jobs:
           [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "new version is not semantic: $new"
           [[ "$new" != "$old" ]] || fail "version must change from $old"
 
-          grep -q "^## \[$new\]" CHANGELOG.md || fail "CHANGELOG.md has no [$new] section"
-          section=$(sed -n "/^## \[$new\]/,/^## \[/p" CHANGELOG.md)
-          grep -q '^- ' <<< "$section" || fail "## [$new] has no description entries"
+          major=$(cut -d. -f1 <<< "$new")
+          minor=$(cut -d. -f2 <<< "$new")
+          series="### ${major}.${minor}.x"
+          grep -q "^${series}$" CHANGELOG.md || fail "CHANGELOG.md has no ${series} section"
+          grep -qE "^\| \`v${new}\` \|" CHANGELOG.md || fail "CHANGELOG.md has no v${new} row in ${series}"
 
           grep -q -- "$new" README.md || fail "README.md has no $new reference"
           ! grep -q -- "$old" README.md || fail "README.md still references $old"
