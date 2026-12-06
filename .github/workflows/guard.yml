@@ -80,7 +80,20 @@ jobs:
           new=$(sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' project.clj | head -1)
           [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "previous version is not semantic: $old"
           [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "new version is not semantic: $new"
-          [[ "$new" != "$old" ]] || fail "version must change from $old"
+
+          old_major=$(cut -d. -f1 <<< "$old")
+          old_minor=$(cut -d. -f2 <<< "$old")
+          old_patch=$(cut -d. -f3 <<< "$old")
+          new_major=$(cut -d. -f1 <<< "$new")
+          new_minor=$(cut -d. -f2 <<< "$new")
+          new_patch=$(cut -d. -f3 <<< "$new")
+
+          case "${bump_labels[0]}" in
+            patch) expected="${old_major}.${old_minor}.$((old_patch + 1))" ;;
+            minor) expected="${old_major}.$((old_minor + 1)).0" ;;
+            major) expected="$((old_major + 1)).0.0" ;;
+          esac
+          [[ "$new" == "$expected" ]] || fail "${bump_labels[0]} bump must change version $old -> $expected (got $new)"
 
           major=$(cut -d. -f1 <<< "$new")
           minor=$(cut -d. -f2 <<< "$new")
