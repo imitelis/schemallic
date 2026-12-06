@@ -96,9 +96,10 @@ jobs:
 
           series="### ${new_major}.${new_minor}.x"
           grep -q "^${series}$" CHANGELOG.md || fail "CHANGELOG.md has no ${series} section"
-          row="| [\`v${new}\`](https://github.com/imitelis/schemallic/tree/v${new}) | DATE | SCOPE |"
-          grep -qF "| [\`v${new}\`](https://github.com/imitelis/schemallic/tree/v${new}) |" CHANGELOG.md || fail "CHANGELOG.md ${series} row for v${new} must use linked tag format: ${row}" 
-
+          row="| [v${new}](https://github.com/imitelis/schemallic/tree/v${new}) | DATE | SCOPE |"
+          grep -qF "| [v${new}](https://github.com/imitelis/schemallic/tree/v${new}) |" CHANGELOG.md \
+            || fail "CHANGELOG.md ${series} row for v${new} must use linked tag format: ${row}"
+  
           grep -q -- "$new" README.md || fail "README.md has no $new reference"
           ! grep -q -- "$old" README.md || fail "README.md still references $old"
 
