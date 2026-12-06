@@ -80,11 +80,23 @@ jobs:
           new=$(sed -n 's/(defproject [^"]*"\([^"]*\)".*/\1/p' project.clj | head -1)
           [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "previous version is not semantic: $old"
           [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "new version is not semantic: $new"
-          [[ "$new" != "$old" ]] || fail "version must change from $old"
 
-          grep -q "^## \[$new\]" CHANGELOG.md || fail "CHANGELOG.md has no [$new] section"
-          section=$(sed -n "/^## \[$new\]/,/^## \[/p" CHANGELOG.md)
-          grep -q '^- ' <<< "$section" || fail "## [$new] has no description entries"
+          old_major=$(cut -d. -f1 <<< "$old")
+          old_minor=$(cut -d. -f2 <<< "$old")
+          old_patch=$(cut -d. -f3 <<< "$old")
+          new_major=$(cut -d. -f1 <<< "$new")
+          new_minor=$(cut -d. -f2 <<< "$new")
+
+          case "${bump_labels[0]}" in
+            patch) expected="${old_major}.${old_minor}.$((old_patch + 1))" ;;
+            minor) expected="${old_major}.$((old_minor + 1)).0" ;;
+            major) expected="$((old_major + 1)).0.0" ;;
+          esac
+          [[ "$new" == "$expected" ]] || fail "${bump_labels[0]} bump must change version $old -> $expected (got $new)"
+
+          series="### ${new_major}.${new_minor}.x"
+          grep -q "^${series}$" CHANGELOG.md || fail "CHANGELOG.md has no ${series} section"
+          grep -qE "^\| \`v${new}\` \|" CHANGELOG.md || fail "CHANGELOG.md has no v${new} row in ${series}"
 
           grep -q -- "$new" README.md || fail "README.md has no $new reference"
           ! grep -q -- "$old" README.md || fail "README.md still references $old"
