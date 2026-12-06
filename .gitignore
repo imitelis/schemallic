@@ -14,9 +14,6 @@ pom.xml.asc
 .eastwood
 .env
 .clj-kondo/.cache
-.clj-kondo/com.gfredericks/
-.clj-kondo/io.github.imitelis/
-.clj-kondo/metosin/
-.clj-kondo/prismatic/
+.clj-kondo/imports/
 .lsp/
 .calva/
