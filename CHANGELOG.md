@@ -99,5 +99,6 @@ All tagged releases.
 | [v0.9.2](https://github.com/imitelis/schemallic/tree/v0.9.2) | 2026-11-22 | Doc corrections and packaging refactors |
 | [v0.9.3](https://github.com/imitelis/schemallic/tree/v0.9.3) | 2026-11-28 | Fixture normalization and doc corrections |
 | [v0.9.4](https://github.com/imitelis/schemallic/tree/v0.9.4) | 2026-11-28 | First Clojars release and CI/CD split |
+| [v0.9.5](https://github.com/imitelis/schemallic/tree/v0.9.5) | 2026-12-05 | CI/CD overhaul and clj-kondo fixes |
 
-[Unreleased]: https://github.com/imitelis/schemallic/compare/v0.9.4...HEAD
+[Unreleased]: https://github.com/imitelis/schemallic/compare/v0.9.5...HEAD
