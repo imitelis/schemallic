@@ -96,7 +96,7 @@ jobs:
 
           series="### ${new_major}.${new_minor}.x"
           grep -q "^${series}$" CHANGELOG.md || fail "CHANGELOG.md has no ${series} section"
-          grep -qE "^\| \`v${new}\` \|" CHANGELOG.md || fail "CHANGELOG.md has no v${new} row in ${series}"
+          grep -qE "^\| \\[?\`v${new}\`(\\]\([^)]*\))? \|" CHANGELOG.md || fail "CHANGELOG.md has no v${new} row in ${series}"
 
           grep -q -- "$new" README.md || fail "README.md has no $new reference"
           ! grep -q -- "$old" README.md || fail "README.md still references $old"
