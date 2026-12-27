@@ -49,19 +49,57 @@
    :le          :json-schema/maximum
    :multiple-of :json-schema/multipleOf})
 
+(def ^:private json-schema-const-hints
+  "Props whose JSON Schema keyword has a fixed value rather than the prop value."
+  {:positive {:json-schema/exclusiveMinimum 0}
+   :negative {:json-schema/exclusiveMaximum 0}
+   :even     {:json-schema/multipleOf 2}})
+
+(def ^:private json-schema-formats
+  "Pydantic :format keywords that also exist as standard JSON Schema formats."
+  #{:email :uuid :uri :url :date :date-time :time :ipv4 :ipv6})
+
+(def ^:private json-schema-format-names
+  {:url "uri"})
+
 (def json-schema-hint-props
   "Set of :json-schema/* hint keys emitted by Schemallic."
-  (set (vals json-schema-prop-map)))
+  #{:json-schema/minLength :json-schema/maxLength
+    :json-schema/minItems :json-schema/maxItems
+    :json-schema/uniqueItems :json-schema/minimum :json-schema/maximum
+    :json-schema/exclusiveMinimum :json-schema/exclusiveMaximum
+    :json-schema/multipleOf :json-schema/format})
 
 (defn- json-schema-hints
-  [props]
-  (reduce-kv
-   (fn [acc prop json-prop]
-     (if-let [v (get props prop)]
-       (assoc acc json-prop (if (#{:distinct :unique} prop) true v))
-       acc))
-   {}
-   json-schema-prop-map))
+  [base props]
+  (let [kind (base->kind base)
+        prop-hints
+        (reduce-kv
+         (fn [acc prop json-prop]
+           (if-let [v (get props prop)]
+             (assoc acc json-prop (if (#{:distinct :unique} prop) true v))
+             acc))
+         {}
+         json-schema-prop-map)
+        const-hints
+        (reduce-kv
+         (fn [acc prop hints]
+           (if (get props prop) (merge acc hints) acc))
+         {}
+         json-schema-const-hints)
+        format-hint
+        (when-let [fmt (:format props)]
+          (when (contains? json-schema-formats fmt)
+            {:json-schema/format (get json-schema-format-names fmt (name fmt))}))
+        empty-hint
+        (cond
+          (:non-empty props) (if (= :string kind)
+                               {:json-schema/minLength 1}
+                               {:json-schema/minItems 1})
+          (:empty props)     (if (= :string kind)
+                               {:json-schema/maxLength 0}
+                               {:json-schema/maxItems 0}))]
+    (merge empty-hint prop-hints const-hints format-hint)))
 
 (s/defn validate-props :- (s/eq nil)
   "Check prop/type compatibility and throw on invalid combinations.
@@ -113,9 +151,9 @@
   [base :- MObject
    props :- {s/Keyword s/Any}]
   (validate-props base props)
-  (let [[base re-props] (string-constraint->re base props)
+  (let [hints (json-schema-hints base props)
+        [base re-props] (string-constraint->re base props)
         base (gen-hints base props)
-        hints (json-schema-hints props)
         base (if (seq hints) (with-props base hints) base)
         prop-entries
         (cond-> []

@@ -535,7 +535,8 @@
     (let [result (merge-type-props [:int] {:min 1 :positive true})]
       (is (= :and (first result)))
       (is (= :int (first (second result))))
-      (is (= {:min 1} (second (second result))))))
+      (is (= 1 (:min (second (second result)))))
+      (is (= 0 (:json-schema/exclusiveMinimum (second (second result)))))))
 
   (testing "non-vector base becomes [base native]"
     (let [result (merge-type-props :int {:min 1})]
