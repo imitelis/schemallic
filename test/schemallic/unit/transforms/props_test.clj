@@ -559,7 +559,8 @@
 
   (testing ":min/:max stay native while :ge/:le wrap -- both usable together"
     (let [result (merge-type-props [:int] {:min 1 :ge 5})]
-      (is (= {:min 1} (second (second result))))
+      (is (= 1 (:min (second (second result)))))
+      (is (= 5 (:json-schema/minimum (second (second result)))))
       (is (= :ge (:schemallic/prop (second (nth result 2)))))))
 
   (testing ":ge/:le rejected on non-numeric bases"
