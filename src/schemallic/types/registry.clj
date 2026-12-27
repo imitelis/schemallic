@@ -25,12 +25,12 @@
    m/explain, and malli.generator/generator."
   (mr/composite-registry custom-schemas m/default-registry))
 
-(defmethod mjs/accept :number [_ schema _ _]
+(defmethod mjs/accept :number [_malli_type schema _children _options]
   (merge {:type "number"}
          (-> schema
              m/properties
              (select-keys [:min :max])
              (set/rename-keys {:min :minimum :max :maximum}))))
 
-(defmethod mjs/accept :inst [_ _ _ _]
+(defmethod mjs/accept :inst [_malli_type _schema _children _options]
   {:type "string" :format "date-time"})
