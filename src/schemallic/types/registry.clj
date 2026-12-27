@@ -5,7 +5,9 @@
    no built-in Malli equivalent) and exposes default-malli-registry, a live
    composite over Malli's registry that callers pass as {:registry ...}."
   (:require
+   [clojure.set :as set]
    [malli.core :as m]
+   [malli.json-schema :as mjs]
    [malli.registry :as mr]))
 
 (def custom-schemas
@@ -22,3 +24,13 @@
    mutates global state. Pass it as the {:registry ...} option to m/validate,
    m/explain, and malli.generator/generator."
   (mr/composite-registry custom-schemas m/default-registry))
+
+(defmethod mjs/accept :number [_ schema _ _]
+  (merge {:type "number"}
+         (-> schema
+             m/properties
+             (select-keys [:min :max])
+             (set/rename-keys {:min :minimum :max :maximum}))))
+
+(defmethod mjs/accept :inst [_ _ _ _]
+  {:type "string" :format "date-time"})

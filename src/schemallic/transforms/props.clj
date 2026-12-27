@@ -33,6 +33,36 @@
           children (subvec base (if existing 2 1))]
       (into [(first base) (merge existing props)] children))))
 
+(def ^:private json-schema-prop-map
+  "Maps non-native schemallic props to Malli :json-schema/* hint keys.
+   Malli's JSON Schema walker lifts these onto the generated schema without
+   affecting validation or generation."
+  {:min-length  :json-schema/minLength
+   :max-length  :json-schema/maxLength
+   :min-count   :json-schema/minItems
+   :max-count   :json-schema/maxItems
+   :distinct    :json-schema/uniqueItems
+   :unique      :json-schema/uniqueItems
+   :gt          :json-schema/exclusiveMinimum
+   :ge          :json-schema/minimum
+   :lt          :json-schema/exclusiveMaximum
+   :le          :json-schema/maximum
+   :multiple-of :json-schema/multipleOf})
+
+(def json-schema-hint-props
+  "Set of :json-schema/* hint keys emitted by Schemallic."
+  (set (vals json-schema-prop-map)))
+
+(defn- json-schema-hints
+  [props]
+  (reduce-kv
+   (fn [acc prop json-prop]
+     (if-let [v (get props prop)]
+       (assoc acc json-prop (if (#{:distinct :unique} prop) true v))
+       acc))
+   {}
+   json-schema-prop-map))
+
 (s/defn validate-props :- (s/eq nil)
   "Check prop/type compatibility and throw on invalid combinations.
    Returns nil when valid, throws ex-info with helpful message."
@@ -85,6 +115,8 @@
   (validate-props base props)
   (let [[base re-props] (string-constraint->re base props)
         base (gen-hints base props)
+        hints (json-schema-hints props)
+        base (if (seq hints) (with-props base hints) base)
         prop-entries
         (cond-> []
           (:gt props)          (conj [:gt          (fn [x] (> x (:gt props)))])
