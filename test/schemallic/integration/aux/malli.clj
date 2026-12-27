@@ -1,6 +1,7 @@
 (ns schemallic.integration.aux.malli
   (:require
    [clojure.walk :as walk]
+   [schemallic.props.core :refer [json-schema-hint-props]]
    [schemallic.props.malli :refer [map-props]])
   (:import [clojure.lang IMeta PersistentArrayMap PersistentHashMap]
            [java.util.regex Pattern]))
@@ -18,6 +19,9 @@
             (and (map? x)
                  (some map-props (keys x)))
             (select-keys x map-props)
+            (and (map? x)
+                 (some json-schema-hint-props (keys x)))
+            (apply dissoc x json-schema-hint-props)
             (and (vector? x)
                  (#{:enum} (first x)))
             (into [(first x)] (sort (rest x)))

@@ -1,13 +1,17 @@
 (ns schemallic.unit.transforms.props-test
   (:require
+   [clojure.set :as set]
    [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]
    [malli.core :as m]
    [malli.generator :as mg]
    [schemallic.core :as s]
+   [schemallic.props.core :refer [json-schema-direct-props
+                                  json-schema-hint-props native-type-props
+                                  pydantic-alias-props type-level-props]]
    [schemallic.transforms.numeric :refer [decimals->count digits->count]]
-   [schemallic.transforms.props :refer [extract-all-props merge-type-props
-                                        normalize-alias-props
+   [schemallic.transforms.props :refer [extract-all-props json-schema-hints
+                                        merge-type-props normalize-alias-props
                                         resolve-props-source split-props
                                         validate-props with-props wrap-props]])
   (:import
@@ -535,7 +539,8 @@
     (let [result (merge-type-props [:int] {:min 1 :positive true})]
       (is (= :and (first result)))
       (is (= :int (first (second result))))
-      (is (= {:min 1} (second (second result))))))
+      (is (= 1 (:min (second (second result)))))
+      (is (= 0 (:json-schema/exclusiveMinimum (second (second result)))))))
 
   (testing "non-vector base becomes [base native]"
     (let [result (merge-type-props :int {:min 1})]
@@ -559,7 +564,8 @@
 
   (testing ":min/:max stay native while :ge/:le wrap -- both usable together"
     (let [result (merge-type-props [:int] {:min 1 :ge 5})]
-      (is (= {:min 1} (second (second result))))
+      (is (= 1 (:min (second (second result)))))
+      (is (= 5 (:json-schema/minimum (second (second result)))))
       (is (= :ge (:schemallic/prop (second (nth result 2)))))))
 
   (testing ":ge/:le rejected on non-numeric bases"
@@ -719,3 +725,71 @@
       (is (= 'int v-to-convert))
       (is (nil? (meta v-to-convert)))
       (is (not is-nested)))))
+
+(deftest json-schema-hints-direct-props-test
+  (testing "no props yields no hints"
+    (is (= {} (json-schema-hints :int {})))
+    (is (= {} (json-schema-hints :string {:pred pos?}))))
+
+  (testing "value-carrying props map to JSON Schema keywords"
+    (is (= {:json-schema/minLength 1 :json-schema/maxLength 50}
+           (json-schema-hints :string {:min-length 1 :max-length 50})))
+    (is (= {:json-schema/minItems 1 :json-schema/maxItems 10
+            :json-schema/uniqueItems true}
+           (json-schema-hints [:vector :string]
+                              {:min-count 1 :max-count 10 :distinct true})))
+    (is (= {:json-schema/uniqueItems true}
+           (json-schema-hints [:vector :int] {:unique true})))
+    (is (= {:json-schema/minimum 18 :json-schema/maximum 150}
+           (json-schema-hints :int {:ge 18 :le 150})))
+    (is (= {:json-schema/exclusiveMinimum 0 :json-schema/exclusiveMaximum 100
+            :json-schema/multipleOf 5}
+           (json-schema-hints :number
+                              {:gt 0 :lt 100 :multiple-of 5}))))
+
+  (testing "constant and format hints"
+    (is (= {:json-schema/exclusiveMinimum 0 :json-schema/multipleOf 2}
+           (json-schema-hints :int {:positive true :even true})))
+    (is (= {:json-schema/exclusiveMaximum 0}
+           (json-schema-hints :int {:negative true})))
+    (is (= {:json-schema/format "email"}
+           (json-schema-hints :string {:format :email})))
+    (is (= {:json-schema/format "uri"}
+           (json-schema-hints :string {:format :url})))
+    (is (= {} (json-schema-hints :string {:format :slug})))))
+
+(deftest json-schema-hints-kind-dependent-props-test
+  (testing ":non-empty and :empty are kind-aware"
+    (is (= {:json-schema/minLength 1}
+           (json-schema-hints :string {:non-empty true})))
+    (is (= {:json-schema/maxLength 0}
+           (json-schema-hints :string {:empty true})))
+    (is (= {:json-schema/minItems 1}
+           (json-schema-hints [:vector :int] {:non-empty true})))
+    (is (= {:json-schema/maxItems 0}
+           (json-schema-hints [:vector :int] {:empty true}))))
+
+  (testing "explicit bounds take precedence over :non-empty/:empty"
+    (is (= {:json-schema/minLength 5}
+           (json-schema-hints :string {:non-empty true :min-length 5})))
+    (is (= {:json-schema/minItems 2}
+           (json-schema-hints [:vector :int] {:non-empty true :min-count 2})))))
+
+(deftest json-schema-hints-prop-catalog-coverage-test
+  (let [re-props #{:re :pattern :starts-with :ends-with :contains :format}
+        runtime-only-props
+        #{:odd :finite :divisor-of :min-digits :max-digits :decimal-places
+          :lower-case :upper-case :non-blank :blank :not-contains :sorted
+          :sorted-desc :pred :fn}
+        covered (set/union native-type-props re-props runtime-only-props
+                           json-schema-direct-props (set (keys pydantic-alias-props)))]
+    (testing "every type-level prop is either native, re-based, hinted, or documented runtime-only"
+      (is (= type-level-props covered))
+      (is (empty? (set/difference type-level-props covered))))
+    (testing "emitted hint keys are all declared"
+      (is (= json-schema-hint-props
+             (set (keys (json-schema-hints :string
+                                           {:min-length 1 :max-length 2 :min-count 1 :max-count 2
+                                            :distinct true :gt 0 :ge 0 :lt 1 :le 1
+                                            :multiple-of 2 :positive true :negative true
+                                            :even true :format :email}))))))))

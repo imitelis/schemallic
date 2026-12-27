@@ -10,7 +10,9 @@
    [schema.core :as s]
    [schemallic.error.core :refer [raise]]
    [schemallic.generator.hints :refer [gen-hints]]
-   [schemallic.props.core :refer [collection-props native-type-props
+   [schemallic.props.core :refer [collection-props json-schema-const-hints
+                                  json-schema-format-names json-schema-formats
+                                  json-schema-prop-map native-type-props
                                   numeric-props pydantic-alias-props
                                   string-only-props type-level-props]]
    [schemallic.props.error :refer [error-message]]
@@ -32,6 +34,41 @@
     (let [existing (when (map? (second base)) (second base))
           children (subvec base (if existing 2 1))]
       (into [(first base) (merge existing props)] children))))
+
+(s/defn json-schema-hints :- {s/Keyword s/Any}
+  "Build Malli :json-schema/* hint properties for props with a standard
+   JSON Schema equivalent. The JSON Schema walker lifts these onto the
+   generated schema without affecting validation or generation."
+  [base :- MObject
+   props :- {s/Keyword s/Any}]
+  (let [kind (base->kind base)
+        prop-hints
+        (reduce-kv
+         (fn [acc prop json-prop]
+           (if-let [v (get props prop)]
+             (assoc acc json-prop (if (#{:distinct :unique} prop) true v))
+             acc))
+         {}
+         json-schema-prop-map)
+        const-hints
+        (reduce-kv
+         (fn [acc prop hints]
+           (if (get props prop) (merge acc hints) acc))
+         {}
+         json-schema-const-hints)
+        format-hint
+        (when-let [fmt (:format props)]
+          (when (contains? json-schema-formats fmt)
+            {:json-schema/format (get json-schema-format-names fmt (name fmt))}))
+        empty-hint
+        (cond
+          (:non-empty props) (if (= :string kind)
+                               {:json-schema/minLength 1}
+                               {:json-schema/minItems 1})
+          (:empty props)     (if (= :string kind)
+                               {:json-schema/maxLength 0}
+                               {:json-schema/maxItems 0}))]
+    (merge empty-hint prop-hints const-hints format-hint)))
 
 (s/defn validate-props :- (s/eq nil)
   "Check prop/type compatibility and throw on invalid combinations.
@@ -83,8 +120,10 @@
   [base :- MObject
    props :- {s/Keyword s/Any}]
   (validate-props base props)
-  (let [[base re-props] (string-constraint->re base props)
+  (let [hints (json-schema-hints base props)
+        [base re-props] (string-constraint->re base props)
         base (gen-hints base props)
+        base (if (seq hints) (with-props base hints) base)
         prop-entries
         (cond-> []
           (:gt props)          (conj [:gt          (fn [x] (> x (:gt props)))])
