@@ -10,7 +10,9 @@
    [schema.core :as s]
    [schemallic.error.core :refer [raise]]
    [schemallic.generator.hints :refer [gen-hints]]
-   [schemallic.props.core :refer [collection-props native-type-props
+   [schemallic.props.core :refer [collection-props json-schema-const-hints
+                                  json-schema-format-names json-schema-formats
+                                  json-schema-prop-map native-type-props
                                   numeric-props pydantic-alias-props
                                   string-only-props type-level-props]]
    [schemallic.props.error :refer [error-message]]
@@ -33,45 +35,12 @@
           children (subvec base (if existing 2 1))]
       (into [(first base) (merge existing props)] children))))
 
-(def ^:private json-schema-prop-map
-  "Maps non-native schemallic props to Malli :json-schema/* hint keys.
-   Malli's JSON Schema walker lifts these onto the generated schema without
-   affecting validation or generation."
-  {:min-length  :json-schema/minLength
-   :max-length  :json-schema/maxLength
-   :min-count   :json-schema/minItems
-   :max-count   :json-schema/maxItems
-   :distinct    :json-schema/uniqueItems
-   :unique      :json-schema/uniqueItems
-   :gt          :json-schema/exclusiveMinimum
-   :ge          :json-schema/minimum
-   :lt          :json-schema/exclusiveMaximum
-   :le          :json-schema/maximum
-   :multiple-of :json-schema/multipleOf})
-
-(def ^:private json-schema-const-hints
-  "Props whose JSON Schema keyword has a fixed value rather than the prop value."
-  {:positive {:json-schema/exclusiveMinimum 0}
-   :negative {:json-schema/exclusiveMaximum 0}
-   :even     {:json-schema/multipleOf 2}})
-
-(def ^:private json-schema-formats
-  "Pydantic :format keywords that also exist as standard JSON Schema formats."
-  #{:email :uuid :uri :url :date :date-time :time :ipv4 :ipv6})
-
-(def ^:private json-schema-format-names
-  {:url "uri"})
-
-(def json-schema-hint-props
-  "Set of :json-schema/* hint keys emitted by Schemallic."
-  #{:json-schema/minLength :json-schema/maxLength
-    :json-schema/minItems :json-schema/maxItems
-    :json-schema/uniqueItems :json-schema/minimum :json-schema/maximum
-    :json-schema/exclusiveMinimum :json-schema/exclusiveMaximum
-    :json-schema/multipleOf :json-schema/format})
-
-(defn- json-schema-hints
-  [base props]
+(s/defn json-schema-hints :- {s/Keyword s/Any}
+  "Build Malli :json-schema/* hint properties for props with a standard
+   JSON Schema equivalent. The JSON Schema walker lifts these onto the
+   generated schema without affecting validation or generation."
+  [base :- MObject
+   props :- {s/Keyword s/Any}]
   (let [kind (base->kind base)
         prop-hints
         (reduce-kv

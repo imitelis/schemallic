@@ -1,8 +1,8 @@
 (ns schemallic.integration.aux.malli
   (:require
    [clojure.walk :as walk]
-   [schemallic.props.malli :refer [map-props]]
-   [schemallic.transforms.props :refer [json-schema-hint-props]])
+   [schemallic.props.core :refer [json-schema-hint-props]]
+   [schemallic.props.malli :refer [map-props]])
   (:import [clojure.lang IMeta PersistentArrayMap PersistentHashMap]
            [java.util.regex Pattern]))
 

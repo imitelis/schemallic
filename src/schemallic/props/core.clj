@@ -38,3 +38,46 @@
    **Note:** `:ge`/`:le` are not aliases -- they are independent first-class props
    (wrapper-based, with custom messages) alongside native `:min`/`:max`."
   {:unique-items :distinct})
+
+(def json-schema-prop-map
+  "Maps schemallic props whose value carries directly over to a JSON Schema keyword.
+   Keys are canonical prop names; pydantic aliases are normalized first."
+  {:min-length  :json-schema/minLength
+   :max-length  :json-schema/maxLength
+   :min-count   :json-schema/minItems
+   :max-count   :json-schema/maxItems
+   :distinct    :json-schema/uniqueItems
+   :unique      :json-schema/uniqueItems
+   :gt          :json-schema/exclusiveMinimum
+   :ge          :json-schema/minimum
+   :lt          :json-schema/exclusiveMaximum
+   :le          :json-schema/maximum
+   :multiple-of :json-schema/multipleOf})
+
+(def json-schema-const-hints
+  "Props whose JSON Schema keyword has a fixed value rather than the prop value."
+  {:positive {:json-schema/exclusiveMinimum 0}
+   :negative {:json-schema/exclusiveMaximum 0}
+   :even     {:json-schema/multipleOf 2}})
+
+(def json-schema-formats
+  "Pydantic :format keywords that also exist as standard JSON Schema formats."
+  #{:email :uuid :uri :url :date :date-time :time :ipv4 :ipv6})
+
+(def json-schema-format-names
+  "Overrides where the pydantic format name differs from JSON Schema."
+  {:url "uri"})
+
+(def json-schema-hint-props
+  "Set of :json-schema/* hint keys emitted by Schemallic."
+  #{:json-schema/minLength :json-schema/maxLength
+    :json-schema/minItems :json-schema/maxItems
+    :json-schema/uniqueItems :json-schema/minimum :json-schema/maximum
+    :json-schema/exclusiveMinimum :json-schema/exclusiveMaximum
+    :json-schema/multipleOf :json-schema/format})
+
+(def json-schema-direct-props
+  "Prop keys handled directly by json-schema-hints."
+  (into (set (concat (keys json-schema-prop-map)
+                     (keys json-schema-const-hints)))
+        [:format :non-empty :empty]))
