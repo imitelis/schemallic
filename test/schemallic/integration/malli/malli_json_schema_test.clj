@@ -42,4 +42,4 @@
       (is (every? @all-keywords
                   [:minLength :maxLength :minItems :maxItems :uniqueItems
                    :minimum :maximum :exclusiveMinimum :exclusiveMaximum
-                   :multipleOf :format :pattern])))))
+                   :multipleOf :format :pattern :not])))))

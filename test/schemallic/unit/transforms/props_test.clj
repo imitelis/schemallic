@@ -775,12 +775,40 @@
     (is (= {:json-schema/minItems 2}
            (json-schema-hints [:vector :int] {:non-empty true :min-count 2})))))
 
+(deftest json-schema-hints-pattern-and-not-test
+  (testing ":odd emits a not multipleOf 2 hint"
+    (is (= {:json-schema/not {:multipleOf 2}}
+           (json-schema-hints :int {:odd true})))
+    (is (= {:json-schema/exclusiveMinimum 0 :json-schema/multipleOf 2
+            :json-schema/not {:multipleOf 2}}
+           (json-schema-hints :int {:positive true :even true :odd true}))))
+
+  (testing "string pattern/not hints"
+    (is (= {:json-schema/pattern "^\\s*$"}
+           (json-schema-hints :string {:blank true})))
+    (is (= {:json-schema/pattern "(?s)^.*\\S.*$"}
+           (json-schema-hints :string {:non-blank true})))
+    (is (= {:json-schema/pattern "^[^A-Z]*$"}
+           (json-schema-hints :string {:lower-case true})))
+    (is (= {:json-schema/pattern "^[^a-z]*$"}
+           (json-schema-hints :string {:upper-case true})))
+    (is (= {:json-schema/not {:type "string" :pattern ".*test.*"}}
+           (json-schema-hints :string {:not-contains "test"})))
+    (is (= {} (json-schema-hints [:vector :int] {:not-contains :banned}))))
+
+  (testing "pattern hints do not overwrite existing [:re] patterns"
+    (is (= {:json-schema/allOf [{:pattern "^[^a-z]*$"}]}
+           (json-schema-hints :string {:upper-case true :re #"[A-Z0-9]{8,}$"})))
+    (is (= {:json-schema/allOf [{:pattern "^\\s*$"}]}
+           (json-schema-hints [:re #"^$"] {:blank true})))
+    (is (= {:json-schema/allOf [{:pattern "^[^A-Z]*$"} {:pattern "(?s)^.*\\S.*$"}]}
+           (json-schema-hints :string {:lower-case true :non-blank true})))))
+
 (deftest json-schema-hints-prop-catalog-coverage-test
   (let [re-props #{:re :pattern :starts-with :ends-with :contains :format}
         runtime-only-props
-        #{:odd :finite :divisor-of :min-digits :max-digits :decimal-places
-          :lower-case :upper-case :non-blank :blank :not-contains :sorted
-          :sorted-desc :pred :fn}
+        #{:finite :divisor-of :min-digits :max-digits :decimal-places
+          :sorted :sorted-desc :pred :fn}
         covered (set/union native-type-props re-props runtime-only-props
                            json-schema-direct-props (set (keys pydantic-alias-props)))]
     (testing "every type-level prop is either native, re-based, hinted, or documented runtime-only"
@@ -788,8 +816,13 @@
       (is (empty? (set/difference type-level-props covered))))
     (testing "emitted hint keys are all declared"
       (is (= json-schema-hint-props
-             (set (keys (json-schema-hints :string
-                                           {:min-length 1 :max-length 2 :min-count 1 :max-count 2
-                                            :distinct true :gt 0 :ge 0 :lt 1 :le 1
-                                            :multiple-of 2 :positive true :negative true
-                                            :even true :format :email}))))))))
+             (into #{}
+                   (mapcat keys)
+                   [(json-schema-hints :string
+                                       {:min-length 1 :max-length 2 :min-count 1 :max-count 2
+                                        :distinct true :gt 0 :ge 0 :lt 1 :le 1
+                                        :multiple-of 2 :positive true :negative true
+                                        :even true :odd true :format :email
+                                        :not-contains "test"})
+                    (json-schema-hints :string {:lower-case true})
+                    (json-schema-hints :string {:lower-case true :re #"^x$"})]))))))
