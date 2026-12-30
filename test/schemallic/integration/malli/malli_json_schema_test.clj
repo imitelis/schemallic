@@ -2,7 +2,6 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-constrained.core :refer [models-constrained-sample]]
-   [schemallic.fixtures.models-constrained.json-schema :refer [expected-keywords]]
    [schemallic.fixtures.models-transformed.core :refer [models-transformed-sample]]
    [schemallic.integration.aux.malli :refer [closed-object-schema? nested-schemas]]
    [schemallic.malli :as m]))
@@ -23,24 +22,24 @@
                        " not in properties for " label)))))))))
 
 (deftest malli-json-schema-constrained-keywords-test
-  (let [schemas (into {} (map (juxt first second) @models-constrained-sample))]
-    (testing "fixture constraint props surface as JSON Schema keywords"
-      (doseq [[label prop-expectations] expected-keywords]
+  (let [all-keywords (atom #{})]
+    (testing "fixture :json-schema/expected metadata matches generated JSON Schema"
+      (doseq [[label schema] @models-constrained-sample]
         (testing label
-          (let [properties (:properties (m/json-schema (get schemas label)))]
-            (doseq [[prop expectations] prop-expectations]
+          (let [expected (-> schema meta :json-schema/expected)
+                properties (:properties (m/json-schema schema))]
+            (is (map? expected) (str label " should declare :json-schema/expected metadata"))
+            (doseq [[prop expectations] expected]
               (let [sub-schemas (nested-schemas (get properties prop))]
                 (doseq [[k v] expectations]
+                  (swap! all-keywords conj k)
                   (is (some (fn [sub]
                               (let [actual (get sub k)]
                                 (if (fn? v) (v actual) (= v actual))))
                             sub-schemas)
                       (str label "/" prop " should have " k " = " v)))))))))
     (testing "all emitted JSON Schema keywords are covered by fixtures"
-      (let [all-keywords (set (mapcat keys
-                                      (mapcat (comp nested-schemas m/json-schema second)
-                                              @models-constrained-sample)))]
-        (is (every? all-keywords
-                    [:minLength :maxLength :minItems :maxItems :uniqueItems
-                     :minimum :maximum :exclusiveMinimum :exclusiveMaximum
-                     :multipleOf :format :pattern]))))))
+      (is (every? @all-keywords
+                  [:minLength :maxLength :minItems :maxItems :uniqueItems
+                   :minimum :maximum :exclusiveMinimum :exclusiveMaximum
+                   :multipleOf :format :pattern])))))
