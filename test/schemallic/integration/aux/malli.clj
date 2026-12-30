@@ -57,3 +57,15 @@
   [js]
   (and (= "object" (:type js))
        (= false (:additionalProperties js))))
+
+(defn nested-schemas
+  "Return schema and all nested JSON Schema sub-schemas."
+  [schema]
+  (when (map? schema)
+    (into [schema]
+          (mapcat nested-schemas
+                  (concat (:allOf schema)
+                          (:oneOf schema)
+                          (:prefixItems schema)
+                          [(:items schema) (:additionalProperties schema)]
+                          (vals (:properties schema)))))))

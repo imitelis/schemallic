@@ -9,15 +9,26 @@
 
 ;; Simple
 (s/def SimpleAge
+  ^{:json-schema/expected
+    {:age {:minimum 18 :maximum 150}
+     :score {:exclusiveMinimum 0}}}
   {:age   ^{:min 18 :max 150} s/Int
    :score ^{:positive true} s/Int})
 
 (s/def SimpleString
+  ^{:json-schema/expected
+    {:username {:minLength 3 :maxLength 12}
+     :code {:pattern some?}
+     :file {:pattern some?}}}
   {:username ^{:min-length 3 :max-length 12 :lower-case true} s/Str
    :code     ^{:starts-with "SKU-"} s/Str
    :file     ^{:ends-with ".clj"} s/Str})
 
 (s/def SimpleNumeric
+  ^{:json-schema/expected
+    {:temp {:exclusiveMinimum -50 :exclusiveMaximum 100}
+     :offset {:exclusiveMaximum 0}
+     :count {:multipleOf 10}}}
   {:temp    ^{:gt -50 :lt 100} s/Int
    :offset  ^{:negative true} s/Int
    :count   ^{:multiple-of 10} s/Int
@@ -25,10 +36,15 @@
    :counter ^{:pred even?} s/Int})
 
 (s/def SimpleBounds
+  ^{:json-schema/expected {:lower {:minimum 10 :maximum 100}
+                           :upper {:minimum 0 :maximum 90}}}
   {:lower ^{:min 0 :max 100 :ge 10} s/Int
    :upper ^{:min 0 :max 100 :le 90} s/Int})
 
 (s/def SimpleDigits
+  ^{:json-schema/expected
+    {:divisor {:minimum 1 :maximum 24}
+     :min-digits {:minimum 0 :maximum 99999}}}
   {:divisor        ^{:min 1 :max 24 :divisor-of 24} s/Int
    :min-digits     ^{:min 0 :max 99999 :min-digits 4} s/Int
    :max-digits     ^{:max-digits 3} s/Int
@@ -36,6 +52,11 @@
    :finite         ^{:finite true} s/Num})
 
 (s/def SimpleFormats
+  ^{:json-schema/expected
+    {:code {:pattern some?}
+     :date {:pattern some? :format "date"}
+     :request-id {:pattern some?}
+     :blank {:pattern some?}}}
   {:code       ^{:pattern "^[A-Z]{2}[0-9]{2}$"} s/Str
    :date       ^{:format :date} s/Str
    :request-id ^{:re #"[0-9a-f-]+"} s/Str
@@ -45,6 +66,12 @@
 
 ;; Medium
 (s/def MediumProduct
+  ^{:json-schema/expected
+    {:name {:minLength 1 :maxLength 100}
+     :price {:exclusiveMinimum 0}
+     :quantity {:minimum 0}
+     :discount {:minimum 0 :maximum 1}
+     :tags {:minItems 1 :maxItems 5 :uniqueItems true}}}
   {:name     ^{:min-length 1 :max-length 100} s/Str
    :price    ^{:gt 0} s/Num
    :quantity ^{:min 0} s/Int
@@ -52,20 +79,34 @@
    :tags     ^{:min-count 1 :max-count 5 :distinct true} [s/Keyword]})
 
 (s/def MediumUser
+  ^{:json-schema/expected
+    {:email {:pattern some?}
+     :token {:pattern some?}
+     :notes {:maxLength 200}
+     :placeholder {:maxLength 0}}}
   {:email       ^{:contains "@"} s/Str
    :token       ^{:upper-case true :re #"^[A-Z0-9]{8,}$"} s/Str
    :notes       ^{:non-blank true :max-length 200} s/Str
    :placeholder ^{:empty true} s/Str})
 
 (s/def MediumOrder
+  ^{:json-schema/expected
+    {:order-id {:pattern some?}
+     :lines {:minItems 1 :uniqueItems true :exclusiveMinimum 0}}}
   {:order-id ^{:re #"ORD-[0-9]{4}"} s/Str
    :lines    ^{:min-count 1 :distinct true} [^{:gt 0} s/Int]})
 
 (s/def SimpleScores
+  ^{:json-schema/expected
+    {:levels {:minimum 1 :maximum 10 :uniqueItems true}
+     :names {:minLength 3 :uniqueItems true}}}
   {:levels #{^{:min 1 :max 10} s/Int}
    :names  #{^{:min-length 3} s/Str}})
 
 (s/def CollectionMaps
+  ^{:json-schema/expected
+    {:counts {:minItems 1 :uniqueItems true}
+     :tags {:uniqueItems true}}}
   {:config   ^{:sorted true} {s/Keyword s/Int}
    :counts   ^{:min-count 1 :distinct true} {s/Keyword s/Int}
    :ranking  ^{:sorted-desc true} {s/Keyword s/Int}
@@ -73,23 +114,35 @@
    :tags     ^{:sorted-desc true} #{s/Keyword}})
 
 (s/def MediumUniqueness
+  ^{:json-schema/expected
+    {:ids {:minItems 1 :uniqueItems true}
+     :roles {:uniqueItems true}}}
   {:ids     ^{:unique-items true :min-count 1} [s/Keyword]
    :roles   ^{:unique true} [s/Keyword]
    :allowed ^{:contains :ok} [s/Keyword]
    :flags   ^{:not-contains :banned} [s/Keyword]})
 
 (s/def MediumTupleConstraints
+  ^{:json-schema/expected
+    {:ascending {:uniqueItems true}
+     :bounded {:minItems 2 :maxItems 2}}}
   {:ascending  ^{:sorted true :unique-items true} [s/Keyword s/Keyword s/Keyword]
    :descending ^{:sorted-desc true} [s/Int s/Int]
    :bounded    ^{:min-count 2 :max-count 2 :not-contains :skip} [s/Keyword s/Keyword]})
 
 (s/def MediumMapConstraints
+  ^{:json-schema/expected
+    {:limited {:minItems 1 :maxItems 3}}}
   {:ascending  ^{:sorted true} {s/Keyword s/Int}
    :descending ^{:sorted-desc true} {s/Keyword s/Int}
    :limited    ^{:min-count 1 :max-count 3} {s/Keyword s/Int}})
 
 ;; Complex
 (s/def ComplexUserProfile
+  ^{:json-schema/expected
+    {:profile {:minLength 3 :maxLength 20 :pattern some?
+               :minimum 13 :maximum 120 :minItems 1 :uniqueItems true}
+     :score {:exclusiveMinimum 0 :multipleOf 2}}}
   {:profile      {:username ^{:min-length 3 :max-length 20 :re #"^[a-z0-9_]+$"} s/Str
                   :age      ^{:min 13 :max 120} s/Int
                   :emails   ^{:min-count 1 :distinct true} [^{:contains "@"} s/Str]}
@@ -98,6 +151,12 @@
    :score        ^{:gt 0 :even true} s/Int})
 
 (s/def ComplexGameCharacter
+  ^{:json-schema/expected
+    {:name {:pattern some? :maxLength 30}
+     :level {:minimum 1 :maximum 100}
+     :stats {:minimum 0 :maximum 100}
+     :inventory {:minItems 1 :uniqueItems true}
+     :created {:format "date-time"}}}
   {:name         ^{:starts-with "Hero-" :max-length 30} s/Str
    :level        ^{:min 1 :max 100} s/Int
    :stats        {:health ^{:min 0 :max 100} s/Int
@@ -107,6 +166,11 @@
    :created      s/Inst})
 
 (s/def ComplexOrder
+  ^{:json-schema/expected
+    {:order-id {:pattern some?}
+     :items {:minItems 1 :minLength 3 :multipleOf 5
+             :exclusiveMinimum 0 :minimum 1 :maximum 100}
+     :total {:exclusiveMinimum 0}}}
   {:order-id ^{:starts-with "ORD-" :re #"^ORD-[0-9]{6}$"} s/Str
    :items    ^{:min-count 1} [{:sku      ^{:upper-case true :min-length 3} s/Str
                                :price    ^{:gt 0 :multiple-of 5} s/Int
