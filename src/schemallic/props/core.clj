@@ -58,7 +58,15 @@
   "Props whose JSON Schema keyword has a fixed value rather than the prop value."
   {:positive {:json-schema/exclusiveMinimum 0}
    :negative {:json-schema/exclusiveMaximum 0}
-   :even     {:json-schema/multipleOf 2}})
+   :even     {:json-schema/multipleOf 2}
+   :odd      {:json-schema/not {:multipleOf 2}}})
+
+(def json-schema-pattern-hints
+  "String props expressible as JSON Schema pattern keywords."
+  {:blank "^\\s*$"
+   :non-blank "(?s)^.*\\S.*$"
+   :lower-case "^[^A-Z]*$"
+   :upper-case "^[^a-z]*$"})
 
 (def json-schema-formats
   "Pydantic :format keywords that also exist as standard JSON Schema formats."
@@ -74,10 +82,12 @@
     :json-schema/minItems :json-schema/maxItems
     :json-schema/uniqueItems :json-schema/minimum :json-schema/maximum
     :json-schema/exclusiveMinimum :json-schema/exclusiveMaximum
-    :json-schema/multipleOf :json-schema/format})
+    :json-schema/multipleOf :json-schema/format
+    :json-schema/pattern :json-schema/not :json-schema/allOf})
 
 (def json-schema-direct-props
   "Prop keys handled directly by json-schema-hints."
   (into (set (concat (keys json-schema-prop-map)
-                     (keys json-schema-const-hints)))
-        [:format :non-empty :empty]))
+                     (keys json-schema-const-hints)
+                     (keys json-schema-pattern-hints)))
+        [:format :non-empty :empty :not-contains]))

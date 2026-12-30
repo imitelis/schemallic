@@ -17,7 +17,7 @@
 
 (s/def SimpleString
   ^{:json-schema/expected
-    {:username {:minLength 3 :maxLength 12}
+    {:username {:minLength 3 :maxLength 12 :pattern "^[^A-Z]*$"}
      :code {:pattern some?}
      :file {:pattern some?}}}
   {:username ^{:min-length 3 :max-length 12 :lower-case true} s/Str
@@ -28,7 +28,8 @@
   ^{:json-schema/expected
     {:temp {:exclusiveMinimum -50 :exclusiveMaximum 100}
      :offset {:exclusiveMaximum 0}
-     :count {:multipleOf 10}}}
+     :count {:multipleOf 10}
+     :luck {:not {:multipleOf 2}}}}
   {:temp    ^{:gt -50 :lt 100} s/Int
    :offset  ^{:negative true} s/Int
    :count   ^{:multiple-of 10} s/Int
@@ -56,7 +57,8 @@
     {:code {:pattern some?}
      :date {:pattern some? :format "date"}
      :request-id {:pattern some?}
-     :blank {:pattern some?}}}
+     :blank {:pattern some? :allOf [{:pattern "^\\s*$"}]}
+     :forbidden {:not {:type "string" :pattern ".*test.*"}}}}
   {:code       ^{:pattern "^[A-Z]{2}[0-9]{2}$"} s/Str
    :date       ^{:format :date} s/Str
    :request-id ^{:re #"[0-9a-f-]+"} s/Str
@@ -81,8 +83,8 @@
 (s/def MediumUser
   ^{:json-schema/expected
     {:email {:pattern some?}
-     :token {:pattern some?}
-     :notes {:maxLength 200}
+     :token {:pattern some? :allOf [{:pattern "^[^a-z]*$"}]}
+     :notes {:maxLength 200 :pattern "(?s)^.*\\S.*$"}
      :placeholder {:maxLength 0}}}
   {:email       ^{:contains "@"} s/Str
    :token       ^{:upper-case true :re #"^[A-Z0-9]{8,}$"} s/Str
@@ -168,7 +170,7 @@
 (s/def ComplexOrder
   ^{:json-schema/expected
     {:order-id {:pattern some?}
-     :items {:minItems 1 :minLength 3 :multipleOf 5
+     :items {:minItems 1 :minLength 3 :multipleOf 5 :pattern "^[^a-z]*$"
              :exclusiveMinimum 0 :minimum 1 :maximum 100}
      :total {:exclusiveMinimum 0}}}
   {:order-id ^{:starts-with "ORD-" :re #"^ORD-[0-9]{6}$"} s/Str
