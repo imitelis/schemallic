@@ -6,6 +6,14 @@
    [schemallic.integration.aux.malli :refer [closed-object-schema? nested-schemas]]
    [schemallic.malli :as m]))
 
+(defn- matches? [expected actual]
+  (cond
+    (fn? expected) (expected actual)
+    (map? expected) (and (map? actual)
+                         (= (set (keys expected)) (set (keys actual)))
+                         (every? (fn [[k v]] (matches? v (get actual k))) expected))
+    :else (= expected actual)))
+
 (deftest malli-json-schema-generation-test
   (testing "m/json-schema generates valid JSON Schema for all transform and constraint models"
     (doseq [[label schema] (concat @models-transformed-sample @models-constrained-sample)]
@@ -33,13 +41,11 @@
               (let [sub-schemas (nested-schemas (get properties prop))]
                 (doseq [[k v] expectations]
                   (swap! all-keywords conj k)
-                  (is (some (fn [sub]
-                              (let [actual (get sub k)]
-                                (if (fn? v) (v actual) (= v actual))))
-                            sub-schemas)
+                  (is (some #(matches? v (get % k)) sub-schemas)
                       (str label "/" prop " should have " k " = " v)))))))))
     (testing "all emitted JSON Schema keywords are covered by fixtures"
       (is (every? @all-keywords
                   [:minLength :maxLength :minItems :maxItems :uniqueItems
                    :minimum :maximum :exclusiveMinimum :exclusiveMaximum
-                   :multipleOf :format :pattern :not])))))
+                   :multipleOf :format :pattern :not
+                   :x-schemallic-props])))))

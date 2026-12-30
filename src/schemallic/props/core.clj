@@ -76,6 +76,16 @@
   "Overrides where the pydantic format name differs from JSON Schema."
   {:url "uri"})
 
+(def json-schema-re-props
+  "Props converted to [:re] schemas on string bases by string-constraint->re."
+  #{:re :pattern :starts-with :ends-with :contains :format})
+
+(def json-schema-vendor-props
+  "Props with no standard JSON Schema / OpenAPI 3.0 equivalent.
+   Their humanized messages are emitted under :x-schemallic-props."
+  #{:finite :divisor-of :min-digits :max-digits :decimal-places
+    :sorted :sorted-desc :pred :fn})
+
 (def json-schema-hint-props
   "Set of :json-schema/* hint keys emitted by Schemallic."
   #{:json-schema/minLength :json-schema/maxLength
@@ -83,11 +93,13 @@
     :json-schema/uniqueItems :json-schema/minimum :json-schema/maximum
     :json-schema/exclusiveMinimum :json-schema/exclusiveMaximum
     :json-schema/multipleOf :json-schema/format
-    :json-schema/pattern :json-schema/not :json-schema/allOf})
+    :json-schema/pattern :json-schema/not :json-schema/allOf
+    :json-schema/x-schemallic-props})
 
 (def json-schema-direct-props
   "Prop keys handled directly by json-schema-hints."
   (into (set (concat (keys json-schema-prop-map)
                      (keys json-schema-const-hints)
-                     (keys json-schema-pattern-hints)))
+                     (keys json-schema-pattern-hints)
+                     json-schema-vendor-props))
         [:format :non-empty :empty :not-contains]))

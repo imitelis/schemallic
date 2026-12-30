@@ -729,7 +729,7 @@
 (deftest json-schema-hints-direct-props-test
   (testing "no props yields no hints"
     (is (= {} (json-schema-hints :int {})))
-    (is (= {} (json-schema-hints :string {:pred pos?}))))
+    (is (= {} (json-schema-hints :string {}))))
 
   (testing "value-carrying props map to JSON Schema keywords"
     (is (= {:json-schema/minLength 1 :json-schema/maxLength 50}
@@ -794,7 +794,8 @@
            (json-schema-hints :string {:upper-case true})))
     (is (= {:json-schema/not {:type "string" :pattern ".*test.*"}}
            (json-schema-hints :string {:not-contains "test"})))
-    (is (= {} (json-schema-hints [:vector :int] {:not-contains :banned}))))
+    (is (= {:json-schema/x-schemallic-props {:not-contains "must not contain \":banned\""}}
+           (json-schema-hints [:vector :int] {:not-contains :banned}))))
 
   (testing "pattern hints do not overwrite existing [:re] patterns"
     (is (= {:json-schema/allOf [{:pattern "^[^a-z]*$"}]}
@@ -804,14 +805,37 @@
     (is (= {:json-schema/allOf [{:pattern "^[^A-Z]*$"} {:pattern "(?s)^.*\\S.*$"}]}
            (json-schema-hints :string {:lower-case true :non-blank true})))))
 
+(deftest json-schema-hints-vendor-extension-test
+  (testing "props with no standard equivalent emit humanized x-schemallic-props messages"
+    (is (= {:json-schema/x-schemallic-props {:finite "must be a finite number"}}
+           (json-schema-hints :number {:finite true})))
+    (is (= {:json-schema/x-schemallic-props {:divisor-of "must be a divisor of 24"
+                                             :min-digits "must have at least 4 digits"
+                                             :max-digits "must have at most 3 digits"
+                                             :decimal-places "must have at most 2 decimal places"}}
+           (json-schema-hints :int {:divisor-of 24 :min-digits 4
+                                    :max-digits 3 :decimal-places 2})))
+    (is (= {:json-schema/x-schemallic-props {:sorted "must be sorted"}}
+           (json-schema-hints [:vector :int] {:sorted true})))
+    (is (= {:json-schema/x-schemallic-props {:sorted-desc "must be sorted in descending order"}}
+           (json-schema-hints [:vector :int] {:sorted-desc true})))
+    (is (= {:json-schema/x-schemallic-props {:not-contains "must not contain \":banned\""
+                                             :contains "must contain \":ok\""}}
+           (json-schema-hints [:vector :keyword]
+                              {:not-contains :banned :contains :ok})))
+    (is (= {:json-schema/x-schemallic-props {:pred "must satisfy (fn [x] (pos? x))"}}
+           (json-schema-hints :int {:pred '(fn [x] (pos? x))})))
+    (is (= {:json-schema/exclusiveMinimum 0
+            :json-schema/x-schemallic-props {:finite "must be a finite number"}}
+           (json-schema-hints :number {:positive true :finite true})))
+    (is (= {:json-schema/exclusiveMinimum 0 :json-schema/multipleOf 2}
+           (json-schema-hints :int {:positive true :even true})))))
+
 (deftest json-schema-hints-prop-catalog-coverage-test
   (let [re-props #{:re :pattern :starts-with :ends-with :contains :format}
-        runtime-only-props
-        #{:finite :divisor-of :min-digits :max-digits :decimal-places
-          :sorted :sorted-desc :pred :fn}
-        covered (set/union native-type-props re-props runtime-only-props
+        covered (set/union native-type-props re-props
                            json-schema-direct-props (set (keys pydantic-alias-props)))]
-    (testing "every type-level prop is either native, re-based, hinted, or documented runtime-only"
+    (testing "every type-level prop is either native, re-based, or hinted"
       (is (= type-level-props covered))
       (is (empty? (set/difference type-level-props covered))))
     (testing "emitted hint keys are all declared"
@@ -825,4 +849,5 @@
                                         :even true :odd true :format :email
                                         :not-contains "test"})
                     (json-schema-hints :string {:lower-case true})
-                    (json-schema-hints :string {:lower-case true :re #"^x$"})]))))))
+                    (json-schema-hints :string {:lower-case true :re #"^x$"})
+                    (json-schema-hints :int {:finite true})]))))))

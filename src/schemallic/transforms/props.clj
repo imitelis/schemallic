@@ -13,9 +13,9 @@
    [schemallic.props.core :refer [collection-props json-schema-const-hints
                                   json-schema-format-names json-schema-formats
                                   json-schema-pattern-hints json-schema-prop-map
-                                  native-type-props numeric-props
-                                  pydantic-alias-props string-only-props
-                                  type-level-props]]
+                                  json-schema-re-props native-type-props
+                                  numeric-props pydantic-alias-props
+                                  string-only-props type-level-props]]
    [schemallic.props.error :refer [error-message]]
    [schemallic.props.meta :refer [meta-noise-keys]]
    [schemallic.transforms.malli :refer [base->kind]]
@@ -42,7 +42,8 @@
    generated schema without affecting validation or generation.
    Pattern hints are emitted under :json-schema/allOf when the base already
    carries a [:re] pattern or multiple pattern props apply, so existing
-   patterns are never overwritten."
+   patterns are never overwritten. Props with no standard equivalent are
+   described under :x-schemallic-props using their humanized messages."
   [base :- MObject
    props :- {s/Keyword s/Any}]
   (let [kind (base->kind base)
@@ -90,8 +91,28 @@
         not-hint
         (when (and (= :string kind) (:not-contains props))
           {:json-schema/not {:type "string"
-                             :pattern (str ".*" (escape-re (:not-contains props)) ".*")}})]
-    (merge empty-hint prop-hints const-hints format-hint pattern-hint not-hint)))
+                             :pattern (str ".*" (escape-re (:not-contains props)) ".*")}})
+        handled-props
+        (into (set (concat (keys json-schema-prop-map)
+                           (keys json-schema-const-hints)
+                           (keys json-schema-pattern-hints)
+                           [:format :non-empty :empty]))
+              (cond-> []
+                (or (= :string kind) (and (vector? base) (= :re (first base))))
+                (into json-schema-re-props)
+                (= :string kind) (conj :not-contains)))
+        vendor-props
+        (into {}
+              (keep (fn [[prop v]]
+                      (when (and (get props prop)
+                                 (not (contains? handled-props prop)))
+                        [prop ((get error-message prop) v)])))
+              (select-keys props (keys error-message)))
+        vendor-hint
+        (when (seq vendor-props)
+          {:json-schema/x-schemallic-props vendor-props})]
+    (merge empty-hint prop-hints const-hints format-hint pattern-hint
+           not-hint vendor-hint)))
 
 (s/defn validate-props :- (s/eq nil)
   "Check prop/type compatibility and throw on invalid combinations.

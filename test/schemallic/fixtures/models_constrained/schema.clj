@@ -29,7 +29,8 @@
     {:temp {:exclusiveMinimum -50 :exclusiveMaximum 100}
      :offset {:exclusiveMaximum 0}
      :count {:multipleOf 10}
-     :luck {:not {:multipleOf 2}}}}
+     :luck {:not {:multipleOf 2}}
+     :counter {:x-schemallic-props {:pred some?}}}}
   {:temp    ^{:gt -50 :lt 100} s/Int
    :offset  ^{:negative true} s/Int
    :count   ^{:multiple-of 10} s/Int
@@ -44,8 +45,13 @@
 
 (s/def SimpleDigits
   ^{:json-schema/expected
-    {:divisor {:minimum 1 :maximum 24}
-     :min-digits {:minimum 0 :maximum 99999}}}
+    {:divisor {:minimum 1 :maximum 24
+               :x-schemallic-props {:divisor-of "must be a divisor of 24"}}
+     :min-digits {:minimum 0 :maximum 99999
+                  :x-schemallic-props {:min-digits "must have at least 4 digits"}}
+     :max-digits {:x-schemallic-props {:max-digits "must have at most 3 digits"}}
+     :decimal-places {:x-schemallic-props {:decimal-places "must have at most 2 decimal places"}}
+     :finite {:x-schemallic-props {:finite "must be a finite number"}}}}
   {:divisor        ^{:min 1 :max 24 :divisor-of 24} s/Int
    :min-digits     ^{:min 0 :max 99999 :min-digits 4} s/Int
    :max-digits     ^{:max-digits 3} s/Int
@@ -58,7 +64,8 @@
      :date {:pattern some? :format "date"}
      :request-id {:pattern some?}
      :blank {:pattern some? :allOf [{:pattern "^\\s*$"}]}
-     :forbidden {:not {:type "string" :pattern ".*test.*"}}}}
+     :forbidden {:not {:type "string" :pattern ".*test.*"}}
+     :label {:x-schemallic-props {:fn some?}}}}
   {:code       ^{:pattern "^[A-Z]{2}[0-9]{2}$"} s/Str
    :date       ^{:format :date} s/Str
    :request-id ^{:re #"[0-9a-f-]+"} s/Str
@@ -107,8 +114,12 @@
 
 (s/def CollectionMaps
   ^{:json-schema/expected
-    {:counts {:minItems 1 :uniqueItems true}
-     :tags {:uniqueItems true}}}
+    {:config {:x-schemallic-props {:sorted "must be sorted"}}
+     :counts {:minItems 1 :uniqueItems true}
+     :ranking {:x-schemallic-props {:sorted-desc "must be sorted in descending order"}}
+     :pairs {:x-schemallic-props {:sorted "must be sorted"}}
+     :tags {:uniqueItems true
+            :x-schemallic-props {:sorted-desc "must be sorted in descending order"}}}}
   {:config   ^{:sorted true} {s/Keyword s/Int}
    :counts   ^{:min-count 1 :distinct true} {s/Keyword s/Int}
    :ranking  ^{:sorted-desc true} {s/Keyword s/Int}
@@ -118,7 +129,9 @@
 (s/def MediumUniqueness
   ^{:json-schema/expected
     {:ids {:minItems 1 :uniqueItems true}
-     :roles {:uniqueItems true}}}
+     :roles {:uniqueItems true}
+     :allowed {:x-schemallic-props {:contains "must contain \":ok\""}}
+     :flags {:x-schemallic-props {:not-contains "must not contain \":banned\""}}}}
   {:ids     ^{:unique-items true :min-count 1} [s/Keyword]
    :roles   ^{:unique true} [s/Keyword]
    :allowed ^{:contains :ok} [s/Keyword]
@@ -126,15 +139,20 @@
 
 (s/def MediumTupleConstraints
   ^{:json-schema/expected
-    {:ascending {:uniqueItems true}
-     :bounded {:minItems 2 :maxItems 2}}}
+    {:ascending {:uniqueItems true
+                 :x-schemallic-props {:sorted "must be sorted"}}
+     :descending {:x-schemallic-props {:sorted-desc "must be sorted in descending order"}}
+     :bounded {:minItems 2 :maxItems 2
+               :x-schemallic-props {:not-contains "must not contain \":skip\""}}}}
   {:ascending  ^{:sorted true :unique-items true} [s/Keyword s/Keyword s/Keyword]
    :descending ^{:sorted-desc true} [s/Int s/Int]
    :bounded    ^{:min-count 2 :max-count 2 :not-contains :skip} [s/Keyword s/Keyword]})
 
 (s/def MediumMapConstraints
   ^{:json-schema/expected
-    {:limited {:minItems 1 :maxItems 3}}}
+    {:ascending {:x-schemallic-props {:sorted "must be sorted"}}
+     :descending {:x-schemallic-props {:sorted-desc "must be sorted in descending order"}}
+     :limited {:minItems 1 :maxItems 3}}}
   {:ascending  ^{:sorted true} {s/Keyword s/Int}
    :descending ^{:sorted-desc true} {s/Keyword s/Int}
    :limited    ^{:min-count 1 :max-count 3} {s/Keyword s/Int}})
@@ -158,6 +176,7 @@
      :level {:minimum 1 :maximum 100}
      :stats {:minimum 0 :maximum 100}
      :inventory {:minItems 1 :uniqueItems true}
+     :achievements {:x-schemallic-props {:sorted "must be sorted"}}
      :created {:format "date-time"}}}
   {:name         ^{:starts-with "Hero-" :max-length 30} s/Str
    :level        ^{:min 1 :max 100} s/Int
@@ -172,7 +191,8 @@
     {:order-id {:pattern some?}
      :items {:minItems 1 :minLength 3 :multipleOf 5 :pattern "^[^a-z]*$"
              :exclusiveMinimum 0 :minimum 1 :maximum 100}
-     :total {:exclusiveMinimum 0}}}
+     :total {:exclusiveMinimum 0}
+     :tags {:x-schemallic-props {:sorted-desc "must be sorted in descending order"}}}}
   {:order-id ^{:starts-with "ORD-" :re #"^ORD-[0-9]{6}$"} s/Str
    :items    ^{:min-count 1} [{:sku      ^{:upper-case true :min-length 3} s/Str
                                :price    ^{:gt 0 :multiple-of 5} s/Int
