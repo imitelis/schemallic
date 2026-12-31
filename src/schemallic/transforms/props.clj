@@ -13,9 +13,9 @@
    [schemallic.props.core :refer [collection-props json-schema-const-hints
                                   json-schema-format-names json-schema-formats
                                   json-schema-pattern-hints json-schema-prop-map
-                                  native-type-props numeric-props
-                                  pydantic-alias-props string-only-props
-                                  type-level-props]]
+                                  json-schema-re-props native-type-props
+                                  numeric-props pydantic-alias-props
+                                  string-only-props type-level-props]]
    [schemallic.props.error :refer [error-message]]
    [schemallic.props.meta :refer [meta-noise-keys]]
    [schemallic.transforms.malli :refer [base->kind]]
@@ -36,62 +36,113 @@
           children (subvec base (if existing 2 1))]
       (into [(first base) (merge existing props)] children))))
 
+(s/defn json-schema-value-hints :- {s/Keyword s/Any}
+  "Map direct value-carrying props to their JSON Schema keywords."
+  [props :- {s/Keyword s/Any}]
+  (reduce-kv
+   (fn [acc prop json-prop]
+     (if-let [v (get props prop)]
+       (assoc acc json-prop (if (#{:distinct :unique} prop) true v))
+       acc))
+   {}
+   json-schema-prop-map))
+
+(s/defn json-schema-const-value-hints :- {s/Keyword s/Any}
+  "Map fixed-value props to their JSON Schema keyword maps."
+  [props :- {s/Keyword s/Any}]
+  (reduce-kv
+   (fn [acc prop hints]
+     (if (get props prop) (merge acc hints) acc))
+   {}
+   json-schema-const-hints))
+
+(s/defn json-schema-format-hint :- (s/maybe {s/Keyword s/Any})
+  "Build a JSON Schema format hint for a known :format prop."
+  [props :- {s/Keyword s/Any}]
+  (when-let [fmt (:format props)]
+    (when (contains? json-schema-formats fmt)
+      {:json-schema/format (get json-schema-format-names fmt (name fmt))})))
+
+(s/defn json-schema-empty-hint :- (s/maybe {s/Keyword s/Any})
+  "Build a kind-aware min/max size hint for :non-empty or :empty."
+  [kind :- s/Keyword
+   props :- {s/Keyword s/Any}]
+  (cond
+    (:non-empty props) (if (= :string kind)
+                         {:json-schema/minLength 1}
+                         {:json-schema/minItems 1})
+    (:empty props)     (if (= :string kind)
+                         {:json-schema/maxLength 0}
+                         {:json-schema/maxItems 0})))
+
+(s/defn json-schema-pattern-hint :- (s/maybe {s/Keyword s/Any})
+  "Build pattern/allOf hints for string pattern props without clobbering existing patterns."
+  [base :- MObject
+   kind :- s/Keyword
+   props :- {s/Keyword s/Any}]
+  (let [patterns (keep (fn [[prop pattern]]
+                         (when (get props prop) pattern))
+                       (sort-by key json-schema-pattern-hints))
+        existing-pattern? (or (and (vector? base) (= :re (first base)))
+                              (and (= :string kind)
+                                   (some #(contains? props %)
+                                         [:re :pattern :starts-with :ends-with :contains :format])))]
+    (cond
+      (empty? patterns) nil
+      (or existing-pattern? (> (count patterns) 1))
+      {:json-schema/allOf (mapv (fn [p] {:pattern p}) patterns)}
+      :else {:json-schema/pattern (first patterns)})))
+
+(s/defn json-schema-not-contains-hint :- (s/maybe {s/Keyword s/Any})
+  "Build a JSON Schema not/pattern hint for string :not-contains."
+  [kind :- s/Keyword
+   props :- {s/Keyword s/Any}]
+  (when (and (= :string kind) (:not-contains props))
+    {:json-schema/not {:type "string"
+                       :pattern (str ".*" (escape-re (:not-contains props)) ".*")}}))
+
+(s/defn json-schema-vendor-hint :- (s/maybe {s/Keyword s/Any})
+  "Build an x-schemallic-props extension for props with no standard JSON Schema equivalent."
+  [base :- MObject
+   kind :- s/Keyword
+   props :- {s/Keyword s/Any}]
+  (let [handled-props
+        (into (set (concat (keys json-schema-prop-map)
+                           (keys json-schema-const-hints)
+                           (keys json-schema-pattern-hints)
+                           [:format :non-empty :empty]))
+              (cond-> []
+                (or (= :string kind) (and (vector? base) (= :re (first base))))
+                (into json-schema-re-props)
+                (= :string kind) (conj :not-contains)))
+        vendor-props
+        (into {}
+              (keep (fn [[prop v]]
+                      (when (and (get props prop)
+                                 (not (contains? handled-props prop)))
+                        [prop ((get error-message prop) v)])))
+              (select-keys props (keys error-message)))]
+    (when (seq vendor-props)
+      {:json-schema/x-schemallic-props vendor-props})))
+
 (s/defn json-schema-hints :- {s/Keyword s/Any}
   "Build Malli :json-schema/* hint properties for props with a standard
    JSON Schema equivalent. The JSON Schema walker lifts these onto the
    generated schema without affecting validation or generation.
    Pattern hints are emitted under :json-schema/allOf when the base already
    carries a [:re] pattern or multiple pattern props apply, so existing
-   patterns are never overwritten."
+   patterns are never overwritten. Props with no standard equivalent are
+   described under :x-schemallic-props using their humanized messages."
   [base :- MObject
    props :- {s/Keyword s/Any}]
-  (let [kind (base->kind base)
-        prop-hints
-        (reduce-kv
-         (fn [acc prop json-prop]
-           (if-let [v (get props prop)]
-             (assoc acc json-prop (if (#{:distinct :unique} prop) true v))
-             acc))
-         {}
-         json-schema-prop-map)
-        const-hints
-        (reduce-kv
-         (fn [acc prop hints]
-           (if (get props prop) (merge acc hints) acc))
-         {}
-         json-schema-const-hints)
-        format-hint
-        (when-let [fmt (:format props)]
-          (when (contains? json-schema-formats fmt)
-            {:json-schema/format (get json-schema-format-names fmt (name fmt))}))
-        empty-hint
-        (cond
-          (:non-empty props) (if (= :string kind)
-                               {:json-schema/minLength 1}
-                               {:json-schema/minItems 1})
-          (:empty props)     (if (= :string kind)
-                               {:json-schema/maxLength 0}
-                               {:json-schema/maxItems 0}))
-        patterns
-        (keep (fn [[prop pattern]]
-                (when (get props prop) pattern))
-              (sort-by key json-schema-pattern-hints))
-        existing-pattern?
-        (or (and (vector? base) (= :re (first base)))
-            (and (= :string kind)
-                 (some #(contains? props %)
-                       [:re :pattern :starts-with :ends-with :contains :format])))
-        pattern-hint
-        (cond
-          (empty? patterns) nil
-          (or existing-pattern? (> (count patterns) 1))
-          {:json-schema/allOf (mapv (fn [p] {:pattern p}) patterns)}
-          :else {:json-schema/pattern (first patterns)})
-        not-hint
-        (when (and (= :string kind) (:not-contains props))
-          {:json-schema/not {:type "string"
-                             :pattern (str ".*" (escape-re (:not-contains props)) ".*")}})]
-    (merge empty-hint prop-hints const-hints format-hint pattern-hint not-hint)))
+  (let [kind (base->kind base)]
+    (merge (json-schema-empty-hint kind props)
+           (json-schema-value-hints props)
+           (json-schema-const-value-hints props)
+           (json-schema-format-hint props)
+           (json-schema-pattern-hint base kind props)
+           (json-schema-not-contains-hint kind props)
+           (json-schema-vendor-hint base kind props))))
 
 (s/defn validate-props :- (s/eq nil)
   "Check prop/type compatibility and throw on invalid combinations.

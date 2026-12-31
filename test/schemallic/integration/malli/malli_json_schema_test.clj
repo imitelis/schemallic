@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-constrained.core :refer [models-constrained-sample]]
    [schemallic.fixtures.models-transformed.core :refer [models-transformed-sample]]
-   [schemallic.integration.aux.malli :refer [closed-object-schema? nested-schemas]]
+   [schemallic.integration.aux.malli :refer [closed-object-schema? matches? nested-schemas]]
    [schemallic.malli :as m]))
 
 (deftest malli-json-schema-generation-test
@@ -33,13 +33,11 @@
               (let [sub-schemas (nested-schemas (get properties prop))]
                 (doseq [[k v] expectations]
                   (swap! all-keywords conj k)
-                  (is (some (fn [sub]
-                              (let [actual (get sub k)]
-                                (if (fn? v) (v actual) (= v actual))))
-                            sub-schemas)
+                  (is (some #(matches? v (get % k)) sub-schemas)
                       (str label "/" prop " should have " k " = " v)))))))))
     (testing "all emitted JSON Schema keywords are covered by fixtures"
       (is (every? @all-keywords
                   [:minLength :maxLength :minItems :maxItems :uniqueItems
                    :minimum :maximum :exclusiveMinimum :exclusiveMaximum
-                   :multipleOf :format :pattern :not])))))
+                   :multipleOf :format :pattern :not
+                   :x-schemallic-props])))))

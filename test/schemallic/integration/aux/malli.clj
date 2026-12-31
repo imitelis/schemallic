@@ -69,3 +69,14 @@
                           (:prefixItems schema)
                           [(:items schema) (:additionalProperties schema)]
                           (vals (:properties schema)))))))
+
+(defn matches?
+  "Recursive partial/structural match for JSON Schema assertions.
+   Functions are treated as predicates over the actual value."
+  [expected actual]
+  (cond
+    (fn? expected) (expected actual)
+    (map? expected) (and (map? actual)
+                         (= (set (keys expected)) (set (keys actual)))
+                         (every? (fn [[k v]] (matches? v (get actual k))) expected))
+    :else (= expected actual)))
