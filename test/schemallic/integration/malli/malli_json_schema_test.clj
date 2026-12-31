@@ -3,16 +3,8 @@
    [clojure.test :refer [deftest is testing]]
    [schemallic.fixtures.models-constrained.core :refer [models-constrained-sample]]
    [schemallic.fixtures.models-transformed.core :refer [models-transformed-sample]]
-   [schemallic.integration.aux.malli :refer [closed-object-schema? nested-schemas]]
+   [schemallic.integration.aux.malli :refer [closed-object-schema? matches? nested-schemas]]
    [schemallic.malli :as m]))
-
-(defn- matches? [expected actual]
-  (cond
-    (fn? expected) (expected actual)
-    (map? expected) (and (map? actual)
-                         (= (set (keys expected)) (set (keys actual)))
-                         (every? (fn [[k v]] (matches? v (get actual k))) expected))
-    :else (= expected actual)))
 
 (deftest malli-json-schema-generation-test
   (testing "m/json-schema generates valid JSON Schema for all transform and constraint models"
