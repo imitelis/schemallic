@@ -7,8 +7,11 @@
    [malli.generator :as mg]
    [schemallic.core :as s]
    [schemallic.props.core :refer [json-schema-direct-props
-                                  json-schema-hint-props native-type-props
-                                  pydantic-alias-props type-level-props]]
+                                  json-schema-hint-props
+                                  json-schema-vendor-prop-names
+                                  json-schema-vendor-props
+                                  native-type-props pydantic-alias-props
+                                  type-level-props]]
    [schemallic.transforms.numeric :refer [decimals->count digits->count]]
    [schemallic.transforms.props :refer [extract-all-props json-schema-const-value-hints
                                         json-schema-empty-hint json-schema-format-hint
@@ -887,7 +890,7 @@
            (json-schema-hints :string {:upper-case true})))
     (is (= {:json-schema/not {:type "string" :pattern ".*test.*"}}
            (json-schema-hints :string {:not-contains "test"})))
-    (is (= {:json-schema/x-schemallic-props {:not-contains "must not contain \":banned\""}}
+    (is (= {:json-schema/x-schemallic-props {:notContains "must not contain \":banned\""}}
            (json-schema-hints [:vector :int] {:not-contains :banned}))))
 
   (testing "pattern hints do not overwrite existing [:re] patterns"
@@ -902,17 +905,17 @@
   (testing "props with no standard equivalent emit humanized x-schemallic-props messages"
     (is (= {:json-schema/x-schemallic-props {:finite "must be a finite number"}}
            (json-schema-hints :number {:finite true})))
-    (is (= {:json-schema/x-schemallic-props {:divisor-of "must be a divisor of 24"
-                                             :min-digits "must have at least 4 digits"
-                                             :max-digits "must have at most 3 digits"
-                                             :decimal-places "must have at most 2 decimal places"}}
+    (is (= {:json-schema/x-schemallic-props {:divisorOf "must be a divisor of 24"
+                                             :minDigits "must have at least 4 digits"
+                                             :maxDigits "must have at most 3 digits"
+                                             :decimalPlaces "must have at most 2 decimal places"}}
            (json-schema-hints :int {:divisor-of 24 :min-digits 4
                                     :max-digits 3 :decimal-places 2})))
     (is (= {:json-schema/x-schemallic-props {:sorted "must be sorted"}}
            (json-schema-hints [:vector :int] {:sorted true})))
-    (is (= {:json-schema/x-schemallic-props {:sorted-desc "must be sorted in descending order"}}
+    (is (= {:json-schema/x-schemallic-props {:sortedDesc "must be sorted in descending order"}}
            (json-schema-hints [:vector :int] {:sorted-desc true})))
-    (is (= {:json-schema/x-schemallic-props {:not-contains "must not contain \":banned\""
+    (is (= {:json-schema/x-schemallic-props {:notContains "must not contain \":banned\""
                                              :contains "must contain \":ok\""}}
            (json-schema-hints [:vector :keyword]
                               {:not-contains :banned :contains :ok})))
@@ -943,4 +946,9 @@
                                         :not-contains "test"})
                     (json-schema-hints :string {:lower-case true})
                     (json-schema-hints :string {:lower-case true :re #"^x$"})
-                    (json-schema-hints :int {:finite true})]))))))
+                    (json-schema-hints :int {:finite true})]))))
+    (testing "vendor extension keys are all declared in camelCase"
+      (is (every? #(contains? json-schema-vendor-prop-names %)
+                  (concat json-schema-vendor-props [:contains :not-contains])))
+      (is (every? #(not (str/includes? (name %) "-"))
+                  (vals json-schema-vendor-prop-names))))))
