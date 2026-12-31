@@ -10,10 +10,14 @@
                                   json-schema-hint-props native-type-props
                                   pydantic-alias-props type-level-props]]
    [schemallic.transforms.numeric :refer [decimals->count digits->count]]
-   [schemallic.transforms.props :refer [extract-all-props json-schema-hints
-                                        merge-type-props normalize-alias-props
-                                        resolve-props-source split-props
-                                        validate-props with-props wrap-props]])
+   [schemallic.transforms.props :refer [extract-all-props json-schema-const-value-hints
+                                        json-schema-empty-hint json-schema-format-hint
+                                        json-schema-hints json-schema-not-contains-hint
+                                        json-schema-pattern-hint json-schema-value-hints
+                                        json-schema-vendor-hint merge-type-props
+                                        normalize-alias-props resolve-props-source
+                                        split-props validate-props with-props
+                                        wrap-props]])
   (:import
    [clojure.lang ExceptionInfo]))
 
@@ -725,6 +729,95 @@
       (is (= 'int v-to-convert))
       (is (nil? (meta v-to-convert)))
       (is (not is-nested)))))
+
+(deftest json-schema-value-hints-test
+  (testing "maps direct value props to JSON Schema keywords"
+    (is (= {} (json-schema-value-hints {})))
+    (is (= {:json-schema/minLength 1 :json-schema/maxLength 50}
+           (json-schema-value-hints {:min-length 1 :max-length 50})))
+    (is (= {:json-schema/minItems 1 :json-schema/maxItems 10
+            :json-schema/uniqueItems true}
+           (json-schema-value-hints {:min-count 1 :max-count 10 :distinct true})))
+    (is (= {:json-schema/uniqueItems true}
+           (json-schema-value-hints {:unique true})))
+    (is (= {:json-schema/minimum 18 :json-schema/maximum 150}
+           (json-schema-value-hints {:ge 18 :le 150})))
+    (is (= {:json-schema/exclusiveMinimum 0 :json-schema/exclusiveMaximum 100
+            :json-schema/multipleOf 5}
+           (json-schema-value-hints {:gt 0 :lt 100 :multiple-of 5})))))
+
+(deftest json-schema-const-value-hints-test
+  (testing "maps fixed-value props to JSON Schema keywords"
+    (is (= {} (json-schema-const-value-hints {})))
+    (is (= {:json-schema/exclusiveMinimum 0}
+           (json-schema-const-value-hints {:positive true})))
+    (is (= {:json-schema/exclusiveMaximum 0}
+           (json-schema-const-value-hints {:negative true})))
+    (is (= {:json-schema/multipleOf 2}
+           (json-schema-const-value-hints {:even true})))
+    (is (= {:json-schema/not {:multipleOf 2}}
+           (json-schema-const-value-hints {:odd true})))
+    (is (= {:json-schema/exclusiveMinimum 0 :json-schema/multipleOf 2}
+           (json-schema-const-value-hints {:positive true :even true})))))
+
+(deftest json-schema-format-hint-test
+  (testing "emits format hints only for known JSON Schema formats"
+    (is (= nil (json-schema-format-hint {})))
+    (is (= {:json-schema/format "email"}
+           (json-schema-format-hint {:format :email})))
+    (is (= {:json-schema/format "uri"}
+           (json-schema-format-hint {:format :url})))
+    (is (= nil (json-schema-format-hint {:format :slug})))))
+
+(deftest json-schema-empty-hint-test
+  (testing "emits kind-aware min/max size hints"
+    (is (= nil (json-schema-empty-hint :string {})))
+    (is (= {:json-schema/minLength 1}
+           (json-schema-empty-hint :string {:non-empty true})))
+    (is (= {:json-schema/maxLength 0}
+           (json-schema-empty-hint :string {:empty true})))
+    (is (= {:json-schema/minItems 1}
+           (json-schema-empty-hint :collection {:non-empty true})))
+    (is (= {:json-schema/maxItems 0}
+           (json-schema-empty-hint :collection {:empty true}))))
+  (testing "nil kind falls back to item keywords"
+    (is (= {:json-schema/minItems 1}
+           (json-schema-empty-hint nil {:non-empty true})))))
+
+(deftest json-schema-pattern-hint-test
+  (testing "emits pattern or allOf hints for string pattern props"
+    (is (= nil (json-schema-pattern-hint :string :string {})))
+    (is (= {:json-schema/pattern "^[^A-Z]*$"}
+           (json-schema-pattern-hint :string :string {:lower-case true})))
+    (is (= {:json-schema/allOf [{:pattern "^[^A-Z]*$"} {:pattern "(?s)^.*\\S.*$"}]}
+           (json-schema-pattern-hint :string :string
+                                     {:lower-case true :non-blank true})))
+    (is (= {:json-schema/allOf [{:pattern "^[^a-z]*$"}]}
+           (json-schema-pattern-hint :string :string
+                                     {:upper-case true :re #"[A-Z0-9]{8,}$"})))
+    (is (= {:json-schema/allOf [{:pattern "^\\s*$"}]}
+           (json-schema-pattern-hint [:re #"^$"] :string {:blank true})))))
+
+(deftest json-schema-not-contains-hint-test
+  (testing "emits not/pattern hint only for string :not-contains"
+    (is (= nil (json-schema-not-contains-hint :string {})))
+    (is (= {:json-schema/not {:type "string" :pattern ".*test.*"}}
+           (json-schema-not-contains-hint :string {:not-contains "test"})))
+    (is (= nil (json-schema-not-contains-hint :collection {:not-contains :banned})))))
+
+(deftest json-schema-vendor-hint-test
+  (testing "emits x-schemallic-props for props without standard equivalents"
+    (is (= nil (json-schema-vendor-hint :int :numeric {:positive true})))
+    (is (= {:json-schema/x-schemallic-props {:finite "must be a finite number"}}
+           (json-schema-vendor-hint :number :numeric {:finite true})))
+    (is (= {:json-schema/x-schemallic-props {:sorted "must be sorted"}}
+           (json-schema-vendor-hint [:vector :int] :collection {:sorted true})))
+    (is (= {:json-schema/x-schemallic-props {:contains "must contain \":ok\""}}
+           (json-schema-vendor-hint [:vector :keyword] :collection {:contains :ok}))))
+  (testing "does not emit vendor hints for handled string/re props"
+    (is (= nil (json-schema-vendor-hint :string :string {:contains "@"})))
+    (is (= nil (json-schema-vendor-hint :string :string {:not-contains "test"})))
+    (is (= nil (json-schema-vendor-hint :string :string {:format :email})))))
 
 (deftest json-schema-hints-direct-props-test
   (testing "no props yields no hints"
