@@ -116,6 +116,8 @@ Schema `s/Inst` and `s/Num` have no built-in Malli equivalent, so Schemallic reg
 (m/validate [:map [:x :number]] {:x 1} {:registry my-registry})
 ```
 
+`m/json-schema` maps these custom types to standard JSON Schema: `s/Num` -> `{"type" "number"}` (with native `:min`/`:max` -> `minimum`/`maximum`) and `s/Inst` -> `{"type" "string", "format" "date-time"}`.
+
 ## What We Ignore
 
 These `schema.core` features are **not converted** and will throw:

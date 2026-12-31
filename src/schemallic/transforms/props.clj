@@ -4,7 +4,8 @@
    Splits ^:prop metadata into entry-level vs type-level props, validates them
    against the base type, and wraps the base with [:fn] constraints or
    gen-only hints (via generator.hints) so props affect both validation
-   and generation."
+   and generation. Also attaches :json-schema/* hints for JSON Schema/OpenAPI
+   output without changing runtime validation or generation."
   (:require
    [clojure.string :as str]
    [schema.core :as s]

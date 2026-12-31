@@ -39,7 +39,7 @@ The point is *not* `schema.core` vs `malli`. The point is: use everything from `
 
 The center is `SchemallicConverter` (`src/schemallic/converter/protocol.clj`). Its default implementation lives in `converter/core.clj`. `p/convert` delegates to an `s->m` multimethod dispatched by `resolve-type`: primitive, predicate, combinator, fn schema, regex, map/vector/set, recursive, or literal fallback. Handlers in `converter/handlers.clj` call the same dispatch for nested values, so conversion recurses through the whole schema. Maps become closed `[:map {:closed true} ...]` unless metadata opts out. Results are cached by object identity.
 
-`s/def` captures reader metadata at macro time when needed, stores named schemas in the protocol-backed def-macro registry, and attaches the converted `malli` form to the var. Props are split into `malli`-native props, native `[:re]` schemas, `[:and ...]` constraints and gen-only hints. `s/recursive #'Name` produces `[:schema {:registry ...} key]`; self-references become `[:ref key]`. Custom `:inst` and `:number` live on `default-malli-registry`, which `schemallic.malli` uses automatically; pass it explicitly *only* for raw `malli` calls.
+`s/def` captures reader metadata at macro time when needed, stores named schemas in the protocol-backed def-macro registry, and attaches the converted `malli` form to the var. Props are split into `malli`-native props, native `[:re]` schemas, `[:and ...]` constraints, gen-only hints, and `:json-schema/*` hints for JSON Schema/OpenAPI output. `s/recursive #'Name` produces `[:schema {:registry ...} key]`; self-references become `[:ref key]`. Custom `:inst` and `:number` live on `default-malli-registry`, which `schemallic.malli` uses automatically; pass it explicitly *only* for raw `malli` calls.
 
 `malli`, `gen` and `ops` all consume converted forms. Validation/coercion/introspection go through `malli` with `CoercionTransformer` for encode/decode/coerce. `gen-data` builds data from the converted schema and retries generation failures; ops compare or compose `malli` forms. Errors are `ex-info` with a machine-readable `:code`, and converter failures carry a trail through the schema tree.
 
@@ -277,7 +277,28 @@ Reader metadata on schema entry values becomes inline validation, similar to `py
 | `:sorted`, `:sorted-desc` | Collection | Sorted order |
 | `:pred`, `:fn` | Any | Custom predicate |
 
-**Note:** `:min`/`:max` are `malli`-native. String regex, prefix/suffix, case, blank, containment and format props become native `[:re]` schemas. Numeric, collection and custom-predicate props become `[:fn]` constraints with custom messages. Some collection props also add gen-only hints so generation produces valid data directly.
+**Note:** `:min`/`:max` are `malli`-native. String regex, prefix/suffix, case, blank, containment and format props become native `[:re]` schemas. Numeric, collection and custom-predicate props become `[:fn]` constraints with custom messages. Some collection props also add gen-only hints so generation produces valid data directly. Constraint props additionally emit `:json-schema/*` hints (see [JSON Schema output](#json-schema-output)) without changing validation or generation.
+
+### JSON Schema output
+
+`m/json-schema` reflects constraint props in the generated JSON Schema for OpenAPI/Swagger docs and client generation, without changing runtime validation:
+
+- **Standard keywords:** `:min-length`/`:max-length` -> `minLength`/`maxLength`, `:min-count`/`:max-count` -> `minItems`/`maxItems`, `:distinct`/`:unique` -> `uniqueItems`, `:gt`/`:ge`/`:lt`/`:le` -> `exclusiveMinimum`/`minimum`/`exclusiveMaximum`/`maximum`, `:multiple-of`/`:positive`/`:negative`/`:even` -> `multipleOf`/`exclusiveMinimum 0`/`exclusiveMaximum 0`/`multipleOf 2`, `:non-empty`/`:empty` -> kind-aware `minLength`/`maxLength` or `minItems`/`maxItems`, and `:format` -> `format` for known JSON Schema formats.
+- **Pattern / `not` hints:** `:blank`, `:non-blank`, `:lower-case`, `:upper-case`, `:odd`, and string `:not-contains` use standard `pattern` / `not` keywords instead of custom ones; pattern hints are placed under `allOf` when a base `[:re]` pattern or multiple pattern props already apply, so existing patterns are never overwritten.
+- **`x-schemallic-props` extension:** props with no standard JSON Schema equivalent emit humanized messages under the `x-schemallic-props` vendor extension (kebab-case `x-*` name, camelCase inner keys): `:finite` -> `finite`, `:divisor-of` -> `divisorOf`, `:min-digits`/`:max-digits` -> `minDigits`/`maxDigits`, `:decimal-places` -> `decimalPlaces`, `:sorted`/`:sorted-desc` -> `sorted`/`sortedDesc`, collection `:contains`/`:not-contains` -> `contains`/`notContains`, and `:pred`/`:fn` -> `pred`/`fn`.
+- **Custom types:** `s/Num` -> `{"type" "number"}` (with `:min`/`:max` -> `minimum`/`maximum`) and `s/Inst` -> `{"type" "string", "format" "date-time"}`.
+
+```clojure
+(s/def Product
+  {:name  ^{:min-length 1 :max-length 50 :lower-case true} s/Str
+   :price ^{:gt 0 :divisor-of 24} s/Int
+   :size  ^{:finite true} s/Num})
+
+(m/json-schema Product)
+;; :name  -> minLength 1, maxLength 50, pattern "^[^A-Z]*$"
+;; :price -> exclusiveMinimum 0, x-schemallic-props {:divisorOf "must be a divisor of 24"}
+;; :size  -> x-schemallic-props {:finite "must be a finite number"}
+```
 
 ### Bare Predicates
 
