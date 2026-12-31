@@ -13,9 +13,10 @@
    [schemallic.props.core :refer [collection-props json-schema-const-hints
                                   json-schema-format-names json-schema-formats
                                   json-schema-pattern-hints json-schema-prop-map
-                                  json-schema-re-props native-type-props
-                                  numeric-props pydantic-alias-props
-                                  string-only-props type-level-props]]
+                                  json-schema-re-props json-schema-vendor-prop-names
+                                  native-type-props numeric-props
+                                  pydantic-alias-props string-only-props
+                                  type-level-props]]
    [schemallic.props.error :refer [error-message]]
    [schemallic.props.meta :refer [meta-noise-keys]]
    [schemallic.transforms.malli :refer [base->kind]]
@@ -120,7 +121,8 @@
               (keep (fn [[prop v]]
                       (when (and (get props prop)
                                  (not (contains? handled-props prop)))
-                        [prop ((get error-message prop) v)])))
+                        [(get json-schema-vendor-prop-names prop prop)
+                         ((get error-message prop) v)])))
               (select-keys props (keys error-message)))]
     (when (seq vendor-props)
       {:json-schema/x-schemallic-props vendor-props})))

@@ -86,6 +86,20 @@
   #{:finite :divisor-of :min-digits :max-digits :decimal-places
     :sorted :sorted-desc :pred :fn})
 
+(def json-schema-vendor-prop-names
+  "CamelCase JSON Schema names used as keys inside :x-schemallic-props."
+  {:finite         :finite
+   :divisor-of     :divisorOf
+   :min-digits     :minDigits
+   :max-digits     :maxDigits
+   :decimal-places :decimalPlaces
+   :sorted         :sorted
+   :sorted-desc    :sortedDesc
+   :contains       :contains
+   :not-contains   :notContains
+   :pred           :pred
+   :fn             :fn})
+
 (def json-schema-hint-props
   "Set of :json-schema/* hint keys emitted by Schemallic."
   #{:json-schema/minLength :json-schema/maxLength
