@@ -416,6 +416,13 @@
   "Generate JSON Schema from a Schemallic schema.
    Useful for API documentation, client generation, etc.
 
+   Constraint props are emitted using standard JSON Schema keywords where
+   possible (`:min-length` -> `minLength`, `:positive` -> `exclusiveMinimum 0`),
+   pattern/`not` hints for text and parity constraints, and an
+   `x-schemallic-props` vendor extension (camelCase keys with humanized
+   messages) for props with no standard equivalent. Runtime validation is
+   unchanged.
+
    ## Examples
 
    ```clojure
